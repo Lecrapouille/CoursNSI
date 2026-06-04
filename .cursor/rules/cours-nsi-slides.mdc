@@ -1,0 +1,52 @@
+---
+description: Fragments HTML slides NSI (Reveal, cartes colorées Dracula)
+globs: cours/**/cours/*.html
+alwaysApply: false
+---
+
+# Slides NSI — fragments HTML
+
+Avant de générer ou modifier un fichier sous `cours/**/cours/*.html` :
+
+1. Lire **style-kit/COURS_STYLE.md** (palette, layouts, pédagogie, anti-patterns).
+2. S’aligner sur **style-kit/templates/** (référence : `01_diapo_definitions.html`).
+
+## Livrable
+
+- Fragment HTML **uniquement** : `<section>` imbriqués (chapitre horizontal, diapos verticales).
+- **Pas** de `<!DOCTYPE>`, `<head>`, ni script Reveal — fournis par l’assembleur / build.
+
+## Structure type
+
+```html
+<section>
+    <section>
+        <h3>🔢 Titre court</h3>
+        <div style="text-align: left;">
+            <div class="card color1">...</div>
+        </div>
+    </section>
+</section>
+```
+
+## Cartes (css/cours.css)
+
+| Classe | Usage |
+|--------|--------|
+| `color1` | Définitions, théorie |
+| `color2` | Exemples, démonstrations |
+| `color3` | Méthode, exercices |
+| `color4` | Synthèse, astuces |
+
+- Grille 2 col. : `.grid-container`
+- Maths : `\(…\)`, `\[…\]`, base en `\color{#FFB86C}`
+- Code : `<pre><code class="language-python">` (ou `bash`, etc.)
+
+## Pédagogie
+
+- 2–3 idées max par diapo ; emoji en tête de puce ; `<strong>` sur les termes définis.
+- Ne pas utiliser `.content-box` ni `rgba(...)` inline pour structurer (utiliser `.card.colorN`).
+
+## Kit
+
+Documentation complète : **style-kit/** — voir `PROMPT_COURS.md`.

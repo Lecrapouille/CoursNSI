@@ -1,0 +1,129 @@
+/*
+ * ===============================================================
+ * Grid styles
+ * ===============================================================
+ */
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin: 20px 0;
+}
+
+/*
+ * ===============================================================
+ * Colors
+ * ===============================================================
+ */
+.color1 {
+    background-color: rgba(189, 147, 249, 0.1);
+}
+
+/* Purple */
+.color2 {
+    background-color: rgba(80, 250, 123, 0.1);
+}
+
+/* Green */
+.color3 {
+    background-color: rgba(255, 184, 108, 0.1);
+}
+
+/* Orange */
+.color4 {
+    background-color: rgba(255, 121, 198, 0.1);
+}
+
+/*
+ * ===============================================================
+ * Card
+ * ===============================================================
+ */
+.card {
+    margin-top: 20px;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+/*
+ * ===============================================================
+ * List styles
+ * ===============================================================
+ */
+.card ul {
+    margin-left: 40px;
+    list-style-type: none;
+    padding-left: 0;
+}
+
+.card ul li {
+    margin-bottom: 8px;
+}
+
+/* Style pour les listes en dehors des cards */
+ul {
+    margin-left: 40px;
+}
+
+/*
+ * ===============================================================
+ * Formula container styles
+ * ===============================================================
+ */
+.formula-container {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 10px;
+    border-radius: 5px;
+    margin: 10px 0;
+}
+
+/*
+ * ===============================================================
+ * Diapo : limiter le débordement (1920×1080, margin 0.04)
+ * ===============================================================
+ */
+.reveal .slides section .slide-body {
+    text-align: left;
+    max-height: 900px;
+    overflow: hidden;
+    font-size: 0.88em;
+    line-height: 1.35;
+}
+
+.reveal .slides section .slide-body .card {
+    margin-top: 10px;
+    padding: 8px 12px;
+}
+
+.reveal .slides section .slide-body .card:first-child {
+    margin-top: 0;
+}
+
+.reveal .slides section .slide-body pre {
+    margin: 6px 0 0;
+    max-height: 200px;
+    overflow: auto;
+    width: 100%;
+}
+
+.reveal .slides section .slide-body pre code {
+    font-size: 0.48em;
+    line-height: 1.25;
+}
+
+.reveal .slides section .slide-body table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92em;
+}
+
+.reveal .slides section .slide-body table td,
+.reveal .slides section .slide-body table th {
+    padding: 6px 8px;
+    vertical-align: top;
+}
+
+.reveal .slides section h3 {
+    font-size: 1.35em;
+    margin: 0 0 0.25em;
+}

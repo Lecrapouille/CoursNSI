@@ -1,0 +1,1 @@
+/home/qq/MyGithub/CoursNSI/node_modules/reveal.js

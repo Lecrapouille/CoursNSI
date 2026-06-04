@@ -1,0 +1,14 @@
+{
+  "name": "coursnsi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cours NSI — slides Reveal.js",
+  "scripts": {
+    "postinstall": "node scripts/link-reveal.js",
+    "setup": "npm install",
+    "preview": "node scripts/preview.js"
+  },
+  "dependencies": {
+    "reveal.js": "5.1.0"
+  }
+}

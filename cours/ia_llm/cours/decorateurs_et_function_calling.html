@@ -1,0 +1,854 @@
+<!-- Chapitre 0 : Page d'accueil et objectifs -->
+<section>
+    <section>
+        <h3>🎓 Ce qu'on va apprendre aujourd'hui</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Les 7 piliers du jour</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🎁 <strong>Décorateurs Python</strong> : envelopper une fonction pour ajouter du comportement</li>
+                    <li>🤖 <strong>LLM et hallucinations</strong> : pourquoi le modèle invente des réponses</li>
+                    <li>📞 <strong>Function calling</strong> : comment le LLM délègue des tâches</li>
+                    <li>📦 <strong>Extraction structurée</strong> : obtenir du JSON validé</li>
+                    <li>🐍 <strong>Pydantic + Instructor</strong> : valider et structurer les sorties du LLM</li>
+                    <li>🌪️ <strong>Gérer l'imprévisible</strong> : champs optionnels et routage d'intention</li>
+                    <li>🔗 <strong>LangChain</strong> : le framework qui assemble tout</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p>🔗 <strong>Fil rouge</strong> : un agent IA pour gérer les rendez-vous d'un guichet d'accueil.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À la fin</strong>, vous maîtriserez la création d’applications tirant parti des capacités des LLM.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 1 : Décorateurs Python                        -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🎁 Les décorateurs Python</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔍 <strong>Définition : un décorateur, c'est quoi ?</strong></p>
+                <ul>
+                    <li>Un <strong>décorateur</strong> est une fonction qui enveloppe une autre fonction.</li>
+                    <li>🎁 Elle ajoute un comportement <strong>sans modifier le code original</strong>.</li>
+                    <li>📝 Le mot-clé magique : <code>@nom_decorateur</code> au-dessus de la définition.</li>
+                    <li>🔄 Équivalent : <code>ma_fonction = nom_decorateur(ma_fonction)</code></li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>💡 <strong>Analogie : la coque de téléphone</strong></p>
+                <ul>
+                    <li>📱 Ta fonction = un téléphone basique</li>
+                    <li>🛡️ Le décorateur = une <strong>coque</strong> (wrapper en anglais)</li>
+                    <li>🎯 Le téléphone fonctionne <strong>exactement pareil</strong>, mais mieux protégé</li>
+                    <li>✨ On peut ajouter des fonctionnalités sans toucher au code original</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📱 Sans et avec décorateur</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>❌ SANS coque (fragile)</strong></p>
+                    <pre><code class="language-python">def mon_telephone():
+    print("J'appelle mes potes... 📞")
+
+mon_telephone()</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>✅ AVEC coque (protégé)</strong></p>
+                    <pre><code class="language-python">def ma_coque(ma_fonction):
+    def coque():
+        print("🛡️ Protection...")
+        ma_fonction()
+        print("✅ Pas de casse !")
+    return coque
+
+@ma_coque
+def mon_telephone():
+    print("J'appelle mes potes... 📞")
+
+mon_telephone()</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>📱 Résultat dans la console</strong> :</p>
+                <pre><code class="language-python">🛡️ Protection...
+J'appelle mes potes... 📞
+✅ Pas de casse !</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>⏱️ Cas pratique : mesurer le temps d'exécution</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🎁 Définition générale d'un décorateur</strong> :</p>
+                    <pre><code class="language-python">import time
+from functools import wraps
+
+def chronometre(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        debut = time.time()
+        resultat = fn(*args, **kwargs)
+        fin = time.time()
+        print(f"⏱️ {fin-debut:.4f}s")
+        return resultat
+    return wrapper</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>📱 Utilisation + résultat</strong> :</p>
+                    <pre><code class="language-python">@chronometre
+def mission_jeu():
+    print("Exploration... ⚔️")
+    time.sleep(1.5)
+
+mission_jeu()</code></pre>
+                    <pre><code class="language-python">Exploration... ⚔️
+⏱️ Temps : 1.5012s</code></pre>
+                </div>
+            </div>
+            <div class="card color1">
+                <strong>📝 Ce qui a été ajouté:</strong>
+                <table style="width: 100%; font-size: 0.9em;">
+                    <tr><td><code>*args, **kwargs</code></td><td>Accepte <strong>n'importe quels</strong> paramètres</td></tr>
+                    <tr><td><code>return resultat</code></td><td>Renvoie la <strong>valeur</strong> de la fonction</td></tr>
+                    <tr><td><code>@wraps(...)</code></td><td>Conserve <strong>nom + docs</strong> originaux</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎓 À vous de chercher !</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><td style="padding: 8px;"><strong>Situation</strong></td><td style="padding: 8px;"><strong>Décorateur utile ?</strong></td></tr>
+                    <tr><td style="padding: 8px;">1. Logger 10 fonctions différentes</td><td style="padding: 8px;">?</td></tr>
+                    <tr><td style="padding: 8px;">2. Vérifier les droits avant d'appeler</td><td style="padding: 8px;">?</td></tr>
+                    <tr><td style="padding: 8px;">3. Passer un prompt LLM → arguments Python</td><td style="padding: 8px;">?</td></tr>
+                    <tr><td style="padding: 8px;">4. Transformer la sortie (JSON → HTML)</td><td style="padding: 8px;">?</td></tr>
+                    <tr><td style="padding: 8px;">5. Une fonction utilisée une seule fois</td><td style="padding: 8px;">?</td></tr>
+                TODO: ajouter plus de situations + donner du code python
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎓 Correction</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><td style="padding: 8px;"><strong>Situation</strong></td><td style="padding: 8px;"><strong>Réponse</strong></td></tr>
+                    <tr><td style="padding: 8px;">1. Logger 10 fonctions</td><td style="padding: 8px;">✅ <strong>OUI</strong> (évite de copier du code)</td></tr>
+                    <tr><td style="padding: 8px;">2. Vérifier les droits</td><td style="padding: 8px;">✅ <strong>OUI</strong> (contrôle centralisé)</td></tr>
+                    <tr><td style="padding: 8px;">3. LLM → arguments Python</td><td style="padding: 8px;">✅ <strong>OUI</strong> (traduit langage naturel)</td></tr>
+                    <tr><td style="padding: 8px;">4. JSON → HTML</td><td style="padding: 8px;">✅ <strong>OUI</strong> (encapsulation réutilisable)</td></tr>
+                    <tr><td style="padding: 8px;">5. Fonction unique</td><td style="padding: 8px;">❌ <strong>NON</strong> (overkill)</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 2 : LLM, hallucinations et function calling   -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🤖 Qu'est-ce qu'un LLM ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🧠 <strong>Définition</strong></p>
+                <ul>
+                    <li>Un <strong>LLM</strong> (<em>Large Language Model</em>) prédit la suite de texte, mot par mot.</li>
+                    <li>📚 Il a appris sur des milliards de textes (livres, sites, code…).</li>
+                    <li>🎲 Il génère du texte <strong>plausible</strong>, mais <strong>pas toujours vrai</strong>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>💡 <strong>Point clé</strong> : le LLM optimise la <strong>probabilité linguistique</strong>, pas la <strong>vérité factuelle</strong>.</p>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.85em;">
+                    <tr><th>Trait positif</th><th>Problème créé par le LLM</th></tr>
+                    <tr><td>✅ Poli et coopératif</td><td>❌ <strong>Valide</strong> l'idée même si elle est fausse</td></tr>
+                    <tr><td>✅ Évite les confrontations</td><td>❌ Ne <strong>contredit</strong> pas les erreurs</td></tr>
+                    <tr><td>✅ S'adapte au ton</td><td>❌ <strong>Agréable</strong> plutôt qu'<strong>exact</strong></td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>⚠️ Hallucinations : exemples concrets</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>Le LLM invente des réponses confiantes, mais fausses !</strong></p>
+            </div>
+            <div class="card color2">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.88em;">
+                    <tr><td style="padding: 6px;"><strong>Question</strong></td><td style="padding: 6px;"><strong>Hallucination possible</strong></td></tr>
+                    <tr><td style="padding: 6px;">🌤️ « Quel temps fait-il à Paris ? »</td><td style="padding: 6px;">« 22°C, ensoleillé » (inventé)</td></tr>
+                    <tr><td style="padding: 6px;">📅 « Prends RDV avec Paul demain »</td><td style="padding: 6px;">« C'est fait ! » (n'a rien fait)</td></tr>
+                    <tr><td style="padding: 6px;">🔢 « Calcule 782 × 546 »</td><td style="padding: 6px;">« 411 712 » (faux : 426 972)</td></tr>
+                    <tr><td style="padding: 6px;">📊 « PIB de Monaco ? »</td><td style="padding: 6px;">Chiffre complètement inventé</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Le problème</strong> : sans données externes, le LLM complète comme un élève sans fiche.</p>
+            </div>
+            <div class="card color1">
+                <p>🌪️ <strong>Comment réduire les hallucinations ?</strong></p>
+                <ul>
+                    <li><strong>Function calling</strong> : En donnant des <strong>informations externes</strong> (données, API, etc.)</li>
+                    <li><strong>Extraction structurée</strong> : En contrôlant le prompt (ex. : « demander le nom de la personne » ou « Si tu ne sais pas, réponds « Je ne sais pas » »)</li>
+                    <li><strong>Pydantic</strong> : En validant la réponse (ex. : « Si l'âge de la personne est supérieur n'est pas correcte, recréer la question »)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏢 Scénario 1 : sans « function calling »</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>🚪 <strong>Le patron enfermé</strong></p>
+                <ul>
+                    <li>Bureau <strong>sans fenêtre</strong>, <strong>sans Internet</strong>.</li>
+                    <li>Il ne peut pas vérifier les informations.</li>
+                    <li>Question : <em>« Dis-moi le temps qu'il fait à Lyon. »</em></li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>😰 <strong>Ce qu'il fait (LLM normal)</strong> :</p>
+                <ul>
+                    <li>🎲 Deviner : « Il fait probablement beau… »</li>
+                    <li>🎭 Inventer : « 22°C, ensoleillé »</li>
+                    <li>📅 Détourner : « Rendez-vous mardi à 14h »</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>❌ <strong>Problème</strong> : éloquent, mais <strong>aucune garantie</strong> → réponse non fiable !</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📞 Scénario 2 : avec « function calling »</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🧑‍💼 <strong>Le patron avec des assistants</strong></p>
+                <ul>
+                    <li>Il a des assistants compétents sur son bureau.</li>
+                    <li>Il ne sait pas consulter la météo lui-même.</li>
+                    <li>Mais il <strong>rédige une consigne précise</strong> pour les déléguer.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>Étape 1 : Le LLM « pense » en JSON</strong></p>
+                <p>Question : <em>« Quel temps fait-il à Paris ? »</em></p>
+                <pre><code class="language-json">{
+  "outil": "consulter_meteo",
+  "arguments": { "ville": "Paris" }
+}</code></pre>
+                <p>👈 Ce n'est <strong>pas une réponse</strong>, c'est un <strong>appel d'assistant</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📞 L'assistant exécute vraiment l'action</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <ol style="margin-left: 1.2em;">
+                    <li>📝 LLM commande : <em>« [Assistant Météo, cherche : Paris] »</em></li>
+                    <li>🌐 L'assistant appelle l'<strong>API météo</strong> (vrai service internet)</li>
+                    <li>📥 Retour <strong>factuel</strong> : <code>{"ville": "Paris", "temp": 15, "condition": "Pluie"}</code></li>
+                    <li>💬 Le LLM peut alors répondre : <em>« Il fait 15°C et il pleut à Paris. »</em></li>
+                </ol>
+            </div>
+            <div class="card color3">
+                <p><strong>Python reçoit le JSON et orchestre :</strong></p>
+                <pre><code class="language-python">llm_response = {
+  "outil": "consulter_meteo",
+  "arguments": {"ville": "Paris"}
+}
+resultat = API_METEO(llm_response["arguments"]["ville"])
+# → {"temp": 15, "condition": "Pluie"}
+# On renvoie le résultat au LLM</code></pre>
+            </div>
+            <div class="card color4">
+                <p>✅ <strong>Avantage</strong> : réponse <strong>vérifiable et à jour</strong>, pas d'hallucination !</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🆚 Comparaison : sans / avec</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Sans function calling</strong></p>
+                    <ul>
+                        <li>Bureau fermé, pas de données fraîches</li>
+                        <li>Risque d'hallucination élevé</li>
+                        <li>Réponse rapide (mais fausse)</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Avec function calling</strong></p>
+                    <ul>
+                        <li>Le LLM planifie, votre code exécute</li>
+                        <li>Données réelles (API, BDD…)</li>
+                        <li>Réponse fondée sur des faits</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Résumé</strong> : Le LLM est le <strong>cerveau</strong>, Python est les <strong>bras</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 3 : Extraction structurée                     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📦 Extraction structurée</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🎯 <strong>Problème</strong> : extraire des données en format fixe (pas du texte libre).</p>
+                <ul>
+                    <li>Entrée : <em>« J'ai un stage NSI, je suis Martin Dupont, 17 ans. »</em></li>
+                    <li>Sortie attendue : JSON structuré avec nom, âge, motif.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>Ce qu'on veut obtenir :</strong></p>
+                <pre><code class="language-json">{
+  "nom": "Martin Dupont",
+  "age": 17,
+  "motif": "Stage NSI"
+}</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Sans validation</strong> : le LLM peut inventer <code>"age": 200</code> ou laisser <code>"motif"</code> vide !</p>
+                <p>💡 <strong>Solution</strong> : on valide avec <strong>Pydantic</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 4 : Pydantic + Instructor                     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🐍 Pydantic : le gardien des données</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>Modèle de base :</strong></p>
+                <pre><code class="language-python">from pydantic import BaseModel, Field
+
+class Visiteur(BaseModel):
+    nom: str
+    age: int = Field(gt=0, lt=120)  # 0 < age < 120
+    motif: str</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>✅ Donnée valide</strong></p>
+                    <pre><code class="language-python">v = Visiteur(nom="Léa",
+             age=16,
+             motif="Stage")
+print(v.nom, v.age)  # Léa 16</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>❌ Donnée invalide</strong></p>
+                    <pre><code class="language-python">Visiteur(nom="Bob",
+         age=-5,
+         motif="???")
+# ValidationError: age > 0</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Pydantic <strong>refuse</strong> les données invalides → hallucination partielle bloquée !</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐍 Pydantic : Enum + routage d'intention</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🎯 <strong>Cas du guichet</strong> : un visiteur peut vouloir <em>créer</em>, <em>annuler</em> ou <em>autre chose</em>.</p>
+                <p>On utilise un <strong>Enum</strong> pour lister les actions possibles.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">from enum import Enum
+from pydantic import BaseModel
+
+class TypeAction(str, Enum):
+    CREER  = "creer_rendez_vous"
+    ANNULER = "annuler_rendez_vous"
+    AUTRE  = "demande_generale"
+
+class OrientationGuichet(BaseModel):
+    action_detectee: TypeAction
+    justification: str</code></pre>
+            </div>
+            <div class="card color3">
+                <p>💡 <code>TypeAction</code> interdit toute valeur hors de la liste → <strong>zéro invention possible</strong> !</p>
+                <p>Le champ <code>justification</code> demande au LLM d'<strong>expliquer son choix</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎓 Instructor : le pont LLM ↔ Pydantic</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🤔 <strong>Problème</strong> : le LLM retourne du texte libre. Pydantic veut un objet Python.</p>
+                <p>🎓 <strong>Instructor</strong> fait le pont : il <em>force</em> le LLM à retourner un objet Pydantic valide.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">import instructor
+import anthropic
+
+client = instructor.from_anthropic(anthropic.Anthropic())
+
+resultat = client.messages.create(
+    model="claude-sonnet-4-20250514",
+    max_tokens=100,
+    messages=[{
+        "role": "user",
+        "content": "Je veux annuler mon RDV de demain."
+    }],
+    response_model=OrientationGuichet
+)
+
+print(resultat.action_detectee)
+# → TypeAction.ANNULER
+print(resultat.justification)
+# → "Le client veut supprimer un RDV existant"</code></pre>
+            </div>
+            <div class="card color4">
+                <p>✅ <strong>Garanti</strong> : Instructor relance automatiquement le LLM si la réponse est invalide.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📊 Pydantic vs Instructor vs LangChain</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><td style="padding: 8px;"><strong>Besoin</strong></td><td style="padding: 8px;"><strong>Outil</strong></td></tr>
+                    <tr><td style="padding: 8px;">Valider / typer du JSON</td><td style="padding: 8px;"><strong>Pydantic</strong></td></tr>
+                    <tr><td style="padding: 8px;">LLM → objet Python valide</td><td style="padding: 8px;"><strong>Instructor</strong></td></tr>
+                    <tr><td style="padding: 8px;">Pipeline complexe (agents, mémoire…)</td><td style="padding: 8px;"><strong>LangChain</strong></td></tr>
+                    <tr><td style="padding: 8px;">Code maison léger</td><td style="padding: 8px;"><strong>Requests</strong> + Pydantic</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>🔗 <strong>Dans la pratique</strong> : Instructor <em>utilise</em> Pydantic en interne. LangChain peut aussi les utiliser tous les deux.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 5 : Gérer l'imprévisible                      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🌪️ La vraie vie, c'est chaotique !</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>🎭 <strong>Ce que disent vraiment les visiteurs…</strong></p>
+                <ul>
+                    <li>« <em>J'ai RDV mais… j'ai oublié le nom de la personne.</em> »</li>
+                    <li>« <em>Je voudrais voir quelqu'un maintenant.</em> »</li>
+                    <li>« <em>En fait j'ai changé d'avis, je veux annuler.</em> »</li>
+                    <li>« <em>Où sont les toilettes ?</em> »</li>
+                </ul>
+            </div>
+            <div class="card color1">
+                <p>❌ <strong>Le problème</strong> : notre fonction attend des paramètres précis…</p>
+                <pre><code class="language-python">def prendre_rdv(
+    nom_visiteur: str,   # obligatoire
+    nom_employe: str,    # obligatoire
+    heure: str           # obligatoire
+): ...</code></pre>
+                <p>…mais les humains ne parlent pas en JSON !</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>💡 Solution 1 : les champs optionnels</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔑 <strong>Principe</strong> : autoriser les valeurs manquantes avec <code>Optional</code> et demander au LLM de <strong>commenter</strong> ce qui manque.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">from typing import Optional
+from datetime import datetime
+from pydantic import BaseModel, Field
+
+class PriseRendezVous(BaseModel):
+    nom_visiteur: str
+    nom_employe: Optional[str] = Field(
+        default=None,
+        description="None si le visiteur l'a oublié."
+    )
+    heure_rdv: Optional[datetime] = Field(
+        default=None,
+        description="Si 'maintenant', calcule l'heure actuelle."
+    )
+    commentaire_ia: str = Field(
+        description="Ce qui manque ou les précisions du visiteur."
+    )</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>💡 Solution 1 : comment ça règle les problèmes</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>🧑 <strong>« J'ai oublié le nom »</strong></p>
+                <ul>
+                    <li>Le champ est <code>Optional</code> → le LLM met <code>None</code> (pas d'hallucination !)</li>
+                    <li>Le LLM écrit dans <code>commentaire_ia</code> : <em>« Le visiteur ne se souvient pas »</em></li>
+                    <li>Votre Python peut alors lancer une recherche</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p>🕐 <strong>« Maintenant »</strong></p>
+                <ul>
+                    <li>Dans votre prompt, injectez la date courante :</li>
+                </ul>
+                <pre><code class="language-python">system_prompt = f"""
+Tu es un agent de guichet.
+Aujourd'hui : {datetime.now().strftime('%A %d %B %Y, %Hh%M')}
+Si le visiteur dit 'maintenant', utilise cette date.
+"""</code></pre>
+                <p>Le LLM traduit <em>« maintenant »</em> en vrai <code>datetime</code> Python.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>💡 Solution 2 : le routeur d'intention</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🚦 <strong>Avant de remplir un formulaire</strong>, on doit savoir ce que le visiteur veut !</p>
+            </div>
+            <div class="card color2">
+                <p><strong>Étape 1 — Le routeur analyse l'intention :</strong></p>
+                <pre><code class="language-python">class TypeAction(str, Enum):
+    CREER   = "creer_rendez_vous"
+    ANNULER = "annuler_rendez_vous"
+    AUTRE   = "demande_generale"
+
+class OrientationGuichet(BaseModel):
+    action_detectee: TypeAction
+    justification: str</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>Étape 2 — Python aiguille :</strong></p>
+                <pre><code class="language-python">orientation = appeler_llm(OrientationGuichet, texte)
+
+if orientation.action_detectee == TypeAction.CREER:
+    rdv = appeler_llm(PriseRendezVous, texte)
+elif orientation.action_detectee == TypeAction.ANNULER:
+    annulation = appeler_llm(AnnulationRdv, texte)
+else:
+    # Réponse libre du LLM
+    repondre_librement(texte)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🗺️ Le flux complet en résumé</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ol style="margin-left: 1.2em;">
+                    <li>🗣️ Le visiteur parle au guichet</li>
+                    <li>🚦 Le <strong>Routeur</strong> détecte : Créer / Annuler / Autre ?</li>
+                    <li>🐍 Python fait un <strong>if/elif/else</strong> sur l'intention</li>
+                    <li>📋 Le bon modèle Pydantic extrait les infos (<code>Optional</code> pour les trous)</li>
+                    <li>🔁 Si des champs sont <code>None</code>, Python pose des questions de rechange</li>
+                    <li>✅ On appelle la vraie fonction avec des données propres</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p>💡 <strong>Règle d'or</strong> : ne donnez jamais une seule trajectoire rigide à votre IA.</p>
+                <p><em>Détectez d'abord, extrayez ensuite, exécutez en dernier.</em></p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 6 : LangChain                                 -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🔗 LangChain : le framework qui assemble tout</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🧩 <strong>Qu'est-ce que c'est ?</strong></p>
+                <ul>
+                    <li>Un framework Python (et JS) pour construire des <strong>pipelines IA complets</strong>.</li>
+                    <li>Il gère : prompts, mémoire, outils, agents, retrieval (RAG)…</li>
+                    <li>On code moins de « plomberie » et plus de logique métier.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>🆚 <strong>Pourquoi pas tout écrire soi-même ?</strong></p>
+                <table style="width: 100%; font-size: 0.9em;">
+                    <tr><td><strong>À la main</strong></td><td><strong>Avec LangChain</strong></td></tr>
+                    <tr><td>Gérer l'historique soi-même</td><td>✅ Mémoire automatique</td></tr>
+                    <tr><td>Parser les sorties manuellement</td><td>✅ Parseurs intégrés</td></tr>
+                    <tr><td>Brancher les outils à la main</td><td>✅ <code>@tool</code> en 1 ligne</td></tr>
+                    <tr><td>Relancer en cas d'erreur</td><td>✅ Retry automatique</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔗 LangChain : agent guichet en pratique</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">from langchain_anthropic import ChatAnthropic
+from langchain.agents import tool, AgentExecutor
+from langchain.agents import create_tool_calling_agent
+from langchain_core.prompts import ChatPromptTemplate
+
+llm = ChatAnthropic(model="claude-sonnet-4-20250514")
+
+@tool
+def prendre_rdv(nom_visiteur: str,
+                employe: str, heure: str) -> str:
+    """Enregistre un rendez-vous."""
+    return f"✅ RDV: {nom_visiteur} avec {employe} à {heure}"
+
+@tool
+def annuler_rdv(nom_visiteur: str) -> str:
+    """Annule un rendez-vous existant."""
+    return f"❌ RDV annulé pour {nom_visiteur}"</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔗 LangChain : lancer l'agent</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">prompt = ChatPromptTemplate.from_messages([
+    ("system", "Tu es un agent de guichet. "
+               "Utilise les outils disponibles."),
+    ("human", "{input}"),
+    ("placeholder", "{agent_scratchpad}"),
+])
+
+tools = [prendre_rdv, annuler_rdv]
+agent = create_tool_calling_agent(llm, tools, prompt)
+executor = AgentExecutor(agent=agent, tools=tools)
+
+result = executor.invoke({
+    "input": "Bonjour, je suis Dupont, j'ai RDV avec Martin à 15h"
+})
+print(result["output"])
+# → ✅ RDV: Dupont avec Martin à 15h</code></pre>
+            </div>
+            <div class="card color3">
+                <p>💡 LangChain choisit tout seul quel outil appeler selon la phrase du visiteur.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 7 : Projet — décorateur d'enregistrement      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🛠️ Projet : notre propre registre d'outils</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🎯 <strong>Idée</strong> : un décorateur <code>@outil</code> qui auto-enregistre chaque fonction.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">OUTILS = {}
+
+def outil(nom):
+    def decorateur(f):
+        OUTILS[nom] = f
+        print(f"✅ '{nom}' enregistré")
+        return f
+    return decorateur
+
+@outil("prendre_rdv")
+def prendre_rdv(visiteur: str, heure: str) -> str:
+    return f"RDV: {visiteur} à {heure}"
+
+@outil("annuler_rdv")
+def annuler_rdv(visiteur: str) -> str:
+    return f"RDV annulé pour {visiteur}"</code></pre>
+            </div>
+            <div class="card color3">
+                <p>Appel : <code>OUTILS["prendre_rdv"](visiteur="Dupont", heure="15h")</code></p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🤖 Notre propre Instructor : l'idée</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🎯 <strong>But</strong> : un décorateur qui transforme automatiquement <strong>une phrase</strong> en <strong>arguments Python</strong> via le LLM.</p>
+            </div>
+            <div class="card color2">
+                <p>📋 <strong>Le principe en 3 étapes</strong> :</p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🔍 Le décorateur lit les <strong>annotations</strong> de la fonction</li>
+                    <li>💬 Il envoie au LLM : « Extrais ces champs depuis ce texte »</li>
+                    <li>🐍 Il parse le JSON et appelle la vraie fonction</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 C'est <strong>exactement</strong> ce que fait Instructor en interne, mais en simplifié !</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🤖 Notre propre Instructor : le code</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">import json
+import anthropic
+from typing import get_type_hints
+from functools import wraps
+
+client = anthropic.Anthropic()
+OUTILS = {}
+
+def llm_outil(f):
+    OUTILS[f.__name__] = {
+        "fn": f,
+        "hints": get_type_hints(f)
+    }
+    @wraps(f)
+    def wrapper(texte: str):
+        champs = [k for k in OUTILS[f.__name__]["hints"]
+                  if k != "return"]
+        rep = client.messages.create(
+            model="claude-sonnet-4-20250514",
+            max_tokens=200,
+            messages=[{"role": "user", "content":
+                f'Texte: "{texte}"\n'
+                f'Extrais en JSON: {champs}\nJSON uniquement.'
+            }]
+        )
+        args = json.loads(rep.content[0].text)
+        return f(**args)
+    return wrapper</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🤖 Notre propre Instructor : utilisation</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">@llm_outil
+def prendre_rdv(nom_visiteur: str,
+                employe: str, heure: str) -> str:
+    return f"RDV: {nom_visiteur} avec {employe} à {heure}"</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>Test :</strong></p>
+                <pre><code class="language-python">result = prendre_rdv(
+    "Bonjour, je suis Dupont, j'ai RDV avec Martin à 15h"
+)
+print(result)
+# → RDV: Dupont avec Martin à 15h</code></pre>
+            </div>
+            <div class="card color4">
+                <p>🎁 Le décorateur fait tout : lecture des types → prompt LLM → parse JSON → appel fonction.</p>
+                <p>📦 C'est le cœur d'Instructor en <strong>20 lignes</strong> !</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 8 : Synthèse                                  -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🎯 Ce qu'on a couvert</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><td style="padding: 8px;"><strong>Concept</strong></td><td style="padding: 8px;"><strong>Rôle</strong></td></tr>
+                    <tr><td style="padding: 8px;">🎁 Décorateur</td><td style="padding: 8px;">Enveloppe une fonction, ajoute du comportement</td></tr>
+                    <tr><td style="padding: 8px;">🤖 LLM</td><td style="padding: 8px;">Prédit le texte plausible (risque d'hallucination)</td></tr>
+                    <tr><td style="padding: 8px;">📞 Function calling</td><td style="padding: 8px;">LLM planifie, Python exécute</td></tr>
+                    <tr><td style="padding: 8px;">🐍 Pydantic</td><td style="padding: 8px;">Valide et type les données</td></tr>
+                    <tr><td style="padding: 8px;">🎓 Instructor</td><td style="padding: 8px;">Force le LLM à retourner un objet Pydantic</td></tr>
+                    <tr><td style="padding: 8px;">🌪️ Optional + Enum</td><td style="padding: 8px;">Gère les infos manquantes et les intentions</td></tr>
+                    <tr><td style="padding: 8px;">🔗 LangChain</td><td style="padding: 8px;">Framework complet pour les agents IA</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚀 Prochaines étapes</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>Maintenant que tu sais…</strong></p>
+                <ul>
+                    <li>🎁 Créer un décorateur (wrapper)</li>
+                    <li>📞 Comprendre le function calling</li>
+                    <li>🐍 Valider avec Pydantic + Instructor</li>
+                    <li>🌪️ Gérer l'imprévisible avec Optional + Enum</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>Tu peux…</strong></p>
+                <ul>
+                    <li>🛠️ Construire des agents IA pour de vrais besoins</li>
+                    <li>📊 Brancher des APIs externes fiables</li>
+                    <li>✅ Garantir la qualité des données à chaque étape</li>
+                    <li>🔗 Utiliser LangChain pour des pipelines complets</li>
+                    <li>💸 Devenir pauvre quand le LLM va consommer tous tes tokens</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
