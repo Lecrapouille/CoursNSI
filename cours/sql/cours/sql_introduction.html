@@ -1428,7 +1428,219 @@ COMMIT;  -- pour valider</code></pre>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 9 : EXERCICES                                     ===== -->
+<!-- ===== CHAPITRE 9 : SQL DANS PYTHON (module sqlite3)              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Pourquoi mêler Python et SQL ? -->
+    <section>
+        <h3>🐍 Pourquoi mêler Python et SQL ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Idée :</strong> Python s'occupe de la <em>logique</em> (calculs, interface, web), SQL s'occupe des <em>données</em> (stockage, recherche, intégrité).</p>
+                <ul>
+                    <li>🧠 Python est lent pour fouiller des millions de lignes.</li>
+                    <li>⚡ SQL est conçu pour ça (index, optimiseur, cache).</li>
+                    <li>🤝 Les deux ensemble = applications scolaires, sites web, scripts d'analyse, jeux qui sauvegardent leur état…</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎁 Bonne nouvelle :</strong> le module <code>sqlite3</code> est <strong>déjà installé</strong> avec Python — pas besoin de <code>pip install</code>.</p>
+                <p>👉 Une base SQLite, c'est un seul fichier <code>.db</code> que tu peux copier, envoyer, versionner.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Quelles informations dans une appli mobile auraient intérêt à être stockées dans une base plutôt que dans une variable Python ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 4 étapes du module sqlite3 -->
+    <section>
+        <h3>🔌 Le module sqlite3 en 4 étapes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Étape</th>
+                        <th scope="col">Code Python</th>
+                        <th scope="col">Rôle</th>
+                    </tr>
+                    <tr><td>1️⃣ Connexion</td><td><code>conn = sqlite3.connect("ecole.db")</code></td><td>Ouvre (ou crée) le fichier base</td></tr>
+                    <tr><td>2️⃣ Curseur</td><td><code>cur = conn.cursor()</code></td><td>Pointeur pour exécuter et lire</td></tr>
+                    <tr><td>3️⃣ Exécution</td><td><code>cur.execute("SELECT ...")</code></td><td>Envoie une requête SQL</td></tr>
+                    <tr><td>4️⃣ Validation / fermeture</td><td><code>conn.commit()</code> puis <code>conn.close()</code></td><td>Sauvegarde et libère le fichier</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>🎬 Script minimal :</strong></p>
+<pre><code class="language-python">import sqlite3
+
+conn = sqlite3.connect("ecole.db")   # 1
+cur  = conn.cursor()                 # 2
+cur.execute("SELECT 1 + 1;")         # 3
+print(cur.fetchone())                # → (2,)
+conn.close()                         # 4</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Créer une table depuis Python -->
+    <section>
+        <h3>🏗️ Créer une table depuis Python</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-python">import sqlite3
+
+conn = sqlite3.connect("ecole.db")
+cur  = conn.cursor()
+
+cur.execute("""
+    CREATE TABLE IF NOT EXISTS eleves (
+        eleve_id INTEGER PRIMARY KEY,
+        nom      TEXT NOT NULL,
+        prenom   TEXT NOT NULL,
+        classe   TEXT DEFAULT '2nde'
+    );
+""")
+
+conn.commit()   # 💾 valide le changement
+conn.close()</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>🧠 Bons réflexes :</strong></p>
+                <ul>
+                    <li>📚 Triple guillemets <code>"""..."""</code> pour écrire la requête sur plusieurs lignes.</li>
+                    <li>🛟 <code>IF NOT EXISTS</code> évite une erreur si la table est déjà créée.</li>
+                    <li>💾 <strong>Sans <code>commit()</code>, rien n'est sauvegardé</strong> dans le fichier.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Que se passe-t-il si on oublie <code>conn.commit()</code> et qu'on relance le script ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Insérer des données — paramètres et sécurité -->
+    <section>
+        <h3>➕ Insérer des données : utilise des paramètres !</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>👎 À éviter (dangereux)</strong></p>
+<pre><code class="language-python">nom = input("Nom ? ")
+cur.execute(
+    f"INSERT INTO eleves (nom) "
+    f"VALUES ('{nom}');"
+)</code></pre>
+                    <p>❌ Si l'utilisateur tape <code>'); DROP TABLE eleves;--</code>, ta base est détruite (<em>injection SQL</em>).</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>👍 Recommandé : placeholders <code>?</code></strong></p>
+<pre><code class="language-python">nom = input("Nom ? ")
+cur.execute(
+    "INSERT INTO eleves (nom, prenom) "
+    "VALUES (?, ?);",
+    (nom, "Alice")
+)
+conn.commit()</code></pre>
+                    <p>✅ Python échappe automatiquement les valeurs. Plus de risque.</p>
+                </div>
+            </div>
+            <div class="card color1">
+                <p><strong>📦 Plusieurs lignes d'un coup avec <code>executemany</code> :</strong></p>
+<pre><code class="language-python">eleves = [
+    ("Martin",   "Alice",   "1ere"),
+    ("Nguyen",   "Yanis",   "1ere"),
+    ("Bernard",  "Inès",    "Tle"),
+]
+cur.executemany(
+    "INSERT INTO eleves (nom, prenom, classe) VALUES (?, ?, ?);",
+    eleves
+)
+conn.commit()</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : SELECT et lire les résultats -->
+    <section>
+        <h3>🔍 Faire une requête et lire les résultats</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Méthode</th>
+                        <th scope="col">Ce qu'elle retourne</th>
+                        <th scope="col">Quand l'utiliser</th>
+                    </tr>
+                    <tr><td><code>cur.fetchone()</code></td><td>1 ligne (tuple) ou <code>None</code></td><td>Quand tu attends 1 résultat</td></tr>
+                    <tr><td><code>cur.fetchall()</code></td><td>Liste de tuples</td><td>Petits résultats</td></tr>
+                    <tr><td><code>cur.fetchmany(n)</code></td><td>Liste de n tuples max</td><td>Pagination</td></tr>
+                    <tr><td><code>for row in cur:</code></td><td>Itère ligne par ligne</td><td>Gros résultats (économise la mémoire)</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+<pre><code class="language-python">cur.execute(
+    "SELECT nom, prenom FROM eleves WHERE classe = ?;",
+    ("1ere",)        # ⚠️ tuple à 1 élément : virgule obligatoire
+)
+
+for nom, prenom in cur.fetchall():
+    print(f"{prenom} {nom}")
+# → Alice Martin
+# → Yanis Nguyen</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Pourquoi <code>("1ere",)</code> et pas <code>("1ere")</code> ? (indice : sans la virgule, ce n'est pas un tuple)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Script complet de bout en bout -->
+    <section>
+        <h3>🎬 Mini-projet complet : carnet d'élèves</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-python">import sqlite3
+
+with sqlite3.connect("ecole.db") as conn:   # 🛟 commit/close automatique
+    cur = conn.cursor()
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS eleves (
+            eleve_id INTEGER PRIMARY KEY,
+            nom      TEXT NOT NULL,
+            prenom   TEXT NOT NULL,
+            moyenne  REAL CHECK (moyenne BETWEEN 0 AND 20)
+        );
+    """)
+
+    cur.executemany(
+        "INSERT INTO eleves (nom, prenom, moyenne) VALUES (?, ?, ?);",
+        [("Martin", "Alice", 14.2),
+         ("Nguyen", "Yanis", 11.8),
+         ("Bernard", "Inès", 15.4)]
+    )
+
+    cur.execute("""
+        SELECT prenom, nom, moyenne
+        FROM   eleves
+        WHERE  moyenne >= 12
+        ORDER  BY moyenne DESC;
+    """)
+
+    print("🏆 Élèves avec moyenne ≥ 12 :")
+    for prenom, nom, moy in cur:
+        print(f"  - {prenom} {nom} : {moy}")</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Le bloc <code>with sqlite3.connect(...) as conn:</code> appelle <code>commit()</code> et <code>close()</code> automatiquement à la sortie — même s'il y a une erreur. 🛟</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 10 : EXERCICES                                    ===== -->
 <!-- ===================================================================== -->
 <section>
     <!-- Diapo : Exercice 1 + correction -->
@@ -1592,7 +1804,7 @@ HAVING COUNT(*) > 1;
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 10 : SYNTHÈSE                                     ===== -->
+<!-- ===== CHAPITRE 11 : SYNTHÈSE                                     ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
