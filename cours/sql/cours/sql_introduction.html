@@ -3,7 +3,7 @@
 <!-- ===== CHAPITRE 1 : OBJECTIFS DU COURS ===== -->
 <section>
     <section>
-        <h3>🎯 Ce que tu vas apprendre</h3>
+        <h3>01 — 🎯 Ce que tu vas apprendre</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>📊 SQL : Le langage des bases de données</strong></p>
@@ -30,83 +30,84 @@
 <!-- ===== CHAPITRE 2 : HISTOIRE ET CONTEXTE ===== -->
 <section>
     <section>
-        <h3>📜 L'histoire des bases de données</h3>
+        <h3>02 — 📜 L'histoire des bases de données</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>🕐 Une chronologie rapide :</strong></p>
-                <ul>
-                    <li>📖 <strong>Années 1960</strong> : Les ordinateurs stockent les données sur des fichiers. Accès lent et redondant.</li>
-                    <li>🗂️ <strong>Années 1970</strong> : <strong>E. F. Codd</strong> invente le modèle relationnel (tables, lignes, colonnes).</li>
-                    <li>💾 <strong>1974</strong> : Naissance de <strong>SQL</strong> chez IBM (structured Query Language).</li>
-                    <li>🌐 <strong>Années 1980–2020</strong> : SQL devient le standard pour les bases de données relationnelles.</li>
-                </ul>
+                <p><strong>🕐 Avant SQL : le chaos des fichiers</strong></p>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.86em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Époque</strong></th><th scope="col" style="padding: 8px;"><strong>Idée</strong></th><th scope="col" style="padding: 8px;"><strong>Problème résolu</strong></th></tr>
+                    <tr><td style="padding: 8px;">📁 Années 1950-1960</td><td style="padding: 8px;">Données dans des fichiers</td><td style="padding: 8px;">Stocker, mais difficile à retrouver</td></tr>
+                    <tr><td style="padding: 8px;">🕸️ Années 1960</td><td style="padding: 8px;">Bases hiérarchiques / réseau</td><td style="padding: 8px;">Relier les données, mais très technique</td></tr>
+                    <tr><td style="padding: 8px;">🧠 1970</td><td style="padding: 8px;">Modèle relationnel de <strong>E. F. Codd</strong></td><td style="padding: 8px;">Penser en <strong>tables</strong>, pas en fichiers</td></tr>
+                    <tr><td style="padding: 8px;">💬 1974-1986</td><td style="padding: 8px;">SQL puis standard ANSI</td><td style="padding: 8px;">Un langage commun pour interroger les données</td></tr>
+                </table>
             </div>
-            <div class="card color2">
-                <p><strong>🎬 Pourquoi ? Deux mots : abstraction et ordre.</strong></p>
-                <ul>
-                    <li>📦 On oublie <em>comment</em> sont stockées les données (détails machine).</li>
-                    <li>📋 On pense <em>quoi</em> chercher (requête haut niveau).</li>
-                    <li>🚀 Le moteur SQL optimise le reste. Magique !</li>
-                </ul>
+            <div class="card color4">
+                <p>💡 <strong>Grande idée</strong> : on demande <em>ce qu'on veut</em>, le moteur décide <em>comment le trouver vite</em>.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Types de langages et SGBDR -->
+    <!-- Diapo : Pourquoi une base de données -->
     <section>
-        <h3>💬 Les trois types de langages SQL</h3>
+        <h3>03 — 🎯 Le but d'une base de données</h3>
         <div style="text-align: left;">
-            <div class="grid-container">
-                <div class="card color1">
-                    <p><strong>📝 DDL</strong> (Data Definition Language)</p>
-                    <ul>
-                        <li>CREATE TABLE</li>
-                        <li>ALTER TABLE</li>
-                        <li>DROP TABLE</li>
-                    </ul>
-                    <p><em>→ Structurer la BD.</em></p>
-                </div>
-                <div class="card color1">
-                    <p><strong>📄 DML</strong> (Data Manipulation Language)</p>
-                    <ul>
-                        <li>SELECT</li>
-                        <li>INSERT</li>
-                        <li>UPDATE</li>
-                        <li>DELETE</li>
-                    </ul>
-                    <p><em>→ Gérer les données.</em></p>
-                </div>
-            </div>
             <div class="card color1">
-                <p><strong>🔐 DCL</strong> (Data Control Language)</p>
-                <ul>
-                    <li>GRANT</li>
-                    <li>REVOKE</li>
-                </ul>
-                <p><em>→ Contrôler les permissions.</em></p>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.88em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>But</strong></th><th scope="col" style="padding: 8px;"><strong>Exemple ado</strong></th><th scope="col" style="padding: 8px;"><strong>Pourquoi c'est utile</strong></th></tr>
+                    <tr><td style="padding: 8px;">🧱 <strong>Structurer</strong></td><td style="padding: 8px;">Élèves, notes, devoirs dans des tables</td><td style="padding: 8px;">On sait où ranger chaque info</td></tr>
+                    <tr><td style="padding: 8px;">🎭 <strong>Abstraction</strong></td><td style="padding: 8px;">On écrit <code>SELECT</code>, pas du code disque</td><td style="padding: 8px;">On cache la complexité technique</td></tr>
+                    <tr><td style="padding: 8px;">♻️ <strong>Limiter la redondance</strong></td><td style="padding: 8px;">Le nom d'un prof n'est écrit qu'une fois</td><td style="padding: 8px;">Moins de doublons, moins d'erreurs</td></tr>
+                    <tr><td style="padding: 8px;">🛡️ <strong>Intégrité</strong></td><td style="padding: 8px;">Une note appartient à un élève existant</td><td style="padding: 8px;">La base refuse les incohérences</td></tr>
+                    <tr><td style="padding: 8px;">⚛️ <strong>Atomicité</strong></td><td style="padding: 8px;">Une inscription réussit entièrement ou échoue</td><td style="padding: 8px;">Pas d'état à moitié modifié</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Analogie</strong> : dans un jeu vidéo, ton inventaire doit rester cohérent. Tu ne peux pas perdre l'argent sans recevoir l'objet.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Intérêts des bases de données -->
+    <!-- Diapo : Vocabulaire utile -->
     <section>
-        <h3>✨ Pourquoi des bases de données ?</h3>
+        <h3>04 — 🧭 Le vocabulaire à connaître</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Mot</strong></th><th scope="col" style="padding: 8px;"><strong>Image mentale</strong></th><th scope="col" style="padding: 8px;"><strong>Exemple</strong></th></tr>
+                    <tr><td style="padding: 8px;"><strong>SGBD</strong></td><td style="padding: 8px;">Le logiciel qui gère la base</td><td style="padding: 8px;">SQLite, PostgreSQL, MySQL</td></tr>
+                    <tr><td style="padding: 8px;"><strong>Table</strong></td><td style="padding: 8px;">Un tableau</td><td style="padding: 8px;"><code>eleves</code></td></tr>
+                    <tr><td style="padding: 8px;"><strong>Ligne</strong></td><td style="padding: 8px;">Un objet / une personne</td><td style="padding: 8px;">Alice Martin</td></tr>
+                    <tr><td style="padding: 8px;"><strong>Colonne</strong></td><td style="padding: 8px;">Une propriété</td><td style="padding: 8px;"><code>nom</code>, <code>date_naissance</code></td></tr>
+                    <tr><td style="padding: 8px;"><strong>Requête</strong></td><td style="padding: 8px;">Une question posée à la base</td><td style="padding: 8px;"><code>SELECT nom FROM eleves;</code></td></tr>
+                    <tr><td style="padding: 8px;"><strong>Transaction</strong></td><td style="padding: 8px;">Un paquet d'actions indivisible</td><td style="padding: 8px;">payer + créer commande</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>📝 Les catégories DDL / DML / DCL existent, mais pour débuter on retient surtout : <strong>créer</strong>, <strong>ajouter/modifier</strong>, <strong>interroger</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Où s'entraîner -->
+    <section>
+        <h3>05 — 🌐 Pas besoin d'installer SQL</h3>
         <div style="text-align: left;">
             <div class="card color2">
-                <p><strong>❌ Avant (fichiers texte / Excel) :</strong></p>
-                <ul>
-                    <li>📋 Redondance → Pierre travaille pour Projet A et B, ses données dupliquées.</li>
-                    <li>⚠️ Incohérence → « Pierre » vs « pierre » vs « P. Dupont ».</li>
-                    <li>🐌 Lent → Chercher « tous les projets de Pierre » dans 10 000 lignes… attendre.</li>
-                </ul>
+                <p><strong>🚀 Pour apprendre, un navigateur suffit souvent :</strong></p>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Site / outil</strong></th><th scope="col" style="padding: 8px;"><strong>Usage</strong></th></tr>
+                    <tr><td style="padding: 8px;">SQLite Online</td><td style="padding: 8px;">Tester vite des requêtes SQLite</td></tr>
+                    <tr><td style="padding: 8px;">DB Fiddle</td><td style="padding: 8px;">Comparer MySQL / PostgreSQL / SQLite</td></tr>
+                    <tr><td style="padding: 8px;">SQLBolt / SQLZoo</td><td style="padding: 8px;">Exercices progressifs guidés</td></tr>
+                </table>
             </div>
-            <div class="card color2">
-                <p><strong>✅ Avec SQL (bases relationnelles) :</strong></p>
+            <div class="card color3">
+                <p><strong>⚠️ Attention aux dialectes</strong> : SQL est standardisé, mais chaque SGBD a ses petites différences.</p>
                 <ul>
-                    <li>🗝️ <strong>Une seule entrée pour Pierre</strong> → pas de doublons.</li>
-                    <li>🔗 <strong>Relation</strong> entre tables → « Pierre » est lié à ses projets.</li>
-                    <li>⚡ <strong>Requête en millisecondes</strong> → index et optimisation SQL.</li>
-                    <li>🛡️ <strong>Intégrité</strong> → La BD refuse les données sans sens.</li>
+                    <li>📅 Dates : fonctions différentes selon SQLite, MySQL, PostgreSQL.</li>
+                    <li>🔗 Concaténation : <code>CONCAT(a,b)</code> ou <code>a || b</code>.</li>
+                    <li>🧪 En NSI, on voit souvent <strong>SQLite</strong> car il est léger.</li>
                 </ul>
             </div>
         </div>
@@ -116,93 +117,91 @@
 <!-- ===== CHAPITRE 3 : CRÉER UNE TABLE ===== -->
 <section>
     <section>
-        <h3>🏗️ Créer une première table</h3>
+        <h3>06 — 🏗️ Créer une première table</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📋 Syntaxe générale :</strong></p>
-                <pre><code class="language-sql">CREATE TABLE nom_table (
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📋 Syntaxe générale</strong></p>
+                    <pre><code class="language-sql">CREATE TABLE nom_table (
     colonne1 TYPE CONTRAINTE,
     colonne2 TYPE CONTRAINTE,
     ...
 );</code></pre>
-            </div>
-            <div class="card color2">
-                <p><strong>🎬 Exemple : Table des étudiants</strong></p>
-                <pre><code class="language-sql">CREATE TABLE etudiants (
-    id INT,
-    nom VARCHAR(100),
-    prenom VARCHAR(100),
-    age INT,
-    email VARCHAR(255)
+                    <p>Une table décrit <strong>la forme</strong> des données avant de les remplir.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🎬 Exemple : élèves d'une classe</strong></p>
+                    <pre><code class="language-sql">CREATE TABLE eleves (
+    eleve_id INTEGER PRIMARY KEY,
+    nom TEXT NOT NULL,
+    prenom TEXT NOT NULL,
+    niveau TEXT,
+    date_naissance DATE
 );</code></pre>
+                    <p>Chaque ligne représentera <strong>un élève</strong>.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 En SQLite, on utilise souvent <code>INTEGER</code> et <code>TEXT</code>. Dans d'autres SGBD, on verra plutôt <code>INT</code> et <code>VARCHAR(100)</code>.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Types de données courants -->
+    <!-- Diapo : Lire une définition de table -->
     <section>
-        <h3>📊 Types de données courants</h3>
+        <h3>07 — 🔎 Lire une définition de table</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr style="background-color: rgba(189, 147, 249, 0.2);">
-                        <td style="padding: 8px; font-weight: bold;">Type</td>
-                        <td style="padding: 8px; font-weight: bold;">Exemple</td>
-                        <td style="padding: 8px; font-weight: bold;">Usage</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px;"><strong>INT</strong></td>
-                        <td style="padding: 8px;">25, 1000, -5</td>
-                        <td style="padding: 8px;">Nombres entiers</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px;"><strong>VARCHAR(n)</strong></td>
-                        <td style="padding: 8px;">'Alice' (max n caractères)</td>
-                        <td style="padding: 8px;">Texte court / long</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px;"><strong>DATE</strong></td>
-                        <td style="padding: 8px;">2025-06-04</td>
-                        <td style="padding: 8px;">Dates</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px;"><strong>FLOAT / DECIMAL</strong></td>
-                        <td style="padding: 8px;">3.14, 99.99</td>
-                        <td style="padding: 8px;">Nombres décimaux</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px;"><strong>BOOLEAN</strong></td>
-                        <td style="padding: 8px;">TRUE / FALSE</td>
-                        <td style="padding: 8px;">Vrai / Faux</td>
-                    </tr>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Morceau</strong></th><th scope="col" style="padding: 8px;"><strong>Rôle</strong></th><th scope="col" style="padding: 8px;"><strong>Exemple</strong></th></tr>
+                    <tr><td style="padding: 8px;">Nom de table</td><td style="padding: 8px;">Un nom au pluriel ou métier</td><td style="padding: 8px;"><code>eleves</code></td></tr>
+                    <tr><td style="padding: 8px;">Nom de colonne</td><td style="padding: 8px;">Une information stockée</td><td style="padding: 8px;"><code>prenom</code></td></tr>
+                    <tr><td style="padding: 8px;">Type</td><td style="padding: 8px;">Nature de l'information</td><td style="padding: 8px;"><code>TEXT</code>, <code>INTEGER</code>, <code>DATE</code></td></tr>
+                    <tr><td style="padding: 8px;">Contrainte</td><td style="padding: 8px;">Règle que la base vérifie</td><td style="padding: 8px;"><code>NOT NULL</code>, <code>UNIQUE</code></td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>📌 Exemple de ligne autorisée :</strong> <code>(1, 'Martin', 'Alice', '1ere', '2008-03-12')</code></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Types de données au moment de créer -->
+    <section>
+        <h3>08 — 📊 Choisir les types au bon moment</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.88em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Question</strong></th><th scope="col" style="padding: 8px;"><strong>Type courant</strong></th><th scope="col" style="padding: 8px;"><strong>Exemple</strong></th><th scope="col" style="padding: 8px;"><strong>Piège</strong></th></tr>
+                    <tr><td style="padding: 8px;">Nombre entier ?</td><td style="padding: 8px;"><code>INTEGER</code></td><td style="padding: 8px;">âge, stock</td><td style="padding: 8px;">Un téléphone n'est pas un nombre !</td></tr>
+                    <tr><td style="padding: 8px;">Texte ?</td><td style="padding: 8px;"><code>TEXT</code> / <code>VARCHAR</code></td><td style="padding: 8px;">nom, email</td><td style="padding: 8px;">Limiter trop court peut couper</td></tr>
+                    <tr><td style="padding: 8px;">Prix précis ?</td><td style="padding: 8px;"><code>DECIMAL</code></td><td style="padding: 8px;">19.99</td><td style="padding: 8px;"><code>FLOAT</code> peut arrondir</td></tr>
+                    <tr><td style="padding: 8px;">Date ?</td><td style="padding: 8px;"><code>DATE</code></td><td style="padding: 8px;">2026-06-04</td><td style="padding: 8px;">Format variable selon SGBD</td></tr>
+                    <tr><td style="padding: 8px;">Vrai / faux ?</td><td style="padding: 8px;"><code>BOOLEAN</code></td><td style="padding: 8px;">actif = TRUE</td><td style="padding: 8px;">SQLite stocke parfois 0 / 1</td></tr>
                 </table>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Contraintes -->
+    <!-- Diapo : Contraintes avec exemples -->
     <section>
-        <h3>🛡️ Contraintes et règles</h3>
+        <h3>09 — 🛡️ Contraintes : la base vérifie</h3>
         <div style="text-align: left;">
-            <div class="card color3">
-                <p><strong>🚫 NOT NULL</strong> : cette colonne doit avoir une valeur.</p>
-                <pre><code class="language-sql">CREATE TABLE utilisateurs (
-    id INT,
-    nom VARCHAR(100) NOT NULL
-);</code></pre>
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.86em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Contrainte</strong></th><th scope="col" style="padding: 8px;"><strong>Ce que ça interdit</strong></th><th scope="col" style="padding: 8px;"><strong>Exemple</strong></th></tr>
+                    <tr><td style="padding: 8px;"><code>NOT NULL</code></td><td style="padding: 8px;">Une valeur vide</td><td style="padding: 8px;"><code>nom TEXT NOT NULL</code></td></tr>
+                    <tr><td style="padding: 8px;"><code>UNIQUE</code></td><td style="padding: 8px;">Deux valeurs identiques</td><td style="padding: 8px;"><code>email TEXT UNIQUE</code></td></tr>
+                    <tr><td style="padding: 8px;"><code>DEFAULT</code></td><td style="padding: 8px;">L'oubli d'une valeur fréquente</td><td style="padding: 8px;"><code>niveau TEXT DEFAULT '2nde'</code></td></tr>
+                    <tr><td style="padding: 8px;"><code>CHECK</code></td><td style="padding: 8px;">Une valeur hors règle</td><td style="padding: 8px;"><code>note CHECK(note BETWEEN 0 AND 20)</code></td></tr>
+                </table>
             </div>
-            <div class="card color3">
-                <p><strong>🎯 DEFAULT</strong> : valeur par défaut si rien n'est fourni.</p>
-                <pre><code class="language-sql">CREATE TABLE articles (
-    id INT,
-    titre VARCHAR(255),
-    date_creation DATE DEFAULT CURRENT_DATE
-);</code></pre>
-            </div>
-            <div class="card color3">
-                <p><strong>⚡ UNIQUE</strong> : deux lignes ne peuvent pas avoir la même valeur.</p>
-                <pre><code class="language-sql">CREATE TABLE comptes (
-    email VARCHAR(255) UNIQUE
+            <div class="card color2">
+                <pre><code class="language-sql">CREATE TABLE notes (
+    note_id INTEGER PRIMARY KEY,
+    eleve_id INTEGER NOT NULL,
+    valeur DECIMAL(4, 2) CHECK (valeur BETWEEN 0 AND 20),
+    coefficient INTEGER DEFAULT 1
 );</code></pre>
             </div>
         </div>
@@ -210,22 +209,43 @@
 
     <!-- Diapo : Modifier une table -->
     <section>
-        <h3>✏️ Modifier une table existante</h3>
+        <h3>10 — ✏️ Modifier une table existante</h3>
         <div style="text-align: left;">
             <div class="card color3">
-                <p><strong>➕ Ajouter une colonne :</strong></p>
-                <pre><code class="language-sql">ALTER TABLE etudiants
-ADD COLUMN telephone VARCHAR(20);</code></pre>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.86em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Action</strong></th><th scope="col" style="padding: 8px;"><strong>Requête</strong></th><th scope="col" style="padding: 8px;"><strong>Effet</strong></th></tr>
+                    <tr><td style="padding: 8px;">➕ Ajouter</td><td style="padding: 8px;"><code>ALTER TABLE eleves ADD COLUMN email TEXT;</code></td><td style="padding: 8px;">Nouvelle colonne vide pour les anciennes lignes</td></tr>
+                    <tr><td style="padding: 8px;">🔄 Renommer</td><td style="padding: 8px;"><code>ALTER TABLE eleves RENAME COLUMN niveau TO classe;</code></td><td style="padding: 8px;">Change le nom, pas les valeurs</td></tr>
+                    <tr><td style="padding: 8px;">🧱 Modifier table</td><td style="padding: 8px;"><code>ALTER TABLE eleves RENAME TO apprenants;</code></td><td style="padding: 8px;">Renomme la table entière</td></tr>
+                    <tr><td style="padding: 8px;">🗑️ Supprimer</td><td style="padding: 8px;"><code>ALTER TABLE eleves DROP COLUMN email;</code></td><td style="padding: 8px;">Supprime la colonne et ses données</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>⚠️ Certaines commandes <code>ALTER TABLE</code> changent selon le SGBD. Sur un site en ligne, vérifiez si vous êtes en SQLite, MySQL ou PostgreSQL.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Ajouter des lignes juste après la création -->
+    <section>
+        <h3>11 — ➕ Remplir la table après création</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>Une ligne</strong></p>
+                    <pre><code class="language-sql">INSERT INTO eleves (eleve_id, nom, prenom, niveau)
+VALUES (101, 'Martin', 'Alice', '1ere');</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>Plusieurs lignes</strong></p>
+                    <pre><code class="language-sql">INSERT INTO eleves (eleve_id, nom, prenom, niveau)
+VALUES
+    (102, 'Nguyen', 'Yanis', '1ere'),
+    (103, 'Bernard', 'Ines', 'Tle');</code></pre>
+                </div>
             </div>
             <div class="card color3">
-                <p><strong>🗑️ Supprimer une colonne :</strong></p>
-                <pre><code class="language-sql">ALTER TABLE etudiants
-DROP COLUMN telephone;</code></pre>
-            </div>
-            <div class="card color3">
-                <p><strong>🔄 Renommer une colonne :</strong></p>
-                <pre><code class="language-sql">ALTER TABLE etudiants
-RENAME COLUMN age TO date_naissance;</code></pre>
+                <p>🎯 On précise les colonnes pour éviter les surprises si la table change plus tard.</p>
             </div>
         </div>
     </section>
@@ -234,165 +254,185 @@ RENAME COLUMN age TO date_naissance;</code></pre>
 <!-- ===== CHAPITRE 4 : CLÉS PRIMAIRES ET SECONDAIRES ===== -->
 <section>
     <section>
-        <h3>🔑 Clé primaire : l'identité unique</h3>
+        <h3>12 — 🔑 Clé primaire : l'identité unique</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>❓ Qu'est-ce qu'une clé primaire ?</strong></p>
-                <ul>
-                    <li>🎫 C'est <strong>l'identifiant unique</strong> d'une ligne.</li>
-                    <li>🚫 Pas deux lignes avec la même clé primaire.</li>
-                    <li>📌 Jamais NULL ou vide.</li>
-                    <li>💾 Utilisée en interne pour accéder vite aux données.</li>
-                </ul>
-            </div>
-            <div class="card color2">
-                <p><strong>🎬 Exemple :</strong></p>
-                <pre><code class="language-sql">CREATE TABLE etudiants (
-    id INT PRIMARY KEY,
-    nom VARCHAR(100),
-    prenom VARCHAR(100)
-);</code></pre>
-                <p>Ici, <code>id</code> est la clé primaire.</p>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🎫 Définition</strong></p>
+                    <ul>
+                        <li>Une <strong>clé primaire</strong> identifie une ligne sans ambiguïté.</li>
+                        <li>Elle est <strong>unique</strong> et jamais vide.</li>
+                        <li>Elle peut être un nombre technique : <code>eleve_id</code>.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🎬 Créer + ajouter</strong></p>
+                    <pre><code class="language-sql">CREATE TABLE eleves (
+    eleve_id INTEGER PRIMARY KEY,
+    nom TEXT NOT NULL,
+    prenom TEXT NOT NULL
+);
+
+INSERT INTO eleves VALUES (101, 'Martin', 'Alice');
+INSERT INTO eleves VALUES (102, 'Martin', 'Alice');</code></pre>
+                    <p>Deux Alice Martin peuvent exister : leurs <code>eleve_id</code> sont différents.</p>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Diapo : Problème sans clé primaire -->
     <section>
-        <h3>⚠️ Pourquoi une clé primaire est essentielle</h3>
+        <h3>13 — ⚠️ Sans clé : ambiguïtés et doublons</h3>
         <div style="text-align: left;">
             <div class="card color2">
-                <p><strong>❌ SANS clé primaire (table mal structurée) :</strong></p>
-                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
-                    <tr style="background-color: rgba(255, 120, 198, 0.3);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>nom</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>prenom</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>email</strong></td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Dupont</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Alice</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">alice@mail.com</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Dupont</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Alice</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">alice@mail.com</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Martin</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Bob</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">bob@mail.com</td>
-                    </tr>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>nom</strong></th><th scope="col" style="padding: 8px;"><strong>prenom</strong></th><th scope="col" style="padding: 8px;"><strong>email</strong></th><th scope="col" style="padding: 8px;"><strong>problème</strong></th></tr>
+                    <tr><td style="padding: 8px;">Martin</td><td style="padding: 8px;">Alice</td><td style="padding: 8px;">alice@mail.fr</td><td style="padding: 8px;">ok</td></tr>
+                    <tr><td style="padding: 8px;">Martin</td><td style="padding: 8px;">Alice</td><td style="padding: 8px;">alice@mail.fr</td><td style="padding: 8px; color: red;">doublon exact</td></tr>
+                    <tr><td style="padding: 8px;">Martin</td><td style="padding: 8px;">Alice</td><td style="padding: 8px;">a.martin@mail.fr</td><td style="padding: 8px; color: red;">même personne ou homonyme ?</td></tr>
                 </table>
-                <p style="margin-top: 10px; color: red;">❌ Deux lignes identiques ! Impossible de les différencier.</p>
+            </div>
+            <div class="card color3">
+                <p>❌ Si on veut modifier « Alice Martin », laquelle vise-t-on ? La base ne peut pas deviner.</p>
             </div>
         </div>
     </section>
 
     <!-- Diapo : Avec clé primaire -->
     <section>
-        <h3>✅ AVEC clé primaire (bien structuré)</h3>
+        <h3>14 — ✅ Avec clé : chaque ligne est ciblable</h3>
         <div style="text-align: left;">
             <div class="card color2">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr style="background-color: rgba(80, 250, 123, 0.2);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>id</strong> 🔑</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>nom</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>prenom</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>email</strong></td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9; background: rgba(255, 184, 108, 0.1);"><strong>1</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Dupont</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Alice</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">alice@mail.com</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9; background: rgba(255, 184, 108, 0.1);"><strong>2</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Dupont</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Alice</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">alice.dupont@mail.com</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9; background: rgba(255, 184, 108, 0.1);"><strong>3</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Martin</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Bob</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">bob@mail.com</td>
-                    </tr>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>eleve_id 🔑</strong></th><th scope="col" style="padding: 8px;"><strong>nom</strong></th><th scope="col" style="padding: 8px;"><strong>prenom</strong></th><th scope="col" style="padding: 8px;"><strong>email</strong></th></tr>
+                    <tr><td style="padding: 8px; color: #ffb86c;"><strong>101</strong></td><td style="padding: 8px;">Martin</td><td style="padding: 8px;">Alice</td><td style="padding: 8px;">alice@mail.fr</td></tr>
+                    <tr><td style="padding: 8px; color: #ffb86c;"><strong>102</strong></td><td style="padding: 8px;">Martin</td><td style="padding: 8px;">Alice</td><td style="padding: 8px;">a.martin@mail.fr</td></tr>
+                    <tr><td style="padding: 8px; color: #ffb86c;"><strong>103</strong></td><td style="padding: 8px;">Nguyen</td><td style="padding: 8px;">Yanis</td><td style="padding: 8px;">yanis@mail.fr</td></tr>
                 </table>
-                <p style="margin-top: 10px; color: green;">✅ Chaque ligne a un identifiant unique. Pas de confusion !</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-sql">UPDATE eleves
+SET email = 'alice.martin@mail.fr'
+WHERE eleve_id = 101;</code></pre>
+                <p>✅ On modifie exactement une ligne.</p>
             </div>
         </div>
     </section>
 
     <!-- Diapo : Clé étrangère -->
     <section>
-        <h3>🔗 Clé étrangère : relier deux tables</h3>
+        <h3>15 — 🔗 Clé étrangère : relier deux tables</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>❓ Qu'est-ce qu'une clé étrangère ?</strong></p>
-                <ul>
-                    <li>📌 C'est une colonne qui référence la <strong>clé primaire d'une autre table</strong>.</li>
-                    <li>🔗 Elle crée une <strong>relation</strong> entre deux tables.</li>
-                    <li>🛡️ Elle garantit l'<strong>intégrité référentielle</strong> : pas d'orphelins.</li>
-                </ul>
-            </div>
-            <div class="card color2">
-                <p><strong>🎬 Exemple : Étudiants et Cours</strong></p>
-                <pre><code class="language-sql">CREATE TABLE cours (
-    id INT PRIMARY KEY,
-    titre VARCHAR(100)
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📌 Définition</strong></p>
+                    <ul>
+                        <li>Une <strong>clé étrangère</strong> contient une valeur qui existe dans une autre table.</li>
+                        <li>Elle crée une relation fiable entre deux tables.</li>
+                        <li>Elle évite les données orphelines.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🎬 Exemple</strong></p>
+                    <pre><code class="language-sql">CREATE TABLE cours (
+    cours_id INTEGER PRIMARY KEY,
+    code TEXT UNIQUE,
+    titre TEXT NOT NULL
 );
 
-CREATE TABLE etudiants (
-    id INT PRIMARY KEY,
-    nom VARCHAR(100),
-    cours_id INT,
-    FOREIGN KEY (cours_id) REFERENCES cours(id)
+CREATE TABLE inscriptions (
+    inscription_id INTEGER PRIMARY KEY,
+    eleve_id INTEGER,
+    cours_ref INTEGER,
+    FOREIGN KEY (cours_ref) REFERENCES cours(cours_id)
 );</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>📝 Les colonnes liées ne sont pas obligées d'avoir le même nom : ici <code>cours_ref</code> référence <code>cours.cours_id</code>.</p>
             </div>
         </div>
     </section>
 
     <!-- Diapo : Visualiser les relations -->
     <section>
-        <h3>📊 Visualiser les tables liées</h3>
+        <h3>16 — 📊 Visualiser les tables liées</h3>
         <div style="text-align: left;">
             <div class="card color2">
-                <p style="text-align: center; margin-bottom: 20px;"><strong>Table cours :</strong></p>
-                <table style="width: 45%; margin: 0 auto; border-collapse: collapse;">
-                    <tr style="background-color: rgba(80, 250, 123, 0.2);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>id</strong> 🔑</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>titre</strong></td>
-                    </tr>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.84em;">
+                    <tr><th scope="col" style="padding: 8px; width: 50%;"><strong>Table cours</strong></th><th scope="col" style="padding: 8px;"><strong>Table inscriptions</strong></th></tr>
                     <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">1</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Maths</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">2</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Français</td>
+                        <td style="padding: 8px; vertical-align: top;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr><th scope="col" style="padding: 6px;"><strong>cours_id 🔑</strong></th><th scope="col" style="padding: 6px;"><strong>code</strong></th><th scope="col" style="padding: 6px;"><strong>titre</strong></th></tr>
+                                <tr><td style="padding: 6px; color: #50fa7b;"><strong>501</strong></td><td style="padding: 6px;">MATH</td><td style="padding: 6px;">Maths</td></tr>
+                                <tr><td style="padding: 6px; color: #ff79c6;"><strong>702</strong></td><td style="padding: 6px;">FR</td><td style="padding: 6px;">Français</td></tr>
+                            </table>
+                        </td>
+                        <td style="padding: 8px; vertical-align: top;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr><th scope="col" style="padding: 6px;"><strong>inscription_id 🔑</strong></th><th scope="col" style="padding: 6px;"><strong>eleve_id</strong></th><th scope="col" style="padding: 6px;"><strong>cours_ref 🔗</strong></th></tr>
+                                <tr><td style="padding: 6px;">9001</td><td style="padding: 6px;">101</td><td style="padding: 6px; color: #50fa7b;"><strong>501</strong></td></tr>
+                                <tr><td style="padding: 6px;">9002</td><td style="padding: 6px;">102</td><td style="padding: 6px; color: #ff79c6;"><strong>702</strong></td></tr>
+                                <tr><td style="padding: 6px;">9003</td><td style="padding: 6px;">103</td><td style="padding: 6px; color: #50fa7b;"><strong>501</strong></td></tr>
+                            </table>
+                        </td>
                     </tr>
                 </table>
-                <p style="text-align: center; margin-top: 20px;"><strong>Table etudiants :</strong></p>
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr style="background-color: rgba(189, 147, 249, 0.2);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>id</strong> 🔑</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>nom</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>cours_id</strong> 🔗</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">1</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Alice</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>1</strong> (Maths)</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">2</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Bob</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>2</strong> (Français)</td>
-                    </tr>
+            </div>
+            <div class="card color4">
+                <p>🎨 Les couleurs montrent que <code>inscriptions.cours_ref</code> pointe vers <code>cours.cours_id</code>. Le titre « Maths » n'est pas stocké dans inscriptions.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Supprimer une clé -->
+    <section>
+        <h3>17 — 🧨 Pourquoi supprimer une clé est difficile</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.88em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Action</strong></th><th scope="col" style="padding: 8px;"><strong>Risque</strong></th><th scope="col" style="padding: 8px;"><strong>Exemple</strong></th></tr>
+                    <tr><td style="padding: 8px;">Supprimer <code>cours_id = 501</code></td><td style="padding: 8px;">Des inscriptions pointent dessus</td><td style="padding: 8px;">Alice a encore <code>cours_ref = 501</code></td></tr>
+                    <tr><td style="padding: 8px;">Modifier une clé primaire</td><td style="padding: 8px;">Les clés étrangères deviennent fausses</td><td style="padding: 8px;"><code>501</code> devient <code>777</code></td></tr>
+                    <tr><td style="padding: 8px;">Supprimer une colonne clé</td><td style="padding: 8px;">La relation disparaît</td><td style="padding: 8px;">Impossible de savoir qui suit quel cours</td></tr>
                 </table>
+            </div>
+            <div class="card color4">
+                <p>🛡️ Le SGBD bloque souvent l'action pour protéger l'<strong>intégrité référentielle</strong>. Il faut décider : interdire, supprimer en cascade, ou mettre à NULL.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exemple plus complet -->
+    <section>
+        <h3>18 — 🧩 Exemple avec plusieurs clés</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-sql">CREATE TABLE professeurs (
+    prof_id INTEGER PRIMARY KEY,
+    nom TEXT NOT NULL
+);
+
+CREATE TABLE cours (
+    cours_id INTEGER PRIMARY KEY,
+    titre TEXT NOT NULL,
+    prof_responsable INTEGER,
+    FOREIGN KEY (prof_responsable) REFERENCES professeurs(prof_id)
+);
+
+CREATE TABLE inscriptions (
+    eleve_id INTEGER,
+    cours_ref INTEGER,
+    date_inscription DATE,
+    PRIMARY KEY (eleve_id, cours_ref),
+    FOREIGN KEY (eleve_id) REFERENCES eleves(eleve_id),
+    FOREIGN KEY (cours_ref) REFERENCES cours(cours_id)
+);</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 La clé primaire de <code>inscriptions</code> est composée : un même élève ne peut pas s'inscrire deux fois au même cours.</p>
             </div>
         </div>
     </section>
@@ -401,11 +441,14 @@ CREATE TABLE etudiants (
 <!-- ===== CHAPITRE 5 : REQUÊTE SELECT GÉNÉRALE ===== -->
 <section>
     <section>
-        <h3>🔍 Anatomie d'une requête SELECT</h3>
+        <h3>19 — 🔍 Anatomie d'une requête SELECT</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📋 Requête générale (avec tous les mots clés) :</strong></p>
-                <pre><code class="language-sql">SELECT DISTINCT
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.76em;">
+                    <tr><th scope="col" style="padding: 8px; width: 68%;"><strong>Requête écrite</strong></th><th scope="col" style="padding: 8px;"><strong>Exécution logique</strong></th></tr>
+                    <tr>
+                        <td style="padding: 8px; vertical-align: top;">
+                            <pre><code class="language-sql">SELECT DISTINCT
        t1.col1,
        t2.col2,
        AGG_FUNC(t3.col3) AS alias_agregat,
@@ -418,117 +461,75 @@ GROUP BY t1.col1, t2.col2
 HAVING condition_groupe
 ORDER BY t1.col1 ASC
 LIMIT 10 OFFSET 20;</code></pre>
+                        </td>
+                        <td style="padding: 8px; vertical-align: top;">
+                            <p><strong>1.</strong> FROM</p>
+                            <p><strong>2.</strong> JOIN</p>
+                            <p><strong>3.</strong> ON</p>
+                            <p><strong>4.</strong> WHERE</p>
+                            <p><strong>5.</strong> GROUP BY</p>
+                            <p><strong>6.</strong> HAVING</p>
+                            <p><strong>7.</strong> SELECT</p>
+                            <p><strong>8.</strong> DISTINCT</p>
+                            <p><strong>9.</strong> ORDER BY</p>
+                            <p><strong>10.</strong> LIMIT / OFFSET</p>
+                        </td>
+                    </tr>
+                </table>
             </div>
             <div class="card color4">
-                <p><strong>⚠️ Attention :</strong> l'ordre d'écriture ne correspond <strong>PAS</strong> à l'ordre d'exécution !</p>
+                <p><strong>⚠️ Important</strong> : SQL se lit presque comme une phrase, mais le moteur ne l'exécute pas dans cet ordre.</p>
             </div>
         </div>
     </section>
 
     <!-- Diapo : Ordre d'exécution réel -->
     <section>
-        <h3>🔄 Ordre d'exécution réel (très important !)</h3>
+        <h3>20 — 🔄 Ordre d'exécution réel</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
-                    <span style="background: #FFB86C; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">1</span>
-                    <strong>FROM</strong>
-                </p>
-                <p style="margin-left: 40px;">On charge la table principale.</p>
-
-                <p style="display: flex; gap: 10px; align-items: center; margin-top: 15px; margin-bottom: 10px;">
-                    <span style="background: #FFB86C; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">2</span>
-                    <strong>JOIN</strong>
-                </p>
-                <p style="margin-left: 40px;">On combine avec les autres tables.</p>
-
-                <p style="display: flex; gap: 10px; align-items: center; margin-top: 15px; margin-bottom: 10px;">
-                    <span style="background: #FFB86C; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">3</span>
-                    <strong>ON</strong>
-                </p>
-                <p style="margin-left: 40px;">On filtre les combinaisons du produit cartésien.</p>
-
-                <p style="display: flex; gap: 10px; align-items: center; margin-top: 15px; margin-bottom: 10px;">
-                    <span style="background: #FFB86C; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">4</span>
-                    <strong>WHERE</strong>
-                </p>
-                <p style="margin-left: 40px;">On filtre les lignes individuelles (avant regroupement).</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : Ordre d'exécution suite -->
-    <section>
-        <h3>🔄 Ordre d'exécution (suite)</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
-                    <span style="background: #FFB86C; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">5</span>
-                    <strong>GROUP BY</strong>
-                </p>
-                <p style="margin-left: 40px;">On crée des groupes de lignes.</p>
-
-                <p style="display: flex; gap: 10px; align-items: center; margin-top: 15px; margin-bottom: 10px;">
-                    <span style="background: #FFB86C; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">6</span>
-                    <strong>HAVING</strong>
-                </p>
-                <p style="margin-left: 40px;">On filtre les groupes (après regroupement).</p>
-
-                <p style="display: flex; gap: 10px; align-items: center; margin-top: 15px; margin-bottom: 10px;">
-                    <span style="background: #FFB86C; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">7</span>
-                    <strong>SELECT</strong>
-                </p>
-                <p style="margin-left: 40px;">On projette les colonnes finales et on calcule les expressions.</p>
-
-                <p style="display: flex; gap: 10px; align-items: center; margin-top: 15px; margin-bottom: 10px;">
-                    <span style="background: #FFB86C; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">8</span>
-                    <strong>DISTINCT</strong>
-                </p>
-                <p style="margin-left: 40px;">On enlève les doublons du résultat final.</p>
-
-                <p style="display: flex; gap: 10px; align-items: center; margin-top: 15px; margin-bottom: 10px;">
-                    <span style="background: #FFB86C; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">9</span>
-                    <strong>ORDER BY</strong>
-                </p>
-                <p style="margin-left: 40px;">On trie le résultat.</p>
-
-                <p style="display: flex; gap: 10px; align-items: center; margin-top: 15px; margin-bottom: 10px;">
-                    <span style="background: #FFB86C; color: black; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">10</span>
-                    <strong>LIMIT / OFFSET</strong>
-                </p>
-                <p style="margin-left: 40px;">On coupe le résultat final.</p>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.82em;">
+                    <tr><th scope="col" style="padding: 7px;"><strong>Étape</strong></th><th scope="col" style="padding: 7px;"><strong>Mot clé</strong></th><th scope="col" style="padding: 7px;"><strong>Ce qui se passe</strong></th><th scope="col" style="padding: 7px;"><strong>Image mentale</strong></th></tr>
+                    <tr><td style="padding: 7px;">1</td><td style="padding: 7px;"><code>FROM</code></td><td style="padding: 7px;">Charge la table principale</td><td style="padding: 7px;">On sort le classeur</td></tr>
+                    <tr><td style="padding: 7px;">2</td><td style="padding: 7px;"><code>JOIN</code></td><td style="padding: 7px;">Ajoute d'autres tables</td><td style="padding: 7px;">On rapproche deux listes</td></tr>
+                    <tr><td style="padding: 7px;">3</td><td style="padding: 7px;"><code>ON</code></td><td style="padding: 7px;">Garde les bonnes correspondances</td><td style="padding: 7px;">Même identifiant</td></tr>
+                    <tr><td style="padding: 7px;">4</td><td style="padding: 7px;"><code>WHERE</code></td><td style="padding: 7px;">Filtre les lignes <strong>avant agrégation</strong></td><td style="padding: 7px;">On retire les copies hors sujet</td></tr>
+                    <tr><td style="padding: 7px;">5</td><td style="padding: 7px;"><code>GROUP BY</code></td><td style="padding: 7px;">Crée des groupes</td><td style="padding: 7px;">Paquets par classe</td></tr>
+                    <tr><td style="padding: 7px;">6</td><td style="padding: 7px;"><code>HAVING</code></td><td style="padding: 7px;">Filtre les groupes <strong>après agrégation</strong></td><td style="padding: 7px;">On garde les paquets assez grands</td></tr>
+                    <tr><td style="padding: 7px;">7</td><td style="padding: 7px;"><code>SELECT</code></td><td style="padding: 7px;">Calcule les colonnes finales</td><td style="padding: 7px;">On prépare l'affichage</td></tr>
+                    <tr><td style="padding: 7px;">8</td><td style="padding: 7px;"><code>DISTINCT</code></td><td style="padding: 7px;">Retire les doublons</td><td style="padding: 7px;">Une seule fois chaque résultat</td></tr>
+                    <tr><td style="padding: 7px;">9</td><td style="padding: 7px;"><code>ORDER BY</code></td><td style="padding: 7px;">Trie</td><td style="padding: 7px;">Classement</td></tr>
+                    <tr><td style="padding: 7px;">10</td><td style="padding: 7px;"><code>LIMIT</code></td><td style="padding: 7px;">Coupe le résultat</td><td style="padding: 7px;">Top 10</td></tr>
+                </table>
             </div>
         </div>
     </section>
 
     <!-- Diapo : Exemple d'exécution pas à pas -->
     <section>
-        <h3>🎯 Exemple : Ordre d'exécution en action</h3>
+        <h3>21 — 🎯 Exemple : exécution en action</h3>
         <div style="text-align: left;">
-            <div class="card color2">
-                <pre><code class="language-sql">SELECT DISTINCT etudiant.nom, COUNT(note.id) AS nb_notes
-FROM etudiants etudiant
-INNER JOIN notes note ON etudiant.id = note.etudiant_id
-WHERE note.valeur > 10
-GROUP BY etudiant.nom
-HAVING COUNT(note.id) > 2
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code class="language-sql">SELECT e.nom, COUNT(n.note_id) AS nb_notes
+FROM eleves e
+JOIN notes n ON e.eleve_id = n.eleve_id
+WHERE n.valeur >= 10
+GROUP BY e.eleve_id, e.nom
+HAVING COUNT(n.note_id) >= 3
 ORDER BY nb_notes DESC
 LIMIT 5;</code></pre>
-            </div>
-            <div class="card color3">
-                <p><strong>🔍 Exécution :</strong></p>
-                <ol>
-                    <li>✅ FROM : charger la table etudiants.</li>
-                    <li>✅ JOIN : combiner avec la table notes.</li>
-                    <li>✅ ON : garder seulement les correspondances.</li>
-                    <li>✅ WHERE : garder seulement note.valeur > 10.</li>
-                    <li>✅ GROUP BY : grouper par nom d'étudiant.</li>
-                    <li>✅ HAVING : garder les groupes avec > 2 notes.</li>
-                    <li>✅ SELECT : projeter nom et COUNT().</li>
-                    <li>✅ DISTINCT : enlever les doublons.</li>
-                    <li>✅ ORDER BY : trier par nb_notes descending.</li>
-                    <li>✅ LIMIT : garder les 5 premiers.</li>
-                </ol>
+                </div>
+                <div class="card color3">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.82em;">
+                        <tr><th scope="col" style="padding: 6px;"><strong>Étape</strong></th><th scope="col" style="padding: 6px;"><strong>Résultat intermédiaire</strong></th></tr>
+                        <tr><td style="padding: 6px;">JOIN</td><td style="padding: 6px;">Chaque note est reliée à son élève</td></tr>
+                        <tr><td style="padding: 6px;">WHERE</td><td style="padding: 6px;">On garde seulement les notes ≥ 10</td></tr>
+                        <tr><td style="padding: 6px;">GROUP BY</td><td style="padding: 6px;">On regroupe par élève</td></tr>
+                        <tr><td style="padding: 6px;">HAVING</td><td style="padding: 6px;">On garde les élèves avec au moins 3 notes</td></tr>
+                        <tr><td style="padding: 6px;">ORDER/LIMIT</td><td style="padding: 6px;">Top 5 des élèves concernés</td></tr>
+                    </table>
+                </div>
             </div>
         </div>
     </section>
@@ -537,7 +538,7 @@ LIMIT 5;</code></pre>
 <!-- ===== CHAPITRE 6 : SELECT ET PROJECTION ===== -->
 <section>
     <section>
-        <h3>📋 SELECT : choisir les colonnes</h3>
+        <h3>22 — 📋 SELECT : choisir les colonnes</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ Que fait SELECT ?</strong></p>
@@ -562,10 +563,10 @@ LIMIT 5;</code></pre>
 
     <!-- Diapo : Expressions et calculs -->
     <section>
-        <h3>🧮 SELECT avec calculs et expressions</h3>
+        <h3>23 — 🧮 SELECT avec calculs et expressions</h3>
         <div style="text-align: left;">
             <div class="card color2">
-                <p><strong>🎬 Arithémtique :</strong></p>
+                <p><strong>🎬 Arithmétique :</strong></p>
                 <pre><code class="language-sql">SELECT
     prenom,
     age,
@@ -592,7 +593,7 @@ FROM etudiants;</code></pre>
 
     <!-- Diapo : Alias -->
     <section>
-        <h3>🏷️ Alias : renommer les colonnes</h3>
+        <h3>24 — 🏷️ Alias : renommer les colonnes</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ À quoi sert AS ?</strong></p>
@@ -615,7 +616,7 @@ FROM etudiants;</code></pre>
 
     <!-- Diapo : CASE WHEN -->
     <section>
-        <h3>⚡ CASE WHEN : logique conditionnelle</h3>
+        <h3>25 — ⚡ CASE WHEN : logique conditionnelle</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ CASE WHEN ?</strong></p>
@@ -643,7 +644,7 @@ FROM etudiants;</code></pre>
 <!-- ===== CHAPITRE 7 : FROM ET TABLES ===== -->
 <section>
     <section>
-        <h3>📦 FROM : charger une table</h3>
+        <h3>26 — 📦 FROM : charger une table</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ Que fait FROM ?</strong></p>
@@ -668,7 +669,7 @@ FROM etudiants e;</code></pre>
 
     <!-- Diapo : Sous-requêtes dans FROM -->
     <section>
-        <h3>🔄 FROM avec sous-requête</h3>
+        <h3>27 — 🔄 FROM avec sous-requête</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ C'est quoi ?</strong></p>
@@ -691,109 +692,104 @@ FROM etudiants e;</code></pre>
 <!-- ===== CHAPITRE 8 : JOINS ===== -->
 <section>
     <section>
-        <h3>🔗 INNER JOIN : l'intersection</h3>
+        <h3>28 — 🔗 JOIN : recoller des tables</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>❓ Qu'est-ce qu'un JOIN ?</strong></p>
-                <ul>
-                    <li>🔗 Combine deux tables via une <strong>clé commune</strong>.</li>
-                    <li>📊 Résultat = lignes où la condition est vraie.</li>
-                    <li>⚙️ Utilise <strong>ON</strong> pour spécifier la condition.</li>
-                </ul>
-            </div>
-            <div class="card color1">
-                <p><strong>❓ INNER JOIN ?</strong></p>
-                <ul>
-                    <li>✅ Retourne SEULEMENT les lignes correspondantes dans les deux tables.</li>
-                    <li>❌ Les non-correspondantes sont supprimées.</li>
-                </ul>
+                <p><strong>❓ Pourquoi JOIN ?</strong></p>
+                <p>On évite de répéter les mêmes informations partout. On stocke les élèves dans une table, les cours dans une autre, puis on les relie.</p>
             </div>
             <div class="card color2">
-                <p><strong>🎬 Exemple :</strong></p>
                 <pre><code class="language-sql">SELECT e.nom, c.titre
-FROM etudiants e
-INNER JOIN cours c ON e.cours_id = c.id;</code></pre>
+FROM inscriptions i
+JOIN eleves e ON i.eleve_id = e.eleve_id
+JOIN cours c ON i.cours_ref = c.cours_id;</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <code>ON</code> indique la règle de correspondance : « cette colonne doit être égale à cette autre colonne ».</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Comparer les JOINs -->
+    <section>
+        <h3>29 — 🧭 LEFT, RIGHT, INNER, FULL</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.83em;">
+                    <tr><th scope="col" style="padding: 7px;"><strong>JOIN</strong></th><th scope="col" style="padding: 7px;"><strong>Ce qu'il garde</strong></th><th scope="col" style="padding: 7px;"><strong>Quand l'utiliser</strong></th><th scope="col" style="padding: 7px;"><strong>Exemple mental</strong></th></tr>
+                    <tr><td style="padding: 7px;"><code>INNER JOIN</code></td><td style="padding: 7px;">Seulement les correspondances</td><td style="padding: 7px;">Élèves qui ont une inscription</td><td style="padding: 7px;">Intersection</td></tr>
+                    <tr><td style="padding: 7px;"><code>LEFT JOIN</code></td><td style="padding: 7px;">Toute la table de gauche + correspondances</td><td style="padding: 7px;">Tous les élèves, même sans cours</td><td style="padding: 7px;">Liste principale à conserver</td></tr>
+                    <tr><td style="padding: 7px;"><code>RIGHT JOIN</code></td><td style="padding: 7px;">Toute la table de droite + correspondances</td><td style="padding: 7px;">Tous les cours, même sans élève</td><td style="padding: 7px;">LEFT inversé</td></tr>
+                    <tr><td style="padding: 7px;"><code>FULL JOIN</code></td><td style="padding: 7px;">Tout des deux côtés</td><td style="padding: 7px;">Voir les élèves sans cours ET cours sans élèves</td><td style="padding: 7px;">Union complète</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>⚠️ SQLite ne supporte pas toujours <code>RIGHT JOIN</code> / <code>FULL JOIN</code> selon la version. On peut souvent reformuler avec <code>LEFT JOIN</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : INNER JOIN -->
+    <section>
+        <h3>30 — 🎯 INNER JOIN : seulement les matchs</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>Requête</strong></p>
+                    <pre><code class="language-sql">SELECT e.nom, c.titre
+FROM eleves e
+INNER JOIN inscriptions i ON e.eleve_id = i.eleve_id
+INNER JOIN cours c ON i.cours_ref = c.cours_id;</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>Résultat</strong></p>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.88em;">
+                        <tr><th scope="col" style="padding: 6px;">Alice</th><th scope="col" style="padding: 6px;">Maths</th></tr>
+                        <tr><td style="padding: 6px;">Yanis</td><td style="padding: 6px;">Français</td></tr>
+                    </table>
+                    <p>Charlie sans inscription disparaît.</p>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Diapo : LEFT JOIN -->
     <section>
-        <h3>⬅️ LEFT JOIN : inclure la gauche</h3>
+        <h3>31 — ⬅️ LEFT JOIN : garder la gauche</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>❓ LEFT JOIN ?</strong></p>
-                <ul>
-                    <li>✅ Retourne TOUTES les lignes de la table gauche (FROM).</li>
-                    <li>➕ PLUS les correspondances de la table droite.</li>
-                    <li>❌ Si pas de correspondance → NULL à droite.</li>
-                </ul>
-            </div>
-            <div class="card color2">
-                <p><strong>🎬 Exemple :</strong></p>
-                <pre><code class="language-sql">SELECT e.nom, c.titre
-FROM etudiants e
-LEFT JOIN cours c ON e.cours_id = c.id;</code></pre>
-                <p>Retourne TOUS les étudiants, même s'ils n'ont pas de cours.</p>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code class="language-sql">SELECT e.nom, c.titre
+FROM eleves e
+LEFT JOIN inscriptions i ON e.eleve_id = i.eleve_id
+LEFT JOIN cours c ON i.cours_ref = c.cours_id;</code></pre>
+                </div>
+                <div class="card color3">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.88em;">
+                        <tr><th scope="col" style="padding: 6px;">Alice</th><th scope="col" style="padding: 6px;">Maths</th></tr>
+                        <tr><td style="padding: 6px;">Yanis</td><td style="padding: 6px;">Français</td></tr>
+                        <tr><td style="padding: 6px;">Charlie</td><td style="padding: 6px;"><code>NULL</code></td></tr>
+                    </table>
+                    <p><code>NULL</code> signifie : aucune correspondance trouvée à droite.</p>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : RIGHT et FULL JOINs -->
+    <!-- Diapo : Schéma mental des JOINs -->
     <section>
-        <h3>➡️ RIGHT JOIN et FULL JOIN</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>➡️ RIGHT JOIN :</strong></p>
-                <ul>
-                    <li>✅ Retourne TOUTES les lignes de la table droite.</li>
-                    <li>➕ PLUS les correspondances de la table gauche.</li>
-                    <li>🔄 Inverse de LEFT JOIN.</li>
-                </ul>
-            </div>
-            <div class="card color1">
-                <p><strong>🔄 FULL JOIN :</strong></p>
-                <ul>
-                    <li>✅ Retourne TOUTES les lignes des deux tables.</li>
-                    <li>➕ Les correspondances et les non-correspondances.</li>
-                    <li>❌ Non supporté par tous les SGBDR (MySQL, SQLite).</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : Visualiser les JOINs -->
-    <section>
-        <h3>📊 Diagramme de Venn des JOINs</h3>
+        <h3>32 — 📊 Schéma mental des JOINs</h3>
         <div style="text-align: left;">
             <div class="card color2">
-                <p style="text-align: center; margin-bottom: 20px;"><strong>Table A :</strong> Étudiants</p>
-                <table style="width: 50%; margin: 0 auto; border-collapse: collapse;">
-                    <tr style="background: rgba(189, 147, 249, 0.2);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Alice (cours_id = 1)</td>
-                    </tr>
-                    <tr style="background: rgba(189, 147, 249, 0.2);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Bob (cours_id = 2)</td>
-                    </tr>
-                    <tr style="background: rgba(189, 147, 249, 0.2);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Charlie (cours_id = NULL) ❌</td>
-                    </tr>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.86em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Situation</strong></th><th scope="col" style="padding: 8px;"><strong>INNER</strong></th><th scope="col" style="padding: 8px;"><strong>LEFT</strong></th><th scope="col" style="padding: 8px;"><strong>FULL</strong></th></tr>
+                    <tr><td style="padding: 8px;">Alice inscrite en Maths</td><td style="padding: 8px;">✅</td><td style="padding: 8px;">✅</td><td style="padding: 8px;">✅</td></tr>
+                    <tr><td style="padding: 8px;">Charlie sans inscription</td><td style="padding: 8px;">❌</td><td style="padding: 8px;">✅ avec NULL</td><td style="padding: 8px;">✅ avec NULL</td></tr>
+                    <tr><td style="padding: 8px;">Cours Anglais sans élève</td><td style="padding: 8px;">❌</td><td style="padding: 8px;">❌ si cours est à droite</td><td style="padding: 8px;">✅ avec NULL</td></tr>
                 </table>
-                <p style="text-align: center; margin-top: 20px; margin-bottom: 10px;"><strong>Table B :</strong> Cours</p>
-                <table style="width: 50%; margin: 0 auto; border-collapse: collapse;">
-                    <tr style="background: rgba(80, 250, 123, 0.2);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">1 - Maths</td>
-                    </tr>
-                    <tr style="background: rgba(80, 250, 123, 0.2);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">2 - Français</td>
-                    </tr>
-                    <tr style="background: rgba(80, 250, 123, 0.2);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">3 - Anglais ❌</td>
-                    </tr>
-                </table>
-                <p style="margin-top: 20px;"><strong>INNER JOIN :</strong> Alice & Bob (2 lignes)</p>
-                <p><strong>LEFT JOIN :</strong> Alice, Bob & Charlie (3 lignes)</p>
-                <p><strong>FULL JOIN :</strong> Alice, Bob, Charlie & Anglais (4 lignes)</p>
+            </div>
+            <div class="card color4">
+                <p>💡 Choisir un JOIN revient à choisir <strong>ce qu'on accepte de perdre</strong> dans le résultat.</p>
             </div>
         </div>
     </section>
@@ -802,7 +798,7 @@ LEFT JOIN cours c ON e.cours_id = c.id;</code></pre>
 <!-- ===== CHAPITRE 9 : WHERE ===== -->
 <section>
     <section>
-        <h3>🔍 WHERE : filtrer les lignes</h3>
+        <h3>33 — 🔍 WHERE : filtrer les lignes</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ Que fait WHERE ?</strong></p>
@@ -823,14 +819,14 @@ WHERE age > 18;</code></pre>
 
     <!-- Diapo : Opérateurs WHERE -->
     <section>
-        <h3>⚙️ Opérateurs dans WHERE</h3>
+        <h3>34 — ⚙️ Opérateurs dans WHERE</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <table style="width: 100%; border-collapse: collapse;">
                     <tr style="background: rgba(189, 147, 249, 0.2);">
-                        <td style="padding: 8px; font-weight: bold; border: 1px solid #bd93f9;">Opérateur</td>
-                        <td style="padding: 8px; font-weight: bold; border: 1px solid #bd93f9;">Exemple</td>
-                        <td style="padding: 8px; font-weight: bold; border: 1px solid #bd93f9;">Signification</td>
+                        <th scope="col" style="padding: 8px; font-weight: bold; border: 1px solid #bd93f9;">Opérateur</th>
+                        <th scope="col" style="padding: 8px; font-weight: bold; border: 1px solid #bd93f9;">Exemple</th>
+                        <th scope="col" style="padding: 8px; font-weight: bold; border: 1px solid #bd93f9;">Signification</th>
                     </tr>
                     <tr>
                         <td style="padding: 8px; border: 1px solid #bd93f9;">=</td>
@@ -874,7 +870,7 @@ WHERE age > 18;</code></pre>
 
     <!-- Diapo : AND, OR, NOT -->
     <section>
-        <h3>🧠 Opérateurs logiques : AND, OR, NOT</h3>
+        <h3>35 — 🧠 Opérateurs logiques : AND, OR, NOT</h3>
         <div style="text-align: left;">
             <div class="card color2">
                 <p><strong>🔗 AND :</strong> Les DEUX conditions doivent être vraies.</p>
@@ -898,107 +894,85 @@ WHERE NOT age = 18;</code></pre>
 <!-- ===== CHAPITRE 10 : GROUP BY ET AGRÉGATION ===== -->
 <section>
     <section>
-        <h3>📊 GROUP BY : regrouper les données</h3>
+        <h3>36 — 📊 GROUP BY : regrouper les données</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>❓ Que fait GROUP BY ?</strong></p>
-                <ul>
-                    <li>🎯 <strong>Regroupe</strong> les lignes avec la même valeur dans une colonne.</li>
-                    <li>🧮 Permet d'utiliser des <strong>fonctions d'agrégation</strong> (COUNT, SUM, AVG, etc.).</li>
-                    <li>📍 Exécuté APRÈS WHERE (étape 5).</li>
-                </ul>
-            </div>
-            <div class="card color2">
-                <p><strong>🎬 Exemple : compter les étudiants par cours :</strong></p>
-                <pre><code class="language-sql">SELECT cours_id, COUNT(*) AS nb_etudiants
-FROM etudiants
-GROUP BY cours_id;</code></pre>
-                <p>Résultat : chaque cours avec son nombre d'étudiants.</p>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>❓ Que fait GROUP BY ?</strong></p>
+                    <ul>
+                        <li>Il regroupe les lignes qui ont la même valeur.</li>
+                        <li>Il permet de calculer <code>COUNT</code>, <code>AVG</code>, <code>SUM</code> par groupe.</li>
+                        <li>Il arrive <strong>après WHERE</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <pre><code class="language-sql">SELECT cours_ref, COUNT(*) AS nb_inscriptions
+FROM inscriptions
+GROUP BY cours_ref;</code></pre>
+                    <p>On obtient un nombre d'inscrits par cours.</p>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Diapo : Fonctions d'agrégation -->
     <section>
-        <h3>🧮 Fonctions d'agrégation courantes</h3>
+        <h3>37 — 🧮 Fonctions d'agrégation courantes</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr style="background: rgba(189, 147, 249, 0.2);">
-                        <td style="padding: 8px; font-weight: bold; border: 1px solid #bd93f9;">Fonction</td>
-                        <td style="padding: 8px; font-weight: bold; border: 1px solid #bd93f9;">Usage</td>
-                        <td style="padding: 8px; font-weight: bold; border: 1px solid #bd93f9;">Exemple</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>COUNT()</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Compte les lignes</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">COUNT(*) = 5</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>SUM()</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Additionne</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">SUM(prix) = 150</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>AVG()</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Moyenne</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">AVG(note) = 12.5</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;"><strong>MIN() / MAX()</strong></td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Min / Max</td>
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">MIN(age) = 16</td>
-                    </tr>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.88em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Fonction</strong></th><th scope="col" style="padding: 8px;"><strong>Question posée</strong></th><th scope="col" style="padding: 8px;"><strong>Exemple</strong></th></tr>
+                    <tr><td style="padding: 8px;"><code>COUNT(*)</code></td><td style="padding: 8px;">Combien de lignes ?</td><td style="padding: 8px;">nombre d'inscriptions</td></tr>
+                    <tr><td style="padding: 8px;"><code>SUM(montant)</code></td><td style="padding: 8px;">Total de combien ?</td><td style="padding: 8px;">total dépensé</td></tr>
+                    <tr><td style="padding: 8px;"><code>AVG(note)</code></td><td style="padding: 8px;">Moyenne de quoi ?</td><td style="padding: 8px;">moyenne d'une classe</td></tr>
+                    <tr><td style="padding: 8px;"><code>MIN()</code> / <code>MAX()</code></td><td style="padding: 8px;">Plus petit / plus grand ?</td><td style="padding: 8px;">meilleure note</td></tr>
                 </table>
             </div>
+            <div class="card color4">
+                <p>💡 Sans <code>GROUP BY</code>, l'agrégation s'applique à toute la table. Avec <code>GROUP BY</code>, elle s'applique à chaque paquet.</p>
+            </div>
         </div>
     </section>
 
-    <!-- Diapo : HAVING -->
+    <!-- Diapo : WHERE puis GROUP BY puis HAVING -->
     <section>
-        <h3>🔍 HAVING : filtrer les groupes</h3>
+        <h3>38 — 🚦 WHERE puis GROUP BY puis HAVING</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>❓ HAVING vs WHERE ?</strong></p>
-                <ul>
-                    <li>🚫 WHERE filtre AVANT le regroupement (sur les lignes).</li>
-                    <li>✅ HAVING filtre APRÈS le regroupement (sur les groupes).</li>
-                    <li>📊 Utilisé avec GROUP BY et fonctions d'agrégation.</li>
-                </ul>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.86em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Mot clé</strong></th><th scope="col" style="padding: 8px;"><strong>Moment</strong></th><th scope="col" style="padding: 8px;"><strong>Filtre quoi ?</strong></th><th scope="col" style="padding: 8px;"><strong>Exemple</strong></th></tr>
+                    <tr><td style="padding: 8px;"><code>WHERE</code></td><td style="padding: 8px;">Avant agrégation</td><td style="padding: 8px;">Les lignes individuelles</td><td style="padding: 8px;"><code>note >= 10</code></td></tr>
+                    <tr><td style="padding: 8px;"><code>GROUP BY</code></td><td style="padding: 8px;">Après WHERE</td><td style="padding: 8px;">Crée les paquets</td><td style="padding: 8px;"><code>GROUP BY eleve_id</code></td></tr>
+                    <tr><td style="padding: 8px;"><code>HAVING</code></td><td style="padding: 8px;">Après agrégation</td><td style="padding: 8px;">Les groupes calculés</td><td style="padding: 8px;"><code>AVG(note) >= 12</code></td></tr>
+                </table>
             </div>
-            <div class="card color2">
-                <p><strong>🎬 Exemple :</strong></p>
-                <pre><code class="language-sql">SELECT cours_id, COUNT(*) AS nb_etudiants
-FROM etudiants
-GROUP BY cours_id
-HAVING COUNT(*) > 10;</code></pre>
-                <p>Retourne seulement les cours avec > 10 étudiants.</p>
+            <div class="card color3">
+                <p>⚠️ Erreur fréquente : utiliser <code>WHERE AVG(note) &gt; 12</code>. Impossible, car la moyenne n'existe pas encore au moment de WHERE.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Distinction WHERE HAVING -->
+    <!-- Diapo : Exemple complet agrégation -->
     <section>
-        <h3>⚡ Différence WHERE / HAVING</h3>
+        <h3>39 — 🎯 Exemple : moyenne par élève</h3>
         <div style="text-align: left;">
             <div class="grid-container">
                 <div class="card color2">
-                    <p><strong>WHERE</strong></p>
-                    <pre><code class="language-sql">SELECT cours_id, COUNT(*)
-FROM etudiants
-WHERE age > 18
-GROUP BY cours_id;</code></pre>
-                    <p><em>D'abord : garder âge > 18.</em></p>
-                    <p><em>Ensuite : regrouper.</em></p>
+                    <pre><code class="language-sql">SELECT e.nom, AVG(n.valeur) AS moyenne
+FROM eleves e
+JOIN notes n ON e.eleve_id = n.eleve_id
+WHERE n.valeur IS NOT NULL
+GROUP BY e.eleve_id, e.nom
+HAVING AVG(n.valeur) >= 12
+ORDER BY moyenne DESC;</code></pre>
                 </div>
-                <div class="card color2">
-                    <p><strong>HAVING</strong></p>
-                    <pre><code class="language-sql">SELECT cours_id, COUNT(*)
-FROM etudiants
-GROUP BY cours_id
-HAVING COUNT(*) > 5;</code></pre>
-                    <p><em>D'abord : regrouper.</em></p>
-                    <p><em>Ensuite : garder groupes avec COUNT > 5.</em></p>
+                <div class="card color4">
+                    <p><strong>Lecture rapide</strong></p>
+                    <ul>
+                        <li><code>WHERE</code> enlève les notes manquantes.</li>
+                        <li><code>GROUP BY</code> regroupe les notes par élève.</li>
+                        <li><code>HAVING</code> garde les élèves avec moyenne ≥ 12.</li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -1008,14 +982,14 @@ HAVING COUNT(*) > 5;</code></pre>
 <!-- ===== CHAPITRE 11 : DISTINCT ===== -->
 <section>
     <section>
-        <h3>✨ DISTINCT : enlever les doublons</h3>
+        <h3>40 — ✨ DISTINCT : enlever les doublons</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ Que fait DISTINCT ?</strong></p>
                 <ul>
                     <li>🎯 Enlève les DOUBLONS du résultat final.</li>
                     <li>📍 Exécuté APRÈS SELECT (étape 8).</li>
-                    <li>⚠️ Attention : peu ralentir les grandes requêtes !</li>
+                    <li>⚠️ Attention : peut ralentir les grandes requêtes !</li>
                 </ul>
             </div>
             <div class="card color2">
@@ -1029,14 +1003,14 @@ FROM etudiants;</code></pre>
 
     <!-- Diapo : Exemple visual DISTINCT -->
     <section>
-        <h3>📊 Avant et après DISTINCT</h3>
+        <h3>41 — 📊 Avant et après DISTINCT</h3>
         <div style="text-align: left;">
             <div class="card color2">
                 <p style="margin-bottom: 10px;"><strong>❌ SANS DISTINCT :</strong></p>
                 <pre><code class="language-sql">SELECT nom FROM etudiants;</code></pre>
                 <table style="width: 50%; margin: 10px auto; border-collapse: collapse;">
                     <tr style="background: rgba(189, 147, 249, 0.2);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Alice</td>
+                        <th scope="col" style="padding: 8px; border: 1px solid #bd93f9;">Alice</th>
                     </tr>
                     <tr>
                         <td style="padding: 8px; border: 1px solid #bd93f9;">Bob</td>
@@ -1058,7 +1032,7 @@ FROM etudiants;</code></pre>
                 <pre><code class="language-sql">SELECT DISTINCT nom FROM etudiants;</code></pre>
                 <table style="width: 50%; margin: 10px auto; border-collapse: collapse;">
                     <tr style="background: rgba(80, 250, 123, 0.2);">
-                        <td style="padding: 8px; border: 1px solid #bd93f9;">Alice</td>
+                        <th scope="col" style="padding: 8px; border: 1px solid #bd93f9;">Alice</th>
                     </tr>
                     <tr>
                         <td style="padding: 8px; border: 1px solid #bd93f9;">Bob</td>
@@ -1076,7 +1050,7 @@ FROM etudiants;</code></pre>
 <!-- ===== CHAPITRE 12 : ORDER BY ===== -->
 <section>
     <section>
-        <h3>🔤 ORDER BY : trier les résultats</h3>
+        <h3>42 — 🔤 ORDER BY : trier les résultats</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ Que fait ORDER BY ?</strong></p>
@@ -1102,7 +1076,7 @@ ORDER BY nom DESC;</code></pre>
 
     <!-- Diapo : Tri multi-colonnes -->
     <section>
-        <h3>🎯 Trier par plusieurs colonnes</h3>
+        <h3>43 — 🎯 Trier par plusieurs colonnes</h3>
         <div style="text-align: left;">
             <div class="card color2">
                 <p><strong>🎬 Exemple :</strong></p>
@@ -1117,7 +1091,7 @@ ORDER BY cours_id ASC, age DESC;</code></pre>
 <!-- ===== CHAPITRE 13 : LIMIT ET OFFSET ===== -->
 <section>
     <section>
-        <h3>✂️ LIMIT : couper le résultat</h3>
+        <h3>44 — ✂️ LIMIT : couper le résultat</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ Que fait LIMIT ?</strong></p>
@@ -1137,7 +1111,7 @@ LIMIT 10;</code></pre>
 
     <!-- Diapo : OFFSET -->
     <section>
-        <h3>📍 LIMIT et OFFSET : pagination</h3>
+        <h3>45 — 📍 LIMIT et OFFSET : pagination</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ OFFSET ?</strong></p>
@@ -1157,16 +1131,93 @@ LIMIT 10 OFFSET 20;</code></pre>
     </section>
 </section>
 
-<!-- ===== CHAPITRE 14 : INSERT, UPDATE, DELETE ===== -->
+<!-- ===== CHAPITRE 14 : VUES ET OPTIMISATION ===== -->
 <section>
     <section>
-        <h3>✏️ INSERT : ajouter des données</h3>
+        <h3>46 — 🚀 Le moteur SQL optimise</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🧠 Le moteur ne suit pas toujours naïvement l'ordre écrit.</strong></p>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.86em;">
+                    <tr><th scope="col" style="padding: 8px;"><strong>Ce que tu écris</strong></th><th scope="col" style="padding: 8px;"><strong>Ce que le moteur peut faire</strong></th><th scope="col" style="padding: 8px;"><strong>Pourquoi</strong></th></tr>
+                    <tr><td style="padding: 8px;"><code>FROM A JOIN B JOIN C</code></td><td style="padding: 8px;">Faire <code>B JOIN C</code>, puis joindre <code>A</code></td><td style="padding: 8px;">Si cela crée moins de lignes intermédiaires</td></tr>
+                    <tr><td style="padding: 8px;"><code>WHERE age &gt; 15 AND classe = 'Tle'</code></td><td style="padding: 8px;">Tester d'abord <code>classe = 'Tle'</code></td><td style="padding: 8px;">Si c'est plus sélectif</td></tr>
+                    <tr><td style="padding: 8px;"><code>SELECT * FROM eleves WHERE eleve_id = 101</code></td><td style="padding: 8px;">Utiliser un index</td><td style="padding: 8px;">Éviter de lire toute la table</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Le résultat doit rester le même, mais le chemin pour l'obtenir peut être beaucoup plus rapide.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Optimisation filtres -->
+    <section>
+        <h3>47 — 🎯 Optimiser : filtrer tôt</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>Moins efficace</strong></p>
+                    <pre><code class="language-sql">SELECT e.nom, n.valeur
+FROM eleves e
+JOIN notes n ON e.eleve_id = n.eleve_id
+WHERE n.valeur >= 18;</code></pre>
+                    <p>On joint beaucoup de notes, puis on filtre.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>Idée du moteur</strong></p>
+                    <pre><code class="language-sql">-- Le moteur peut d'abord repérer les notes >= 18,
+-- puis joindre seulement ce petit ensemble aux élèves.</code></pre>
+                    <p>Moins de lignes manipulées = plus rapide.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>📌 Écrire des conditions claires aide le moteur. Les index aident encore plus, mais ils ont un coût en écriture.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Vues -->
+    <section>
+        <h3>48 — 👓 Une vue : une requête réutilisable</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>❓ Définition</strong></p>
+                    <ul>
+                        <li>Une <strong>vue</strong> est une requête enregistrée sous un nom.</li>
+                        <li>Elle se consulte comme une table.</li>
+                        <li>Elle évite de recopier une requête longue.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <pre><code class="language-sql">CREATE VIEW moyennes_eleves AS
+SELECT e.eleve_id, e.nom, AVG(n.valeur) AS moyenne
+FROM eleves e
+JOIN notes n ON e.eleve_id = n.eleve_id
+GROUP BY e.eleve_id, e.nom;
+
+SELECT * FROM moyennes_eleves
+WHERE moyenne >= 12;</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Une vue ne duplique pas forcément les données : elle donne souvent une <strong>fenêtre</strong> pratique sur les tables.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===== CHAPITRE 15 : INSERT, UPDATE, DELETE ===== -->
+<section>
+    <section>
+        <h3>49 — ✏️ INSERT : ajouter des données</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ INSERT ?</strong></p>
                 <ul>
                     <li>➕ <strong>Ajoute</strong> une nouvelle ligne à la table.</li>
-                    <li>📍 Part de DML (Data Manipulation Language).</li>
+                    <li>📍 C’est une commande de manipulation des données.</li>
                 </ul>
             </div>
             <div class="card color2">
@@ -1187,7 +1238,7 @@ VALUES
 
     <!-- Diapo : UPDATE -->
     <section>
-        <h3>🔄 UPDATE : modifier des données</h3>
+        <h3>50 — 🔄 UPDATE : modifier des données</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ UPDATE ?</strong></p>
@@ -1212,7 +1263,7 @@ WHERE nom = 'Dupont' AND prenom = 'Alice';</code></pre>
 
     <!-- Diapo : DELETE -->
     <section>
-        <h3>🗑️ DELETE : supprimer des données</h3>
+        <h3>51 — 🗑️ DELETE : supprimer des données</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>❓ DELETE ?</strong></p>
@@ -1235,10 +1286,10 @@ WHERE nom = 'Lefebvre' AND prenom = 'Charlie';</code></pre>
     </section>
 </section>
 
-<!-- ===== CHAPITRE 15 : EXERCICES EN CLASSE ===== -->
+<!-- ===== CHAPITRE 16 : EXERCICES EN CLASSE ===== -->
 <section>
     <section>
-        <h3>🎯 Exercice 1 : Créer une table</h3>
+        <h3>52 — 🎯 Exercice 1 : Créer une table</h3>
         <div style="text-align: left;">
             <div class="card color3">
                 <p><strong>📋 Énoncé :</strong></p>
@@ -1258,7 +1309,7 @@ WHERE nom = 'Lefebvre' AND prenom = 'Charlie';</code></pre>
 
     <!-- Diapo : Correction Exercice 1 -->
     <section>
-        <h3>✅ Correction Exercice 1</h3>
+        <h3>53 — ✅ Correction Exercice 1</h3>
         <div style="text-align: left;">
             <div class="card color2">
                 <pre><code class="language-sql">CREATE TABLE produits (
@@ -1273,7 +1324,7 @@ WHERE nom = 'Lefebvre' AND prenom = 'Charlie';</code></pre>
 
     <!-- Diapo : Exercice 2 -->
     <section>
-        <h3>🎯 Exercice 2 : Insérer et requêter</h3>
+        <h3>54 — 🎯 Exercice 2 : Insérer et requêter</h3>
         <div style="text-align: left;">
             <div class="card color3">
                 <p><strong>📋 Énoncé :</strong></p>
@@ -1288,7 +1339,7 @@ WHERE nom = 'Lefebvre' AND prenom = 'Charlie';</code></pre>
 
     <!-- Diapo : Correction Exercice 2 -->
     <section>
-        <h3>✅ Correction Exercice 2</h3>
+        <h3>55 — ✅ Correction Exercice 2</h3>
         <div style="text-align: left;">
             <div class="card color2">
                 <p><strong>1️⃣ Insertion :</strong></p>
@@ -1311,7 +1362,7 @@ VALUES
 
     <!-- Diapo : Exercice 3 -->
     <section>
-        <h3>🎯 Exercice 3 : JOINs et GROUP BY</h3>
+        <h3>56 — 🎯 Exercice 3 : JOINs et GROUP BY</h3>
         <div style="text-align: left;">
             <div class="card color3">
                 <p><strong>📋 Contexte :</strong> Vous avez deux tables :</p>
@@ -1331,7 +1382,7 @@ VALUES
 
     <!-- Diapo : Correction Exercice 3 -->
     <section>
-        <h3>✅ Correction Exercice 3</h3>
+        <h3>57 — ✅ Correction Exercice 3</h3>
         <div style="text-align: left;">
             <div class="card color2">
                 <pre><code class="language-sql">SELECT
@@ -1347,7 +1398,7 @@ ORDER BY nb_commandes DESC;</code></pre>
 
     <!-- Diapo : Exercice 4 -->
     <section>
-        <h3>🎯 Exercice 4 : Requête complexe</h3>
+        <h3>58 — 🎯 Exercice 4 : Requête complexe</h3>
         <div style="text-align: left;">
             <div class="card color3">
                 <p><strong>📋 Énoncé :</strong> Trouvez les clients qui ont dépensé plus de 500€ en total.</p>
@@ -1364,7 +1415,7 @@ ORDER BY nb_commandes DESC;</code></pre>
 
     <!-- Diapo : Correction Exercice 4 -->
     <section>
-        <h3>✅ Correction Exercice 4</h3>
+        <h3>59 — ✅ Correction Exercice 4</h3>
         <div style="text-align: left;">
             <div class="card color2">
                 <pre><code class="language-sql">SELECT
@@ -1381,7 +1432,7 @@ ORDER BY montant_total DESC;</code></pre>
 
     <!-- Diapo : Exercice 5 (groupe) -->
     <section>
-        <h3>🎯 Exercice 5 : Travail en binôme</h3>
+        <h3>60 — 🎯 Exercice 5 : Travail en binôme</h3>
         <div style="text-align: left;">
             <div class="card color3">
                 <p><strong>🤝 Par deux :</strong></p>
@@ -1401,7 +1452,7 @@ ORDER BY montant_total DESC;</code></pre>
 
     <!-- Diapo : Indices Exercice 5 -->
     <section>
-        <h3>💡 Indices pour Exercice 5</h3>
+        <h3>61 — 💡 Indices pour Exercice 5</h3>
         <div style="text-align: left;">
             <div class="card color4">
                 <p><strong>1️⃣ Films de Spielberg :</strong></p>
@@ -1422,7 +1473,7 @@ GROUP BY année HAVING COUNT(*) > 1;</code></pre>
 
     <!-- Diapo : Synthèse finale -->
     <section>
-        <h3>🎓 À retenir</h3>
+        <h3>62 — 🎓 À retenir</h3>
         <div style="text-align: left;">
             <div class="card color4">
                 <p><strong>🔑 Les 10 mots clés essentiels :</strong></p>
