@@ -45,49 +45,175 @@
 <!-- ===== CHAPITRE 2 : DÉFINITION ET INTUITION                       ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : C'est quoi la récursivité -->
+    <!-- Diapo 1 : Définition + question aux élèves -->
     <section>
         <h3>🪆 C'est quoi la récursivité ?</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>📚 Définition</strong> : une fonction est <strong>récursive</strong> si elle s'appelle elle-même dans sa propre définition.</p>
                 <ul>
-                    <li>🪆 <strong>Image</strong> : des poupées russes. Chaque poupée contient une plus petite… jusqu'à la plus petite.</li>
                     <li>🎯 <strong>Idée</strong> : résoudre un gros problème en le réduisant à un problème <em>identique mais plus petit</em>.</li>
+                    <li>🪆 <strong>Image</strong> : des poupées russes. Chaque poupée contient une plus petite… jusqu'à la plus petite.</li>
+                    <li>🛑 <strong>Cas de base</strong> : la « plus petite poupée » — le problème si simple qu'on s'arrête.</li>
                 </ul>
             </div>
+            <div class="card color3">
+                <p><strong>❓ À vous de chercher !</strong> Citez des situations de la vraie vie où :</p>
+                <ul>
+                    <li>🔁 un objet <strong>contient une version plus petite de lui-même</strong> ;</li>
+                    <li>🎯 on résout un gros problème en le découpant en un problème <em>identique mais plus petit</em> ;</li>
+                    <li>🛑 on s'arrête quand on atteint une <strong>limite</strong> (trop petit, trop simple, impossible à continuer).</li>
+                </ul>
+                <p>💬 Discutez en binôme 2 minutes, puis on corrige ensemble.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 2 : Réponses — nature, visuel, fractales -->
+    <section>
+        <h3>🌍 Réponses — nature et visuel</h3>
+        <div style="text-align: left;">
             <div class="card color2">
-                <p><strong>🎬 Exemples de la vraie vie</strong></p>
                 <table>
                     <tr>
-                        <th scope="col">Situation</th>
-                        <th scope="col">Réduction</th>
+                        <th scope="col">Exemple</th>
+                        <th scope="col">Récursion</th>
                         <th scope="col">Cas de base</th>
                     </tr>
                     <tr>
-                        <td>📖 Chercher un mot dans le dictionnaire</td>
-                        <td>Ouvrir au milieu, recommencer sur une moitié</td>
-                        <td>Une seule page</td>
+                        <td>🧀 <strong>Effet Droste</strong> (boîte Vache Qui Rit)</td>
+                        <td>La vache porte des boucles d'oreilles… qui sont des mini-boîtes avec une vache, et ainsi de suite</td>
+                        <td>L'image devient trop petite pour être imprimée (limite du pixel)</td>
                     </tr>
                     <tr>
-                        <td>🪞 Deux miroirs face à face</td>
-                        <td>Chaque reflet contient un reflet</td>
-                        <td>(infini : mauvais cas !)</td>
+                        <td>🪞 <strong>Deux miroirs face à face</strong></td>
+                        <td>Ton reflet se répète dans le reflet, du reflet, du reflet…</td>
+                        <td>⚠️ Pas de vrai cas de base → <em>infini</em> (mauvais exemple en code !)</td>
                     </tr>
                     <tr>
-                        <td>📂 Lister tous les fichiers d'un dossier</td>
-                        <td>Pour chaque sous-dossier, recommencer</td>
-                        <td>Dossier vide</td>
-                    </tr>
-                    <tr>
-                        <td>🧬 Définir un nombre entier</td>
-                        <td>n = (n − 1) + 1</td>
-                        <td>0 est un entier</td>
+                        <td>🥦 <strong>Chou Romanesco / fougères</strong> (fractales)</td>
+                        <td>Un morceau coupé ressemble au tout ; zoomer → encore des mini-têtes identiques</td>
+                        <td>La taille d'un brin (limite physique)</td>
                     </tr>
                 </table>
             </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : sans cas de base, la récursion ne s'arrête jamais — comme les miroirs. En informatique → crash 💥</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 3 : Rick and Morty — La batterie -->
+    <section>
+        <h3>🔋 Rick &amp; Morty — La batterie (univers imbriqués)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📺 Épisode</strong> : <em>The Ricks Must Be Crazy</em> (S2 E6) — VF : « Les Ricks sont tombés sur la tête ».</p>
+                <p><strong>🎬 Pitch</strong> : la voiture de Rick est en panne. Sa batterie contient tout un <strong>Microverse</strong> dont la population pédale pour produire l'électricité. Rick et Morty descendent dedans pour réparer la panne. Ils découvrent que le scientifique du Microverse (Zeep) a créé son propre <strong>Miniverse</strong> dans sa batterie… dont le scientifique (Kyle) a créé un <strong>Teenyverse</strong>. Au fond, le dernier scientifique comprend qu'il vit dans une batterie — crise existentielle. Zeep, lui aussi, a compris qu'il alimente la batterie de Rick. Quand Rick et Morty veulent <strong>remonter</strong> vers leur univers, Zeep tente de les <strong>empêcher de revenir</strong> : il ne veut pas les laisser repartir.</p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Niveau</th>
+                        <th scope="col">Univers</th>
+                        <th scope="col">Contient…</th>
+                    </tr>
+                    <tr><td>0</td><td>Univers(Rick)</td><td>→ Microverse (batterie de la voiture)</td></tr>
+                    <tr><td>1</td><td>Microverse</td><td>→ Miniverse (batterie de Zeep)</td></tr>
+                    <tr><td>2</td><td>Miniverse</td><td>→ Teenyverse (batterie de Kyle)</td></tr>
+                    <tr><td>🛑</td><td>Teenyverse</td><td>Le scientifique comprend qu'il est dans une batterie → crise existentielle</td></tr>
+                </table>
+            </div>
             <div class="card color3">
-                <p><strong>❓</strong> Cite une autre situation où tu résous un gros problème en le découpant en un problème <em>identique mais plus petit</em>.</p>
+                <p><strong>🔒 Zeep bloque le retour !</strong> Descendre dans les univers = entrer dans des appels récursifs. Remonter = <strong>revenir</strong> à l'univers parent (<code>return</code> après l'appel). Zeep se met en travers : il refuse que Rick et Morty « sortent » de sa pile — il veut les empêcher de regagner leur univers.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Lien NSI</strong> : <code>Univers(Rick) → Univers(Micro) → Univers(Mini) → Univers(Teeny)</code>. Chaque niveau = un appel récursif. Le retour = dépiler la pile. Zeep illustre ce qui se passe si le <strong>retour est bloqué</strong> : on reste coincé dans un sous-univers au lieu de remonter au programme principal.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 4 : Rick and Morty — Meeseeks -->
+    <section>
+        <h3>⛳ Rick &amp; Morty — Le golf et les Meeseeks</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📺 Épisode</strong> : <em>Meeseeks and Destroy</em> (S1 E5) — VF : « La Boîte à Meeseeks ».</p>
+                <p><strong>🎬 Pitch</strong> : Jerry invoque un <strong>Mr. Meeseeks</strong> (être bleu) pour enlever 2 coups à son swing de golf. Jerry est si nul que le Meeseeks n'y arrive pas. Il en invoque un autre pour l'aider… qui en invoque un autre… jusqu'à une <strong>armée de clones fous</strong>.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Lien NSI — récursion <em>sans</em> cas de base efficace :</strong></p>
+                <ul>
+                    <li>🔁 <code>AméliorerGolf(Jerry)</code> s'appelle elle-même car la condition de réussite n'est <strong>jamais</strong> atteinte.</li>
+                    <li>📚 En code → saturation de la pile (mémoire). Ici → la pièce se sature de Meeseeks bleus.</li>
+                    <li>🛑 <strong>Cas de base</strong> (tardif) : Jerry réussit enfin un coup avec une arme de fortune → les Meeseeks disparaissent.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 Morale : une récursion sans convergence = boucle infinie. Toujours vérifier que le cas de base est <em>atteignable</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 5 : Rick and Morty — Mortyplicity -->
+    <section>
+        <h3>🤖 Rick &amp; Morty — Les leurres (paradoxe des clones)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📺 Épisode</strong> : <em>Mortyplicity</em> (S5 E2).</p>
+                <p><strong>🎬 Pitch</strong> : Rick a créé une famille de <strong>robots leurres</strong> pour protéger la vraie famille. Mais la famille de leurres a créé <em>sa propre</em> famille de leurres pour se protéger… qui a créé des leurres… L'épisode devient une guerre géante : chaque famille détruit une autre, sans jamais savoir si elle est l'<strong>original</strong> ou un <strong>sous-programme</strong>.</p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Niveau</th>
+                        <th scope="col">Qui protège qui ?</th>
+                    </tr>
+                    <tr><td>0</td><td>Rick crée des leurres de sa vraie famille</td></tr>
+                    <tr><td>1</td><td>Les leurres créent des sous-leurres pour se protéger</td></tr>
+                    <tr><td>2</td><td>Les sous-leurres créent des sous-sous-leurres…</td></tr>
+                    <tr><td>∞ ?</td><td>Guerre : personne ne sait qui est le « programme principal »</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Lien NSI</strong> : comme une fonction qui s'appelle elle-même sans savoir si elle est la « vraie » ou une copie. En code, on évite ça avec un <strong>cas de base clair</strong> et une <strong>profondeur max</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 6 : Dictionnaire — recherche dichotomique -->
+    <section>
+        <h3>📖 Exemple NSI : chercher dans un dictionnaire</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🔎 Tu cherches un mot dans le dictionnaire papier :</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>1️⃣ Tu ouvres au <strong>milieu</strong> du dictionnaire.</li>
+                    <li>2️⃣ Ton mot est <em>avant</em> alphabétiquement → tu cherches dans la moitié <strong>gauche</strong>.</li>
+                    <li>3️⃣ Ton mot est <em>après</em> → tu cherches dans la moitié <strong>droite</strong>.</li>
+                    <li>4️⃣ Tu <strong>recommences</strong> sur la moitié choisie (même méthode).</li>
+                    <li>5️⃣ … jusqu'à trouver le mot (ou qu'il ne reste qu'une page / un mot).</li>
+                </ol>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🔁 Récursion</strong></p>
+                    <ul>
+                        <li>Problème : trouver dans <code>[gauche … droite]</code></li>
+                        <li>Réduction : chercher dans <code>[gauche … milieu-1]</code> ou <code>[milieu+1 … droite]</code></li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>🛑 Cas de base</strong></p>
+                    <ul>
+                        <li>Mot trouvé au milieu ✅</li>
+                        <li><code>gauche &gt; droite</code> → pas trouvé ❌</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>💡 Tu viens de décrire la <strong>recherche dichotomique</strong> — un algorithme récursif qu'on codera plus loin.</p>
+                <p><strong>❓</strong> Pourquoi ouvrir au milieu plutôt qu'à la première page ? Combien d'étapes pour 100 000 mots ?</p>
             </div>
         </div>
     </section>
@@ -139,7 +265,7 @@
         <h3>🔄 Récursif ↔ Itératif : le même algorithme, deux écritures</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📐 Le pseudo-code à retenir par cœur</strong> — toute boucle peut s'écrire en récursion, et toute récursion <em>simple</em> peut s'écrire en boucle :</p>
+                <p><strong>📐 Le pseudo-code à retenir par cœur</strong> — toute boucle peut s'écrire en récursion, et toute récursion <em>simple</em> (récursive terminale) peut s'écrire en boucle :</p>
                 <table>
                     <tr>
                         <th scope="col">🔁 Version récursive</th>
@@ -148,12 +274,11 @@
                     <tr>
 <td><pre><code class="language-text">algorithme Proc(param)
 début
-  si condition alors
-    traitement de base
-    Proc(param modifié)   ← appel récursif
+  si <condition> alors
+    <traitement de base>
+    <Proc(params modifiés)>   ← appel récursif
   sinon
-    traitement de
-    terminaison
+    <traitement de fin terminaison></traitement>
   fin si
 fin</code></pre></td>
 <td><pre><code class="language-text">algorithme Proc(param)
@@ -176,7 +301,7 @@ fin</code></pre></td>
                         <th scope="col">↔</th>
                         <th scope="col">Itératif</th>
                     </tr>
-                    <tr><td><code>si condition alors</code></td><td>↔</td><td><code>tant que condition faire</code></td></tr>
+                    <tr><td><code>si<condition> alors</code></td><td>↔</td><td><code>tant que condition faire</code></td></tr>
                     <tr><td>appel récursif <code>Proc(param modifié)</code></td><td>↔</td><td>modification des paramètres dans la boucle</td></tr>
                     <tr><td>branche <code>sinon</code></td><td>↔</td><td>ce qu'on fait <strong>après</strong> la boucle</td></tr>
                 </table>
@@ -195,8 +320,8 @@ fin</code></pre></td>
                 <div class="card color2">
                     <p><strong>🔁 Récursif (Python)</strong></p>
 <pre><code class="language-python">def compte(n):
-    if n &gt;= 0:              # condition
-        print(n)             # base
+    if n &gt;= 0:            # condition
+        print(n)             # traitement de base
         compte(n - 1)        # param modifié
     else:
         print("Décollage !") # terminaison
@@ -206,8 +331,8 @@ compte(3)</code></pre>
                 <div class="card color2">
                     <p><strong>🔃 Itératif (Python)</strong></p>
 <pre><code class="language-python">def compte(n):
-    while n &gt;= 0:            # condition
-        print(n)             # base
+    while n &gt;= 0:         # condition
+        print(n)             # traitement de base
         n = n - 1            # modif param
     print("Décollage !")     # terminaison
 
@@ -343,36 +468,39 @@ let () = Printf.printf "%d\n" (somme 4)
         <h3>📋 Exemple 3 — Somme d'une liste (pattern tête/queue)</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>🎯 Pattern « tête/queue »</strong> sur une liste <code>L</code> :</p>
-                <ul>
-                    <li>👤 <strong>Tête</strong> = premier élément (<code>L[0]</code> en Python, <code>h</code> dans <code>h::t</code> en OCaml).</li>
-                    <li>📎 <strong>Queue</strong> = tout le reste (<code>L[1:]</code> ou <code>t</code>).</li>
-                    <li>🛑 <strong>Base</strong> : liste vide.</li>
+                <p><strong>🎯 Pattern « tête/queue »</strong> sur une liste <code>L</code> qui peut être :</p>
+                <ul> 
+                    <li>🛑 <strong>Soit vide</strong> (cas de base): <code>[]</code>.</ul>li>
+                    <li>👤 <strong>Soit d'une tête suivie d'une queue</strong> <code>tete::queue</code>.</li>
+                    <ul> 
+                      <li>👤 <strong>Tête</strong> = premier élément non vide (<code>L[0]</code> en Python, <code>tete</code> dans <code>tete::queue</code> en OCaml).</li>
+                      <li>📎 <strong>Queue</strong> = tout le reste (liste sans le premier élément)  (<code>L[1:]</code> ou <code>queue</code>).</li>
+                      <li> Recursivite sur la queue qui peut être vide ou non, etc</li>
+                    </ul>
                 </ul>
             </div>
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>🐍 Python</strong></p>
 <pre><code class="language-python">def somme(L):
-    if L == []:
+    if L == []:               # cas de base: liste vide
         return 0
-    return L[0] + somme(L[1:])
+    return L[0] + somme(L[1:]) # appel récursif
 
 print(somme([3, 7, 2, 9]))  # 21</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🐫 OCaml</strong></p>
 <pre><code class="language-ocaml">let rec somme = function
-  | []      -&gt; 0
-  | h :: t  -&gt; h + somme t
+  | []      -&gt; 0        # cas de base: liste vide
+  | tete :: queue  -&gt; tete + somme queue # appel récursif liste non vide
 
-let () = Printf.printf "%d\n"
-  (somme [3; 7; 2; 9])
+let () = Printf.printf "%d\n" somme [3; 7; 2; 9])
 (* 21 *)</code></pre>
                 </div>
             </div>
             <div class="card color4">
-                <p>💡 En OCaml, le <strong>pattern matching</strong> (<code>| []  | h::t</code>) écrit <em>les deux cas séparément</em>, comme une définition mathématique.</p>
+                <p>💡 En OCaml, le <strong>pattern matching</strong> (<code>| []  | tete::queue</code>) écrit <em>les deux cas séparément</em>, comme une définition mathématique.</p>
             </div>
         </div>
     </section>
@@ -384,28 +512,28 @@ let () = Printf.printf "%d\n"
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>🐍 Python — récursif</strong></p>
-<pre><code class="language-python">def cherche(L, v):
+<pre><code class="language-python">def cherche(L, valeur):
     if L == []:
         return False
-    if L[0] == v:
+    if L[0] == valeur:
         return True
-    return cherche(L[1:], v)</code></pre>
+    return cherche(L[1:], valeur)</code></pre>
                 </div>
                 <div class="card color3">
                     <p><strong>🐍 Python — itératif</strong></p>
-<pre><code class="language-python">def cherche(L, v):
+<pre><code class="language-python">def cherche(L, valeur):
     for x in L:
-        if x == v:
+        if x == valeur:
             return True
     return False</code></pre>
                 </div>
-            </div>
-            <div class="card color2">
+                </div>
+                <div class="card color2">
                 <p><strong>🐫 OCaml — récursif (style naturel)</strong></p>
 <pre><code class="language-ocaml">let rec cherche v = function
-  | []                       -&gt; false
-  | h :: _ when h = v        -&gt; true
-  | _ :: t                   -&gt; cherche v t</code></pre>
+  | []                           -&gt; false
+  | tete :: _ when tete = valeur -&gt; true
+  | _ :: queue                   -&gt; cherche valeur queue</code></pre>
             </div>
             <div class="card color4">
                 <p>💡 <strong>Trois cas, trois lignes.</strong> En OCaml on lit la fonction comme on lirait une preuve mathématique par cas.</p>
@@ -418,7 +546,7 @@ let () = Printf.printf "%d\n"
         <h3>📏 Exemple 5 — Longueur d'une liste</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>💡 Idée</strong> : <code>len([]) = 0</code> et <code>len(h::t) = 1 + len(t)</code>.</p>
+                <p><strong>💡 Idée</strong> : <code>len([]) = 0</code> et <code>len(tete::queue) = 1 + len(queue)</code>.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
@@ -432,7 +560,7 @@ let () = Printf.printf "%d\n"
                     <p><strong>🐫 OCaml (récursif)</strong></p>
 <pre><code class="language-ocaml">let rec longueur = function
   | []     -&gt; 0
-  | _ :: t -&gt; 1 + longueur t</code></pre>
+  | _ :: queue -&gt; 1 + longueur queue</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -446,24 +574,26 @@ let () = Printf.printf "%d\n"
         <h3>📈 Exemple 6 — Maximum d'une liste</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>💡 Idée</strong> : <code>max([x]) = x</code> et <code>max(h::t) = max(h, max(t))</code>.</p>
+                <p><strong>💡 Idée</strong> : <code>max([x]) = x</code> et <code>max(tete::queue) = max(tete, max(queue))</code>.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>🐍 Python</strong></p>
 <pre><code class="language-python">def maximum(L):
+    if L == []:
+        return None   # cas de base: liste vide
     if len(L) == 1:
-        return L[0]
-    return max(L[0], maximum(L[1:]))
+        return L[0]   # cas de base: liste avec un seul élément (x)
+    return max(L[0], maximum(L[1:])) # appel récursif liste non vide
 
 print(maximum([3, 7, 2, 9, 1]))  # 9</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🐫 OCaml</strong></p>
 <pre><code class="language-ocaml">let rec maximum = function
-  | [x]    -&gt; x
-  | h :: t -&gt; max h (maximum t)
-  | []     -&gt; failwith "liste vide"</code></pre>
+  | []     -&gt; failwith "liste vide" # cas de base: liste vide
+  | [x]    -&gt; x    # cas de base: liste avec un seul élément (x)
+  | tete :: queue -&gt; max tete (maximum queue) # appel récursif liste non vide</code></pre>
                 </div>
             </div>
             <div class="card color4">

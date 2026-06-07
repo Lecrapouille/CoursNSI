@@ -1,0 +1,2 @@
+Parler de parseur XML
+En pratique quand utiliser la recursivité => interdit en aeronautoque
