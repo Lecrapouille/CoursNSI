@@ -1,0 +1,1288 @@
+<!-- Cours Récursivité — NSI Seconde à Terminale -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 0 : OBJECTIFS                                        ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎓 Ce qu'on va apprendre aujourd'hui</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Les 8 piliers du jour</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🔁 <strong>Récursivité</strong> : une fonction qui s'appelle elle-même</li>
+                    <li>✅ <strong>Deux règles d'or</strong> : cas de base + convergence</li>
+                    <li>🔄 <strong>Récursif ↔ itératif</strong> : même algorithme, deux écritures</li>
+                    <li>🎯 <strong>Récursion terminale</strong> vs <strong>non terminale</strong></li>
+                    <li>📚 <strong>Pile d'appels</strong> : ce qui se passe en mémoire</li>
+                    <li>🐍 <strong>Python</strong> : pratique en NSI, mais limité pour la récursion</li>
+                    <li>🐫 <strong>OCaml</strong> : le langage où la récursion brille vraiment</li>
+                    <li>💣 <strong>Pièges</strong> : boucles infinies, lenteur, oubli de <code>return</code></li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À la fin</strong>, tu sauras transformer une boucle en récursion (et l'inverse), repérer une récursion terminale, et choisir le bon outil selon le langage.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Questions fil rouge -->
+    <section>
+        <h3>❓ Questions à garder en tête</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🤔 Pendant tout le cours, interroge-toi :</strong></p>
+                <ul>
+                    <li>🪆 Pourquoi une fonction pourrait-elle <em>s'appeler elle-même</em> sans tourner en rond ?</li>
+                    <li>🔄 Une récursion, c'est vraiment différent d'une <code>while</code>, ou juste une autre façon d'écrire ?</li>
+                    <li>📦 Que se passe-t-il dans la mémoire à chaque appel ?</li>
+                    <li>🐍 Pourquoi Python « n'aime pas » la récursion alors qu'on en parle en NSI ?</li>
+                    <li>🐫 Et si un autre langage faisait le travail <strong>automatiquement</strong> pour nous ?</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>🔗 <strong>Fil rouge</strong> : partir d'exemples simples en Python, comprendre la mécanique, puis découvrir OCaml — là où la récursion n'est pas un hack, mais un réflexe naturel.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : C'EST QUOI LA RÉCURSIVITÉ ?                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Définition -->
+    <section>
+        <h3>🪆 C'est quoi la récursivité ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔍 <strong>Définition</strong> : une fonction est <strong>récursive</strong> si elle s'appelle elle-même dans sa propre définition.</p>
+                <ul>
+                    <li>🪆 Comme des <strong>poupées russes</strong> : chaque poupée contient une plus petite… jusqu'à la toute petite.</li>
+                    <li>🎯 On résout un <strong>gros problème</strong> en le découpant en <strong>problèmes identiques, plus petits</strong>.</li>
+                    <li>✨ Simple à écrire. Puissante. <strong>Dangereuse</strong> si on oublie de s'arrêter.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p>🤔 <strong>À toi</strong> : peux-tu penser à une situation du quotidien où tu résous un problème en le « réduisant » à une version plus simple du même problème ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exemple vie réelle -->
+    <section>
+        <h3>📖 Exemple : chercher dans un dictionnaire</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🔎 Tu cherches un mot dans le dictionnaire papier :</strong></p>
+                <ul>
+                    <li>1️⃣ Tu ouvres au <strong>milieu</strong>.</li>
+                    <li>2️⃣ Ton mot est <em>avant</em> → tu cherches dans la moitié <strong>gauche</strong>.</li>
+                    <li>3️⃣ Ton mot est <em>après</em> → tu cherches dans la moitié <strong>droite</strong>.</li>
+                    <li>4️⃣ Tu <strong>recommences</strong> sur la moitié choisie.</li>
+                    <li>5️⃣ … jusqu'à trouver (ou qu'il ne reste qu'un mot).</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 Tu viens de décrire la <strong>recherche dichotomique</strong> — un algorithme récursif classique !</p>
+                <p>🤔 <strong>À toi</strong> : pourquoi ouvrir au milieu plutôt qu'à la première page ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Forme générale Python -->
+    <section>
+        <h3>📐 La forme générale (Python)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📝 <strong>Schéma type</strong> — toujours deux parties :</p>
+                <pre><code class="language-python">def ma_fonction(parametre):
+    # CAS DE BASE : on s'arrête
+    if condition_d_arret:
+        return valeur_simple
+
+    # CAS RÉCURSIF : problème plus PETIT
+    return ma_fonction(parametre_plus_petit)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : pas de cas de base = pas de fin = 💥 crash garanti.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : LES DEUX RÈGLES D'OR                             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Les deux règles -->
+    <section>
+        <h3>✅ Les deux règles d'or</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>1️⃣ Cas de base</strong></p>
+                    <ul>
+                        <li>🛑 Il faut <em>toujours</em> un cas où la fonction s'arrête <strong>sans</strong> se rappeler.</li>
+                        <li>🎯 C'est la « plus petite poupée » : le problème déjà résolu.</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p><strong>2️⃣ Convergence</strong></p>
+                    <ul>
+                        <li>📉 Chaque appel récursif doit <strong>se rapprocher</strong> du cas de base.</li>
+                        <li>🎯 Le problème doit <em>rétrécir</em> à chaque étape.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Sans ces deux règles</strong> → boucle infinie → <code>RecursionError</code> (Python) ou plantage.</p>
+                <p>🤔 <strong>À toi</strong> : laquelle des deux règles manque le plus souvent quand on débute ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Règle 1 illustrée -->
+    <section>
+        <h3>🛑 Règle 1 — le cas de base</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Pas de cas de base</strong></p>
+                    <pre><code class="language-python">def compte(n):
+    print(n)
+    compte(n - 1)
+# → boucle infinie !</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Avec cas de base</strong></p>
+                    <pre><code class="language-python">def compte(n):
+    if n == 0:       # base
+        return
+    print(n)
+    compte(n - 1)</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>🤔 <strong>À toi</strong> : que se passe-t-il si on remplace <code>n == 0</code> par <code>n &lt; 0</code> et qu'on appelle <code>compte(5)</code> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Règle 2 illustrée -->
+    <section>
+        <h3>📉 Règle 2 — la convergence</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Ne converge pas</strong></p>
+                    <pre><code class="language-python">def oups(n):
+    if n == 0:
+        return
+    oups(n + 1)  # s'éloigne de 0 !</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Converge vers 0</strong></p>
+                    <pre><code class="language-python">def ok(n):
+    if n == 0:
+        return
+    ok(n - 1)  # se rapproche de 0</code></pre>
+                </div>
+            </div>
+            <div class="card color1">
+                <p>💡 À chaque appel, <code>n</code> diminue de 1. On finira <strong>bien</strong> par atteindre 0.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : PREMIERS EXEMPLES                                ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Compte à rebours -->
+    <section>
+        <h3>🚀 Compte à rebours</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">def compte_rebours(n):
+    if n &lt; 0:              # cas de base
+        print("Décollage ! 🚀")
+        return
+    print(n)
+    compte_rebours(n - 1)  # appel récursif
+
+compte_rebours(3)</code></pre>
+                <p>📺 Sortie : <code>3  2  1  0  Décollage ! 🚀</code></p>
+            </div>
+            <div class="card color3">
+                <p>🤔 <strong>À toi</strong> : combien d'appels à <code>compte_rebours</code> pour <code>compte_rebours(3)</code> ? Et combien de <code>print</code> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Somme -->
+    <section>
+        <h3>➕ Somme des entiers de 1 à n</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>💡 Idée récursive</strong> :</p>
+                <ul>
+                    <li>📐 <strong>somme(n)</strong> = n + somme(n − 1)</li>
+                    <li>🛑 <strong>Base</strong> : somme(0) = 0</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">def somme(n):
+    if n == 0:
+        return 0
+    return n + somme(n - 1)
+
+print(somme(4))  # 4 + 3 + 2 + 1 + 0 = 10</code></pre>
+                <p>🔍 Déroulement : somme(4) → 4 + somme(3) → 4 + 3 + somme(2) → …</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Puissance -->
+    <section>
+        <h3>⚡ Puissance</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>💡 Idée</strong> : \(x^n = x \times x^{n-1}\) &nbsp;|&nbsp; <strong>Base</strong> : \(x^0 = 1\)</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">def puissance(x, n):
+    if n == 0:
+        return 1
+    return x * puissance(x, n - 1)
+
+print(puissance(2, 8))  # 256</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Structure typique : <em>base triviale</em> + <em>décomposition d'un cran</em>.</p>
+                <p>🤔 <strong>À toi</strong> : pourquoi la base est <code>n == 0</code> et pas <code>n == 1</code> ici ? (Les deux marchent, mais la définition change !)</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : RÉCURSIF ↔ ITÉRATIF                              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Introduction transformation -->
+    <section>
+        <h3>🔄 Récursif ↔ itératif</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔍 <strong>Idée clé</strong> : toute boucle <code>while</code> peut se réécrire en récursion — et souvent l'inverse aussi.</p>
+                <ul>
+                    <li>🔄 Ce n'est pas « magique » : c'est une <strong>traduction mécanique</strong>.</li>
+                    <li>📐 En NSI, on formalise ça avec un schéma d'algorithme commun.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p>🤔 <strong>À toi</strong> : si c'est « la même chose », pourquoi se donner la peine d'écrire en récursif ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Schéma pseudo-code récursif -->
+    <section>
+        <h3>📐 Schéma récursif (pseudo-code NSI)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <pre><code class="language-text">Algorithme Proc(param)
+    Si condition Alors
+        traitement de base
+        appel récursif avec modification des param
+    Sinon
+        traitement de terminaison
+    Fin Si
+Fin Proc</code></pre>
+            </div>
+            <div class="card color2">
+                <p>💡 <strong>Lecture</strong> :</p>
+                <ul>
+                    <li>✅ Tant que <code>condition</code> est vraie → on travaille et on <strong>relance</strong> sur des paramètres modifiés.</li>
+                    <li>🛑 Quand <code>condition</code> devient fausse → on fait le <strong>traitement de terminaison</strong> et on s'arrête.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Schéma pseudo-code itératif -->
+    <section>
+        <h3>📐 Schéma itératif (pseudo-code NSI)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <pre><code class="language-text">Algorithme Proc(param)
+    Tant que condition Faire
+        traitement de base
+        modification des paramètres
+    Fin Tant que
+    traitement de terminaison
+Fin Proc</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Correspondance directe</strong> :</p>
+                <ul>
+                    <li>🔁 La <code>condition</code> du <code>Si</code> récursif = la <code>condition</code> du <code>Tant que</code>.</li>
+                    <li>📦 Le <code>traitement de base</code> + modification des param = le corps de la boucle.</li>
+                    <li>🏁 Le <code>traitement de terminaison</code> (branche <code>Sinon</code>) = ce qu'on fait <em>après</em> la boucle.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Comparaison côte à côte schémas -->
+    <section>
+        <h3>⚖️ Les deux schémas face à face</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🔁 Récursif</strong></p>
+                    <pre><code class="language-text">Si condition Alors
+    base + appel récursif
+Sinon
+    terminaison
+Fin Si</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>🔃 Itératif</strong></p>
+                    <pre><code class="language-text">Tant que condition
+    base + modif params
+Fin Tant que
+terminaison</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>🤔 <strong>À toi</strong> : dans la version récursive, qui « mémorise » l'état entre deux tours — la pile d'appels ou une variable locale ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Méthode en 4 étapes -->
+    <section>
+        <h3>🛠️ Passer d'itératif à récursif — 4 étapes</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ol style="margin-left: 1.2em;">
+                    <li>🔍 Repérer <strong>ce qui change</strong> à chaque tour de boucle.</li>
+                    <li>📥 Ces variables deviennent des <strong>paramètres</strong> de la fonction récursive.</li>
+                    <li>🛑 La <strong>condition d'arrêt</strong> de la boucle → <strong>cas de base</strong> (branche <code>Sinon</code>).</li>
+                    <li>🔁 Le <strong>corps de la boucle</strong> → corps de la fonction + <strong>appel récursif</strong>.</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 Et dans l'autre sens (récursif → itératif) : on remplace la pile d'appels par une boucle et des variables locales.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exemple afficher 1 à n -->
+    <section>
+        <h3>🔢 Exemple — afficher de 1 à n</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🔃 Itératif</strong></p>
+                    <pre><code class="language-python">def affiche_iter(n):
+    i = 1
+    while i &lt;= n:
+        print(i)
+        i += 1</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>🔁 Récursif</strong></p>
+                    <pre><code class="language-python">def affiche_rec(i, n):
+    if i &gt; n:     # terminaison
+        return
+    print(i)        # traitement de base
+    affiche_rec(i + 1, n)
+
+affiche_rec(1, 5)</code></pre>
+                </div>
+            </div>
+            <div class="card color1">
+                <p>💡 <code>i</code> change à chaque tour → paramètre. <code>i &gt; n</code> = fin de boucle = branche <code>Sinon</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Somme d'une liste -->
+    <section>
+        <h3>📋 Exemple — somme d'une liste</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🔃 Itératif</strong></p>
+                    <pre><code class="language-python">def somme_iter(lst):
+    total = 0
+    for x in lst:
+        total += x
+    return total</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>🔁 Récursif</strong></p>
+                    <pre><code class="language-python">def somme_rec(lst):
+    if lst == []:
+        return 0
+    return lst[0] + somme_rec(lst[1:])</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>🤔 <strong>À toi</strong> : quelle est la « condition » et le « traitement de terminaison » dans la version récursive ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Pattern tête / queue -->
+    <section>
+        <h3>🎯 Pattern « tête / queue »</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📐 Sur une liste <code>lst</code> :</p>
+                <ul>
+                    <li>👤 <code>lst[0]</code> → la <strong>tête</strong> (premier élément)</li>
+                    <li>📎 <code>lst[1:]</code> → la <strong>queue</strong> (tout le reste)</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">lst = [10, 20, 30, 40]
+# lst[0]  →  10
+# lst[1:] →  [20, 30, 40]  ← plus courte !</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 La queue est toujours plus courte → <strong>convergence garantie</strong>. Pattern incontournable en récursion sur listes.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : RÉCURSION TERMINALE vs NON TERMINALE             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Définitions -->
+    <section>
+        <h3>🎯 Récursion terminale vs non terminale</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔍 <strong>Nouveau vocabulaire NSI</strong> (souvent au programme Terminale) :</p>
+                <ul>
+                    <li>✅ <strong>Récursion terminale</strong> : l'appel récursif est la <strong>dernière opération</strong> de la fonction — rien à faire après le retour.</li>
+                    <li>❌ <strong>Récursion non terminale</strong> : on fait encore du travail <em>après</em> le retour de l'appel récursif (calcul, multiplication, concaténation…).</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p>🤔 <strong>À toi</strong> : dans <code>return n + somme(n-1)</code>, est-ce que l'addition se fait <em>avant</em> ou <em>après</em> le retour de <code>somme(n-1)</code> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exemple non terminale -->
+    <section>
+        <h3>❌ Exemple non terminale — factorielle</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">def factorielle(n):
+    if n == 0:
+        return 1
+    return n * factorielle(n - 1)
+    #      ↑ multiplication APRÈS le retour</code></pre>
+            </div>
+            <div class="card color1">
+                <p>📚 <strong>Pourquoi « non terminale » ?</strong></p>
+                <ul>
+                    <li>🔁 Python appelle <code>factorielle(n-1)</code>, attend le résultat, <strong>puis</strong> multiplie par <code>n</code>.</li>
+                    <li>📦 Chaque appel doit <strong>garder en mémoire</strong> « j'attends de multiplier par n ».</li>
+                    <li>📚 → la pile d'appels grandit : <code>fact(5)</code> = 5 frames empilées.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exemple terminale -->
+    <section>
+        <h3>✅ Exemple terminale — factorielle avec accumulateur</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">def fact_term(n, acc=1):
+    if n == 0:
+        return acc
+    return fact_term(n - 1, acc * n)
+    # ↑ dernier geste = l'appel récursif (return direct)
+
+def factorielle(n):
+    return fact_term(n)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 L'accumulateur <code>acc</code> stocke le produit <strong>pendant</strong> la descente. Plus rien à calculer au retour : c'est <strong>terminal</strong>.</p>
+                <p>🤔 <strong>À toi</strong> : compare le déroulement mental de <code>fact(3)</code> en version non terminale vs terminale.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Transformation terminale → boucle -->
+    <section>
+        <h3>🔄 Récursion terminale → boucle</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔍 <strong>Théorème pratique</strong> : une récursion <strong>terminale</strong> peut toujours se réécrire en boucle — sans pile d'appels.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color4">
+                    <p><strong>🔁 Terminale</strong></p>
+                    <pre><code class="language-python">def fact_term(n, acc=1):
+    if n == 0:
+        return acc
+    return fact_term(n - 1, acc * n)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🔃 Boucle équivalente</strong></p>
+                    <pre><code class="language-python">def fact_iter(n):
+    acc = 1
+    while n &gt; 0:
+        acc = acc * n
+        n = n - 1
+    return acc</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>💡 La boucle remplace la pile : <code>n</code> et <code>acc</code> sont les « paramètres modifiés » du schéma itératif.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Non terminale difficile à transformer -->
+    <section>
+        <h3>⚠️ Non terminale : la pile est indispensable</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔍 Avec <code>return n * factorielle(n-1)</code>, les multiplications s'empilent :</p>
+                <p><code>fact(3)</code> → attend <code>3 × ?</code> → <code>fact(2)</code> → attend <code>2 × ?</code> → …</p>
+            </div>
+            <div class="card color3">
+                <p>⚠️ On <strong>ne peut pas</strong> supprimer la pile sans changer l'algorithme (accumulateur, ou boucle directe).</p>
+                <p>🤔 <strong>À toi</strong> : la somme récursive <code>return n + somme(n-1)</code> est-elle terminale ou non terminale ? Peux-tu la rendre terminale ?</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">def somme_term(n, acc=0):
+    if n == 0:
+        return acc
+    return somme_term(n - 1, acc + n)  # terminale !</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Tableau récap terminale -->
+    <section>
+        <h3>📊 Synthèse terminale / non terminale</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Type</th>
+                        <th scope="col">Dernière opération</th>
+                        <th scope="col">Pile d'appels</th>
+                        <th scope="col">→ Boucle ?</th>
+                    </tr>
+                    <tr>
+                        <td>✅ Terminale</td>
+                        <td>Appel récursif seul</td>
+                        <td>Peut être éliminée*</td>
+                        <td>Oui, mécaniquement</td>
+                    </tr>
+                    <tr>
+                        <td>❌ Non terminale</td>
+                        <td>Calcul après le retour</td>
+                        <td>Nécessaire</td>
+                        <td>Il faut réécrire (acc…)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 * Si le langage optimise la récursion terminale (TCO). Spoiler : <strong>Python ne le fait pas</strong>. 🐍😅</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : PILE D'APPELS                                    ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Pile d'appels -->
+    <section>
+        <h3>📚 La pile d'appels</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔍 <strong>En mémoire</strong>, quand une fonction s'appelle :</p>
+                <ul>
+                    <li>📥 Python <strong>empile</strong> un contexte (paramètres, variables locales, « où reprendre »).</li>
+                    <li>📤 Quand la fonction se termine, Python <strong>dépile</strong> et reprend là où il s'était arrêté.</li>
+                    <li>📚 C'est une <strong>pile</strong> (LIFO) : dernier entré, premier sorti.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p>🤔 <strong>À toi</strong> : pourquoi parle-t-on de « stack overflow » et pas de « heap overflow » ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Visualisation factorielle -->
+    <section>
+        <h3>🔍 Visualisation — factorielle(3)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code class="language-python">def fact(n):
+    if n == 0:
+        return 1
+    return n * fact(n-1)
+
+fact(3)</code></pre>
+                </div>
+                <div class="card color1">
+                    <p><strong>📥 Empilage</strong></p>
+                    <pre><code class="language-text">fact(3) → attend 3 × ?
+  fact(2) → attend 2 × ?
+    fact(1) → attend 1 × ?
+      fact(0) → retourne 1 ✓</code></pre>
+                    <p><strong>📤 Dépilage</strong></p>
+                    <pre><code class="language-text">fact(1) → 1 × 1 = 1
+fact(2) → 2 × 1 = 2
+fact(3) → 3 × 2 = 6 ✓</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Coût mémoire -->
+    <section>
+        <h3>💾 Ce que ça coûte</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>⚠️ Chaque frame sur la pile occupe de la <strong>mémoire réelle</strong>.</p>
+                <ul>
+                    <li>📊 <code>fact(1000)</code> → ~1000 frames empilées <em>en même temps</em> (version non terminale).</li>
+                    <li>🛑 Python limite à ~1000 appels : <code>RecursionError: maximum recursion depth exceeded</code>.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : récursion non terminale sur de grandes données + Python = combo risqué. D'où l'intérêt des boucles… ou d'un autre langage.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : PYTHON vs OCAML                                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Python mauvais pour récursion -->
+    <section>
+        <h3>🐍 Python : un mauvais élève de la récursion</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔍 <strong>Pourquoi on l'utilise quand même en NSI ?</strong> Lisible, omniprésent, parfait pour débuter.</p>
+                <p>🔍 <strong>Pourquoi c'est un mauvais langage pour « abuser » de la récursion ?</strong></p>
+                <ul>
+                    <li>🛑 <strong>Pas de TCO</strong> (Tail Call Optimization) : même une récursion terminale empile quand même.</li>
+                    <li>📏 <strong>Limite ~1000</strong> appels par défaut.</li>
+                    <li>🐌 <strong>Appels coûteux</strong> comparés à une boucle native.</li>
+                    <li>📋 <strong>Listes immuables « façon »</strong> : <code>lst[1:]</code> copie (coûteux en O(n)).</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p>🤔 <strong>À toi</strong> : si Python optimisait la récursion terminale, <code>fact_term(100_000)</code> marcherait-il ? (En vrai : non, pas sans TCO.)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : OCaml introduction -->
+    <section>
+        <h3>🐫 OCaml : le langage où la récursion est chez elle</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔍 <strong>OCaml</strong> = langage fonctionnel enseigné en prépa / fac d'informatique. En NSI Terminale, on peut le découvrir pour <strong>voir autrement</strong>.</p>
+                <ul>
+                    <li>✅ <strong>TCO native</strong> : récursion terminale → compilée en boucle, pile constante.</li>
+                    <li>🎯 <strong>Pattern matching</strong> : cas de base et récursif écrits clairement.</li>
+                    <li>📦 <strong>Immuabilité</strong> : pas de variables qui changent — la récursion remplace la boucle.</li>
+                    <li>🧠 <strong>Style « abuser de la récursion »</strong> : c'est la norme, pas l'exception.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 En OCaml, on dit souvent : « Si tu peux l'écrire en récursion terminale, fais-le — le compilateur s'occupe du reste. »</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Même exemples OCaml -->
+    <section>
+        <h3>🐫 Les mêmes exemples en OCaml</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>➕ Somme (terminale)</strong></p>
+                    <pre><code class="language-ocaml">let rec somme n acc =
+  if n = 0 then acc
+  else somme (n - 1) (acc + n)
+
+let () = Printf.printf "%d\n" (somme 4 0)
+(* affiche 10 *)</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>📋 Somme liste (tête/queue)</strong></p>
+                    <pre><code class="language-ocaml">let rec somme_liste = function
+  | [] -&gt; 0
+  | tete :: queue -&gt; tete + somme_liste queue</code></pre>
+                </div>
+            </div>
+            <div class="card color1">
+                <p>💡 <code>function | ... | ...</code> = pattern matching : chaque cas = une branche (base ou récursive).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Factorielle OCaml terminale -->
+    <section>
+        <h3>🐫 Factorielle terminale en OCaml</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-ocaml">let rec fact_aux n acc =
+  if n = 0 then acc
+  else fact_aux (n - 1) (acc * n)
+
+let fact n = fact_aux n 1
+
+(* fact 100_000 : OK en OCaml (TCO)
+   fact 100_000 : RecursionError en Python *)</code></pre>
+            </div>
+            <div class="card color3">
+                <p>🤔 <strong>À toi</strong> : même algorithme, deux langages — pourquoi l'un passe et l'autre plante ?</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Leçon</strong> : ce n'est pas la récursion qui est « mauvaise », c'est le <strong>runtime Python</strong> qui refuse de l'optimiser.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Quand abuser récursion OCaml -->
+    <section>
+        <h3>🎯 Quand « abuser » de la récursion ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🐍 En Python (NSI)</strong></p>
+                    <ul>
+                        <li>✅ Comprendre, petits exemples pédagogiques</li>
+                        <li>✅ Arbres, diviser pour régner (si profondeur modeste)</li>
+                        <li>❌ Longues chaînes récursives sur n &gt; 1000</li>
+                        <li>❌ Récursion terminale « pour la perf » (inutile)</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🐫 En OCaml</strong></p>
+                    <ul>
+                        <li>✅ Récursion terminale par défaut</li>
+                        <li>✅ Parcours d'arbres, listes, structures imbriquées</li>
+                        <li>✅ Remplacer les boucles par des fonctions récursives</li>
+                        <li>✅ La pile n'est plus le problème (si terminal)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Règle pratique NSI</strong> : en Python, récursion pour <em>comprendre</em> et pour les structures naturellement récursives ; boucle pour les longues séquences.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 8 : EXEMPLES CLASSIQUES                              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Factorielle -->
+    <section>
+        <h3>🎯 Factorielle</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>\[n! = n \times (n-1) \times \cdots \times 1 \quad\text{avec}\quad 0! = 1\]</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">def factorielle(n):
+    if n == 0:
+        return 1
+    return n * factorielle(n - 1)
+
+print(factorielle(5))  # 120</code></pre>
+            </div>
+            <div class="card color3">
+                <p>🤔 <strong>À toi</strong> : combien de multiplications pour <code>factorielle(5)</code> ? Et combien d'appels empilés au maximum ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Fibonacci -->
+    <section>
+        <h3>🐰 Fibonacci — joli mais piégeux</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>Définition</strong> : F(0)=0, F(1)=1, F(n) = F(n−1) + F(n−2)</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">def fib(n):
+    if n &lt;= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(10))  # 55</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <code>fib(40)</code> = <strong>des millions d'appels</strong>. On recalcule les mêmes valeurs encore et encore !</p>
+                <p>🤔 <strong>À toi</strong> : combien de fois calcule-t-on <code>fib(2)</code> dans l'arbre de <code>fib(5)</code> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Fibonacci mémoïsation -->
+    <section>
+        <h3>💾 Fibonacci avec mémoïsation</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib_memo(n):
+    if n &lt;= 1:
+        return n
+    return fib_memo(n - 1) + fib_memo(n - 2)
+
+print(fib_memo(100))  # instantané !</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <code>@lru_cache</code> mémorise les résultats déjà calculés. Chaque <code>fib(k)</code> n'est évalué qu'<strong>une fois</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Miroir et palindrome -->
+    <section>
+        <h3>🪞 Miroir et palindrome</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🪞 Miroir</strong></p>
+                    <pre><code class="language-python">def miroir(s):
+    if len(s) &lt;= 1:
+        return s
+    return s[-1] + miroir(s[:-1])</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>🔄 Palindrome ?</strong></p>
+                    <pre><code class="language-python">def est_palindrome(s):
+    if len(s) &lt;= 1:
+        return True
+    if s[0] != s[-1]:
+        return False
+    return est_palindrome(s[1:-1])</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>🤔 <strong>À toi</strong> : <code>miroir</code> est-il terminal ou non terminal ? Et <code>est_palindrome</code> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Dichotomie -->
+    <section>
+        <h3>🔎 Recherche dichotomique</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">def dicho(lst, val, gauche, droite):
+    if gauche &gt; droite:
+        return -1
+    milieu = (gauche + droite) // 2
+    if lst[milieu] == val:
+        return milieu
+    elif lst[milieu] &lt; val:
+        return dicho(lst, val, milieu + 1, droite)
+    else:
+        return dicho(lst, val, gauche, milieu - 1)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Profondeur max ≈ log₂(n) — la pile reste petite même sur de grandes listes. Récursion « safe » en Python.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Tours de Hanoï -->
+    <section>
+        <h3>🗼 Tours de Hanoï</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Déplacer <code>n</code> disques de A vers C via B, sans poser un grand sur un petit.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">def hanoi(n, source, cible, auxiliaire):
+    if n == 1:
+        print(f"Disque 1 : {source} → {cible}")
+        return
+    hanoi(n-1, source, auxiliaire, cible)
+    print(f"Disque {n} : {source} → {cible}")
+    hanoi(n-1, auxiliaire, cible, source)</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <code>n=64</code> disques → 2⁶⁴−1 déplacements. L'univers n'a pas fini. 🌌</p>
+                <p>🤔 <strong>À toi</strong> : <code>hanoi</code> est-il terminal ? (Indice : il y a un <code>print</code> <em>entre</em> deux récursions.)</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 9 : DANGERS                                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : RecursionError -->
+    <section>
+        <h3>💣 Danger 1 — RecursionError</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">def infini(n):
+    return infini(n - 1)  # pas de cas de base !
+
+infini(10)
+# RecursionError: maximum recursion depth exceeded</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ Python s'arrête à ~1000 appels — protection contre la boucle infinie.</p>
+                <p>🤔 <strong>À toi</strong> : quelle règle d'or as-tu oubliée ici ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Stack overflow -->
+    <section>
+        <h3>💣 Danger 2 — Stack overflow</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">import sys
+sys.setrecursionlimit(100000)  # ⚠️ dangereux !
+
+def somme_rec(n):
+    if n == 0:
+        return 0
+    return n + somme_rec(n - 1)</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ Augmenter la limite ne règle pas le vrai problème : chaque appel consomme de la <strong>vraie mémoire</strong> (pile système).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Explosion exponentielle -->
+    <section>
+        <h3>💣 Danger 3 — Explosion exponentielle</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><code>fib(40)</code> naïf ≈ 2,7 milliards d'appels. <code>fib(50)</code> = des <strong>heures</strong>.</p>
+            </div>
+            <div class="card color4">
+                <p>✅ <strong>Solutions</strong> : mémoïsation, programmation dynamique, version itérative, ou récursion terminale + cache (OCaml).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Oublier return -->
+    <section>
+        <h3>💣 Danger 4 — Oublier le return</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Bug silencieux</strong></p>
+                    <pre><code class="language-python">def fact(n):
+    if n == 0:
+        return 1
+    n * fact(n - 1)  # oubli du return !</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Correct</strong></p>
+                    <pre><code class="language-python">def fact(n):
+    if n == 0:
+        return 1
+    return n * fact(n - 1)</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>⚠️ Sans <code>return</code>, Python renvoie <code>None</code> — et ne te prévient pas toujours clairement.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Tableau dangers -->
+    <section>
+        <h3>📊 Résumé des dangers</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Danger</th>
+                        <th scope="col">Cause</th>
+                        <th scope="col">Solution</th>
+                    </tr>
+                    <tr>
+                        <td>RecursionError</td>
+                        <td>Pas de cas de base</td>
+                        <td>Condition d'arrêt</td>
+                    </tr>
+                    <tr>
+                        <td>Stack overflow</td>
+                        <td>Trop d'appels imbriqués</td>
+                        <td>Boucle ou récursion terminale (OCaml)</td>
+                    </tr>
+                    <tr>
+                        <td>Lenteur O(2ⁿ)</td>
+                        <td>Recalculs (Fibonacci)</td>
+                        <td>Mémoïsation / itératif</td>
+                    </tr>
+                    <tr>
+                        <td>Retour None</td>
+                        <td>Oubli de return</td>
+                        <td>Vérifier chaque branche</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 10 : RÉCURSIF vs ITÉRATIF — CHOIX                    ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Quand récursif -->
+    <section>
+        <h3>⚖️ Quand préférer le récursif ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ul>
+                    <li>🌳 Problème <strong>arborescent</strong> (arbres, graphes, dossiers)</li>
+                    <li>✂️ <strong>Diviser pour régner</strong> (tri fusion, dichotomie)</li>
+                    <li>❄️ Structure <strong>fractale</strong> (flocon de Koch…)</li>
+                    <li>🧩 Définition naturellement récursive (Hanoï, palindrome)</li>
+                    <li>📖 Le code récursif est <strong>plus lisible</strong> que la boucle équivalente</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Quand itératif -->
+    <section>
+        <h3>⚖️ Quand préférer l'itératif ?</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <ul>
+                    <li>📏 Séquence <strong>longue</strong> (n &gt; 1000) en Python</li>
+                    <li>⚡ <strong>Performances</strong> critiques</li>
+                    <li>🔁 Simple parcours linéaire sans structure imbriquée</li>
+                    <li>🛑 Risque de <code>RecursionError</code></li>
+                    <li>🐍 En Python : la boucle est souvent le choix pragmatique</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Règle d'or Python</strong> : « Si tu peux l'écrire facilement en boucle et que n peut être grand → boucle. »</p>
+                <p>💡 <strong>Règle d'or OCaml</strong> : « Si c'est récursif terminal → récursion, le compilateur fera la boucle. »</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 11 : EXERCICES                                       ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Exercice maximum -->
+    <section>
+        <h3>🏋️ Exercice 1 — Maximum d'une liste</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>Écrire <code>maximum(lst)</code> avec le pattern tête/queue.</p>
+                <pre><code class="language-python">def maximum(lst):
+    if len(lst) == 1:
+        return lst[0]
+    # À compléter...
+    # Indice : max entre lst[0] et maximum(lst[1:])
+
+print(maximum([3, 7, 2, 9, 1]))  # 9</code></pre>
+            </div>
+            <div class="card color1">
+                <p>🤔 <strong>Questions</strong> : quel est le cas de base ? La récursion est-elle terminale ? Peux-tu l'écrire en boucle ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Correction maximum -->
+    <section>
+        <h3>✅ Correction — Exercice 1</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">def maximum(lst):
+    if len(lst) == 1:
+        return lst[0]
+    return max(lst[0], maximum(lst[1:]))
+
+# Non terminale (max après le retour)
+# Itératif :
+def maximum_iter(lst):
+    m = lst[0]
+    for x in lst[1:]:
+        if x &gt; m:
+            m = x
+    return m</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exercice compter -->
+    <section>
+        <h3>🏋️ Exercice 2 — Compter les occurrences</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>Écrire <code>compter(lst, val)</code> récursivement.</p>
+                <pre><code class="language-python">def compter(lst, val):
+    if lst == []:
+        return 0
+    # À compléter...
+
+print(compter([1, 2, 1, 3, 1], 1))  # 3</code></pre>
+            </div>
+            <div class="card color1">
+                <p>🤔 <strong>À toi</strong> : peux-tu écrire une version <strong>terminale</strong> avec un accumulateur ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Correction compter -->
+    <section>
+        <h3>✅ Correction — Exercice 2</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">def compter(lst, val):
+    if lst == []:
+        return 0
+    reste = compter(lst[1:], val)
+    if lst[0] == val:
+        return 1 + reste
+    return reste
+
+# Version terminale :
+def compter_term(lst, val, acc=0):
+    if lst == []:
+        return acc
+    acc2 = acc + (1 if lst[0] == val else 0)
+    return compter_term(lst[1:], val, acc2)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : QCM rapide -->
+    <section>
+        <h3>🎓 À vous de juger !</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <table>
+                    <tr>
+                        <th scope="col">Affirmation</th>
+                        <th scope="col">Vrai / Faux ?</th>
+                    </tr>
+                    <tr>
+                        <td>Toute récursion peut devenir une boucle</td>
+                        <td>?</td>
+                    </tr>
+                    <tr>
+                        <td>Python optimise la récursion terminale</td>
+                        <td>?</td>
+                    </tr>
+                    <tr>
+                        <td><code>return n * fact(n-1)</code> est terminale</td>
+                        <td>?</td>
+                    </tr>
+                    <tr>
+                        <td>La dichotomie empile O(log n) frames max</td>
+                        <td>?</td>
+                    </tr>
+                    <tr>
+                        <td>En OCaml, la récursion terminale évite la pile</td>
+                        <td>?</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Correction QCM -->
+    <section>
+        <h3>✅ Correction QCM</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Affirmation</th>
+                        <th scope="col">Réponse</th>
+                    </tr>
+                    <tr>
+                        <td>Toute récursion peut devenir une boucle</td>
+                        <td>✅ Vrai (parfois en réécrivant l'algo)</td>
+                    </tr>
+                    <tr>
+                        <td>Python optimise la récursion terminale</td>
+                        <td>❌ Faux</td>
+                    </tr>
+                    <tr>
+                        <td><code>return n * fact(n-1)</code> est terminale</td>
+                        <td>❌ Faux (mult. après retour)</td>
+                    </tr>
+                    <tr>
+                        <td>La dichotomie empile O(log n) frames max</td>
+                        <td>✅ Vrai</td>
+                    </tr>
+                    <tr>
+                        <td>En OCaml, la récursion terminale évite la pile</td>
+                        <td>✅ Vrai (TCO)</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 12 : RÉCAPITULATIF                                   ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📝 Récapitulatif</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ul>
+                    <li>🔁 Récursivité = fonction qui s'appelle sur un <strong>problème plus petit</strong>.</li>
+                    <li>✅ <strong>Cas de base</strong> + <strong>convergence</strong> — toujours.</li>
+                    <li>📐 Schéma NSI : <code>Si condition → base + récursif / Sinon → terminaison</code> ↔ <code>Tant que → boucle + terminaison</code>.</li>
+                    <li>🎯 <strong>Terminale</strong> = dernier geste = appel récursif → transformable en boucle.</li>
+                    <li>❌ <strong>Non terminale</strong> = calcul après retour → pile indispensable.</li>
+                    <li>📚 Chaque appel = une frame sur la <strong>pile</strong> (Python ~1000 max).</li>
+                    <li>🐍 Python : pédagogique, pas optimisé pour la récursion.</li>
+                    <li>🐫 OCaml : récursion terminale native — « abus » recommandé.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>🎉 <strong>Bravo !</strong> Tu sais maintenant lire, écrire et critiquer une récursion — et choisir entre Python, une boucle, ou OCaml.</p>
+            </div>
+        </div>
+    </section>
+</section>
