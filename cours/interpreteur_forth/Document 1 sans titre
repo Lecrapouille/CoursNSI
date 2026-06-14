@@ -1,0 +1,464 @@
+<!-- A nettoyer -->
+
+<section>
+    <h2>📚 L'Histoire du langage Forth</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <!-- Caractéristiques -->
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+            <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Caractéristiques Techniques</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>📚 Langage basé sur des piles (notation polonaise inversée)</li>
+                    <li>🔄 Syntaxe minimaliste : mots et nombres séparés par espaces</li>
+                    <li>📖 Dictionnaire extensible de mots (fonctions)</li>
+                </ul>
+            </div>
+            <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>⚡ Performance</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>⚡ Machine virtuelle très compacte (64 Kbits).</li>
+                    <li>🚀 Exécution rapide (proche assembleur).</li>
+                    <li>🔧 Système complet : compilation, interprétation, OS.</li>
+                    <li>📱 A la fois bas niveau et haut niveau (orienté objet).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Introduction -->
+<section>
+    <h2>🎯 Introduction à Forth</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Caractéristiques</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>🔄 Sans Syntaxe : mots (opérateurs) et nombres (operandes) séparés par des espaces</li>
+                    <li>📚 Notation polonaise inversée: langage basé sur des piles (operandes avant opérateurs)</li>
+                    <li>📖 Dictionnaire extensible de mots (équivalent aux fonctions)</li>
+                    <li>⚡ Machine virtuelle très compacte (64 Kbits) et rapide (proche assembleur)</li>
+                    <li>🔧 À la fois langage (compilation, interprétation) et système d'exploitation (multitâche, I/O)
+                    </li>
+                </ul>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🎯 Applications Historiques et Actuelles</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>🛸 Spatial (NASA) : contrôle des missions spatiales</li>
+                    <li>🤖 Systèmes embarqués : microcontrôleurs, FPGA</li>
+                    <li>⏱️ Applications temps réel : machines-outils, fraiseuses</li>
+                    <li>🔬 Contrôle d'instruments : débogage hardware, oscilloscopes</li>
+                    <li>📱 IoT moderne : programmation de capteurs</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Syntaxe de Base -->
+<section>
+    <h2>📝 Syntaxe et Structure</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔤 Syntaxe Minimaliste</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>📏 Mots et nombres séparés uniquement par des espaces</li>
+                    <li>↩️ Retour à la ligne optionnel (sauf dans les définitions)</li>
+                    <li>🔍 Pas de parenthèses ni de ponctuation spéciale</li>
+                    <li>⚡ Exécution immédiate de gauche à droite</li>
+                </ul>
+                <pre><code class="forth">
+42          \ Un nombre
+DUP        \ Un mot (fonction)
+42 DUP *   \ Calcule 42×42
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>💭 Commentaires</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>\ : Commentaire jusqu'à la fin de la ligne</li>
+                    <li>( ) : Commentaire multi-caractères</li>
+                    <li>Les commentaires documentent souvent l'effet sur la pile</li>
+                </ul>
+                <pre><code class="forth">
+\ Ceci est un commentaire
+( Ceci est -- un autre ) commentaire
+: DOUBLE ( n -- 2n ) \ Double le nombre en entrée
+    2 * ;
+                </code></pre>
+            </div>
+        </div>
+
+        <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px; margin-top: 20px;">
+            <p><strong>📚 Organisation du Code</strong></p>
+            <ul style="font-size: 0.9em;">
+                <li>🔍 Pas de standard unique mais plusieurs variantes selon les besoins :
+                    <ul>
+                        <li>ANS Forth : Tentative de standardisation (1994)</li>
+                        <li>Forth-83 : Version historique très utilisée</li>
+                        <li>Forth embarqué : Versions minimalistes pour microcontrôleurs</li>
+                    </ul>
+                </li>
+                <li>📖 Dictionnaire = Liste chaînée de mots (fonctions) :
+                    <ul>
+                        <li>Recherche du plus récent au plus ancien</li>
+                        <li>Permet de redéfinir les mots (comme surcharge en POO)</li>
+                        <li>Optimisation possible avec des vocabulaires (arbres)</li>
+                    </ul>
+                </li>
+                <li>🌳 Vocabulaires = Arbres de mots pour optimiser la recherche :
+                    <ul>
+                        <li>Regroupement logique des mots</li>
+                        <li>Réduction du temps de recherche</li>
+                        <li>Isolation des espaces de noms</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- Les Bases -->
+<section>
+    <h2>🔤 Les Mots de Base (Builtins)</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div
+            style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <p><strong>⚡ Qu'est-ce qu'un Builtin ?</strong></p>
+            <ul style="font-size: 0.9em;">
+                <li>🔧 Mot primitif implémenté directement en assembleur</li>
+                <li>📚 Fait partie du noyau minimal de Forth (~150 mots)</li>
+                <li>⚡ Performances maximales (pas d'interprétation)</li>
+                <li>🔨 Base pour construire des mots plus complexes</li>
+            </ul>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔢 Opérations de Pile</strong></p>
+                <pre><code class="forth">
+DUP   ( n -- n n )     \ Duplique le sommet
+DROP  ( n -- )         \ Supprime le sommet
+SWAP  ( n1 n2 -- n2 n1 ) \ Échange les 2 premiers
+OVER  ( n1 n2 -- n1 n2 n1 ) \ Copie le second
+ROT   ( n1 n2 n3 -- n2 n3 n1 ) \ Rotation</code></pre>
+                <p><strong>📝 Exemple détaillé de ROT</strong></p>
+                <pre><code class="forth">
+1 2 3      \ État initial de la pile
+ROT        \ Rotation
+.S         \ Affiche: 2 3 1</code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>➗ Opérations Arithmétiques</strong></p>
+                <pre><code class="forth">
++     ( n1 n2 -- sum )    \ Addition
+-     ( n1 n2 -- diff )   \ Soustraction
+*     ( n1 n2 -- prod )   \ Multiplication
+/     ( n1 n2 -- quot )   \ Division
+MOD   ( n1 n2 -- rem )    \ Modulo</code></pre>
+                <p><strong>📝 Exemple de calcul complexe</strong></p>
+                <pre><code class="forth">
+5 3 + 2 *   \ (5+3)×2
+.S          \ Affiche: 16</code></pre>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔍 Opérations Logiques</strong></p>
+                <pre><code class="forth">
+AND   ( n1 n2 -- n3 )    \ ET bit à bit
+OR    ( n1 n2 -- n3 )    \ OU bit à bit
+XOR   ( n1 n2 -- n3 )    \ OU exclusif
+INVERT ( n1 -- n2 )      \ NON bit à bit
+LSHIFT ( n1 n2 -- n3 )   \ Décalage gauche</code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📊 Comparaisons</strong></p>
+                <pre><code class="forth">
+=     ( n1 n2 -- flag )   \ Égalité
+<     ( n1 n2 -- flag )   \ Inférieur
+>     ( n1 n2 -- flag )   \ Supérieur
+0=    ( n -- flag )       \ Test zéro
+0<    ( n -- flag )       \ Test négatif</code></pre>
+            </div>
+        </div>
+
+        <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px; margin-top: 20px;">
+            <p><strong>🔍 Exemple d'Utilisation Avancée</strong></p>
+            <pre><code class="forth">
+\ Calcul du maximum de deux nombres
+: MAX    ( n1 n2 -- max )
+    2DUP        \ Duplique les 2 nombres
+    > IF        \ Si n1 > n2
+        DROP    \ Garde n1
+    ELSE
+        NIP     \ Garde n2
+    THEN ;
+
+5 3 MAX .  \ Affiche: 5</code></pre>
+            <p><strong>💡 Points Importants</strong></p>
+            <ul style="font-size: 0.9em;">
+                <li>⚡ Les builtins sont la base de tout programme Forth</li>
+                <li>🔄 La composition de builtins permet de créer des opérations complexes</li>
+                <li>📚 La notation ( avant -- après ) documente l'effet sur la pile</li>
+                <li>🎯 L'ordre des opérations est crucial en notation polonaise inversée</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- Création de Mots -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+
+        🏗️ Structure d'un Mot
+        <ol>
+            <li><code>:</code> commence la définition 📝</li>
+            <li>Nom du nouveau mot 📌</li>
+            <li>Liste des mots à exécuter ▶️</li>
+            <li><code>;</code> termine la définition ✅</li>
+        </ol>
+
+        <p><strong>📝 Création de Nouveaux Mots</strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔨 Définition Simple</strong></p>
+                <pre><code class="forth">
+: CARRE  ( n -- n² )
+    DUP *  ;
+
+: CUBE   ( n -- n³ )
+    DUP DUP * *  ;</code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📚 Composition</strong></p>
+                <pre><code class="forth">
+: DOUBLE  ( n -- 2n )
+    2 *  ;
+
+: QUADRUPLE  ( n -- 4n )
+    DOUBLE DOUBLE  ;</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Dictionnaire et Mémoire -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <p><strong>📖 Le Dictionnaire et la Mémoire</strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔍 Organisation</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>📌 LATEST : Pointe vers le dernier mot</li>
+                    <li>📍 HERE : Pointe vers la mémoire libre</li>
+                    <li>🔗 Liste chaînée de définitions</li>
+                    <li>📝 Chaque mot contient : nom, lien, code</li>
+                </ul>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>💾 Types de Données</strong></p>
+                <pre><code class="forth">
+VARIABLE x    \ Crée une variable
+42 x !        \ Stocke 42 dans x
+x @           \ Lit la valeur de x
+
+CREATE tab 10 CELLS ALLOT  \ Crée un tableau
+5 0 CELLS tab + !         \ Stocke 5 à l'index 0</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Chaînes de Caractères -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <p><strong>📝 Gestion des Chaînes</strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔤 Types de Chaînes</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>0️⃣ zero string : Terminée par zéro</li>
+                    <li>📏 counted string : Longueur + contenu</li>
+                </ul>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Manipulation</strong></p>
+                <pre><code class="forth">
+: HELLO  S" Hello, World!" ;  \ cstring
+: PRINT-STR  ( addr len -- )
+    TYPE CR ;                 \ Affiche la chaîne
+
+CREATE msg ," Test"          \ zstring
+msg ASCIIZ> TYPE             \ Affiche</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Compilation vs Interprétation -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <p><strong>⚙️ Compilation et Interprétation</strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔄 Deux États</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>▶️ Interprétation : Exécution immédiate</li>
+                    <li>🔨 Compilation : Création de définitions</li>
+                    <li>[ ] : Bascule entre les états</li>
+                    <li>LITERAL : Compile une valeur</li>
+                </ul>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Exemple</strong></p>
+                <pre><code class="forth">
+: DOUBLE  ( n -- 2n )
+    [ 2 ] LITERAL *  ;  \ Compile 2 comme littéral
+
+: HELLO
+    [ S" Hello" ] SLITERAL TYPE  ;
+                </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Mots Immédiats et Structures de Contrôle -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <p><strong>⚡ Mots Immédiats et Contrôle</strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔄 Mots Immédiats</strong></p>
+                <pre><code class="forth">
+: IMMEDIATE  ( -- )
+    LATEST @ IMMEDIATE!  ;
+
+: IF    ( -- addr )
+    COMPILE 0BRANCH  HERE 0 ,  ; IMMEDIATE
+
+: THEN  ( addr -- )
+    HERE SWAP !  ; IMMEDIATE</code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔀 Structures de Contrôle</strong></p>
+                <pre><code class="forth">
+: POSITIF?  ( n -- )
+    DUP 0> IF
+        ." Positif"
+    ELSE
+        ." Négatif"
+    THEN ;
+
+: COMPTER  ( n -- )
+    0 DO
+        I .
+    LOOP ;</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Syntaxe et Commentaires -->
+<section>
+    <h2>📝 Syntaxe et Commentaires</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔤 Syntaxe Fondamentale</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>📏 Mots et nombres séparés par des espaces</li>
+                    <li>🔄 Exécution immédiate de gauche à droite</li>
+                    <li>📚 Pas de mots-clés réservés</li>
+                    <li>🎯 Chaque mot est soit :
+                        <ul>
+                            <li>Un nombre (empilé)</li>
+                            <li>Une fonction (exécutée)</li>
+                        </ul>
+                    </li>
+                </ul>
+                <pre><code class="forth">
+42          \ Empile 42
+DUP        \ Duplique 42
+*          \ Multiplie : 42×42
+.          \ Affiche 1764</code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📚 Standards Forth</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>🎯 Pas de standard unique mais plusieurs variantes :
+                        <ul>
+                            <li>ANS Forth (1994) : Plus récent</li>
+                            <li>Forth-83 : Historique</li>
+                            <li>fig-FORTH : Original</li>
+                        </ul>
+                    </li>
+                    <li>🔧 Chaque implémentation adapte Forth à ses besoins :
+                        <ul>
+                            <li>Systèmes embarqués</li>
+                            <li>Applications temps réel</li>
+                            <li>Extensions spécifiques</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px; margin-top: 20px;">
+            <p><strong>💭 Système de Commentaires</strong></p>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div>
+                    <p><strong>📝 Types de Commentaires</strong></p>
+                    <pre><code class="forth">
+\ Commentaire jusqu'à la fin de la ligne
+( Commentaire multi-caractères )
+.( Texte affiché pendant la compilation )</code></pre>
+                </div>
+                <div>
+                    <p><strong>📚 Documentation de la Pile</strong></p>
+                    <pre><code class="forth">
+: DOUBLE ( n -- 2n )    \ Format standard
+    2 * ;              \ Effet: multiplie par 2
+
+: SWAP   ( n1 n2 -- n2 n1 )  \ Échange
+    OVER >R DROP R> ;        \ Implémentation</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px; margin-top: 20px;">
+            <p><strong>📖 Organisation du Code</strong></p>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div>
+                    <p><strong>🔍 Dictionnaire</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>📚 Liste chaînée de mots</li>
+                        <li>🔄 Recherche du plus récent au plus ancien</li>
+                        <li>🔧 Permet de redéfinir les mots</li>
+                        <li>⚡ Optimisation par vocabulaires</li>
+                    </ul>
+                </div>
+                <div>
+                    <p><strong>🌳 Vocabulaires</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>📂 Organisation en espaces de noms</li>
+                        <li>🚀 Accélère la recherche</li>
+                        <li>🔍 Évite les conflits de noms</li>
+                        <li>📦 Regroupe les mots par fonction</li>
+                    </ul>
+                </div>
+            </div>
+            <pre><code class="forth">
+VOCABULARY MATH     \ Crée un nouveau vocabulaire
+MATH DEFINITIONS    \ Active le vocabulaire
+: DOUBLE 2 * ;     \ Définit dans MATH
+FORTH DEFINITIONS   \ Retourne au vocabulaire principal</code></pre>
+        </div>
+    </div>
+</section>
+

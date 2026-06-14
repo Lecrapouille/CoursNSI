@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css">
+  <style>
+    .array-container { 
+      display: flex;
+      justify-content: center;
+      margin: 20px;
+      gap: 5px;
+    }
+    .array-bar {
+      width: 40px;
+      background: #4a90e2;
+      margin: 0 2px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+      padding: 10px 0;
+    }
+    .mid { background: #e74c3c; }
+    .searching { background: #f39c12; }
+    .found { background: #2ecc71; }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section>
+        <h2>Recherche dichotomique</h2>
+        <div class="array-container" id="array"></div>
+        <div style="margin: 10px">
+          <label>Valeur à chercher: </label>
+          <input type="number" id="searchValue" value="25">
+        </div>
+        <button onclick="resetSearch()">Nouvelle recherche</button>
+        <button onclick="nextStep()">Étape suivante</button>
+        <div id="status"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let array = [15, 25, 30, 40, 45, 55, 65];
+    let left = 0;
+    let right = array.length - 1;
+    let mid = 0;
+    let target = 25;
+    let found = false;
+    let searching = true;
+
+    function createArray() {
+      const container = document.getElementById('array');
+      container.innerHTML = '';
+      array.forEach((value) => {
+        const bar = document.createElement('div');
+        bar.className = 'array-bar';
+        bar.textContent = value;
+        container.appendChild(bar);
+      });
+    }
+
+    function updateVisuals() {
+      const bars = document.getElementsByClassName('array-bar');
+      const status = document.getElementById('status');
+      
+      for (let i = 0; i < bars.length; i++) {
+        bars[i].classList.remove('mid', 'searching', 'found');
+        if (i >= left && i <= right) {
+          bars[i].classList.add('searching');
+        }
+      }
+      
+      if (searching) {
+        bars[mid].classList.add('mid');
+        status.textContent = `Comparaison avec l'élément ${array[mid]}`;
+      }
+      
+      if (found) {
+        bars[mid].classList.add('found');
+        status.textContent = `Trouvé ${target} à la position ${mid}!`;
+      } else if (!searching) {
+        status.textContent = `${target} n'est pas dans le tableau`;
+      }
+    }
+
+    function resetSearch() {
+      target = parseInt(document.getElementById('searchValue').value);
+      left = 0;
+      right = array.length - 1;
+      mid = Math.floor((left + right) / 2);
+      found = false;
+      searching = true;
+      updateVisuals();
+    }
+
+    function nextStep() {
+      if (!searching) return;
+      
+      if (array[mid] === target) {
+        found = true;
+        searching = false;
+      } else if (array[mid] < target) {
+        left = mid + 1;
+      } else {
+        right = mid - 1;
+      }
+
+      if (left > right && !found) {
+        searching = false;
+      }
+
+      mid = Math.floor((left + right) / 2);
+      updateVisuals();
+    }
+
+    Reveal.initialize();
+    createArray();
+    resetSearch();
+  </script>
+</body>
+</html>

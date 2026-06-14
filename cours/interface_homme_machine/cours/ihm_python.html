@@ -1,0 +1,1000 @@
+<!-- =================================================================
+                 Slide 1: Page de titre
+                 ================================================================= -->
+<section>
+    <h1>🖥️ Les Interfaces Homme-Machine (IHM) en Python</h1>
+    <h3>Un voyage complet dans le monde des interfaces graphiques</h3>
+    <p>NSI - Niveau Seconde/Première</p>
+    <div class="warning-box">
+        <p>Prérequis :</p>
+        <ul>
+            <li>Bases de Python (variables, fonctions, boucles)</li>
+            <li>Programmation Orientée Objet (classes, objets)</li>
+            <li>Notions de base en algorithmique</li>
+        </ul>
+    </div>
+    <div class="info-box">
+        <p>Organisation du cours :</p>
+        <ul>
+            <li>8 séances de 2 heures</li>
+            <li>Alternance théorie et pratique</li>
+            <li>Mini-projets progressifs</li>
+            <li>Évaluation finale</li>
+        </ul>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 2: Histoire et Évolution des IHM
+                 ================================================================= -->
+<section>
+    <h2>📚 Histoire et Évolution des IHM</h2>
+    <div class="content-box">
+        <div class="timeline-box">
+            <h3>Les grandes étapes</h3>
+            <ul>
+                <li><strong>1960s</strong> : Interfaces en ligne de commande (CLI)</li>
+                <li><strong>1970s</strong> : Premiers prototypes d'interfaces graphiques (Xerox PARC)</li>
+                <li><strong>1980s</strong> : Démocratisation des GUI (Apple Macintosh)</li>
+                <li><strong>1990s</strong> : Standardisation des interfaces (Windows, Mac OS)</li>
+                <li><strong>2000s</strong> : Web et interfaces riches</li>
+                <li><strong>2010s</strong> : Interfaces tactiles et mobiles</li>
+                <li><strong>2020s</strong> : Interfaces naturelles (voix, gestes)</li>
+            </ul>
+        </div>
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <h3>Pourquoi les IHM ?</h3>
+                <ul>
+                    <li>Faciliter l'interaction homme-machine</li>
+                    <li>Rendre les applications accessibles</li>
+                    <li>Améliorer l'expérience utilisateur</li>
+                    <li>Standardiser les interactions</li>
+                </ul>
+            </div>
+            <div class="example-box">
+                <h3>Types d'interfaces</h3>
+                <ul>
+                    <li>CLI (Command Line Interface)</li>
+                    <li>GUI (Graphical User Interface)</li>
+                    <li>TUI (Text User Interface)</li>
+                    <li>Web UI (Interface Web)</li>
+                    <li>NUI (Natural User Interface)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 3: Les bibliothèques Python pour les IHM
+                 ================================================================= -->
+<section>
+    <h2>🛠️ Les bibliothèques Python pour les IHM</h2>
+    <div class="content-box">
+        <div class="grid-3-cols">
+            <div class="tech-box">
+                <h3>Tkinter</h3>
+                <ul>
+                    <li>✅ Natif à Python</li>
+                    <li>✅ Simple à apprendre</li>
+                    <li>✅ Documentation riche</li>
+                    <li>❌ Design un peu daté</li>
+                    <li>❌ Fonctionnalités limitées</li>
+                </ul>
+            </div>
+            <div class="tech-box">
+                <h3>PyQt/PySide</h3>
+                <ul>
+                    <li>✅ Très complet</li>
+                    <li>✅ Design moderne</li>
+                    <li>✅ Multi-plateforme</li>
+                    <li>❌ Complexe</li>
+                    <li>❌ License commerciale (PyQt)</li>
+                </ul>
+            </div>
+            <div class="tech-box">
+                <h3>Pygame</h3>
+                <ul>
+                    <li>✅ Parfait pour les jeux</li>
+                    <li>✅ Gestion des graphismes</li>
+                    <li>✅ Communauté active</li>
+                    <li>❌ Pas adapté aux apps classiques</li>
+                    <li>❌ Performance limitée</li>
+                </ul>
+            </div>
+        </div>
+        <div class="info-box">
+            <h3>Notre choix : Tkinter</h3>
+            <p>Pourquoi Tkinter pour ce cours ?</p>
+            <ul>
+                <li>Disponible directement avec Python</li>
+                <li>Syntaxe simple et intuitive</li>
+                <li>Parfait pour l'apprentissage</li>
+                <li>Base solide pour d'autres frameworks</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 4: Premier pas avec Tkinter
+                 ================================================================= -->
+<section>
+    <h2>🎯 Premier pas avec Tkinter</h2>
+    <div class="content-box">
+        <div class="example-box">
+            <h3>Notre première fenêtre</h3>
+            <pre><code class="language-python">
+#!/usr/bin/env python3
+// ------------------------------------------------------------------
+// @brief First window example with Tkinter [in]
+// @param None [in]
+// @return None [out]
+// ------------------------------------------------------------------
+import tkinter as tk
+from tkinter import messagebox
+
+class PremiereApp:
+    // [in] Initialize the application window
+    def __init__(self):
+        self.fenetre = tk.Tk()
+        self.fenetre.title("Ma première application")
+        self.fenetre.geometry("400x300")  // [in] Set window size
+
+        // [in] Create main frame
+        self.frame_principale = tk.Frame(self.fenetre, padx=20, pady=20)
+        self.frame_principale.pack(expand=True)
+
+        // [in] Add welcome label
+        self.label_bienvenue = tk.Label(
+            self.frame_principale,
+            text="Bienvenue dans ma première application !",
+            font=("Arial", 14)
+        )
+        self.label_bienvenue.pack(pady=20)
+
+        // [in] Add quit button
+        self.bouton_quitter = tk.Button(
+            self.frame_principale,
+            text="Quitter",
+            command=self.confirmer_quitter
+        )
+        self.bouton_quitter.pack(pady=10)
+
+    // [in] Show confirmation dialog before quitting
+    def confirmer_quitter(self):
+        if messagebox.askokcancel("Quitter", "Voulez-vous vraiment quitter ?"):
+            self.fenetre.quit()
+
+    // [in] Start the application
+    def demarrer(self):
+        self.fenetre.mainloop()
+
+if __name__ == "__main__":
+    app = PremiereApp()
+    app.demarrer()
+            </code></pre>
+        </div>
+        <div class="explanation-box">
+            <h3>Points clés</h3>
+            <ul>
+                <li>Structure de base d'une application Tkinter</li>
+                <li>Utilisation des widgets fondamentaux</li>
+                <li>Gestion des événements simple</li>
+                <li>Organisation du code en classe</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 5: Les Widgets Fondamentaux
+                 ================================================================= -->
+<section>
+    <h2>🧱 Les Widgets Fondamentaux</h2>
+    <div class="content-box">
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <h3>Les widgets essentiels</h3>
+                <ul>
+                    <li><strong>Label</strong> : Affichage de texte statique</li>
+                    <li><strong>Button</strong> : Déclenchement d'actions</li>
+                    <li><strong>Entry</strong> : Saisie de texte sur une ligne</li>
+                    <li><strong>Text</strong> : Saisie de texte multi-lignes</li>
+                    <li><strong>Checkbutton</strong> : Case à cocher</li>
+                    <li><strong>Radiobutton</strong> : Bouton radio</li>
+                    <li><strong>Listbox</strong> : Liste de sélection</li>
+                    <li><strong>Scale</strong> : Curseur</li>
+                </ul>
+            </div>
+            <div class="example-box">
+                <h3>Exemple de widgets</h3>
+                <pre><code class="language-python">
+// ------------------------------------------------------------------
+// @brief Widget showcase example [in]
+// @param None [in]
+// @return None [out]
+// ------------------------------------------------------------------
+import tkinter as tk
+
+class ExempleWidgets:
+    def __init__(self):
+        self.fenetre = tk.Tk()
+        self.fenetre.title("Démonstration des Widgets")
+
+        // [in] Label widget
+        tk.Label(self.fenetre, text="Nom :").grid(row=0, column=0)
+
+        // [in] Entry widget
+        self.nom = tk.Entry(self.fenetre)
+        self.nom.grid(row=0, column=1)
+
+        // [in] Checkbutton widget
+        self.newsletter = tk.BooleanVar()
+        tk.Checkbutton(
+            self.fenetre,
+            text="S'abonner à la newsletter",
+            variable=self.newsletter
+        ).grid(row=1, columnspan=2)
+
+        // [in] Radio buttons
+        self.choix = tk.StringVar(value="option1")
+        tk.Radiobutton(
+            self.fenetre,
+            text="Option 1",
+            variable=self.choix,
+            value="option1"
+        ).grid(row=2, column=0)
+        tk.Radiobutton(
+            self.fenetre,
+            text="Option 2",
+            variable=self.choix,
+            value="option2"
+        ).grid(row=2, column=1)
+                </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 6: Organisation des Widgets
+                 ================================================================= -->
+<section>
+    <h2>📐 Organisation des Widgets</h2>
+    <div class="content-box">
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <h3>Gestionnaires de géométrie</h3>
+                <ul>
+                    <li><strong>pack()</strong>
+                        <ul>
+                            <li>Simple pour les layouts basiques</li>
+                            <li>Empile les widgets</li>
+                            <li>Options : side, fill, expand</li>
+                        </ul>
+                    </li>
+                    <li><strong>grid()</strong>
+                        <ul>
+                            <li>Plus flexible et précis</li>
+                            <li>Organisation en grille</li>
+                            <li>Options : row, column, rowspan, columnspan</li>
+                        </ul>
+                    </li>
+                    <li><strong>place()</strong>
+                        <ul>
+                            <li>Positionnement absolu</li>
+                            <li>Contrôle total de la position</li>
+                            <li>Moins flexible pour le redimensionnement</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="example-box">
+                <h3>Exemple avec grid()</h3>
+                <pre><code class="language-python">
+// ------------------------------------------------------------------
+// @brief Grid layout example [in]
+// @param None [in]
+// @return None [out]
+// ------------------------------------------------------------------
+class CalculatriceUI:
+    def __init__(self):
+        self.fenetre = tk.Tk()
+        self.fenetre.title("Calculatrice")
+
+        // [in] Display
+        self.affichage = tk.Entry(self.fenetre, width=30)
+        self.affichage.grid(row=0, column=0, columnspan=4, pady=5)
+
+        // [in] Buttons layout
+        boutons = [
+            '7', '8', '9', '/',
+            '4', '5', '6', '*',
+            '1', '2', '3', '-',
+            '0', '.', '=', '+'
+        ]
+
+        // [in] Create and position buttons
+        row = 1
+        col = 0
+        for bouton in boutons:
+            tk.Button(
+                self.fenetre,
+                text=bouton,
+                width=5,
+                height=2
+            ).grid(row=row, column=col, padx=2, pady=2)
+            col += 1
+            if col > 3:
+                col = 0
+                row += 1
+                </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 7: Les Événements
+                 ================================================================= -->
+<section>
+    <h2>🎮 Les Événements</h2>
+    <div class="content-box">
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <h3>Types d'événements</h3>
+                <ul>
+                    <li><strong>Souris</strong>
+                        <ul>
+                            <li>&lt;Button-1&gt; : Clic gauche</li>
+                            <li>&lt;Button-2&gt; : Clic molette</li>
+                            <li>&lt;Button-3&gt; : Clic droit</li>
+                            <li>&lt;Motion&gt; : Mouvement</li>
+                        </ul>
+                    </li>
+                    <li><strong>Clavier</strong>
+                        <ul>
+                            <li>&lt;Key&gt; : Touche quelconque</li>
+                            <li>&lt;Return&gt; : Touche Entrée</li>
+                            <li>&lt;space&gt; : Barre d'espace</li>
+                        </ul>
+                    </li>
+                    <li><strong>Fenêtre</strong>
+                        <ul>
+                            <li>&lt;Configure&gt; : Redimensionnement</li>
+                            <li>&lt;FocusIn&gt; : Gain du focus</li>
+                            <li>&lt;FocusOut&gt; : Perte du focus</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="example-box">
+                <h3>Exemple de gestion d'événements</h3>
+                <pre><code class="language-python">
+// ------------------------------------------------------------------
+// @brief Event handling example [in]
+// @param None [in]
+// @return None [out]
+// ------------------------------------------------------------------
+class ExempleEvenements:
+    def __init__(self):
+        self.fenetre = tk.Tk()
+        self.fenetre.title("Gestion des Événements")
+
+        // [in] Create canvas for drawing
+        self.canvas = tk.Canvas(
+            self.fenetre,
+            width=400,
+            height=300,
+            bg='white'
+        )
+        self.canvas.pack(expand=True, fill='both')
+
+        // [in] Bind mouse events
+        self.canvas.bind('<Button-1>', self.debut_dessin)
+        self.canvas.bind('<B1-Motion>', self.dessiner)
+        self.canvas.bind('<ButtonRelease-1>', self.fin_dessin)
+
+        // [in] Bind keyboard events
+        self.fenetre.bind('<Key>', self.touche_pressee)
+        self.fenetre.bind('<Escape>', self.effacer_tout)
+
+        self.dernier_x = None
+        self.dernier_y = None
+
+    // [in] Start drawing on mouse click
+    def debut_dessin(self, event):
+        self.dernier_x = event.x
+        self.dernier_y = event.y
+
+    // [in] Draw line while dragging mouse
+    def dessiner(self, event):
+        if self.dernier_x and self.dernier_y:
+            self.canvas.create_line(
+                self.dernier_x, self.dernier_y,
+                event.x, event.y,
+                width=2
+            )
+            self.dernier_x = event.x
+            self.dernier_y = event.y
+
+    // [in] Stop drawing on mouse release
+    def fin_dessin(self, event):
+        self.dernier_x = None
+        self.dernier_y = None
+
+    // [in] Handle key press events
+    def touche_pressee(self, event):
+        print(f"Touche pressée : {event.char}")
+
+    // [in] Clear canvas on Escape key
+    def effacer_tout(self, event):
+        self.canvas.delete('all')
+                </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 8: Introduction à Pygame
+                 ================================================================= -->
+<section>
+    <h2>🎮 Introduction à Pygame</h2>
+    <div class="content-box">
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <h3>Pourquoi Pygame ?</h3>
+                <ul>
+                    <li>Bibliothèque spécialisée pour les jeux</li>
+                    <li>Gestion efficace des graphismes</li>
+                    <li>Support du son et de la musique</li>
+                    <li>Gestion des sprites et collisions</li>
+                    <li>Communauté active et documentation riche</li>
+                </ul>
+            </div>
+            <div class="example-box">
+                <h3>Structure de base</h3>
+                <pre><code class="language-python">
+// ------------------------------------------------------------------
+// @brief Basic Pygame structure [in]
+// @param None [in]
+// @return None [out]
+// ------------------------------------------------------------------
+import pygame
+import sys
+
+class JeuDeBase:
+    def __init__(self):
+        pygame.init()
+        self.ecran = pygame.display.set_mode((800, 600))
+        pygame.display.set_caption("Mon Premier Jeu")
+        self.horloge = pygame.time.Clock()
+        self.en_cours = True
+
+    // [in] Main game loop
+    def boucle_principale(self):
+        while self.en_cours:
+            // [in] Event handling
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.en_cours = False
+
+            // [in] Game logic
+            self.mettre_a_jour()
+
+            // [in] Drawing
+            self.dessiner()
+
+            // [in] Update display
+            pygame.display.flip()
+            self.horloge.tick(60)  // [in] 60 FPS
+
+    // [in] Update game state
+    def mettre_a_jour(self):
+        pass
+
+    // [in] Draw game elements
+    def dessiner(self):
+        self.ecran.fill((0, 0, 0))  // [in] Black background
+
+    // [in] Clean up
+    def quitter(self):
+        pygame.quit()
+        sys.exit()
+
+if __name__ == "__main__":
+    jeu = JeuDeBase()
+    try:
+        jeu.boucle_principale()
+    finally:
+        jeu.quitter()
+                </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 9: Projet Pong - Structure
+                 ================================================================= -->
+<section>
+    <h2>🏓 Projet Pong - Structure</h2>
+    <div class="content-box">
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <h3>Éléments du jeu</h3>
+                <ul>
+                    <li><strong>Raquettes</strong>
+                        <ul>
+                            <li>Position verticale</li>
+                            <li>Mouvement haut/bas</li>
+                            <li>Collision avec la balle</li>
+                        </ul>
+                    </li>
+                    <li><strong>Balle</strong>
+                        <ul>
+                            <li>Position (x, y)</li>
+                            <li>Vitesse et direction</li>
+                            <li>Rebonds</li>
+                        </ul>
+                    </li>
+                    <li><strong>Score</strong>
+                        <ul>
+                            <li>Affichage</li>
+                            <li>Mise à jour</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="example-box">
+                <h3>Classes principales</h3>
+                <pre><code class="language-python">
+// ------------------------------------------------------------------
+// @brief Pong game classes [in]
+// @param None [in]
+// @return None [out]
+// ------------------------------------------------------------------
+import pygame
+import random
+
+class Raquette:
+    // [in] Initialize paddle
+    def __init__(self, x, hauteur=100, largeur=10):
+        self.rect = pygame.Rect(x, 300, largeur, hauteur)
+        self.vitesse = 5
+        self.score = 0
+
+    // [in] Move paddle up
+    def monter(self):
+        if self.rect.top > 0:
+            self.rect.y -= self.vitesse
+
+    // [in] Move paddle down
+    def descendre(self):
+        if self.rect.bottom < 600:
+            self.rect.y += self.vitesse
+
+    // [in] Draw paddle
+    def dessiner(self, ecran):
+        pygame.draw.rect(ecran, (255, 255, 255), self.rect)
+
+class Balle:
+    // [in] Initialize ball
+    def __init__(self):
+        self.reset()
+        self.rayon = 5
+
+    // [in] Reset ball position and speed
+    def reset(self):
+        self.x = 400
+        self.y = 300
+        self.dx = random.choice([-4, 4])
+        self.dy = random.randint(-4, 4)
+
+    // [in] Update ball position and handle collisions
+    def mettre_a_jour(self, raquette1, raquette2):
+        self.x += self.dx
+        self.y += self.dy
+
+        // [in] Wall collisions
+        if self.y <= 0 or self.y >= 600:
+            self.dy *= -1
+
+        // [in] Paddle collisions
+        balle_rect = pygame.Rect(self.x - self.rayon,
+                               self.y - self.rayon,
+                               self.rayon * 2,
+                               self.rayon * 2)
+
+        if balle_rect.colliderect(raquette1.rect) or \
+           balle_rect.colliderect(raquette2.rect):
+            self.dx *= -1
+
+        // [in] Scoring
+        if self.x <= 0:
+            raquette2.score += 1
+            self.reset()
+        elif self.x >= 800:
+            raquette1.score += 1
+            self.reset()
+
+    // [in] Draw ball
+    def dessiner(self, ecran):
+        pygame.draw.circle(ecran, (255, 255, 255),
+                         (int(self.x), int(self.y)),
+                         self.rayon)
+                </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 10: Projet Pong - Implémentation
+                 ================================================================= -->
+<section>
+    <h2>🎯 Projet Pong - Implémentation</h2>
+    <div class="content-box">
+        <div class="example-box">
+            <h3>Jeu complet</h3>
+            <pre><code class="language-python">
+// ------------------------------------------------------------------
+// @brief Complete Pong game implementation [in]
+// @param None [in]
+// @return None [out]
+// ------------------------------------------------------------------
+class Pong:
+    def __init__(self):
+        pygame.init()
+        self.ecran = pygame.display.set_mode((800, 600))
+        pygame.display.set_caption("Pong")
+        self.horloge = pygame.time.Clock()
+
+        // [in] Create game objects
+        self.raquette1 = Raquette(50)
+        self.raquette2 = Raquette(740)
+        self.balle = Balle()
+
+        // [in] Font for score display
+        self.police = pygame.font.Font(None, 74)
+
+        self.en_cours = True
+
+    // [in] Handle input
+    def gerer_entrees(self):
+        touches = pygame.key.get_pressed()
+
+        // [in] Player 1 controls
+        if touches[pygame.K_w]:
+            self.raquette1.monter()
+        if touches[pygame.K_s]:
+            self.raquette1.descendre()
+
+        // [in] Player 2 controls
+        if touches[pygame.K_UP]:
+            self.raquette2.monter()
+        if touches[pygame.K_DOWN]:
+            self.raquette2.descendre()
+
+    // [in] Update game state
+    def mettre_a_jour(self):
+        self.balle.mettre_a_jour(self.raquette1, self.raquette2)
+
+    // [in] Draw game elements
+    def dessiner(self):
+        self.ecran.fill((0, 0, 0))
+
+        // [in] Draw middle line
+        pygame.draw.aaline(self.ecran, (255, 255, 255),
+                         (400, 0), (400, 600))
+
+        // [in] Draw paddles and ball
+        self.raquette1.dessiner(self.ecran)
+        self.raquette2.dessiner(self.ecran)
+        self.balle.dessiner(self.ecran)
+
+        // [in] Draw scores
+        score1 = self.police.render(str(self.raquette1.score),
+                                  True, (255, 255, 255))
+        score2 = self.police.render(str(self.raquette2.score),
+                                  True, (255, 255, 255))
+
+        self.ecran.blit(score1, (300, 50))
+        self.ecran.blit(score2, (500, 50))
+
+    // [in] Main game loop
+    def boucle_principale(self):
+        while self.en_cours:
+            // [in] Event handling
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    self.en_cours = False
+
+            self.gerer_entrees()
+            self.mettre_a_jour()
+            self.dessiner()
+
+            pygame.display.flip()
+            self.horloge.tick(60)
+
+    // [in] Clean up
+    def quitter(self):
+        pygame.quit()
+        sys.exit()
+
+if __name__ == "__main__":
+    jeu = Pong()
+    try:
+        jeu.boucle_principale()
+    finally:
+        jeu.quitter()
+                </code></pre>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 11: Les Interfaces Modernes
+                 ================================================================= -->
+<section>
+    <h2>🌐 Les Interfaces Modernes</h2>
+    <div class="content-box">
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <h3>Évolution des interfaces</h3>
+                <ul>
+                    <li><strong>Web</strong>
+                        <ul>
+                            <li>HTML5/CSS3/JavaScript</li>
+                            <li>Frameworks réactifs</li>
+                            <li>Progressive Web Apps</li>
+                        </ul>
+                    </li>
+                    <li><strong>Applications natives modernes</strong>
+                        <ul>
+                            <li>Qt Quick/QML</li>
+                            <li>Flutter</li>
+                            <li>Electron</li>
+                        </ul>
+                    </li>
+                    <li><strong>Tendances actuelles</strong>
+                        <ul>
+                            <li>Design adaptatif</li>
+                            <li>Thèmes sombres/clairs</li>
+                            <li>Animations fluides</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            <div class="example-box">
+                <h3>Exemple d'interface web simple</h3>
+                <pre><code class="language-html">
+&lt;!DOCTYPE html&gt;
+&lt;html lang="fr"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Calculatrice Web&lt;/title&gt;
+    &lt;style&gt;
+        .calculatrice {
+            width: 300px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .ecran {
+            width: 100%;
+            height: 40px;
+            margin-bottom: 10px;
+            padding: 5px;
+            font-size: 20px;
+        }
+
+        .touches {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+
+        button {
+            padding: 10px;
+            font-size: 18px;
+            border: none;
+            background: #fff;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #e0e0e0;
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class="calculatrice"&gt;
+        &lt;input type="text" class="ecran" readonly&gt;
+        &lt;div class="touches"&gt;
+            &lt;button&gt;7&lt;/button&gt;
+            &lt;button&gt;8&lt;/button&gt;
+            &lt;button&gt;9&lt;/button&gt;
+            &lt;button&gt;/&lt;/button&gt;
+            &lt;button&gt;4&lt;/button&gt;
+            &lt;button&gt;5&lt;/button&gt;
+            &lt;button&gt;6&lt;/button&gt;
+            &lt;button&gt;*&lt;/button&gt;
+            &lt;button&gt;1&lt;/button&gt;
+            &lt;button&gt;2&lt;/button&gt;
+            &lt;button&gt;3&lt;/button&gt;
+            &lt;button&gt;-&lt;/button&gt;
+            &lt;button&gt;0&lt;/button&gt;
+            &lt;button&gt;.&lt;/button&gt;
+            &lt;button&gt;=&lt;/button&gt;
+            &lt;button&gt;+&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;script&gt;
+        // [in] Get DOM elements
+        const ecran = document.querySelector('.ecran');
+        const touches = document.querySelectorAll('button');
+
+        // [in] Add click handlers
+        touches.forEach(touche => {
+            touche.addEventListener('click', () => {
+                if (touche.textContent === '=') {
+                    try {
+                        ecran.value = eval(ecran.value);
+                    } catch {
+                        ecran.value = 'Erreur';
+                    }
+                } else {
+                    ecran.value += touche.textContent;
+                }
+            });
+        });
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+                </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 12: Évaluation et Projets
+                 ================================================================= -->
+<section>
+    <h2>📝 Évaluation et Projets</h2>
+    <div class="content-box">
+        <div class="grid-2-cols">
+            <div class="project-box">
+                <h3>Projets au choix</h3>
+                <div class="grid-2-cols">
+                    <div>
+                        <h4>🎮 Jeu Pygame</h4>
+                        <ul>
+                            <li>Snake</li>
+                            <li>Casse-briques</li>
+                            <li>Space Invaders</li>
+                            <li>Tetris</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>🖥️ Application Tkinter</h4>
+                        <ul>
+                            <li>Gestionnaire de tâches</li>
+                            <li>Éditeur de texte</li>
+                            <li>Carnet d'adresses</li>
+                            <li>Visualiseur d'images</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="evaluation-box">
+                <h3>Critères d'évaluation</h3>
+                <table>
+                    <tr>
+                        <th>Critère</th>
+                        <th>Points</th>
+                    </tr>
+                    <tr>
+                        <td>Fonctionnalités</td>
+                        <td>8</td>
+                    </tr>
+                    <tr>
+                        <td>Interface utilisateur</td>
+                        <td>4</td>
+                    </tr>
+                    <tr>
+                        <td>Qualité du code</td>
+                        <td>4</td>
+                    </tr>
+                    <tr>
+                        <td>Documentation</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td>Créativité</td>
+                        <td>2</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div class="resources-box">
+            <h3>Ressources complémentaires</h3>
+            <ul>
+                <li>📚 Documentation officielle
+                    <ul>
+                        <li><a href="https://docs.python.org/fr/3/library/tkinter.html">Documentation Tkinter</a></li>
+                        <li><a href="https://www.pygame.org/docs/">Documentation Pygame</a></li>
+                    </ul>
+                </li>
+                <li>💻 Code source des exemples
+                    <ul>
+                        <li>GitHub du cours</li>
+                        <li>Templates de démarrage</li>
+                    </ul>
+                </li>
+                <li>📖 Tutoriels recommandés
+                    <ul>
+                        <li>Real Python - GUI Programming</li>
+                        <li>Pygame Zero Documentation</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 13: Extensions et Pour aller plus loin
+                 ================================================================= -->
+<section>
+    <h2>🚀 Pour aller plus loin</h2>
+    <div class="content-box">
+        <div class="grid-3-cols">
+            <div class="advanced-box">
+                <h3>🎨 Canvas Tkinter</h3>
+                <ul>
+                    <li>Dessin vectoriel</li>
+                    <li>Manipulation d'images</li>
+                    <li>Animations personnalisées</li>
+                    <li>Gestion des événements avancée</li>
+                </ul>
+            </div>
+            <div class="advanced-box">
+                <h3>💾 Persistance des données</h3>
+                <ul>
+                    <li>Fichiers JSON/CSV</li>
+                    <li>Base de données SQLite</li>
+                    <li>Sérialisation d'objets</li>
+                    <li>Configuration des applications</li>
+                </ul>
+            </div>
+            <div class="advanced-box">
+                <h3>🔧 Bonnes pratiques</h3>
+                <ul>
+                    <li>Architecture MVC</li>
+                    <li>Tests unitaires</li>
+                    <li>Gestion des erreurs</li>
+                    <li>Documentation du code</li>
+                </ul>
+            </div>
+        </div>
+        <div class="conclusion-box">
+            <h3>Points clés à retenir</h3>
+            <ul>
+                <li>Les interfaces graphiques sont essentielles pour rendre les applications accessibles</li>
+                <li>Python offre plusieurs bibliothèques adaptées à différents besoins</li>
+                <li>La conception d'interfaces nécessite de penser à l'expérience utilisateur</li>
+                <li>Les bonnes pratiques de programmation restent importantes</li>
+            </ul>
+        </div>
+    </div>
+</section>

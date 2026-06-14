@@ -1,0 +1,1040 @@
+<!-- Cours : Processus Unix & ordonnancement du noyau — NSI Terminale -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 0 : Objectifs & fil rouge                      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🎓 Ce qu'on va apprendre aujourd'hui</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Les 7 piliers du jour</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🧬 <strong>Programme vs processus</strong> : fichier mort vs programme vivant</li>
+                    <li>🆔 <strong>PID, PPID &amp; <code>fork()</code></strong> : créer un processus en Python</li>
+                    <li>🔄 <strong>États d'un processus</strong> : prêt, en cours, bloqué, zombie…</li>
+                    <li>📨 <strong>Signaux</strong> : <code>SIGTERM</code>, <code>SIGKILL</code> &amp; gestionnaires Python</li>
+                    <li>🎛️ <strong>Jobs &amp; priorités</strong> : <code>&amp;</code>, <code>fg</code>, <code>bg</code>, <code>nice</code></li>
+                    <li>🔭 <strong>Observer</strong> : <code>ps</code>, <code>top</code>, <code>pstree</code>, <code>psutil</code></li>
+                    <li>🧠 <strong>Ordonnancement</strong> : FCFS, SJF, Round Robin, CFS de Linux</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p>🔗 <strong>Fil rouge</strong> : ton ordi fait tourner Firefox, Spotify, VS Code et un calcul Python <em>en même temps</em> — comment ?</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À la fin</strong> : tu sauras lire <code>ps aux</code>, tuer proprement un processus, créer un fils avec <code>fork()</code> et expliquer pourquoi ton éditeur reste fluide pendant une grosse compilation.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>❓ Questions à garder en tête</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ul>
+                    <li>🧠 Un seul CPU, des dizaines de programmes… qui décide qui passe ?</li>
+                    <li>👶 Pourquoi un processus peut-il <em>créer</em> un autre processus ?</li>
+                    <li>💀 Quelle différence entre « tuer » et « tuer <strong>vraiment</strong> » un processus ?</li>
+                    <li>⏰ Pourquoi Spotify ne « gèle » jamais quand tu compiles un gros projet ?</li>
+                    <li>🧟 Un processus peut-il être à la fois <strong>mort</strong> et <strong>encore dans la liste</strong> ?</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pré-requis</strong> : un peu de shell Linux (<code>ls</code>, <code>cd</code>), savoir lancer un script Python, comprendre ce qu'est un OS.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 1 : Programme vs Processus                     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🧬 Programme vs processus : la grande différence</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📄 <strong>Programme</strong> = fichier <em>mort</em></p>
+                    <ul>
+                        <li>💾 Sur le disque dur</li>
+                        <li>🧱 Suite d'instructions binaires</li>
+                        <li>😴 Tout seul, il ne fait <strong>rien</strong></li>
+                        <li>🍳 Comme une <strong>recette</strong> dans un livre</li>
+                    </ul>
+                    <pre><code class="language-bash">/usr/bin/python3
+/bin/bash
+/usr/bin/firefox</code></pre>
+                </div>
+                <div class="card color2">
+                    <p>⚡ <strong>Processus</strong> = programme <em>vivant</em></p>
+                    <ul>
+                        <li>🧠 En mémoire (RAM)</li>
+                        <li>🏃 Exécuté par le CPU</li>
+                        <li>🆔 A un identifiant unique : <strong>PID</strong></li>
+                        <li>👨‍🍳 Comme un <strong>cuisinier</strong> qui suit la recette</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Un programme → plusieurs processus</strong>. Trois terminaux qui lancent <code>python3</code> = 3 processus distincts, chacun avec sa propre mémoire.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📦 Ce qu'il y a dans un processus</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🧰 Le noyau associe à chaque processus :</p>
+                <table style="width: 100%;">
+                    <tr><th>Élément</th><th>Description</th></tr>
+                    <tr><td>📜 <strong>Code</strong></td><td>Les instructions du programme</td></tr>
+                    <tr><td>🧠 <strong>Mémoire</strong></td><td>Variables, pile d'appels, tas (allocation dynamique)</td></tr>
+                    <tr><td>📂 <strong>Fichiers ouverts</strong></td><td>Liste des fichiers/sockets utilisés</td></tr>
+                    <tr><td>💾 <strong>État du CPU</strong></td><td>Valeur des registres au moment de la pause</td></tr>
+                    <tr><td>🆔 <strong>PID</strong></td><td><em>Process IDentifier</em> — numéro unique</td></tr>
+                    <tr><td>👪 <strong>PPID</strong></td><td><em>Parent PID</em> — qui m'a créé</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question à la classe</strong> : pourquoi est-il <em>vital</em> que chaque processus ait sa propre mémoire isolée ? Que se passerait-il si Firefox pouvait <strong>lire la mémoire</strong> de ta banque en ligne ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 2 : PID, arbre & fork()                        -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🆔 Le PID : la carte d'identité</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>PID</strong> (<em>Process IDentifier</em>) : numéro unique attribué par le noyau à chaque création de processus.</p>
+                <ul>
+                    <li>🔢 Attribué <strong>séquentiellement</strong> (1, 2, 3…)</li>
+                    <li>♻️ Libéré à la mort du processus, puis recyclé</li>
+                    <li>👑 <strong>PID 1</strong> = <code>init</code> (ou <code>systemd</code>) : le tout premier processus, l'<strong>ancêtre de tous</strong></li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>🔭 <strong>Voir les processus</strong> : <code>ps aux</code></p>
+                <pre><code class="language-bash">$ ps aux
+
+USER   PID  %CPU %MEM   COMMAND
+root     1   0.0  0.1   /sbin/init
+alice 1042   0.1  0.4   bash
+alice 1337   4.2  1.2   python3 simulation.py
+alice 1401   0.0  0.1   ps aux</code></pre>
+                <p>👀 Note : <code>ps aux</code> (PID 1401) apparaît dans sa propre liste !</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌳 L'arbre des processus</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>👪 Chaque processus (sauf <code>init</code>) a un <strong>parent</strong> → la liste forme un <strong>arbre</strong>.</p>
+                <p>Outil pour le visualiser : <code>pstree -p</code></p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">$ pstree -p
+
+init(1)─┬─systemd-journal(245)
+        ├─sshd(800)───sshd(1010)───bash(1042)─┬─python3(1337)
+        │                                      └─pstree(1405)
+        └─cron(850)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Ici, <code>bash</code> (PID 1042) a lancé <code>python3</code> (1337) et <code>pstree</code> (1405). Tous descendent de <code>init</code> (PID 1).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>👶 Créer un processus en Python : <code>os.fork()</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🪞 <strong><code>fork()</code></strong> = le noyau <strong>duplique</strong> le processus courant. On se retrouve avec <strong>deux processus identiques</strong> qui continuent à partir du même point.</p>
+                <p>🎭 Seule différence : <code>fork()</code> retourne…</p>
+                <ul>
+                    <li>👨‍👦 <strong><code>0</code></strong> dans le processus <em>fils</em></li>
+                    <li>👨 <strong>le PID du fils</strong> dans le processus <em>père</em></li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-python">import os, time
+
+print(f"Avant fork : PID = {os.getpid()}")
+pid = os.fork()                              # 🪞 le noyau duplique ici
+
+if pid == 0:
+    print(f"👶 FILS  — PID={os.getpid()}, papa={os.getppid()}")
+    time.sleep(2)
+else:
+    print(f"👨 PÈRE  — PID={os.getpid()}, fils={pid}")
+    os.wait()                                # 🤝 attend la fin du fils
+    print("Le père a vu son fils terminer.")</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎬 <code>fork()</code> : trace d'exécution</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🖥️ <strong>Sortie possible</strong></p>
+                    <pre><code class="language-bash">Avant fork : PID = 1042
+👨 PÈRE  — PID=1042, fils=1043
+👶 FILS  — PID=1043, papa=1042
+Le père a vu son fils terminer.</code></pre>
+                </div>
+                <div class="card color4">
+                    <p>🎯 <strong>Lien Rick &amp; Morty</strong> 🧪</p>
+                    <ul>
+                        <li>🤖 Rappel : épisode <em>Mortyplicity</em> — la famille de leurres ne sait pas qui est l'original.</li>
+                        <li>🪞 Avec <code>fork()</code>, seule la <strong>valeur retournée</strong> permet de distinguer père et fils !</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question à la classe</strong> : combien de fois la ligne <code>print("Avant fork…")</code> est-elle exécutée ? Et la ligne <code>pid = os.fork()</code> ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 3 : États d'un processus                       -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🔄 Les cinq états d'un processus</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>État</th><th>Signification</th><th>Analogie</th></tr>
+                    <tr><td>🆕 <strong>Créé</strong></td><td>Vient d'être <code>fork()</code>é, pas encore prêt</td><td>Bébé à la maternité</td></tr>
+                    <tr><td>✅ <strong>Prêt</strong> (<em>ready</em>)</td><td>En attente du CPU dans une file</td><td>File d'attente à la caisse</td></tr>
+                    <tr><td>🏃 <strong>En cours</strong> (<em>running</em>)</td><td>S'exécute sur le CPU <em>maintenant</em></td><td>Tu paies à la caisse</td></tr>
+                    <tr><td>😴 <strong>Bloqué</strong> (<em>waiting</em>)</td><td>Attend une E/S (réseau, disque, clavier)</td><td>Tu attends le bus</td></tr>
+                    <tr><td>🧟 <strong>Zombie</strong></td><td>Terminé mais pas encore « récolté » par le père</td><td>Mort mais encore dans le registre</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Sur un CPU à <strong>1 cœur</strong>, un seul processus est <em>en cours</em> à la fois. Tous les autres prêts attendent leur tour.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔁 Le diagramme des transitions</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-text">                  ┌──────────┐
+       fork()      │  🆕 Créé │
+   ───────────────►│  (new)   │
+                  └────┬─────┘
+                       │ admis par le noyau
+                       ▼
+┌──────────────┐  ┌──────────┐  élection   ┌──────────────┐
+│  😴 Bloqué   │  │ ✅ Prêt  │ ──────────► │ 🏃 En cours  │
+│  (waiting)   │  │ (ready)  │             │  (running)   │
+│              │◄─┤          │◄──────────  │              │
+└──────┬───────┘  └──────────┘  préemption └──────┬───────┘
+       │ attend         ▲                          │ exit()
+       │ une E/S        │ E/S terminée      ┌──────▼───────┐
+       └────────────────┘                   │ 🧟 Zombie    │
+                                            └──────────────┘</code></pre>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Transition</th><th>Déclencheur</th></tr>
+                    <tr><td>🎯 <strong>Élection</strong></td><td>L'ordonnanceur choisit un processus prêt</td></tr>
+                    <tr><td>⏰ <strong>Préemption</strong></td><td>Fin du quantum, ou un + prioritaire arrive</td></tr>
+                    <tr><td>😴 <strong>Blocage</strong></td><td>Le processus demande une E/S</td></tr>
+                    <tr><td>⏰ <strong>Réveil</strong></td><td>L'E/S est terminée</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔭 Observer les états avec <code>ps</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash">$ ps -eo pid,stat,comm
+
+  PID STAT COMMAND
+    1 Ss   systemd      # S = sleeping, s = leader session
+ 1042 S    bash         # bloqué (attend une touche)
+ 1337 R    python3      # R = running / prêt
+ 2001 T    vim          # T = stopped (Ctrl+Z)
+ 2050 Z    defunct      # Z = zombie</code></pre>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Code</th><th>Signification</th></tr>
+                    <tr><td><code>R</code></td><td>🏃 <strong>Running</strong> ou prêt à tourner</td></tr>
+                    <tr><td><code>S</code></td><td>😴 <strong>Sleeping</strong> — bloqué, interruptible</td></tr>
+                    <tr><td><code>D</code></td><td>🪨 <strong>Disque</strong> — attente d'E/S, non interruptible</td></tr>
+                    <tr><td><code>T</code></td><td>⏸️ <strong>sTopped</strong> — suspendu (Ctrl+Z ou SIGSTOP)</td></tr>
+                    <tr><td><code>Z</code></td><td>🧟 <strong>Zombie</strong> — mort, en attente du père</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Un processus bloqué en attente d'une touche consomme-t-il du CPU ? Pourquoi est-ce <em>capital</em> pour la batterie de ton portable ? 🔋</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 4 : Les signaux                                -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📨 Les signaux : parler aux processus</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Signal</strong> = notification <em>asynchrone</em> envoyée à un processus par le noyau ou un autre processus.</p>
+                <ul>
+                    <li>🫳 Équivalent d'une « <strong>tape sur l'épaule</strong> » logicielle</li>
+                    <li>⏸️ Le processus s'arrête, exécute un <em>gestionnaire de signal</em>, puis reprend (ou non)</li>
+                    <li>🛂 Certains peuvent être <strong>ignorés</strong>, d'autres <strong>jamais</strong></li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>💡 <strong>Analogie</strong> : tu es en train d'étudier 📚 — quand maman crie « <em>à table !</em> » 🍝, c'est un <em>signal</em>. Tu peux faire semblant de ne pas entendre (<code>SIGTERM</code>)… mais si elle vient te chercher physiquement (<code>SIGKILL</code>), tu n'as plus le choix !</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📋 Le top 7 des signaux à connaître</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Signal</th><th>N°</th><th>Description</th><th>Ignorable ?</th></tr>
+                    <tr><td><code>SIGTERM</code></td><td>15</td><td>👋 Demande de terminer <em>proprement</em></td><td>✅ Oui</td></tr>
+                    <tr><td><code>SIGKILL</code></td><td><strong>9</strong></td><td>💀 <strong>Mort forcée immédiate</strong></td><td>❌ <strong>JAMAIS</strong></td></tr>
+                    <tr><td><code>SIGINT</code></td><td>2</td><td>⌨️ Interruption clavier (<kbd>Ctrl</kbd>+<kbd>C</kbd>)</td><td>✅ Oui</td></tr>
+                    <tr><td><code>SIGSTOP</code></td><td>19</td><td>⏸️ Suspend le processus</td><td>❌ Non</td></tr>
+                    <tr><td><code>SIGCONT</code></td><td>18</td><td>▶️ Reprend un processus suspendu</td><td>✅ Oui</td></tr>
+                    <tr><td><code>SIGHUP</code></td><td>1</td><td>📞 « Raccrochage » du terminal</td><td>✅ Oui</td></tr>
+                    <tr><td><code>SIGSEGV</code></td><td>11</td><td>💥 Accès mémoire invalide → crash</td><td>✅ Oui (rare)</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>⚠️ <strong>À retenir</strong> : <code>SIGKILL</code> et <code>SIGSTOP</code> sont les seuls qu'un processus ne peut <strong>jamais</strong> bloquer.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>💀 Envoyer des signaux avec <code>kill</code></h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>😱 <strong>Faux ami</strong> : <code>kill</code> n'« assassine » pas forcément ! Il <em>envoie n'importe quel signal</em>.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash"># 👋 Terminaison propre (SIGTERM par défaut)
+$ kill 1337
+
+# 💀 Mort forcée — quand SIGTERM ne suffit pas
+$ kill -9 1337
+$ kill -SIGKILL 1337       # équivalent
+
+# ⏸️ Suspendre / ▶️ reprendre
+$ kill -STOP 1337
+$ kill -CONT 1337
+
+# 🎯 Par nom de commande
+$ killall firefox
+
+# 👤 Tous les processus d'un utilisateur
+$ pkill -u alice</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Bonne pratique</strong> : toujours essayer <code>kill PID</code> d'abord. <code>kill -9</code> doit rester un <strong>dernier recours</strong> (cf. exercice 6 ⚠️).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐍 Intercepter un signal en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">import signal, time, sys, os
+
+def gestionnaire_sigterm(numero, frame):
+    print(f"\n[INFO] 👋 Signal {numero} reçu. Nettoyage…")
+    # 🧹 fermer fichiers, sauvegarder données, etc.
+    sys.exit(0)
+
+def gestionnaire_sigint(numero, frame):
+    print("\n[INFO] ⌨️ Ctrl+C ! Appuyez encore pour quitter.")
+
+signal.signal(signal.SIGTERM, gestionnaire_sigterm)
+signal.signal(signal.SIGINT,  gestionnaire_sigint)
+
+print(f"🚀 Démarré (PID={os.getpid()})")
+i = 0
+while True:
+    print(f"Travail en cours… {i}")
+    i += 1
+    time.sleep(1)</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question à la classe</strong> : pourquoi <code>SIGKILL</code> ne peut-il <strong>jamais</strong> être intercepté ? Un programme qui écrit dans un fichier important au moment du <code>kill -9</code> — que peut-il arriver ? 🗂️💥</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 5 : Premier plan / arrière-plan (jobs)         -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🎛️ Premier plan vs arrière-plan</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🎬 <strong>Foreground</strong> (premier plan)</p>
+                    <ul>
+                        <li>🔒 Le terminal est <strong>bloqué</strong></li>
+                        <li>⌨️ Tu ne peux plus taper d'autres commandes</li>
+                        <li>📺 Tu vois la sortie en direct</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p>🌙 <strong>Background</strong> (arrière-plan)</p>
+                    <ul>
+                        <li>🔓 Terminal rendu <strong>immédiatement</strong></li>
+                        <li>🏃 Le processus tourne quand même</li>
+                        <li>🔧 Lancé avec un <code>&amp;</code> à la fin</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Cas d'usage</strong> : lancer une grosse compilation et continuer à coder dans <code>vim</code> en parallèle.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧰 Les commandes de gestion des jobs</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># 🌙 Lancer en arrière-plan avec &
+$ python3 long_calcul.py &
+[1] 1337       # job [1], PID 1337
+
+# 📋 Lister les jobs du shell courant
+$ jobs
+[1]+  Running    python3 long_calcul.py &
+[2]-  Stopped    vim rapport.txt
+
+# ⏸️ Suspendre un processus FG (Ctrl+Z)
+^Z
+[1]+  Stopped    python3 long_calcul.py
+
+# 🌙 Envoyer en BG / 🎬 Ramener en FG
+$ bg %1
+$ fg %1
+
+# 🛡️ Survit à la fermeture du terminal
+$ nohup python3 long_calcul.py &gt; out.txt &amp;</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Que se passe-t-il si tu fermes ton terminal alors qu'un job <code>&amp;</code> tourne ? Et avec <code>nohup</code> ? 🛡️</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📊 Cycle de vie d'un job</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Touche / Cmd</th><th>Effet</th><th>État résultant</th></tr>
+                    <tr><td><code>python3 script.py</code></td><td>Lance en FG</td><td>🏃 Running (FG)</td></tr>
+                    <tr><td><code>python3 script.py &amp;</code></td><td>Lance en BG</td><td>🏃 Running (BG)</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Suspend le job FG</td><td>⏸️ Stopped</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Envoie SIGINT au job FG</td><td>💀 Terminated</td></tr>
+                    <tr><td><code>bg %1</code></td><td>Reprend en BG</td><td>🏃 Running (BG)</td></tr>
+                    <tr><td><code>fg %1</code></td><td>Ramène en FG</td><td>🏃 Running (FG)</td></tr>
+                    <tr><td><code>kill %1</code></td><td>Envoie SIGTERM au job</td><td>💀 Terminated</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <code>%1</code> = « job numéro 1 du shell courant », à ne pas confondre avec un <strong>PID</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 6 : Priorité (nice)                            -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🎚️ Priorité &amp; valeur <code>nice</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>nice</strong> = « politesse » d'un processus envers les autres pour accéder au CPU.</p>
+                <ul>
+                    <li>📉 <strong>−20</strong> : très <strong>impoli</strong> → priorité <strong>maximale</strong> 👑</li>
+                    <li>0️⃣ : valeur par défaut</li>
+                    <li>📈 <strong>+19</strong> : très <strong>poli</strong> → priorité <strong>minimale</strong> 🐌</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <table style="width: 100%; text-align: center;">
+                    <tr><th><code>nice</code></th><th>Priorité</th><th>Qui ?</th></tr>
+                    <tr><td><span style="color: red;">−20</span></td><td>🔥 Maximale</td><td>root uniquement</td></tr>
+                    <tr><td>−10</td><td>⬆️ Haute</td><td>root uniquement</td></tr>
+                    <tr><td><span style="color: green;">0</span></td><td>⚖️ Normale</td><td>par défaut</td></tr>
+                    <tr><td>+10</td><td>⬇️ Basse</td><td>tout utilisateur</td></tr>
+                    <tr><td><span style="color: blue;">+19</span></td><td>🐌 Minimale</td><td>tâche de fond</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Un utilisateur normal ne peut qu'<strong>augmenter</strong> son <code>nice</code> (= se rendre plus poli).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🛠️ <code>nice</code> et <code>renice</code> en pratique</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># 🚀 Lancer un script avec priorité basse (nice=10)
+$ nice -n 10 python3 calcul_intense.py
+
+# 🌙 Tâche de fond, super polie
+$ nice -n 19 rsync -av /home/alice /backup &amp;
+
+# 🔧 Modifier la priorité d'un processus existant
+$ renice -n 5 -p 1337
+1337 (process ID) old priority 0, new priority 5
+
+# 🔭 Voir la valeur nice dans ps
+$ ps -eo pid,ni,comm
+  PID  NI COMMAND
+ 1337  10 python3
+ 1042   0 bash</code></pre>
+            </div>
+            <div class="card color1">
+                <p>🐍 <strong>En Python</strong> :</p>
+                <pre><code class="language-python">import os
+print(os.nice(0))   # lit la valeur actuelle
+os.nice(5)          # +5 → moins prioritaire
+print(os.nice(0))   # nouvelle valeur</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Pourquoi seul <code>root</code> peut-il aller <strong>en dessous de 0</strong> ? Quel problème de <strong>sécurité</strong> évite-t-on ? 🔐</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 7 : Observer en temps réel                     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🔭 La commande <code>top</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash">top - 14:32:01 up 3 days,  load average: 0.52, 0.48, 0.51
+Tasks: 142 total,   2 running, 140 sleeping,   0 zombie
+%Cpu(s): 12.5 us,  2.1 sy,  0.0 ni, 84.3 id,  1.1 wa
+MiB Mem :   7872 total,  2341 free,  3210 used
+
+  PID USER    PR  NI  %CPU %MEM  S  COMMAND
+ 1337 alice   20   0  45.2  1.8  R  python3
+ 1042 alice   20   0   2.1  0.4  S  bash
+  850 root    20   0   0.1  0.1  S  cron</code></pre>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Métrique</th><th>Lecture</th></tr>
+                    <tr><td><code>load average</code></td><td>📊 Charge moyenne 1, 5, 15 min — 1.0 = 100 % d'un cœur</td></tr>
+                    <tr><td><code>us / sy</code></td><td>👤 Temps en code utilisateur / 🔧 noyau</td></tr>
+                    <tr><td><code>id</code></td><td>😴 CPU <em>idle</em> (inactif)</td></tr>
+                    <tr><td><code>wa</code></td><td>💽 Attente E/S disque</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>⌨️ Raccourcis &amp; surveillance Python</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🎮 <strong>Dans <code>top</code></strong></p>
+                    <table style="width: 100%;">
+                        <tr><th>Touche</th><th>Action</th></tr>
+                        <tr><td><kbd>k</kbd></td><td>💀 Tuer un processus</td></tr>
+                        <tr><td><kbd>r</kbd></td><td>🎚️ Modifier le nice</td></tr>
+                        <tr><td><kbd>M</kbd></td><td>📊 Trier par mémoire</td></tr>
+                        <tr><td><kbd>P</kbd></td><td>🔥 Trier par CPU (défaut)</td></tr>
+                        <tr><td><kbd>1</kbd></td><td>🧠 Voir chaque cœur</td></tr>
+                        <tr><td><kbd>q</kbd></td><td>🚪 Quitter</td></tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <p>🐍 <strong>Mini-<code>top</code> avec <code>psutil</code></strong></p>
+                    <pre><code class="language-python">import psutil, time
+
+def top(n=5):
+    procs = []
+    for p in psutil.process_iter(
+        ['pid','name','cpu_percent','memory_percent']):
+        procs.append(p.info)
+    procs.sort(key=lambda x: x['cpu_percent'],
+               reverse=True)
+    for p in procs[:n]:
+        print(f"{p['pid']:>6}  "
+              f"{p['name']:<15}  "
+              f"{p['cpu_percent']:>5.1f}%")
+
+while True:
+    top(5); time.sleep(2)</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>📦 Installation : <code>pip3 install psutil</code> — bibliothèque cross-platform (Linux, macOS, Windows).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 8 : Ordonnancement                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🧠 L'ordonnancement : le grand chef d'orchestre</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🎯 <strong>Problème fondamental</strong> : 50 personnes dans une salle d'attente, <strong>1 guichet</strong>. Qui passe en premier ? Pour combien de temps ?</p>
+                <p>👉 C'est exactement le rôle de l'<strong>ordonnanceur</strong> (<em>scheduler</em>) du noyau.</p>
+            </div>
+            <div class="card color2">
+                <p>⚖️ <strong>Objectifs (contradictoires !)</strong></p>
+                <table style="width: 100%;">
+                    <tr><th>Objectif</th><th>Idée</th></tr>
+                    <tr><td>🤝 <strong>Équité</strong></td><td>Aucun processus n'est oublié indéfiniment</td></tr>
+                    <tr><td>⚡ <strong>Efficacité</strong></td><td>Le CPU ne reste jamais inactif inutilement</td></tr>
+                    <tr><td>🖱️ <strong>Réactivité</strong></td><td>L'interface répond vite aux clics</td></tr>
+                    <tr><td>📈 <strong>Débit</strong></td><td>Max de processus terminés par seconde</td></tr>
+                    <tr><td>👑 <strong>Priorités</strong></td><td>Les processus importants passent d'abord</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Quantum</strong> = durée max d'occupation du CPU avant préemption (qq ms). Une <strong>interruption matérielle</strong> rend la main au noyau.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>1️⃣ Algo FCFS — <em>First Come, First Served</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Principe</strong> : ordre d'arrivée, <strong>sans interruption</strong>, jusqu'à la fin.</p>
+                <p>🎯 Exemple : P1=8, P2=4, P3=1 (arrivent ensemble)</p>
+                <pre><code class="language-text">Temps : 0   2   4   6   8   10  12  13
+        |---|---|---|---|---|---|---|--|
+CPU :   [    P1 (8 unités)    ][P2 (4)][P3]</code></pre>
+            </div>
+            <div class="card color2">
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>Processus</th><th>Durée</th><th>Attente</th></tr>
+                    <tr><td>P1</td><td>8</td><td>0</td></tr>
+                    <tr><td>P2</td><td>4</td><td>8</td></tr>
+                    <tr><td>P3</td><td>1</td><td>12</td></tr>
+                    <tr><td colspan="2"><strong>Moyenne</strong></td><td><strong>6,67</strong></td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Effet de convoi</strong> 🚛 : un long processus en premier bloque <strong>tous</strong> les courts derrière lui. Comme une personne avec un caddie plein devant 10 clients avec 1 article.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>2️⃣ Algo SJF — <em>Shortest Job First</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Principe</strong> : le plus <strong>court</strong> passe en premier.</p>
+                <pre><code class="language-text">Temps : 0   1   2   3   4   5   6   8   10  12  13
+        |--|---|---|---|---|---|---|---|---|---|
+CPU :   [P3][P2 (4 unités)][   P1 (8 unités)   ]</code></pre>
+            </div>
+            <div class="card color2">
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>Processus</th><th>Durée</th><th>Attente</th></tr>
+                    <tr><td>P3</td><td>1</td><td>0</td></tr>
+                    <tr><td>P2</td><td>4</td><td>1</td></tr>
+                    <tr><td>P1</td><td>8</td><td>5</td></tr>
+                    <tr><td colspan="2"><strong>Moyenne</strong></td><td><strong>2</strong> 🏆</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>2 problèmes</strong> :</p>
+                <ul>
+                    <li>🔮 On ne <strong>connaît pas</strong> la durée à l'avance !</li>
+                    <li>🥶 <strong>Famine</strong> : un long processus peut ne <em>jamais</em> passer si des courts arrivent en continu</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>3️⃣ Algo Round Robin — le tourniquet 🎡</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Principe</strong> : chacun a un <strong>quantum</strong> fixe ; quand il est écoulé, on passe au suivant.</p>
+                <p>🎯 Exemple : P1=8, P2=4, P3=1 avec quantum <strong>q = 2</strong></p>
+                <pre><code class="language-text">Temps : 0    2    4   5    7    9   11   13
+        |----|----|---|----|----|----|----|
+CPU :   [ P1 ][ P2 ][P3][ P1 ][ P2 ][ P1 ][ P1 ]</code></pre>
+            </div>
+            <div class="card color2">
+                <table style="width: 100%;">
+                    <tr><th>t</th><th>Action</th></tr>
+                    <tr><td>0</td><td>P1 tourne 2 unités (reste 6)</td></tr>
+                    <tr><td>2</td><td>P2 tourne 2 unités (reste 2)</td></tr>
+                    <tr><td>4</td><td>P3 tourne 1 unité → ✅ <strong>termine</strong></td></tr>
+                    <tr><td>5</td><td>P1 reprend pour 2 unités (reste 4)</td></tr>
+                    <tr><td>7</td><td>P2 termine (2 unités restantes)</td></tr>
+                    <tr><td>9 → 13</td><td>P1 termine</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Borne d'attente</strong> : un processus attend au max \((n-1) \times q\) unités avant de reprendre la main.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎯 Round Robin : le bon quantum ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Quantum</th><th>Avantage</th><th>Problème</th></tr>
+                    <tr><td>🐜 Petit (1 ms)</td><td>Très réactif</td><td>Beaucoup de <strong>changements de contexte</strong> → temps perdu</td></tr>
+                    <tr><td>⚖️ Moyen (10–50 ms)</td><td>Bon équilibre 👍</td><td>Choix Linux typique</td></tr>
+                    <tr><td>🐘 Grand (1 s)</td><td>Peu de switches</td><td>Interface qui « gèle » → frustrant 😡</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Si tu joues à un FPS 🎮 et que le quantum est trop grand, que ressens-tu ? Et si tu encodes une vidéo 🎥, le quantum doit-il être le même ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐍 Simulation Round Robin en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-python">from collections import deque
+
+def round_robin(processus, quantum):
+    """processus : liste de (nom, durée_restante)"""
+    file = deque(processus)
+    temps, gantt, fins = 0, [], {}
+    while file:
+        nom, duree = file.popleft()
+        exec_time = min(quantum, duree)
+        gantt.append((nom, temps, temps + exec_time))
+        temps += exec_time
+        duree -= exec_time
+        if duree &gt; 0:
+            file.append((nom, duree))   # 🔁 pas fini → en queue
+        else:
+            fins[nom] = temps           # ✅ terminé
+    return gantt, fins
+
+procs = [("P1", 8), ("P2", 4), ("P3", 1), ("P4", 5)]
+gantt, fins = round_robin(procs, quantum=3)
+for nom, deb, fin in gantt:
+    print(f"{nom}  [{deb:>2}–{fin:>2}]  {'█' * (fin - deb)}")</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>4️⃣ Files multi-priorités &amp; vieillissement</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🏗️ <strong>Idée</strong> : plusieurs files d'attente, chacune avec sa priorité.</p>
+                <table style="width: 100%;">
+                    <tr><th>File</th><th>Exemple</th></tr>
+                    <tr><td>👑 Haute</td><td>Interface graphique, shell, gestionnaire de fenêtres</td></tr>
+                    <tr><td>⚖️ Moyenne</td><td>Applications utilisateur classiques</td></tr>
+                    <tr><td>🌙 Basse</td><td>Compilation, sauvegardes, indexation</td></tr>
+                </table>
+                <p>L'ordonnanceur sert <strong>d'abord</strong> les files hautes.</p>
+            </div>
+            <div class="card color4">
+                <p>👴 <strong>Vieillissement</strong> (<em>aging</em>) : un processus qui attend depuis trop longtemps voit sa priorité <strong>augmenter</strong> progressivement → évite la famine 🥶.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐧 Linux CFS — <em>Completely Fair Scheduler</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Depuis 2007, Linux utilise le <strong>CFS</strong>. Idée centrale : le <strong>vruntime</strong> (<em>virtual runtime</em>).</p>
+                <ul>
+                    <li>⏱️ <strong>vruntime</strong> = temps CPU virtuel consommé, pondéré par la priorité</li>
+                    <li>🎯 <strong>Règle</strong> : on élit toujours le processus avec le <strong>plus petit vruntime</strong></li>
+                    <li>🌲 Stockage : un <strong>arbre rouge-noir</strong> trié → recherche en \(O(\log n)\)</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-text">     Arbre rouge-noir (trié par vruntime)
+
+           P3 (vruntime=12)
+          /                \
+   P1 (vr=8)         P5 (vr=20)
+         \
+       P4 (vr=10)
+
+   👉 L'ordonnanceur choisit P1 (vr=8 → minimum)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐧 CFS : conséquences pratiques</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Type de processus</th><th>Comportement vruntime</th><th>Résultat CFS</th></tr>
+                    <tr><td>🖱️ Interactif (éditeur)</td><td>Bloqué 99 % → vruntime stagne</td><td>🚀 Réveillé → priorité <strong>élevée</strong></td></tr>
+                    <tr><td>🔥 Calcul intense</td><td>Tourne en continu → vruntime augmente vite</td><td>⏸️ Cède régulièrement le CPU</td></tr>
+                    <tr><td>🌙 Tâche de fond</td><td>Pondération haute → vruntime monte plus vite</td><td>📉 Passe moins souvent</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question à la classe</strong> : avec CFS, ton éditeur de texte (qui attend tes touches 99 % du temps) sera-t-il <strong>favorisé</strong> ou <strong>défavorisé</strong> face à un script Python qui calcule en boucle ? Pourquoi ? 🤔</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Conclusion</strong> : CFS rend Linux <em>réactif</em> pour l'utilisateur tout en restant <em>équitable</em>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 9 : Récapitulatif                              -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🎯 Récap des concepts clés</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <table style="width: 100%;">
+                    <tr><th>Concept</th><th>Définition rapide</th></tr>
+                    <tr><td>🧬 <strong>Processus</strong></td><td>Programme en cours d'exécution (PID unique)</td></tr>
+                    <tr><td>👪 <strong>PPID</strong></td><td>PID du processus parent</td></tr>
+                    <tr><td>✅ <strong>Prêt</strong></td><td>Attend le CPU dans une file</td></tr>
+                    <tr><td>😴 <strong>Bloqué</strong></td><td>Attend une E/S (réseau, disque…)</td></tr>
+                    <tr><td>🧟 <strong>Zombie</strong></td><td>Terminé, pas encore récolté par le père</td></tr>
+                    <tr><td>📨 <strong>Signal</strong></td><td>Notification asynchrone à un processus</td></tr>
+                    <tr><td>💀 <strong>SIGKILL</strong></td><td>Signal 9 — mort forcée, jamais ignorable</td></tr>
+                    <tr><td>👋 <strong>SIGTERM</strong></td><td>Signal 15 — demande propre de terminer</td></tr>
+                    <tr><td>🎚️ <strong>nice</strong></td><td>−20 à +19 : politesse / priorité</td></tr>
+                    <tr><td>⏱️ <strong>Quantum</strong></td><td>Durée max sur le CPU avant préemption</td></tr>
+                    <tr><td>🎡 <strong>Round Robin</strong></td><td>Tour à tour, chacun son quantum</td></tr>
+                    <tr><td>🐧 <strong>CFS</strong></td><td>Linux : équité via le vruntime</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧰 Les commandes à retenir absolument</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🔭 <strong>Observer</strong></p>
+                    <pre><code class="language-bash">ps aux                    # tous les processus
+ps -eo pid,stat,ni,comm   # avec état + nice
+pstree -p                 # arbre des processus
+top                       # surveillance temps réel
+jobs                      # jobs du shell courant</code></pre>
+                </div>
+                <div class="card color3">
+                    <p>🎮 <strong>Contrôler</strong></p>
+                    <pre><code class="language-bash">kill PID            # envoie SIGTERM
+kill -9 PID         # SIGKILL (mort forcée)
+killall nom         # tue par nom
+nice -n N cmd       # lance avec priorité N
+renice -n N -p PID  # change la priorité
+cmd &amp;               # lance en arrière-plan
+fg %N  / bg %N      # FG / BG
+nohup cmd &amp;         # survit à la déconnexion</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Astuce</strong> : <code>man ps</code>, <code>man kill</code>, <code>man signal</code> sont tes amis pour aller plus loin 📖.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 10 : Exercices                                 -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🏋️ Exo 1 — Observation (débutant)</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>🎯 <strong>Sur ta machine Linux</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🔭 Lance <code>ps aux | wc -l</code>. Combien de processus tournent ? Note le PID de ton <code>bash</code>.</li>
+                    <li>🌳 Exécute <code>pstree -p</code>. Retrouve ton <code>bash</code>. Qui est son <strong>parent</strong> ? Quel est l'<strong>ancêtre commun</strong> de tous ?</li>
+                    <li>🔥 Lance <code>top</code>, trie par CPU (<kbd>P</kbd>). Quel processus consomme le plus ? Que signifie la colonne <code>%wa</code> ?</li>
+                    <li>🌙 Tape <code>sleep 100 &amp;</code>, puis <code>sleep 200 &amp;</code>. Tape <code>jobs</code>. Puis <code>kill %1</code>. Que se passe-t-il ?</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏋️ Exo 2 — États &amp; signaux (intermédiaire)</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ol style="margin-left: 1.2em;">
+                    <li>🐍 Lance dans un terminal :
+                        <pre><code class="language-bash">python3 -c "import time; time.sleep(60)"</code></pre>
+                        Dans un autre terminal, trouve son PID avec <code>ps aux | grep python3</code>. Pourquoi est-il en état <code>S</code> et pas <code>R</code> ?</li>
+                    <li>⏸️ Envoie-lui <code>SIGSTOP</code> (<code>kill -STOP PID</code>). Quel état maintenant ? Puis <code>SIGCONT</code> — que se passe-t-il ?</li>
+                    <li>📝 Écris un script <code>compte.py</code> qui affiche un compteur toutes les secondes. Lance-le, puis tue-le avec <code>SIGTERM</code>. Modifie-le pour qu'il <strong>intercepte</strong> <code>SIGTERM</code> et affiche « Au revoir ! » avant de quitter.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏋️ Exo 3 — Simulation Round Robin</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>🎯 Reprends le code <code>round_robin()</code> du cours.</p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🧪 Teste-le avec : P1=5, P2=3, P3=7, P4=2 et quantum=2.</li>
+                    <li>✍️ Calcule à la main le temps d'attente moyen.</li>
+                    <li>🐍 Modifie le programme pour qu'il <strong>calcule et affiche</strong> le temps d'attente moyen automatiquement (fin − durée initiale).</li>
+                    <li>📊 Compare les moyennes avec quantum = 1, 2, 5, 10. Que constates-tu ?</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Indice</strong> : conserve les durées initiales dans un <code>dict</code> avant d'entrer dans la boucle.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏋️ Exo 4 — FCFS vs SJF</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>4 processus arrivent tous à \(t = 0\) :</p>
+                <table style="width: 60%; text-align: center;">
+                    <tr><th>Processus</th><th>Durée</th></tr>
+                    <tr><td>P1</td><td>6</td></tr>
+                    <tr><td>P2</td><td>2</td></tr>
+                    <tr><td>P3</td><td>8</td></tr>
+                    <tr><td>P4</td><td>3</td></tr>
+                </table>
+                <ol style="margin-left: 1.2em;">
+                    <li>📊 Dessine le diagramme de Gantt pour <strong>FCFS</strong> (ordre P1, P2, P3, P4).</li>
+                    <li>📊 Dessine le diagramme pour <strong>SJF</strong>.</li>
+                    <li>🧮 Calcule le temps d'attente moyen dans les 2 cas.</li>
+                    <li>🤔 Pourquoi SJF n'est-il pas utilisé tel quel dans les vrais OS ?</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏋️ Exo 5 — <code>fork()</code> en cascade (avancé)</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <pre><code class="language-python">import os
+
+for i in range(2):
+    os.fork()
+
+print(f"PID = {os.getpid()}")</code></pre>
+                <ol style="margin-left: 1.2em;">
+                    <li>🧮 Combien de fois la ligne <code>print</code> est-elle exécutée ? <strong>Justifie en dessinant l'arbre</strong> des processus créés.</li>
+                    <li>🎯 Modifie le programme pour que <strong>seul le processus grand-père</strong> (celui d'origine) affiche « Je suis l'ancêtre », et que <strong>tous les autres</strong> affichent « Je suis un descendant ».</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Indice</strong> : retiens le PID initial <em>avant</em> la boucle, puis compare avec <code>os.getpid()</code> après.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏋️ Exo 6 — Défi SIGKILL ⚠️</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>🎯 <strong>Question de réflexion</strong></p>
+                <p>Un programme gère une base de données : il lit, modifie en mémoire, puis écrit sur le disque. À l'instant t, il a lu un enregistrement, l'a modifié en RAM, et s'apprête à l'écrire.</p>
+                <ol style="margin-left: 1.2em;">
+                    <li>💥 Que se passe-t-il si on lui envoie <code>SIGKILL</code> <strong>exactement</strong> à ce moment ?</li>
+                    <li>⚠️ Pourquoi est-il <strong>dangereux</strong> d'utiliser <code>kill -9</code> sur un programme qui manipule des fichiers importants ?</li>
+                    <li>✅ Quelle est la <strong>bonne pratique</strong> ? Quel signal essayer d'abord, et pourquoi ?</li>
+                    <li>🔧 Donne un exemple de programme pour lequel <code>SIGKILL</code> est <strong>la seule solution</strong>.</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Mots-clés</strong> à utiliser : <em>intégrité des données</em>, <em>fichier corrompu</em>, <em>gestionnaire de signal</em>, <em>processus figé</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚀 Et la suite ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🧠 <strong>Maintenant tu sais…</strong></p>
+                    <ul>
+                        <li>🔭 Inspecter les processus de ton OS</li>
+                        <li>👶 Créer un processus avec <code>fork()</code></li>
+                        <li>📨 Envoyer et intercepter des signaux</li>
+                        <li>🎚️ Jouer avec la priorité (<code>nice</code>)</li>
+                        <li>🧮 Simuler un ordonnanceur en Python</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p>🎓 <strong>Pour aller plus loin…</strong></p>
+                    <ul>
+                        <li>🧵 Les <strong>threads</strong> : partager la mémoire d'un processus</li>
+                        <li>🔗 La <strong>communication inter-processus</strong> : pipes, sockets, mémoire partagée</li>
+                        <li>🐳 Les <strong>conteneurs</strong> (Docker) : isoler des processus</li>
+                        <li>⚙️ Le module Python <code>multiprocessing</code></li>
+                        <li>📚 Le livre <em>Operating Systems: Three Easy Pieces</em> (gratuit en ligne)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>

@@ -1,0 +1,18 @@
+Cours « Données en table » — pistes d'amélioration
+
+À faire (priorités) :
+- [ ] Créer un fichier `data/eleves.csv` réel (5–20 lignes) pour les exos.
+- [ ] Créer un fichier `data/villes.csv` pour l'exo de jointure.
+- [ ] Ajouter une diapo « Pivot table » (`df.pivot_table`) avant le chapitre SQL.
+- [ ] Diapo bonus : `pd.read_html(url)` pour scraper un tableau Wikipedia.
+- [ ] Diapo bonus : `df.plot()` pour visualisation rapide (matplotlib).
+- [ ] Vérifier la densité sur 1920×1080 : `npm run preview -- cours/donnees_tabulaires/cours/donnees_en_table.html`.
+
+Idées pédagogiques :
+- [ ] TP pokémon (le `pokemon.csv` de Kaggle).
+- [ ] TP avec un CSV réel des notes du Bac (data.gouv.fr).
+- [ ] Exercice « avant Pandas / après Pandas » : refaire 3 questions dans les 2 styles.
+
+Liens à venir :
+- [ ] Référencer ce cours en prérequis dans le cours SQL.
+- [ ] Mentionner la transition vers le cours « bases de données relationnelles ».

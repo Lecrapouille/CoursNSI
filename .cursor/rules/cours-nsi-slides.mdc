@@ -6,10 +6,13 @@ alwaysApply: false
 
 # Slides NSI — fragments HTML
 
+Pour **créer ou réécrire** un module entier, invoquer le skill **`.cursor/skills/nsi-cours-slides/`** (workflow complet, programme, patterns).
+
 Avant de générer ou modifier un fichier sous `cours/**/cours/*.html` :
 
 1. Lire **style-kit/COURS_STYLE.md** (palette, layouts, pédagogie, anti-patterns).
 2. S’aligner sur **style-kit/templates/** (référence : `01_diapo_definitions.html`).
+3. S’inspirer de **cours/sql/cours/sql_introduction.html** et **cours/ia_llm/cours/decorateurs_et_function_calling.html**.
 
 ## Livrable
 

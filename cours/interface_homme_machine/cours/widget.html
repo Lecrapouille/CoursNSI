@@ -1,0 +1,304 @@
+<!-- =================================================================
+                 Slide 1: Page de titre
+                 ================================================================= -->
+<section>
+    <h1>🖥️ Les Interfaces Graphiques en Python</h1>
+    <h3>Créez vos premières applications avec une interface utilisateur</h3>
+    <p>NSI - Niveau Première/Terminale</p>
+    <div class="warning-box">
+        <p>Prérequis :</p>
+        <ul>
+            <li>Bases de Python (variables, fonctions, classes)</li>
+            <li>Notions d'événements</li>
+        </ul>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 2: Qu'est-ce qu'une interface graphique ?
+                 ================================================================= -->
+<section>
+    <h2>🤔 Qu'est-ce qu'une interface graphique ?</h2>
+    <div class="content-box">
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <h3>Définition</h3>
+                <p>Une interface graphique (GUI) permet à l'utilisateur d'interagir avec un programme
+                    via :</p>
+                <ul>
+                    <li>Des fenêtres</li>
+                    <li>Des boutons</li>
+                    <li>Des menus</li>
+                    <li>Des zones de texte</li>
+                </ul>
+            </div>
+            <div class="example-box">
+                <h3>Exemples quotidiens</h3>
+                <ul>
+                    <li>📱 Applications mobiles</li>
+                    <li>🎮 Jeux vidéo</li>
+                    <li>📝 Éditeurs de texte</li>
+                    <li>🌐 Navigateurs web</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 3: Les widgets - Les briques de base
+                 ================================================================= -->
+<section>
+    <h2>🧱 Les Widgets : Les briques de base</h2>
+    <div class="content-box">
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <h3>Widgets courants</h3>
+                <ul>
+                    <li>Button (bouton)</li>
+                    <li>Label (étiquette)</li>
+                    <li>Entry (champ de texte)</li>
+                    <li>Checkbutton (case à cocher)</li>
+                    <li>Listbox (liste déroulante)</li>
+                </ul>
+            </div>
+            <div class="example-box">
+                <h3>À quoi ça ressemble ?</h3>
+                <pre><code class="language-python">
+// ------------------------------------------------------------------
+// @brief Simple button example [in]
+// @param None [in]
+// @return None [out]
+// ------------------------------------------------------------------
+import tkinter as tk
+
+window = tk.Tk()
+button = tk.Button(window, text="Cliquez-moi !")
+button.pack()
+window.mainloop()
+                            </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 4: Notre première application
+                 ================================================================= -->
+<section>
+    <h2>🎨 Notre première application</h2>
+    <div class="content-box">
+        <div class="example-box">
+            <pre><code class="language-python">
+#!/usr/bin/env python3
+// ------------------------------------------------------------------
+// @brief Calculator application example [in]
+// @param None [in]
+// @return None [out]
+// ------------------------------------------------------------------
+import tkinter as tk
+
+class Calculatrice:
+    // [in] Initialize calculator window and widgets
+    def __init__(self):
+        self.window = tk.Tk()
+        self.window.title("Ma Calculatrice")
+
+        // [in] Create display
+        self.resultat = tk.Entry(self.window, width=20)
+        self.resultat.grid(row=0, column=0, columnspan=4)
+
+        // [in] Create number buttons
+        self.creer_boutons()
+
+    // [in] Create calculator buttons
+    def creer_boutons(self):
+        boutons = [
+            '7', '8', '9', '/',
+            '4', '5', '6', '*',
+            '1', '2', '3', '-',
+            '0', '.', '=', '+'
+        ]
+
+        row = 1
+        col = 0
+        for bouton in boutons:
+            cmd = lambda x=bouton: self.click_bouton(x)
+            tk.Button(self.window, text=bouton, command=cmd).grid(row=row, column=col)
+            col += 1
+            if col > 3:
+                col = 0
+                row += 1
+
+    // [in] Handle button clicks
+    def click_bouton(self, valeur):
+        if valeur == '=':
+            try:
+                resultat = eval(self.resultat.get())
+                self.resultat.delete(0, tk.END)
+                self.resultat.insert(tk.END, str(resultat))
+            except:
+                self.resultat.delete(0, tk.END)
+                self.resultat.insert(tk.END, "Erreur")
+        else:
+            self.resultat.insert(tk.END, valeur)
+
+    // [in] Start the application
+    def demarrer(self):
+        self.window.mainloop()
+
+if __name__ == "__main__":
+    app = Calculatrice()
+    app.demarrer()
+                        </code></pre>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 5: Les événements - Rendre l'application interactive
+                 ================================================================= -->
+<section>
+    <h2>🎮 Les événements</h2>
+    <div class="content-box">
+        <h3>Comment rendre notre application interactive ?</h3>
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <h4>Types d'événements courants</h4>
+                <ul>
+                    <li>Click de souris (<code>Button-1</code>)</li>
+                    <li>Touche clavier (<code>KeyPress</code>)</li>
+                    <li>Mouvement souris (<code>Motion</code>)</li>
+                    <li>Redimensionnement (<code>Configure</code>)</li>
+                </ul>
+            </div>
+            <div class="example-box">
+                <pre><code class="language-python">
+// ------------------------------------------------------------------
+// @brief Event handling example [in]
+// @param event Event object [in]
+// @return None [out]
+// ------------------------------------------------------------------
+def on_click(event):
+    print(f"Click à la position: {event.x}, {event.y}")
+
+button = tk.Button(window, text="Cliquez-moi")
+button.bind('<Button-1>', on_click)
+                            </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 6: Organisation du code (Design Pattern)
+                 ================================================================= -->
+<section>
+    <h2>📐 Organisation du code</h2>
+    <div class="content-box">
+        <h3>Le pattern MVC (Model-View-Controller)</h3>
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <ul>
+                    <li><strong>Modèle</strong> : Les données et la logique</li>
+                    <li><strong>Vue</strong> : L'interface utilisateur</li>
+                    <li><strong>Contrôleur</strong> : Gère les interactions</li>
+                </ul>
+            </div>
+            <div class="example-box">
+                <pre><code class="language-python">
+// ------------------------------------------------------------------
+// @brief MVC example for a counter application [in]
+// @param None [in]
+// @return None [out]
+// ------------------------------------------------------------------
+class ModeleCompteur:
+    def __init__(self):
+        self.valeur = 0
+
+    def incrementer(self):
+        self.valeur += 1
+
+class VueCompteur:
+    def __init__(self, master):
+        self.label = tk.Label(master, text="0")
+        self.bouton = tk.Button(master, text="Incrémenter")
+
+        self.label.pack()
+        self.bouton.pack()
+
+class ControlleurCompteur:
+    def __init__(self):
+        self.modele = ModeleCompteur()
+        self.fenetre = tk.Tk()
+        self.vue = VueCompteur(self.fenetre)
+
+        self.vue.bouton.config(command=self.incrementer)
+
+    def incrementer(self):
+        self.modele.incrementer()
+        self.vue.label.config(text=str(self.modele.valeur))
+                            </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 7: Mini-Projet
+                 ================================================================= -->
+<section>
+    <h2>🚀 Mini-Projet : Créez votre jeu !</h2>
+    <div class="project-box">
+        <h3>Objectif : Créer un jeu simple de "Devine le nombre"</h3>
+        <div class="grid-2-cols">
+            <div>
+                <h4>Fonctionnalités</h4>
+                <ul>
+                    <li>Générer un nombre aléatoire</li>
+                    <li>Permettre à l'utilisateur de deviner</li>
+                    <li>Donner des indices (plus grand/plus petit)</li>
+                    <li>Compter le nombre d'essais</li>
+                </ul>
+            </div>
+            <div>
+                <h4>Widgets à utiliser</h4>
+                <ul>
+                    <li>Entry (pour la saisie)</li>
+                    <li>Button (pour valider)</li>
+                    <li>Label (pour les messages)</li>
+                    <li>Frame (pour l'organisation)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =================================================================
+                 Slide 8: Pour aller plus loin
+                 ================================================================= -->
+<section>
+    <h2>🎯 Pour aller plus loin</h2>
+    <div class="content-box">
+        <div class="grid-2-cols">
+            <div class="explanation-box">
+                <h3>Autres bibliothèques</h3>
+                <ul>
+                    <li>PyQt : Plus moderne, plus complète</li>
+                    <li>Kivy : Pour les applications mobiles</li>
+                    <li>PySimpleGUI : Plus simple à utiliser</li>
+                    <li>CustomTkinter : Tkinter moderne</li>
+                </ul>
+            </div>
+            <div class="project-box">
+                <h3>Idées de projets</h3>
+                <ul>
+                    <li>🎮 Jeu de morpion</li>
+                    <li>📝 Éditeur de texte simple</li>
+                    <li>🎵 Lecteur de musique</li>
+                    <li>📊 Visualiseur de données</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,16 @@
+Double license GPL + propriaitaie: wolfssl
+conseil pour devenir: communiquez une fois que votre projet est suffisament abbouti: sinon le gens vont attendre les features et la hype va tomber
+
+visibilité: pour avoir des etoiles il faut etre connu, our etre connu il faut des etoiles
+Parfois un projet random fonctionne => donne de la visibilité a vos autres porjets
+
+Pourquoi avoir Github ? => portfolie: montre aux autres vos idées, comment vous programmez => pouvoir en discuter pendant les entretiens d'embauches
+=> mettre son nom + prenom (pour la preuve que ce n'est pas le repo de votre ami) + email pour etre contacté
+
+Changement de license comment faire => avoir l'accord de tous les contributeurs
+
+Regles des commits: squasher si les commits sont de la merde
+1 commit == 1 truc simple revertable == 1 idée
+1 commit == 1 truc simple a reviewer
+
+Parler de la code review et du process

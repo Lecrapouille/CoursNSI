@@ -1,0 +1,50 @@
+mieux expliquer console, terminale ==> emulateur. Dire que ca vient des annees 70
+prompt: montrer exemple bash et python
+bash: expliquer l'histoire de bash
+
+fixhe texte et fichier executable
+command hexdump, base64
+
+Bien dire que beaucoup de trucs ont des lourdeurs liés aux annees 70 (tty, console, arborescence, syntaxe du bash, etc...)
+Expliquer l'evolution des OS, macOS, BSD ... dire que macOS est une fork de BSD mais qu'ils ont gardé leur propre arborescence de fichiers.
+
+Mettre la slide Windows et IHM: avantage et inconvenient.
+Dire que Linux peut etre embarqué dans des systemes embarques, que les annees 70 il n'y avait pas trop d'IHM.
+Dire que developper une IHM est plus difficile que developper un CLI.
+
+Expliquer ce qu'est un CLI, syntaxe: et exemple de programme python pour parser une CLI
+dans REPL: dire qu'on va voir les differentes commandes bash qu'on peut taper dans la console mais qu'on
+peut aussi faire des scripts. Philosophie Unix: une commande pour une seule chose, une seule fonctionnalité.
+
+Expliquer la difference entre /bin /usr/bin et /sbin
+Expliquer /lib et que ca vient du C
+Expliquer mieux l'arboresence: plus de slides
+
+commande man permet de lire la documentation d'une commande.
+commande which permet de savoir où est une commande.
+
+combiner des commandes: pipe ; && ||
+
+commande ls -l est trop rapide, il faut expliquer avant que tout est fichier mais avec des droits/permissions/etc...
+
+commande type permet de savoir si un fichier est un fichier texte ou un fichier executable.
+Lire un fichier ==> lire un fichier texte
+AJouter lire un fichier binaire
+
+3 flux standard: question que fait 3> on peut creer d'autres sorties
+
+bash expliquer la difference entre [ et [[
+Question: que provoque bash depuis la ligne de commande ? Puis exit: 
+Question: que fait x=5; bash -c "echo $x" ? et export x=5; bash -c "echo $x" ?
+
+
+ajouter commande tar, zip ...
+
+expliquer difference entre realpath et pwd
+
+Concernant /tmp: si tu devais creer un virus ou le stockerais tu ?
+
+Question: Alice a taper sudo rm -fr / que ce passe t il ?
+
+Question: si tu est / et que tu fais cd .. que ce passe t il ?
+Question: a la fin: zip slip attack: dans un zip tu as un fichier ../../../../../../../etc/passwd et qu'avec sudo tu decompresses que ce passe t il ?

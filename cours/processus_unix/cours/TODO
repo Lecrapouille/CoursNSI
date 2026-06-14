@@ -1,0 +1,12 @@
+Mieux parler 1 core CPU execute sequentiellement (ecrire un cours)
+Parler de threads
+parler de dead lock et race condition
+parler des deamons, des services et de systemd
+parler langage interprété
+mieux parler de comment se lance init dire ce qui se passe si init plante
+lister des processus communs de Linux: crond, dockerd, dbus, alsa, cups, rsyslogd
+pour fork: expliquer pourquoi c'est utile
+Ajouter des commandes pkill et xkill
+ajouter les definitions fg et bg
+
+Cours d'OS expliquer la difference entre Windows, MacOS, Linux, BSD ...

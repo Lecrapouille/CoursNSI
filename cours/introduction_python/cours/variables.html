@@ -1,0 +1,424 @@
+<!-- Introduction aux variables -->
+<section>
+    <section>
+        <h2>🎯 Les Variables en Python</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div
+                    style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                    <p><strong>📦 La Variable c'est quoi ?</strong></p>
+                    <p>Imagine une boîte magique dans laquelle tu peux ranger différentes choses et qui posssède:</p>
+                    <ul style="font-size: 0.9em;">
+                        <li>📝 Un nom (identifiant) (comme "score" ou "age").</li>
+                        <li>💎 Une valeur stockée en mémoire.</li>
+                        <li>🔍 Le type de la donnée (entier, réel, booléen).</li>
+                    </ul>
+                </div>
+                <div
+                    style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                    <p><strong>✨ Exemple Simple</strong></p>
+                    <div style="flex: 2;">
+                        <pre><code class="python">ma_variable = 100             # Création
+print(ma_variable)            # Affichage de la valeur
+print(hex(id(ma_variable)))   # Affichage de l'adresse
+print(type(ma_variable))      # Affichage du type</code></pre>
+                    </div>
+                    <div style="padding: 10px; border-radius: 5px;">
+                        <p><strong>Résultat :</strong></p>
+                        <pre><code class="nohighlight">200
+0xa5e368
+&lt;class 'int'&gt;</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px; margin-top: 20px; text-align: left;">
+                <p><strong>🔬 Que se passe-t-il en coulisses ?</strong></p>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 10px; border-radius: 5px;">
+                        <p><strong>1️⃣ Analyse dynamique du Type 🔍</strong></p>
+                        <ul style="font-size: 0.9em; margin: 5px;">
+                            <li>Python voit <code>100</code>.</li>
+                            <li>Il détecte que c'est un nombre entier.</li>
+                            <li>Il choisit le type <code>int.</code></li>
+                        </ul>
+                    </div>
+                    <div
+                        style="background-color: rgba(255, 121, 198, 0.1); padding: 10px; border-radius: 5px; font-size: 0.8em;">
+                        <p><strong>2️⃣ Gestion Mémoire 💎</strong></p>
+                        <ul style="font-size: 0.9em; margin: 5px;">
+                            <li>Python voit l'opérateur d'affectation <code>=</code>.</li>
+                            <li>Il réserve un espace mémoire de taille d'un entier.</li>
+                            <li>Stockage de la valeur <code>100</code> à l'adresse <code>0xa5e368</code>.</li>
+                            <li>Création du lien nom → adresse: <code>ma_variable → 0xa5e368</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Illustration Mémoire -->
+    <section>
+        <h2>🔍 Visualisation en Mémoire</h2>
+        <div
+            style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: center;">
+            <p><strong>Comment Python gère ma_variable en mémoire</strong></p>
+            <div style="margin: 20px auto; max-width: 800px;">
+                <img src="./pics/pointer.svg" alt="Schéma mémoire" style="width: 100%; height: auto;">
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📝 Le Nom</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>ma_variable est l'identifiant</li>
+                        <li>C'est le nom qu'on utilise dans le code</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🔗 Le Pointeur</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>Fait le lien avec la mémoire</li>
+                        <li>Pointe vers l'adresse 0xa5e368</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>💾 La Mémoire</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>Contient la valeur 200</li>
+                        <li>Stockée à l'adresse 0xa5e368</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Evolution d'une Variable -->
+    <section>
+        <h2>⏱️ Évolution d'une Variable dans le Temps</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px;">
+            <!-- Tableau sur toute la largeur -->
+            <div style="margin-bottom: 20px;">
+                <table style="width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.5em;">
+                    <tr style="background-color: rgba(189, 147, 249, 0.1);">
+                        <th style="padding: 10px; border: 1px solid #ddd;">Code</th>
+                        <th style="padding: 10px; border: 1px solid #ddd;">Résultat</th>
+                        <th style="padding: 10px; border: 1px solid #ddd;">Commentaire</th>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px; border: 1px solid #ddd;">
+                            <pre><code class="python">a = 3
+print(hex(id(a)))</code></pre>
+                        </td>
+                        <td style="padding: 12px; border: 1px solid #ddd; background-color: rgba(255, 121, 198, 0.05);">
+                            <pre><code>0xa5cac8</code></pre>
+                        </td>
+                        <td style="padding: 12px; border: 1px solid #ddd;">
+                            Première affectation : création d'un entier en mémoire. Python réserve un espace pour
+                            stocker la valeur 3.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px; border: 1px solid #ddd;">
+                            <pre><code class="python">a = 2
+print(hex(id(a)))</code></pre>
+                        </td>
+                        <td style="padding: 12px; border: 1px solid #ddd; background-color: rgba(255, 121, 198, 0.05);">
+                            <pre><code>0xa5caa8</code></pre>
+                        </td>
+                        <td style="padding: 12px; border: 1px solid #ddd;">
+                            Nouvelle affectation : Python réutilise la même zone mémoire et stocke 2.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px; border: 1px solid #ddd;">
+                            <pre><code class="python">a = "hello"
+print(hex(id(a)))</code></pre>
+                        </td>
+                        <td style="padding: 12px; border: 1px solid #ddd; background-color: rgba(255, 121, 198, 0.05);">
+                            <pre><code>0x7f6a73194cb0</code></pre>
+                        </td>
+                        <td style="padding: 12px; border: 1px solid #ddd;">
+                            Changement de type : Python crée une nouvelle zone mémoire adaptée au type str. L'adresse
+                            est très différente car la gestion mémoire des chaînes est distincte.
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Image en grand format -->
+            <div style="margin: 20px auto; width: 95%; max-width: none;">
+                <img src="./pics/memory_steps.svg" alt="Évolution de la variable"
+                    style="width: 100%; height: auto; min-height: 400px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 8px;">
+            </div>
+        </div>
+    </section>
+
+    <!-- La Mémoire en Python -->
+    <section>
+        <h2>💾 La Mémoire en Python</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div
+                    style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                    <p><strong>🔍 Les Variables et la Mémoire</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>Une variable est une référence vers une zone mémoire</li>
+                        <li>La zone mémoire contient la valeur</li>
+                        <li>Python gère automatiquement l'allocation mémoire</li>
+                        <li>Plusieurs variables peuvent référencer la même zone</li>
+                    </ul>
+                </div>
+                <div
+                    style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                    <p><strong>📊 Exemple de Références</strong></p>
+                    <pre><code class="python">
+x = [1, 2, 3]     # Nouvelle zone mémoire
+y = x             # y référence la même zone
+x.append(4)       # Modifie la zone
+print(y)          # Affiche [1, 2, 3, 4]</code></pre>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+                <div
+                    style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                    <p><strong>♻️ Gestion de la Mémoire</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>Le Garbage Collector libère la mémoire</li>
+                        <li>Il détecte les zones non référencées</li>
+                        <li>La mémoire est libérée automatiquement</li>
+                        <li>Pas besoin de delete comme en C++</li>
+                    </ul>
+                </div>
+                <div
+                    style="background-color: rgba(255, 184, 108, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                    <p><strong>🔄 Cycle de Vie</strong></p>
+                    <pre><code class="python">
+def exemple():
+    x = 42        # Allocation
+    y = x         # Référence
+    x = "texte"   # Nouvelle allocation
+    return y      # x et y sont libérés
+                  # en sortant de la fonction</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- Typage Dynamique -->
+<section>
+    <h2>🔄 Python : Un Langage Typé Dynamiquement</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
+            <div
+                style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>🎭 Python (Typage Dynamique)</strong></p>
+                <div style="margin-bottom: 10px;">
+                    <pre><code class="python">age = 15          # Un nombre
+age = "quinze"    # Maintenant du texte
+age = 42.7        # Et maintenant un float
+
+print(type(age))  # Affiche le type</code></pre>
+                </div>
+                <div style="padding: 10px; border-radius: 5px;">
+                    <p><strong>Résultat :</strong></p>
+                    <pre><code class="nohighlight">&lt;class 'bool'&gt;</code></pre>
+                </div>
+            </div>
+            <div
+                style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>🔒 En C++ (Typage Statique)</strong></p>
+                <div style="margin-bottom: 10px;">
+                    <pre><code class="cpp">int age = 15;     // Un nombre
+age = "quinze";   // ❌ ERREUR !
+age = 42.7;       // ❌ ATTENTION: age est toujours un entier est vaux 42 !
+
+// Le C++ n'aime pas changer de type! 😤</code></pre>
+                </div>
+                <div style="padding: 10px; border-radius: 5px;">
+                    <p><strong>Erreur du Compilateur :</strong></p>
+                    <pre><code class="nohighlight">error:  invalid conversion from ‘const char*’ to ‘int’
+warning: conversion from ‘double’ to ‘int’ changes value
+                    </code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div
+                style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>🧠 En Mémoire</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>📦 Python crée une "boîte" pour chaque valeur</li>
+                    <li>🏷️ La variable est une étiquette sur la boîte</li>
+                    <li>♻️ Python recycle les boîtes non utilisées</li>
+                    <li>🔍 Python choisit le bon type automatiquement</li>
+                </ul>
+            </div>
+            <div
+                style="background-color: rgba(255, 184, 108, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>💡 Avantages/Inconvénients</strong></p>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <div>
+                        <p>✅ Python</p>
+                        <ul style="font-size: 0.8em;">
+                            <li>Plus flexible</li>
+                            <li>Plus rapide à écrire</li>
+                            <li>Moins d'erreurs de typage</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p>✅ C++</p>
+                        <ul style="font-size: 0.8em;">
+                            <li>Plus rapide à l'exécution</li>
+                            <li>Moins d'erreurs cachées</li>
+                            <li>Meilleure gestion mémoire</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Types de base -->
+<section>
+    <h2>🎨 Les 7 Types de Données de Base</h2>
+    <div style="background-color: rgba(80, 250, 123, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
+            <div
+                style="background-color: rgba(189, 147, 249, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>1️⃣ Nombres Entiers (int)</strong></p>
+                <pre><code class="python">
+age = 12              # L'âge d'un élève
+niveau = 5            # Le niveau de jeu
+points = 1_000        # Score du joueur</code></pre>
+            </div>
+            <div
+                style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>2️⃣ Nombres Décimaux (float)</strong></p>
+                <pre><code class="python">
+taille = 1.65        # Taille en mètres
+temperature = 37.5   # Température
+prix = 9.99         # Prix d'un jeu</code></pre>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px;">
+            <div
+                style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>3️⃣ Texte (str)</strong></p>
+                <pre><code class="python">
+prenom = "Emma"           # Simple
+message = 'Bonjour! 👋'   # Avec emoji
+histoire = """Il était    # Multi-
+une fois..."""           # lignes</code></pre>
+            </div>
+            <div
+                style="background-color: rgba(255, 184, 108, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>4️⃣ Booléen (bool)</strong></p>
+                <pre><code class="python">
+a_gagne = True           # Victoire !
+est_allume = False      # Éteint
+peut_jouer = 5 > 3      # True</code></pre>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+            <div
+                style="background-color: rgba(189, 147, 249, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>5️⃣ Liste (list)</strong></p>
+                <pre><code class="python">
+fruits = ["pomme",
+         "banane"]
+notes = [15, 12, 18]
+mixte = [1, "chat", True]</code></pre>
+            </div>
+            <div
+                style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>6️⃣ Tuple (tuple)</strong></p>
+                <pre><code class="python">
+point = (3, 5)      # x, y
+rgb = (255, 128, 0) # Orange
+carte = ("As", "♠️") # Jeu</code></pre>
+            </div>
+            <div
+                style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>7️⃣ Dictionnaire (dict)</strong></p>
+                <pre><code class="python">
+joueur = {
+    "nom": "Alex",
+    "niveau": 5,
+    "vies": 3
+}</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Entrées/Sorties -->
+<section>
+    <h2>💬 Parler avec l'Ordinateur</h2>
+    <div style="background-color: rgba(139, 233, 253, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div
+                style="background-color: rgba(189, 147, 249, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>🎤 Poser une Question (input)</strong></p>
+                <pre><code class="python">
+pseudo = input("Ton nom ? ")
+age = int(input("Ton âge ? "))
+
+# Exemple :
+# Ton nom ? Emma
+# Ton âge ? 12</code></pre>
+            </div>
+            <div
+                style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>📢 Afficher un Message (print)</strong></p>
+                <pre><code class="python">
+print(f"Salut {pseudo} !")
+print("Tu as", age, "ans !")
+
+# Résultat :
+# Salut Emma !
+# Tu as 12 ans !</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Mini-Projet -->
+<section>
+    <h2>🎮 Mini-Projet : Créateur de Héros</h2>
+    <div style="background-color: rgba(241, 250, 140, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
+            <div
+                style="background-color: rgba(189, 147, 249, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>🦸‍♂️ Crée ton Super-Héros !</strong></p>
+                <pre><code class="python">
+# Création du héros
+nom = input("Nom du héros : ")
+force = int(input("Force (1-100) : "))
+est_magicien = input("Magicien ? (oui/non) : ") == "oui"
+
+# Affichage de la fiche
+print(f"""
+🦸 {nom} le {'Magicien' if est_magicien else 'Guerrier'}
+------------------
+Force : {'⚔️' * (force // 10)}
+Magie : {'✨' if est_magicien else '❌'}
+""")</code></pre>
+            </div>
+            <div
+                style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px; text-align: left;">
+                <p><strong>🎯 Exemple de Résultat</strong></p>
+                <pre><code>
+🦸 Gandalf le Magicien
+------------------
+Force : ⚔️⚔️⚔️⚔️⚔️
+Magie : ✨</code></pre>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,1892 @@
+<!-- Cours : Shell Bash & système de fichiers Unix — NSI Première -->
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 0 : Objectifs & fil rouge                      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🐚 Bash &amp; Unix — ce qu'on va apprendre</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Les 8 piliers du jour</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🖥️ <strong>Shell, terminal, REPL</strong> : c'est quoi exactement ?</li>
+                    <li>🌳 <strong>Arborescence Unix</strong> : « tout est fichier » sous <code>/</code></li>
+                    <li>🧭 <strong>Se déplacer</strong> : <code>pwd</code>, <code>ls</code>, <code>cd</code>, chemins absolus / relatifs</li>
+                    <li>📂 <strong>Manipuler</strong> : <code>cp</code>, <code>mv</code>, <code>rm</code>, <code>find</code></li>
+                    <li>🚰 <strong>Redirections &amp; pipes</strong> : <code>|</code>, <code>&gt;</code>, <code>&gt;&gt;</code>, <code>2&gt;</code></li>
+                    <li>🔐 <strong>Permissions</strong> : <code>rwx</code>, <code>chmod</code>, <code>sudo</code></li>
+                    <li>🐍 <strong>Scripts Bash</strong> : variables, <code>if</code>, <code>for</code>, fonctions</li>
+                    <li>🧩 <strong>Bash + Python</strong> : orchestrer un pipeline de données</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p>🔗 <strong>Fil rouge</strong> : « Renomme 5000 fichiers » 🖱️ en cliquant ? <strong>Cauchemar.</strong> En shell ? <strong>1 ligne.</strong></p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Niveau</strong> : Première NSI — c'est un cours de <em>découverte</em>, aucun prérequis.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>❓ Questions à garder en tête</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ul>
+                    <li>🖱️ Pourquoi des pros utilisent le terminal alors qu'on a des interfaces graphiques ?</li>
+                    <li>💽 Comment Linux peut-il <em>n'avoir qu'un seul disque</em> nommé <code>/</code> ?</li>
+                    <li>🚰 Comment brancher la sortie d'un programme sur l'entrée d'un autre, sans fichier intermédiaire ?</li>
+                    <li>🔐 Pourquoi <code>rm -rf /</code> est-elle considérée comme « la pire commande de Linux » ?</li>
+                    <li>🤖 Comment automatiser une tâche que tu refais chaque semaine ?</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À la fin du cours</strong> : tu sais explorer une machine Linux, écrire un script Bash, brancher Python dedans, et expliquer ce que fait <code>cat /etc/passwd | cut -d: -f1 | sort | uniq | wc -l</code>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 1 : Shell, terminal, REPL                      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🖥️ Terminal, shell, console : qui fait quoi ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Mot</th><th>Définition</th><th>Exemple</th></tr>
+                    <tr><td>🪟 <strong>Terminal</strong></td><td>La <em>fenêtre noire</em> qui affiche le texte. Elle n'interprète rien toute seule.</td><td>GNOME Terminal, Konsole, xterm</td></tr>
+                    <tr><td>🐚 <strong>Shell</strong></td><td>Le <em>programme</em> qui tourne <strong>dans</strong> le terminal : il lit, exécute, affiche.</td><td><strong>Bash</strong>, zsh, fish, sh</td></tr>
+                    <tr><td>💻 <strong>Console</strong></td><td>À l'origine : clavier + écran physiques. Aujourd'hui souvent synonyme de terminal.</td><td>(tty1, tty2…)</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-text">┌─────────────────────────────────────┐
+│  🪟 Émulateur de terminal           │
+│  ┌───────────────────────────────┐  │
+│  │  🐚 Shell Bash                │  │
+│  │  • lit vos commandes          │  │
+│  │  • les exécute                │  │
+│  │  • affiche les résultats      │  │
+│  └───────────────────────────────┘  │
+└─────────────────────────────────────┘</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Bash</strong> = <em>Bourne Again Shell</em> 🎭 — le plus répandu sous Linux.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔁 La boucle REPL &amp; l'invite (<em>prompt</em>)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>♻️ <strong>REPL</strong> = <em>Read-Eval-Print-Loop</em></p>
+                    <ol style="margin-left: 1.2em;">
+                        <li>📖 <strong>Read</strong> — attend ta commande + <kbd>Entrée</kbd></li>
+                        <li>⚙️ <strong>Eval</strong> — exécute la commande</li>
+                        <li>🖨️ <strong>Print</strong> — affiche le résultat</li>
+                        <li>🔁 <strong>Loop</strong> — recommence</li>
+                    </ol>
+                </div>
+                <div class="card color2">
+                    <p>📍 <strong>Décodage du prompt</strong></p>
+                    <pre><code class="language-bash">alice@debian:~/Documents$</code></pre>
+                    <ul>
+                        <li>👤 <code>alice</code> — utilisateur</li>
+                        <li>🖥️ <code>@debian</code> — nom machine</li>
+                        <li>📁 <code>~/Documents</code> — répertoire courant (<code>~</code> = home)</li>
+                        <li>💲 <code>$</code> — user normal (<code>#</code> = root 👑)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question</strong> : as-tu déjà ouvert un terminal ? Qu'as-tu ressenti la première fois ? 😅</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 2 : Arborescence Unix                          -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🌳 « Tout est fichier » — la philosophie Unix</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Idée fondatrice</strong> : sous Unix, <em>tout</em> ce qui existe est représenté comme un fichier.</p>
+                <table style="width: 100%;">
+                    <tr><th>Type d'« objet »</th><th>Vu comme</th></tr>
+                    <tr><td>📄 Document texte, image, vidéo</td><td>Fichier ordinaire</td></tr>
+                    <tr><td>📁 Dossier</td><td>Fichier de type « répertoire »</td></tr>
+                    <tr><td>⚙️ Programme exécutable</td><td>Fichier marqué exécutable</td></tr>
+                    <tr><td>💽 Disque dur, clavier, souris</td><td>Fichier dans <code>/dev/</code></td></tr>
+                    <tr><td>🧬 Processus en cours</td><td>Pseudo-fichier dans <code>/proc/</code></td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Conséquence magique</strong> : pour lire un capteur, on <em>lit un fichier</em>. Pour envoyer du son, on <em>écrit dans un fichier</em>. Une seule API pour tout !</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌲 Une seule arborescence (vs Windows)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>🪟 <strong>Windows</strong> : plusieurs racines</p>
+                    <ul>
+                        <li><code>C:\</code> disque système</li>
+                        <li><code>D:\</code> disque dur secondaire</li>
+                        <li><code>E:\</code> clé USB</li>
+                    </ul>
+                    <p>→ N arborescences <em>séparées</em>.</p>
+                </div>
+                <div class="card color2">
+                    <p>🐧 <strong>Unix/Linux</strong> : <strong>une seule</strong></p>
+                    <ul>
+                        <li>📍 Racine = <code>/</code></li>
+                        <li>💽 Les autres disques sont <strong>montés</strong> à un endroit</li>
+                        <li>🔑 Ex : clé USB → <code>/media/alice/CLE/</code></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Avantage</strong> : un chemin unique pour tout — pas besoin de savoir <em>sur quel disque</em> est ton fichier.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📂 Les répertoires standards à connaître</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Chemin</th><th>Rôle</th></tr>
+                    <tr><td><code>/</code></td><td>📍 Racine — tout part de là</td></tr>
+                    <tr><td><code>/home/</code></td><td>🏠 Dossiers des utilisateurs (<code>/home/alice</code> = <code>~</code>)</td></tr>
+                    <tr><td><code>/etc/</code></td><td>⚙️ Configuration du système (<code>passwd</code>, <code>hostname</code>…)</td></tr>
+                    <tr><td><code>/bin/</code>, <code>/usr/bin/</code></td><td>📦 Programmes exécutables (<code>ls</code>, <code>python3</code>…)</td></tr>
+                    <tr><td><code>/dev/</code></td><td>🎛️ Périphériques (<code>/dev/sda</code> = disque, <code>/dev/null</code> = poubelle 🗑️)</td></tr>
+                    <tr><td><code>/proc/</code></td><td>🔭 <em>Pseudo</em>-fichiers générés à la volée par le noyau</td></tr>
+                    <tr><td><code>/tmp/</code></td><td>🚮 Fichiers temporaires (effacés au reboot)</td></tr>
+                    <tr><td><code>/var/log/</code></td><td>📝 Journaux du système et des services</td></tr>
+                    <tr><td><code>/root/</code></td><td>👑 Dossier personnel de l'administrateur</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔭 Exemples d'exploration</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># 🧠 Infos sur le processeur
+$ cat /proc/cpuinfo | head -4
+processor   : 0
+vendor_id   : GenuineIntel
+model name  : Intel(R) Core(TM) i5-8250U
+cpu MHz     : 1800.000
+
+# 💾 Infos sur la RAM
+$ cat /proc/meminfo | head -3
+MemTotal:   8062524 kB
+MemFree:    2341200 kB
+
+# 📝 Dernières lignes du journal système
+$ tail -5 /var/log/syslog</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question</strong> : pourquoi est-il <em>logique</em> que <code>/tmp</code> soit effacé au redémarrage ? Quel type de programme y créerait un fichier ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 3 : Chemins absolus & relatifs                 -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🧭 Chemins absolus vs chemins relatifs</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📍 <strong>Chemin absolu</strong></p>
+                    <ul>
+                        <li>Commence par <code>/</code> (la racine)</li>
+                        <li>🌍 Fonctionne <strong>partout</strong>, peu importe où tu es</li>
+                        <li>Ex : <code>/home/alice/notes.txt</code></li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p>👣 <strong>Chemin relatif</strong></p>
+                    <ul>
+                        <li>Part du <strong>répertoire courant</strong></li>
+                        <li>📍 Dépend d'où tu te trouves</li>
+                        <li>Ex : <code>Documents/notes.txt</code> (si tu es dans <code>/home/alice</code>)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color1">
+                <p>🪄 <strong>Raccourcis indispensables</strong></p>
+                <table style="width: 100%;">
+                    <tr><th>Symbole</th><th>Signifie</th></tr>
+                    <tr><td><code>.</code></td><td>📍 Répertoire courant (« ici »)</td></tr>
+                    <tr><td><code>..</code></td><td>⬆️ Répertoire parent (un niveau au-dessus)</td></tr>
+                    <tr><td><code>~</code></td><td>🏠 Ton répertoire personnel (<code>/home/toi</code>)</td></tr>
+                    <tr><td><code>-</code></td><td>↩️ Répertoire précédent (avec <code>cd</code>)</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧠 Exercice mental — chemins relatifs</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># 📍 Répertoire courant : /home/alice/Documents
+
+./mon_script.sh        # → /home/alice/Documents/mon_script.sh
+../autre_dossier/      # → /home/alice/autre_dossier/
+../../tmp/             # → /tmp/
+~/projets/             # → /home/alice/projets/
+projets/nsi/tp1        # → /home/alice/Documents/projets/nsi/tp1</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Devine</strong> : si le répertoire courant est <code>/home/alice/Documents/NSI</code>, quel est le chemin absolu désigné par <code>../../Images</code> ?</p>
+                <p>💡 Indice : remonte 2 fois, puis entre dans <code>Images</code>.</p>
+            </div>
+            <div class="card color4">
+                <p>✅ <strong>Réponse</strong> : <code>/home/alice/Images</code></p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 4 : Navigation & lecture                       -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🚶 Se déplacer : <code>pwd</code>, <code>ls</code>, <code>cd</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Commande</th><th>Mnémonique</th><th>Action</th></tr>
+                    <tr><td><code>pwd</code></td><td><em>Print Working Dir</em></td><td>📍 Où suis-je ?</td></tr>
+                    <tr><td><code>ls</code></td><td><em>list</em></td><td>📋 Que contient ce dossier ?</td></tr>
+                    <tr><td><code>cd</code></td><td><em>Change Dir</em></td><td>🚶 Va dans tel dossier</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">$ pwd
+/home/alice/Documents
+
+$ ls
+cours_nsi  images  notes.txt  script.py
+
+$ cd cours_nsi           # relatif
+$ cd /etc                # absolu
+$ cd                     # → retour à ~ (maison)
+$ cd ..                  # remonte d'un niveau
+$ cd -                   # aller-retour vers le précédent</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔍 <code>ls</code> : les options qui changent la vie</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash">$ ls -lah    # 🏆 la combo gagnante : long + cachés + tailles lisibles
+total 24K
+drwxr-xr-x 2 alice alice 4.0K 15 oct. 14:30 cours_nsi
+-rw-r--r-- 1 alice alice  512 14 oct. 17:42 notes.txt
+-rwxr-xr-x 1 alice alice  248 13 oct. 11:00 script.py</code></pre>
+            </div>
+            <div class="card color1">
+                <p>🧩 <strong>Décodage d'une ligne <code>ls -l</code></strong></p>
+                <pre><code class="language-text">-rw-r--r-- 1 alice alice  512 14 oct. 17:42 notes.txt
+│          │ │     │      │   │              └ nom
+│          │ │     │      │   └ date de modif
+│          │ │     │      └ taille (octets)
+│          │ │     └ groupe propriétaire
+│          │ └ utilisateur propriétaire
+│          └ nb de liens
+└ type + permissions (cf chapitre 8)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 1er caractère : <code>-</code> fichier, <code>d</code> répertoire, <code>l</code> lien symbolique.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📖 Lire un fichier : 5 outils</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Commande</th><th>Usage</th><th>Quand l'utiliser</th></tr>
+                    <tr><td><code>cat fichier</code></td><td>Affiche <em>tout</em> d'un coup</td><td>📄 Petit fichier</td></tr>
+                    <tr><td><code>less fichier</code></td><td>Page par page (<kbd>q</kbd> pour quitter)</td><td>📚 Gros fichier, navigable</td></tr>
+                    <tr><td><code>head -N fichier</code></td><td><em>N premières</em> lignes (10 par défaut)</td><td>👀 Aperçu du début</td></tr>
+                    <tr><td><code>tail -N fichier</code></td><td><em>N dernières</em> lignes</td><td>📝 Lire la fin d'un log</td></tr>
+                    <tr><td><code>tail -f fichier</code></td><td>Suit le fichier <strong>en direct</strong> 📡</td><td>🔭 Surveiller un log</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">$ tail -20 /var/log/syslog       # 20 dernières lignes
+$ tail -f /var/log/syslog        # suit en temps réel
+$ cat -n notes.txt               # avec numéros de ligne
+$ head -3 fichier.txt            # 3 premières lignes</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Quelle commande affiche les <strong>3 dernières lignes</strong> de <code>resultats.csv</code> ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 5 : Manipulation de fichiers                   -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🏗️ Créer, copier, déplacer, supprimer</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Action</th><th>Commande</th></tr>
+                    <tr><td>📁 Créer un dossier</td><td><code>mkdir nom</code> · <code>mkdir -p a/b/c</code> (crée les parents)</td></tr>
+                    <tr><td>📄 Créer un fichier vide</td><td><code>touch nom.txt</code></td></tr>
+                    <tr><td>📋 Copier</td><td><code>cp src dst</code> · <code>cp -r dossier/ dst/</code> (récursif)</td></tr>
+                    <tr><td>🚚 Déplacer / renommer</td><td><code>mv ancien nouveau</code></td></tr>
+                    <tr><td>💀 Supprimer un fichier</td><td><code>rm fichier</code></td></tr>
+                    <tr><td>💀 Supprimer un dossier vide</td><td><code>rmdir dossier/</code></td></tr>
+                    <tr><td>💀 Supprimer un dossier rempli</td><td><code>rm -r dossier/</code> ⚠️</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Pas de corbeille sous Linux en CLI !</strong> <code>rm</code> = <strong>définitif</strong>. Utilise <code>rm -i</code> pour qu'il te demande confirmation.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>💥 <code>rm -rf /</code> : la légende</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>☠️ <strong>La commande « la plus dangereuse de Linux »</strong></p>
+                <pre><code class="language-bash"># ⚠️ NE JAMAIS LANCER ⚠️
+$ sudo rm -rf /</code></pre>
+                <ul>
+                    <li>💀 <code>rm</code> = supprime</li>
+                    <li>📁 <code>-r</code> = récursif (dossiers compris)</li>
+                    <li>🤫 <code>-f</code> = <em>force</em>, sans confirmation</li>
+                    <li>📍 <code>/</code> = la racine → <strong>TOUT le système</strong></li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Pourquoi cette commande est-elle si dangereuse ? Que perd-on exactement ? Pourquoi <code>sudo</code> est nécessaire ?</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Garde-fou moderne</strong> : <code>rm</code> refuse aujourd'hui de supprimer <code>/</code> sans l'option <code>--no-preserve-root</code> (qu'il ne faut JAMAIS taper).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔎 Chercher des fichiers : <code>find</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># 🔎 Tous les .py sous le répertoire courant
+$ find . -name "*.py"
+./cours_nsi/script.py
+./tp1/solution.py
+
+# 📂 Uniquement les répertoires
+$ find . -type d
+
+# ⏱️ Modifiés dans les 7 derniers jours
+$ find . -mtime -7
+
+# ⚡ Exécuter une commande sur chaque résultat
+$ find . -name "*.txt" -exec wc -l {} \;
+#                                  └─ {} = nom du fichier trouvé</code></pre>
+            </div>
+            <div class="card color1">
+                <p>🧩 <strong>Anatomie de <code>find</code></strong> : <code>find &lt;où&gt; &lt;critère&gt; [&lt;action&gt;]</code></p>
+                <table style="width: 100%;">
+                    <tr><th>Critère</th><th>Filtre</th></tr>
+                    <tr><td><code>-name "motif"</code></td><td>Nom (avec wildcards)</td></tr>
+                    <tr><td><code>-type f|d|l</code></td><td>Fichier / dossier / lien</td></tr>
+                    <tr><td><code>-size +10M</code></td><td>Taille &gt; 10 Mo</td></tr>
+                    <tr><td><code>-mtime -N</code></td><td>Modifié il y a moins de N jours</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 6 : Texte (echo, grep, sort, wc, uniq)         -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📢 <code>echo</code> &amp; 🔢 <code>wc</code> : afficher et compter</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># 📢 Afficher du texte
+$ echo "Bonjour NSI"
+Bonjour NSI
+
+# 🔄 Substitution de commande avec $(...)
+$ echo "Je suis dans : $(pwd)"
+Je suis dans : /home/alice
+
+# 🔢 wc : Word Count
+$ wc notes.txt
+  42  185  1024 notes.txt
+#  │    │    └─ octets
+#  │    └─ mots
+#  └─ lignes
+
+$ wc -l notes.txt    # 📏 lignes seulement
+$ wc -w notes.txt    # 📝 mots seulement
+$ wc -c notes.txt    # 🔤 caractères/octets</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔎 <code>grep</code> : trouver des aiguilles dans une botte de foin</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong><code>grep</code></strong> = <em>Global Regular Expression Print</em>. Cherche des <strong>lignes contenant un motif</strong>.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">$ grep "erreur" journal.txt          # lignes avec "erreur"
+$ grep -i "erreur" journal.txt       # 🔠 ignore majuscules
+$ grep -n "def " script.py           # 🔢 affiche n° de ligne
+$ grep -r "import os" .              # 📂 récursif dans le dossier
+$ grep -v "^#" script.py             # 🚫 sauf les commentaires
+$ grep -c "ERROR" /var/log/app.log   # 🔢 compte les matches</code></pre>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Option</th><th>Effet</th></tr>
+                    <tr><td><code>-i</code></td><td>🔠 Insensible à la casse</td></tr>
+                    <tr><td><code>-n</code></td><td>🔢 Numéros de ligne</td></tr>
+                    <tr><td><code>-r</code></td><td>📂 Récursif</td></tr>
+                    <tr><td><code>-v</code></td><td>🚫 Inverse (lignes <em>sans</em> le motif)</td></tr>
+                    <tr><td><code>-c</code></td><td>🔢 Compte au lieu d'afficher</td></tr>
+                    <tr><td><code>-E</code></td><td>🪄 Active les regex étendues</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📊 <code>sort</code> &amp; <code>uniq</code> : trier &amp; dédoublonner</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash">$ sort prenoms.txt            # 🔡 ordre alphabétique
+$ sort -r prenoms.txt         # 🔄 ordre inverse
+$ sort -n scores.txt          # 🔢 ordre numérique
+$ sort -u liste.txt           # 🧹 tri + dédoublonnage
+
+# 🤝 sort + uniq -c : combo "compter les occurrences"
+$ sort liste.txt | uniq -c | sort -rn
+      8 pomme
+      5 banane
+      2 kiwi</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Piège</strong> : <code>uniq</code> ne supprime que les <strong>doublons consécutifs</strong> → il faut presque toujours <code>sort</code> avant !</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Idiome Unix classique</strong> : <code>sort | uniq -c | sort -rn</code> = « top des plus fréquents ». À mémoriser ! 🧠</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 7 : Flux & redirections                        -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🚰 Les 3 flux standards d'un processus</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>Flux</th><th>N°</th><th>Par défaut</th><th>Rôle</th></tr>
+                    <tr><td><code>stdin</code> 📥</td><td><span style="color: red;">0</span></td><td>⌨️ Clavier</td><td>Lecture (entrée)</td></tr>
+                    <tr><td><code>stdout</code> 📤</td><td><span style="color: blue;">1</span></td><td>📺 Écran</td><td>Sortie normale</td></tr>
+                    <tr><td><code>stderr</code> ⚠️</td><td><span style="color: green;">2</span></td><td>📺 Écran</td><td>Sortie d'erreurs</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-text">          ┌──────────────┐
+⌨️  stdin─►│              │─► stdout 📺
+          │  programme   │
+          │              │─► stderr ⚠️
+          └──────────────┘</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Idée géniale d'Unix</strong> : tout programme parle ces 3 flux → on peut les <strong>brancher</strong> entre eux comme des tuyaux 🔗.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📝 Rediriger vers / depuis des fichiers</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Syntaxe</th><th>Effet</th></tr>
+                    <tr><td><code>cmd &gt; fichier</code></td><td>📤 stdout → fichier (<strong>écrase</strong>)</td></tr>
+                    <tr><td><code>cmd &gt;&gt; fichier</code></td><td>➕ stdout → fichier (<strong>ajoute à la fin</strong>)</td></tr>
+                    <tr><td><code>cmd 2&gt; fichier</code></td><td>⚠️ stderr → fichier</td></tr>
+                    <tr><td><code>cmd &gt; out 2&gt;&amp;1</code></td><td>🤝 stderr <em>fusionné</em> dans stdout</td></tr>
+                    <tr><td><code>cmd &gt; /dev/null</code></td><td>🗑️ Jette la sortie (silencieux)</td></tr>
+                    <tr><td><code>cmd &lt; fichier</code></td><td>📥 Lit stdin depuis un fichier</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">$ ls -l &gt; liste.txt              # capture
+$ echo "log $(date)" &gt;&gt; journal  # append
+$ cmd_bavarde &gt; /dev/null        # silence
+$ cmd 2&gt; erreurs.txt             # garde les erreurs
+$ wc -l &lt; fichier.txt            # lit depuis stdin</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔗 Le pipe <code>|</code> : le génie d'Unix</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🎯 <strong>Principe</strong> : la sortie du programme de gauche devient l'entrée du programme de droite — <strong>sans fichier intermédiaire</strong>.</p>
+                <pre><code class="language-text">cmd1 | cmd2 | cmd3
+  📤  ─►  📥📤  ─►  📥</code></pre>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash"># 🐍 Tous les processus python en cours
+$ ps aux | grep python
+
+# 🔢 Compter les .py du dossier
+$ ls *.py | wc -l
+
+# 💾 Top 10 des plus gros dossiers
+$ du -h . | sort -rh | head -10
+
+# 🏆 5 mots les plus fréquents d'un texte
+$ cat texte.txt | tr ' ' '\n' | sort | uniq -c | sort -rn | head -5</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Décompose</strong> : <code>cat texte.txt | tr ' ' '\n' | sort | uniq -c | sort -rn | head -5</code> — que fait chaque maillon ? 🔗</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔗 Le pipe : correction de l'exo</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <table style="width: 100%;">
+                    <tr><th>Étape</th><th>Commande</th><th>Rôle</th></tr>
+                    <tr><td>1️⃣</td><td><code>cat texte.txt</code></td><td>📤 Envoie le contenu du fichier</td></tr>
+                    <tr><td>2️⃣</td><td><code>tr ' ' '\n'</code></td><td>🔄 Remplace les espaces par des sauts de ligne → 1 mot / ligne</td></tr>
+                    <tr><td>3️⃣</td><td><code>sort</code></td><td>🔡 Trie alphabétiquement (préparation pour uniq)</td></tr>
+                    <tr><td>4️⃣</td><td><code>uniq -c</code></td><td>🔢 Compte les occurrences de chaque mot</td></tr>
+                    <tr><td>5️⃣</td><td><code>sort -rn</code></td><td>📉 Trie par occurrences décroissantes</td></tr>
+                    <tr><td>6️⃣</td><td><code>head -5</code></td><td>🏆 Garde les 5 premiers</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>💡 <strong>Beauté</strong> : aucun programme ne « sait » qu'il fait partie d'une chaîne. Chacun fait <strong>une seule chose, bien</strong> — c'est la <em>philosophie Unix</em>. 🐧</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 8 : Permissions                                -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>👥 Système multi-utilisateurs &amp; permissions</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Linux est <strong>multi-utilisateurs</strong> par construction. Chaque fichier appartient à un <strong>user</strong> et à un <strong>groupe</strong>. Trois permissions : <code>r</code> 📖, <code>w</code> ✏️, <code>x</code> ⚡.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">$ whoami                    # 👤 qui suis-je ?
+alice
+
+$ groups                    # 👥 mes groupes
+alice sudo adm dialout
+
+$ id                        # 🆔 IDs numériques
+uid=1000(alice) gid=1000(alice) groupes=27(sudo)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>UID 0</strong> = <code>root</code> 👑, l'administrateur tout-puissant. Les autres ont des UID ≥ 1000 généralement.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧩 Décoder <code>-rwxr-xr--</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <pre><code class="language-text">-rwxr-xr--
+│└──┴──┴──
+│  │  │  └─ 🌍 "autres" (tout le monde)
+│  │  └─── 👥 groupe
+│  └────── 👤 propriétaire (user)
+└───────── type (- fichier, d dossier, l lien)</code></pre>
+            </div>
+            <div class="card color2">
+                <table style="width: 100%;">
+                    <tr><th>Qui</th><th>Bits</th><th>Signification</th></tr>
+                    <tr><td>👤 alice (propriétaire)</td><td><code>rwx</code></td><td>📖 lire, ✏️ écrire, ⚡ exécuter</td></tr>
+                    <tr><td>👥 groupe dev</td><td><code>r-x</code></td><td>📖 lire et ⚡ exécuter (pas modifier)</td></tr>
+                    <tr><td>🌍 autres</td><td><code>r--</code></td><td>📖 lecture seule</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Sur un <strong>répertoire</strong> : <code>x</code> = droit de <em>traverser</em> (faire <code>cd</code> dedans), <code>r</code> = lister son contenu.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔢 <code>chmod</code> : permissions symbolique &amp; octale</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🔤 <strong>Syntaxe symbolique</strong></p>
+                    <pre><code class="language-bash">chmod u+x script.py    # 👤 ajout exec
+chmod g-w fichier      # 👥 retire écriture
+chmod a+r doc.txt      # 🌍 tous : lecture
+chmod o= secret        # 🌍 autres : 0 droit
+
+# u=user g=group o=others a=all
+# +ajoute  -retire  =fixe</code></pre>
+                </div>
+                <div class="card color3">
+                    <p>🔢 <strong>Syntaxe octale</strong> (préférée des pros)</p>
+                    <pre><code class="language-text">r = 4  w = 2  x = 1
+
+rwx = 4+2+1 = 7
+r-x = 4+0+1 = 5
+r-- = 4+0+0 = 4
+--- = 0</code></pre>
+                </div>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">chmod 755 script.sh    # rwxr-xr-x : exec public
+chmod 644 doc.txt      # rw-r--r-- : lecture publique
+chmod 600 secret.txt   # rw------- : privé total
+chmod 700 dossier/     # rwx------ : dossier privé</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>👑 <code>chown</code> &amp; <code>sudo</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># 🔄 Changer le propriétaire
+$ sudo chown bob fichier.txt
+$ sudo chown bob:dev projet/      # user:group
+$ sudo chown -R alice:alice /home/alice/
+
+# 👑 sudo : "superuser do"
+$ sudo apt install htop           # installer un paquet
+$ sudo nano /etc/hosts            # éditer config système
+$ sudo -s                         # devenir root
+root@debian:#                     # ⚠️ prompt change : # = root</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Sécurité</strong> : un fichier contenant un mot de passe a les permissions <code>rw-r--r--</code>. Quel est le problème ? 🔓</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Règle d'or des secrets</strong> : <code>chmod 600</code> obligatoire (clés SSH, mots de passe, tokens API…).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 9 : Variables & scripts Bash                   -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📦 Variables Bash : les pièges</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># ✅ Définition : PAS d'espace autour du =
+prenom="Alice"
+age=17
+
+# ✅ Lecture : avec un $
+echo "Bonjour $prenom, $age ans."
+
+# 🔒 Accolades pour éviter l'ambiguïté
+echo "Fichier : ${prenom}_rapport.txt"
+
+# ⚙️ Substitution de commande $(...)
+date_jour=$(date +"%Y-%m-%d")
+echo "Aujourd'hui : $date_jour"</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Piège mortel</strong> : <code>x = 5</code> (avec espaces) <strong>n'est PAS</strong> une affectation. Bash croit que tu lances le programme <code>x</code> avec les arguments <code>=</code> et <code>5</code> ! 💥</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Bonnes pratiques</strong> : guillemets <code>"..."</code> partout autour des variables → protège contre les espaces dans les noms.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📝 Écrire et exécuter un script Bash</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash">#!/bin/bash
+# ☝️ Ligne 1 = "shebang" : indique l'interpréteur
+
+echo "Bonjour ! Je suis un script."
+echo "Je tourne dans : $(pwd)"
+echo "Date : $(date)"</code></pre>
+            </div>
+            <div class="card color1">
+                <p>🚀 <strong>Pour le lancer</strong> :</p>
+                <pre><code class="language-bash">$ chmod +x mon_script.sh       # 1️⃣ rendre exécutable
+$ ./mon_script.sh              # 2️⃣ lancer</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pourquoi <code>./</code></strong> ? Par sécurité, Bash ne cherche pas les exécutables dans le répertoire courant. Le <code>./</code> dit explicitement « ici ».</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎁 Les arguments d'un script</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash">#!/bin/bash
+# Usage : ./saluer.sh Alice 17
+
+nom=$1                   # 🥇 1er argument
+age=$2                   # 🥈 2e argument
+
+echo "Bonjour $nom !"
+echo "Tu as $age ans."
+echo "Script : $0"       # 📜 nom du script lui-même
+echo "Nb args : $#"      # 🔢 nombre d'arguments
+echo "Tous   : $@"       # 📋 liste de tous les args</code></pre>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Variable</th><th>Contenu</th></tr>
+                    <tr><td><code>$0</code></td><td>📜 Nom du script</td></tr>
+                    <tr><td><code>$1</code>, <code>$2</code>, …</td><td>🎁 Arguments un par un</td></tr>
+                    <tr><td><code>$#</code></td><td>🔢 Nombre d'arguments</td></tr>
+                    <tr><td><code>$@</code></td><td>📋 Tous les arguments</td></tr>
+                    <tr><td><code>$?</code></td><td>✅/❌ Code retour de la dernière commande</td></tr>
+                    <tr><td><code>$!</code></td><td>🆔 PID du dernier processus lancé en BG</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚦 Conditions <code>if</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash">#!/bin/bash
+fichier=$1
+
+if [ -f "$fichier" ]; then
+    echo "$fichier est un fichier."
+    wc -l "$fichier"
+elif [ -d "$fichier" ]; then
+    echo "$fichier est un répertoire."
+    ls "$fichier"
+else
+    echo "$fichier n'existe pas."
+fi</code></pre>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Test</th><th>Vrai si…</th></tr>
+                    <tr><td><code>-f f</code></td><td>📄 f est un fichier ordinaire</td></tr>
+                    <tr><td><code>-d f</code></td><td>📁 f est un répertoire</td></tr>
+                    <tr><td><code>-e f</code></td><td>✅ f existe</td></tr>
+                    <tr><td><code>-r f</code> / <code>-x f</code></td><td>📖 lisible / ⚡ exécutable</td></tr>
+                    <tr><td><code>-z "$s"</code></td><td>🕳️ chaîne vide</td></tr>
+                    <tr><td><code>"$a" = "$b"</code></td><td>🔡 chaînes égales</td></tr>
+                    <tr><td><code>$x -eq/-lt/-gt $y</code></td><td>🔢 = / &lt; / &gt; (nombres)</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔁 Boucles <code>for</code> &amp; <code>while</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🔁 <code>for</code></strong></p>
+                    <pre><code class="language-bash"># Sur une liste
+for fruit in pomme poire kiwi; do
+    echo "🍎 $fruit"
+done
+
+# Sur des fichiers (glob)
+for f in *.py; do
+    echo "Script : $f"
+    wc -l "$f"
+done
+
+# Sur une séquence
+for i in $(seq 1 5); do
+    echo "Tour $i"
+done</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>🔄 <code>while</code></strong></p>
+                    <pre><code class="language-bash">i=1
+while [ $i -le 5 ]; do
+    echo "Itération $i"
+    i=$((i + 1))    # arithmétique
+done
+
+# Lire un fichier ligne par ligne
+while read ligne; do
+    echo "→ $ligne"
+done &lt; fichier.txt</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Arithmétique</strong> : <code>$((expression))</code> évalue une expression entière. Ex : <code>$((3 + 5))</code> = 8, <code>$((2 ** 10))</code> = 1024.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎯 Script complet : sauvegarde des <code>.py</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash">#!/bin/bash
+# sauvegarde_py.sh : copie tous les .py dans un dossier daté
+
+destination="$HOME/sauvegardes_python"
+date_heure=$(date +"%Y%m%d_%H%M%S")
+backup="$destination/backup_$date_heure"
+
+mkdir -p "$backup"
+
+nb=$(ls *.py 2&gt;/dev/null | wc -l)
+if [ $nb -eq 0 ]; then
+    echo "❌ Aucun .py dans $(pwd)"
+    exit 1
+fi
+
+echo "📦 Sauvegarde de $nb fichier(s)…"
+for f in *.py; do
+    cp "$f" "$backup/"
+    echo "  ✓ $f"
+done
+
+echo "✅ Terminé : $backup"</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 10 : Environnement (PATH, .bashrc, alias)      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🌍 Variables d'environnement</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Variables d'environnement</strong> = paires <code>NOM=valeur</code> transmises par le noyau à <em>chaque</em> processus → configurent les programmes sans modifier leur code.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">$ env                    # 📋 toutes les variables
+$ echo $HOME             # 🏠 /home/alice
+$ echo $USER             # 👤 alice
+$ echo $SHELL            # 🐚 /bin/bash
+$ echo $LANG             # 🌍 fr_FR.UTF-8
+$ echo $PATH             # 🛣️ liste séparée par :
+/usr/local/bin:/usr/bin:/bin:/home/alice/.local/bin</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Convention</strong> : variables d'environnement en <strong>MAJUSCULES</strong>, variables locales en minuscules.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🛣️ <code>PATH</code> : comment Bash trouve une commande</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🎯 Quand tu tapes <code>python3</code>, Bash cherche un fichier exécutable <strong>de ce nom</strong> dans <strong>chaque répertoire</strong> de <code>$PATH</code>, dans l'ordre.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">$ echo $PATH
+/usr/local/bin:/usr/bin:/bin:/home/alice/.local/bin
+
+$ which python3            # 🔎 où est-il trouvé ?
+/usr/bin/python3
+
+$ which ls
+/usr/bin/ls
+
+# ➕ Ajouter un dossier à PATH (session courante)
+$ export PATH="$PATH:/home/alice/mes_scripts"</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Tu tapes <code>monlogiciel</code>, l'exécutable est dans <code>/opt/monlogiciel/bin/</code> mais ce dossier <strong>n'est pas</strong> dans <code>PATH</code>. Que se passe-t-il ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📤 <code>export</code> : passer aux processus fils</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># 🏠 Variable locale au shell courant
+$ ma_var="bonjour"
+$ echo $ma_var
+bonjour
+
+# 👶 Sous-shell : la variable n'est PAS transmise
+$ bash -c 'echo $ma_var'
+                             # rien !
+
+# 📤 export : visible par les processus fils
+$ export ma_var="bonjour"
+$ bash -c 'echo $ma_var'
+bonjour</code></pre>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Sans <code>export</code></th><th>Avec <code>export</code></th></tr>
+                    <tr><td>🏠 Locale au shell courant</td><td>🌍 Héritée par tous les processus fils</td></tr>
+                    <tr><td>❌ Invisible dans un sous-script</td><td>✅ Visible partout</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>⚙️ <code>.bashrc</code> &amp; les alias</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong><code>~/.bashrc</code></strong> = script Bash exécuté <em>automatiquement</em> à chaque ouverture de terminal. Le lieu pour ta configuration permanente.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash"># ~/.bashrc — config personnelle
+
+# 🪄 Alias = raccourcis
+alias ll='ls -lah'
+alias ..='cd ..'
+alias grep='grep --color=auto'
+alias python='python3'
+
+# 🌍 Variables perso
+export EDITOR='nano'
+export PROJETS="$HOME/projets"
+
+# 🎨 Personnalisation du prompt (couleurs)
+PS1='\[\e[32m\]\u@\h\[\e[0m\]:\w\$ '</code></pre>
+            </div>
+            <div class="card color3">
+                <p>🔄 <strong>Après modif</strong> : <code>source ~/.bashrc</code> (ou <code>. ~/.bashrc</code>) pour recharger <em>sans</em> rouvrir le terminal.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 11 : Regex & wildcards                         -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🪄 Wildcards du shell ≠ regex !</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>⚠️ <strong>Confusion classique</strong> : <code>*</code> dans le shell et <code>*</code> dans une regex ne veulent <strong>PAS</strong> dire la même chose !</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🪄 <strong>Wildcards shell</strong> (sur les noms de fichiers)</p>
+                    <table style="width: 100%;">
+                        <tr><th>Symbole</th><th>Sens</th></tr>
+                        <tr><td><code>*</code></td><td>N'importe quelle séquence</td></tr>
+                        <tr><td><code>?</code></td><td>1 caractère quelconque</td></tr>
+                        <tr><td><code>[abc]</code></td><td>Un parmi a, b, c</td></tr>
+                        <tr><td><code>[a-z]</code></td><td>Une lettre minuscule</td></tr>
+                    </table>
+                    <pre><code class="language-bash">$ ls *.py
+$ ls rapport_?.txt
+$ ls tp[123]/</code></pre>
+                </div>
+                <div class="card color2">
+                    <p>🧪 <strong>Regex</strong> (sur le contenu d'un texte)</p>
+                    <table style="width: 100%;">
+                        <tr><th>Symbole</th><th>Sens</th></tr>
+                        <tr><td><code>.</code></td><td>1 caractère quelconque</td></tr>
+                        <tr><td><code>*</code></td><td>0+ fois le précédent</td></tr>
+                        <tr><td><code>+</code></td><td>1+ fois (avec <code>-E</code>)</td></tr>
+                        <tr><td><code>?</code></td><td>0 ou 1 fois (avec <code>-E</code>)</td></tr>
+                    </table>
+                    <pre><code class="language-bash">$ grep "def.*self" script.py</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧪 Regex avec <code>grep -E</code> : le top 10</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Motif</th><th>Sens</th><th>Exemple</th></tr>
+                    <tr><td><code>.</code></td><td>1 caractère quelconque</td><td><code>a.c</code> → abc, axc</td></tr>
+                    <tr><td><code>*</code></td><td>0+ fois le précédent</td><td><code>ab*c</code> → ac, abc, abbc</td></tr>
+                    <tr><td><code>+</code></td><td>1+ fois</td><td><code>ab+c</code> → abc, abbc</td></tr>
+                    <tr><td><code>?</code></td><td>0 ou 1 fois</td><td><code>colou?r</code> → color, colour</td></tr>
+                    <tr><td><code>^</code></td><td>Début de ligne</td><td><code>^def</code></td></tr>
+                    <tr><td><code>$</code></td><td>Fin de ligne</td><td><code>\.py$</code></td></tr>
+                    <tr><td><code>[aeiou]</code></td><td>Un parmi…</td><td>Une voyelle</td></tr>
+                    <tr><td><code>[^0-9]</code></td><td>Aucun parmi…</td><td>Pas un chiffre</td></tr>
+                    <tr><td><code>|</code></td><td>Ou logique</td><td><code>chat|chien</code></td></tr>
+                    <tr><td><code>\b</code></td><td>Frontière de mot</td><td><code>\bpython\b</code></td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎯 Regex : exemples utiles</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># 🐍 Imports en haut d'un script Python
+$ grep "^import" script.py
+
+# 📄 Fichiers Python (lignes finissant par .py)
+$ grep "\.py$" fichiers.txt
+
+# 📧 Adresses email (simplifié)
+$ grep -E "[a-zA-Z0-9]+@[a-zA-Z0-9]+\.[a-zA-Z]+" contacts.txt
+
+# 🐍 Définitions de fonctions Python
+$ grep -E "^def .+\(" mon_script.py
+
+# 🐍 python ou Python
+$ grep -Ei "python" fichier.txt
+
+# 🧹 Lignes utiles (sans commentaires ni vides)
+$ grep -v "^#" script.py | grep -v "^$"
+
+# 🔢 Compter les fonctions définies
+$ grep -c "^def " script.py</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 12 : Outils texte avancés                      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🛠️ La boîte à outils texte : <code>cut</code>, <code>tr</code>, <code>tee</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>✂️ <strong><code>cut</code></strong> : extraire des colonnes</p>
+                <pre><code class="language-bash">$ cut -d: -f1 /etc/passwd     # 1er champ, sépa = :
+$ cut -d, -f1,3 notes.csv     # champs 1 et 3
+$ cut -c1-7 fichier.txt       # caractères 1 à 7</code></pre>
+            </div>
+            <div class="card color3">
+                <p>🔄 <strong><code>tr</code></strong> : transformer des caractères</p>
+                <pre><code class="language-bash">$ echo "bonjour" | tr 'a-z' 'A-Z'     # → BONJOUR
+$ echo "un deux" | tr ' ' '\n'        # espaces → \n
+$ echo "B-o-n" | tr -d '-'            # supprime '-'
+$ echo "trop   d'espaces" | tr -s ' ' # compresse</code></pre>
+            </div>
+            <div class="card color1">
+                <p>🍵 <strong><code>tee</code></strong> : afficher <strong>et</strong> sauvegarder</p>
+                <pre><code class="language-bash">$ ps aux | tee processus.txt          # 📺 + 📄
+$ make 2&gt;&amp;1 | tee compilation.log    # avec erreurs
+$ cmd | tee -a journal.log            # append</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✂️ <code>sed</code> : l'éditeur de flux</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong><code>sed</code></strong> = <em>Stream EDitor</em> : modifie du texte ligne par ligne <strong>sans ouvrir</strong> le fichier dans un éditeur.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash"># 🔁 Remplacer (1ère occurrence par ligne)
+$ sed 's/python/Python3/' script.py
+
+# 🌐 Remplacer TOUT (flag g = global)
+$ sed 's/python/Python3/g' script.py
+
+# ✏️ Modifier le fichier directement (-i = in-place)
+$ sed -i 's/http:/https:/g' config.txt
+
+# 🧹 Supprimer les lignes vides
+$ sed '/^$/d' fichier.txt
+
+# 🧹 Supprimer les commentaires Python
+$ sed '/^#/d' script.py
+
+# 👀 Afficher uniquement les lignes 5 à 10
+$ sed -n '5,10p' fichier.txt</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Combo magique</strong> : <code>find . -name "*.py" -exec sed -i 's/ancien/nouveau/g' {} \;</code> renomme un symbole dans <em>tout</em> un projet. 🪄</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧠 <code>awk</code> : mini-langage pour les colonnes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong><code>awk</code></strong> = mini-langage spécialisé dans le texte structuré en <strong>colonnes</strong>. <code>$1</code>, <code>$2</code>… désignent les colonnes.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash"># 📋 Afficher des colonnes
+$ awk '{print $1}' fichier.txt
+$ awk '{print $1, $3}' fichier.txt
+$ awk -F: '{print $1}' /etc/passwd       # délimiteur :
+
+# 🔎 Filtre : 2e colonne > 10
+$ awk '$2 &gt; 10' notes.csv
+
+# ➕ Calculer une moyenne
+$ awk -F, '{sum += $2; n++} END {print sum/n}' notes.csv
+
+# 💾 Taille totale des .py
+$ ls -l *.py | awk '{total += $5} END {print total" octets"}'</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Avec <code>ps aux</code>, comment extraire <strong>uniquement PID et COMMAND</strong> en utilisant <code>awk</code> ? 🧐</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 13 : Bash ↔ Python                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🐍 Bash &amp; Python : meilleurs amis</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🎯 <strong>Idée NSI clé</strong> : Bash <em>orchestre</em>, Python <em>traite</em>. Combiner les deux = pipeline de données puissant.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash"># 🚀 Lancer un script
+$ python3 mon_script.py
+
+# 🎁 Avec arguments
+$ python3 traiter.py entree.csv sortie.csv
+
+# ⚡ Une ligne directement
+$ python3 -c "print(2 ** 10)"
+1024
+$ python3 -c "import math; print(math.pi)"
+3.141592653589793
+
+# 📥 Récupérer le résultat dans une variable Bash
+$ resultat=$(python3 -c "print(sum(range(1, 101)))")
+$ echo "Somme : $resultat"
+Somme : 5050</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚰 Pipes Bash → Python via <code>sys.stdin</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🐍 <strong><code>lire_stdin.py</code></strong></p>
+                    <pre><code class="language-python">import sys
+
+total, n = 0, 0
+for ligne in sys.stdin:
+    ligne = ligne.strip()
+    if ligne:
+        total += int(ligne)
+        n += 1
+
+if n &gt; 0:
+    print(f"Somme   : {total}")
+    print(f"Moyenne : {total/n:.2f}")</code></pre>
+                </div>
+                <div class="card color3">
+                    <p>🐚 <strong>Usage en pipeline</strong></p>
+                    <pre><code class="language-bash"># Un script Python qui sort des nombres,
+# branché sur un autre script Python
+$ python3 generer.py | python3 lire_stdin.py
+Somme   : 1043
+Moyenne : 52.15
+
+# Depuis un fichier
+$ python3 lire_stdin.py &lt; nombres.txt
+
+# Mixé avec des outils Unix
+$ python3 generer.py | sort -n | head -5</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Python lit <code>sys.stdin</code> comme un fichier → boucle <code>for ligne in sys.stdin</code>. Magique. ✨</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✅/❌ Code de retour &amp; exécution conditionnelle</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Toute commande retourne un <strong>exit code</strong> (<code>$?</code>) : <code>0</code> = succès, sinon erreur.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">$ ls /home/alice
+[ok]
+$ echo $?
+0                      # ✅ succès
+
+$ ls /dossier_pas_la
+ls: cannot access ...
+$ echo $?
+2                      # ❌ erreur</code></pre>
+            </div>
+            <div class="card color3">
+                <p>🔗 <strong>Chaînage conditionnel</strong> avec <code>&amp;&amp;</code> et <code>||</code></p>
+                <pre><code class="language-bash"># cmd2 SEULEMENT si cmd1 réussit
+$ mkdir projet &amp;&amp; cd projet
+
+# cmd2 SEULEMENT si cmd1 échoue
+$ python3 script.py || echo "❌ Échec !"
+
+# A puis B (si A ok) sinon C
+$ python3 traiter.py &amp;&amp; echo "OK" || echo "FAIL"
+
+# Combo classique : compiler puis exécuter
+$ gcc -o prog source.c &amp;&amp; ./prog</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎯 <code>sys.exit()</code> en Python ↔ Bash</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🐍 <strong>Côté Python</strong></p>
+                    <pre><code class="language-python">import sys
+
+try:
+    # traitement…
+    sys.exit(0)        # ✅ succès
+except FileNotFoundError as e:
+    print(f"Erreur : {e}", file=sys.stderr)
+    sys.exit(1)        # ❌ échec</code></pre>
+                </div>
+                <div class="card color3">
+                    <p>🐚 <strong>Côté Bash</strong></p>
+                    <pre><code class="language-bash">#!/bin/bash
+python3 traiter.py donnees.csv
+
+if [ $? -ne 0 ]; then
+    echo "ERREUR : échec du traitement." &gt;&amp;2
+    exit 1
+fi
+
+echo "✅ OK, on continue…"</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Convention universelle : <code>0</code> = succès, <code>1-255</code> = erreur. Indispensable pour les scripts qui s'enchaînent.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 14 : Processus depuis Bash & réseau            -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🧬 Contrôler les processus depuis Bash</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>👉 <strong>Rappel</strong> : le cours <em>Processus Unix</em> détaille fork, états, signaux. Ici on voit le côté <strong>scripting</strong>.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash"># 🌙 Lancer en arrière-plan
+$ python3 long_calcul.py &amp;
+[1] 1337
+
+# 🆔 $! = PID du dernier processus BG
+$ echo "PID : $!"
+PID : 1337
+
+# 💾 Sauvegarder le PID pour plus tard
+$ python3 serveur.py &amp;
+$ echo $! &gt; /tmp/serveur.pid
+
+# 🔪 L'arrêter proprement
+$ kill $(cat /tmp/serveur.pid)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>⏳ <code>wait</code> : attendre la fin de processus</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash">#!/bin/bash
+echo "🚀 Lancement de 3 calculs en parallèle…"
+
+python3 calcul_a.py &amp;  ;  PID_A=$!
+python3 calcul_b.py &amp;  ;  PID_B=$!
+python3 calcul_c.py &amp;  ;  PID_C=$!
+
+echo "PIDs : $PID_A, $PID_B, $PID_C"
+
+wait $PID_A &amp;&amp; echo "✅ A terminé"
+wait $PID_B &amp;&amp; echo "✅ B terminé"
+wait $PID_C &amp;&amp; echo "✅ C terminé"
+
+echo "🎉 Tout est fini, traitement des résultats…"</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Parallélisme du pauvre</strong> : 3 processus tournent <em>en même temps</em> sur tes cœurs CPU, et le script attend qu'ils finissent tous.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌐 Outils réseau : <code>ping</code>, <code>curl</code>, <code>ssh</code>, <code>scp</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># 🏓 Tester la connectivité (4 paquets)
+$ ping -c 4 google.com
+
+# 🌐 Télécharger / interroger une API
+$ curl -s https://api.github.com/users/torvalds
+$ curl -O https://exemple.com/fichier.csv      # garde le nom
+$ curl -s https://api.exemple.com | python3 -m json.tool</code></pre>
+            </div>
+            <div class="card color1">
+                <p>🔐 <strong><code>ssh</code></strong> = <em>Secure SHell</em> : se connecter à une machine distante</p>
+                <pre><code class="language-bash"># Shell interactif sur une machine distante
+$ ssh alice@serveur.exemple.com
+
+# Exécuter UNE commande à distance
+$ ssh alice@serveur "python3 /home/alice/script.py"
+
+# 📤 scp : copier vers / depuis une machine distante
+$ scp rapport.pdf alice@serveur:/home/alice/
+$ scp alice@serveur:/home/alice/resultats.csv .
+$ scp -r mon_projet/ alice@serveur:/home/alice/</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Sécurité</strong> : pourquoi <code>ssh</code> <strong>chiffre</strong> les communications ? Que risquait-on avec l'ancien <code>telnet</code> (non chiffré) ? 🕵️</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 15 : Fonctions & erreurs                       -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🧩 Fonctions Bash</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash"># 📌 Définition
+bonjour() {
+    echo "Bonjour $1 !"
+    echo "Tu as $2 ans."
+}
+
+# 📞 Appel
+bonjour "Alice" 17
+bonjour "Bob" 16
+
+# Sortie :
+# Bonjour Alice !
+# Tu as 17 ans.
+# Bonjour Bob !
+# Tu as 16 ans.</code></pre>
+            </div>
+            <div class="card color1">
+                <p>⚠️ <strong>Spécificités Bash</strong></p>
+                <ul>
+                    <li>🎁 <code>$1, $2…</code> dans une fonction = arguments <strong>de la fonction</strong> (pas du script)</li>
+                    <li>📤 <code>return N</code> ne retourne qu'un <strong>code numérique 0–255</strong> (pas une valeur)</li>
+                    <li>📝 Pour « retourner » du texte → <code>echo</code> + capture avec <code>$()</code></li>
+                    <li>🏠 Variables : <code>local nom=…</code> pour les isoler</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📤 « Retourner » une valeur : <code>echo</code> + <code>$()</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>✅ <strong>Code de succès/échec</strong></p>
+                    <pre><code class="language-bash">fichier_existe() {
+    if [ -f "$1" ]; then
+        return 0    # ✅ ok
+    else
+        return 1    # ❌ ko
+    fi
+}
+
+if fichier_existe "rapport.txt"; then
+    echo "📄 OK"
+else
+    echo "❌ Introuvable"
+fi</code></pre>
+                </div>
+                <div class="card color3">
+                    <p>📝 <strong>« Retourner » du texte</strong></p>
+                    <pre><code class="language-bash">calculer_carre() {
+    echo $(( $1 * $1 ))
+}
+
+resultat=$(calculer_carre 7)
+echo "7² = $resultat"
+# 7² = 49
+
+# Variables locales
+incrementer() {
+    local x=0
+    x=$((x + 1))
+    echo $x
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🛡️ Scripts robustes : <code>set -euo pipefail</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>⚙️ Le <strong>triplet magique</strong> en tête d'un script Bash sérieux :</p>
+                <pre><code class="language-bash">#!/bin/bash
+set -euo pipefail</code></pre>
+                <table style="width: 100%;">
+                    <tr><th>Option</th><th>Effet</th></tr>
+                    <tr><td><code>-e</code></td><td>🛑 Arrêt immédiat si <strong>une commande échoue</strong></td></tr>
+                    <tr><td><code>-u</code></td><td>🛑 Erreur si <strong>variable non définie</strong></td></tr>
+                    <tr><td><code>-o pipefail</code></td><td>🛑 Un pipe échoue si <strong>n'importe quelle</strong> commande dedans échoue</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>⚠️ Sans <code>-e</code> : un script Bash <strong>continue malgré les erreurs</strong> → souvent dangereux.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : tous les scripts en prod commencent par cette ligne.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧹 <code>trap</code> : nettoyer avant de mourir</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong><code>trap</code></strong> = piège : exécuter du code quand le script reçoit un signal ou se termine. Indispensable pour nettoyer.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">#!/bin/bash
+set -euo pipefail
+
+# 📄 Fichier temporaire
+TMPFILE=$(mktemp /tmp/traitement_XXXXXX.csv)
+
+# 🧹 Nettoyage automatique quoi qu'il arrive
+nettoyer() {
+    echo "🧹 Suppression de $TMPFILE"
+    rm -f "$TMPFILE"
+}
+trap nettoyer EXIT    # 🏁 à la sortie
+trap nettoyer INT     # ⌨️ Ctrl+C aussi
+
+echo "données" &gt; "$TMPFILE"
+python3 traiter.py "$TMPFILE"
+# nettoyer() sera appelé automatiquement ici ✨</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Pourquoi écrire les erreurs sur <code>stderr</code> (<code>&gt;&amp;2</code>) plutôt que <code>stdout</code> ? Que se passe-t-il si le script est dans un <code>|</code> ? 🤔</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 16 : Bonnes pratiques & pièges                 -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>⚠️ Les 5 pièges Bash qui font souffrir</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <table style="width: 100%;">
+                    <tr><th>❌ Mauvais</th><th>✅ Bon</th></tr>
+                    <tr><td><code>cp $f $dst</code></td><td><code>cp "$f" "$dst"</code> 🛡️</td></tr>
+                    <tr><td><code>for f in $(ls *.py)</code></td><td><code>for f in *.py</code> 🪄</td></tr>
+                    <tr><td><code>if [ $x == $y ]</code></td><td><code>if [ $x -eq $y ]</code> 🔢</td></tr>
+                    <tr><td><code>x = 5</code> (espaces !)</td><td><code>x=5</code></td></tr>
+                    <tr><td>Pas de <code>set -e</code></td><td><code>set -euo pipefail</code> 🛡️</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Règle d'or</strong> : <em>toujours</em> mettre les variables entre <strong>guillemets doubles</strong> <code>"$var"</code> → protège contre les espaces et caractères spéciaux.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔍 <code>shellcheck</code> : ton meilleur ami</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong><code>shellcheck</code></strong> = analyseur statique qui détecte les erreurs et mauvaises pratiques <strong>avant l'exécution</strong>.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">$ sudo apt install shellcheck
+$ shellcheck mon_script.sh
+
+In mon_script.sh line 12:
+  for fichier in $(ls *.py); do
+                 ^---------^ SC2045: Iterating over ls output
+                              is fragile. Use globs instead:
+                              for fichier in *.py</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Réflexe pro</strong> : passer chaque script à <code>shellcheck</code> avant de le considérer comme terminé. Disponible aussi en plugin VS Code.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏗️ Squelette d'un script bien fait</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash">#!/bin/bash
+# Description courte du script
+# Usage : ./script.sh &lt;arg1&gt; [arg2]
+
+# ── Configuration ─────────────────────────────
+set -euo pipefail
+
+# ── Constantes ─────────────────────────────────
+readonly VERSION="1.0"
+
+# ── Fonctions ──────────────────────────────────
+usage() {
+    echo "Usage : $0 &lt;fichier_entree&gt; [sortie]"
+    exit 0
+}
+erreur() { echo "ERREUR : $*" &gt;&amp;2; exit 1; }
+
+# ── Vérifications ──────────────────────────────
+[ $# -eq 0 ] &amp;&amp; usage
+[ -f "$1" ]  || erreur "Introuvable : $1"
+
+ENTREE="$1"
+SORTIE="${2:-sortie.txt}"
+
+# ── Corps ──────────────────────────────────────
+echo "Traitement de '$ENTREE' → '$SORTIE'…"</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 17 : Récap général                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🎯 Récap : les concepts à retenir</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <table style="width: 100%;">
+                    <tr><th>Concept</th><th>L'essentiel</th></tr>
+                    <tr><td>🐚 <strong>Shell</strong></td><td>Programme qui lit, évalue, affiche (REPL)</td></tr>
+                    <tr><td>🌳 <strong>Arborescence</strong></td><td>Une seule racine <code>/</code>, « tout est fichier »</td></tr>
+                    <tr><td>🧭 <strong>Chemin</strong></td><td>Absolu (<code>/…</code>) ou relatif (à partir de <code>.</code>)</td></tr>
+                    <tr><td>🚰 <strong>3 flux</strong></td><td>stdin (0), stdout (1), stderr (2)</td></tr>
+                    <tr><td>🔗 <strong>Pipe <code>|</code></strong></td><td>Branche stdout sur stdin du suivant</td></tr>
+                    <tr><td>📝 <strong><code>&gt;</code> / <code>&gt;&gt;</code></strong></td><td>Écrire / ajouter dans un fichier</td></tr>
+                    <tr><td>🔐 <strong>Permissions</strong></td><td><code>rwx</code> × user/group/others, octal 0–7</td></tr>
+                    <tr><td>📜 <strong>Shebang</strong></td><td><code>#!/bin/bash</code> en ligne 1 d'un script</td></tr>
+                    <tr><td>🛣️ <strong><code>PATH</code></strong></td><td>Liste des dossiers où Bash cherche les commandes</td></tr>
+                    <tr><td>🪄 <strong>Wildcards ≠ regex</strong></td><td>Noms de fichiers vs contenu de texte</td></tr>
+                    <tr><td>✅ <strong><code>$?</code></strong></td><td>Code retour : 0 = succès</td></tr>
+                    <tr><td>🛡️ <strong><code>set -euo pipefail</code></strong></td><td>Triplet magique pour scripts robustes</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧰 Les commandes à connaître pour le bac</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🧭 <strong>Navigation</strong></p>
+                    <pre><code class="language-bash">pwd          # où suis-je ?
+ls -lah      # contenu détaillé
+cd path      # se déplacer
+cat / less   # lire un fichier
+head / tail  # début / fin
+find . -name "*.py"</code></pre>
+                </div>
+                <div class="card color2">
+                    <p>📂 <strong>Fichiers</strong></p>
+                    <pre><code class="language-bash">mkdir -p / touch
+cp / mv / rm / rm -r
+ln -s cible lien
+chmod 755 / chown user</code></pre>
+                </div>
+                <div class="card color3">
+                    <p>🔄 <strong>Texte &amp; pipes</strong></p>
+                    <pre><code class="language-bash">echo / wc -l
+grep "motif"
+sort | uniq -c
+cut -d: -f1
+sed 's/a/b/g'
+awk '{print $1}'
+&gt; / &gt;&gt; / 2&gt; / |</code></pre>
+                </div>
+                <div class="card color4">
+                    <p>⚙️ <strong>Système</strong></p>
+                    <pre><code class="language-bash">man cmd
+sudo cmd
+whoami / id
+df -h / du -sh
+ssh / scp / curl
+echo $PATH</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📚 Questions types de bac NSI</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Question</th><th>Réponse</th></tr>
+                    <tr><td>📝 Afficher les 10 dernières lignes de <code>/var/log/auth.log</code></td><td><code>tail -10 /var/log/auth.log</code></td></tr>
+                    <tr><td>📁 Que fait <code>ls -l | grep "^d"</code> ?</td><td>Affiche uniquement les <strong>répertoires</strong></td></tr>
+                    <tr><td>🔁 Différence <code>&gt;</code> vs <code>&gt;&gt;</code> ?</td><td><code>&gt;</code> écrase, <code>&gt;&gt;</code> ajoute à la fin</td></tr>
+                    <tr><td>🔐 <code>chmod 640 secret.txt</code> ?</td><td>👤 <code>rw-</code>, 👥 <code>r--</code>, 🌍 <code>---</code></td></tr>
+                    <tr><td>🧭 <code>.</code> vs <code>..</code> ?</td><td>📍 Courant vs ⬆️ parent</td></tr>
+                    <tr><td>🧩 <code>cut -d: -f1 /etc/passwd | sort -u | wc -l</code></td><td>🔢 Nombre d'utilisateurs uniques</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Astuce bac</strong> : sache <em>décomposer</em> un pipeline étape par étape. C'est la question classique. 🎓</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 18 : Exercices                                 -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🏋️ Exo 1 — Exploration (débutant)</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ol style="margin-left: 1.2em;">
+                    <li>🧭 Ouvre un terminal. Où es-tu ? Vérifie avec <code>pwd</code>.</li>
+                    <li>📂 Liste <code>/etc</code>. Combien d'entrées environ ?</li>
+                    <li>🏷️ Affiche <code>/etc/hostname</code>. Quel est le nom de ta machine ?</li>
+                    <li>👥 Affiche les 5 premières lignes de <code>/etc/passwd</code>. Format : <code>nom:x:uid:gid:info:home:shell</code>.</li>
+                    <li>🚮 Sans bouger de chez toi, liste <code>/tmp</code>. Que vois-tu ?</li>
+                    <li>🧠 Quel chemin <strong>relatif</strong> mène à <code>/usr/bin</code> depuis <code>/home/alice</code> ?</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏋️ Exo 2 — Manipulation de fichiers</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>🎯 <strong>Uniquement avec des commandes shell</strong> :</p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🏗️ Crée l'arborescence :
+                        <pre><code class="language-text">nsi_bash/
+├── tp1/
+├── tp2/
+└── ressources/
+    └── donnees/</code></pre></li>
+                    <li>📝 Dans <code>tp1/</code>, crée <code>notes.txt</code> avec « Cours de bash » (utilise <code>echo</code>).</li>
+                    <li>📋 Copie-le dans <code>tp2/</code> sous le nom <code>notes_copie.txt</code>.</li>
+                    <li>🚚 Renomme <code>ressources/</code> en <code>docs/</code>.</li>
+                    <li>✅ Vérifie avec <code>find nsi_bash/ -type f</code> et <code>-type d</code>.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏋️ Exo 3 — Pipes &amp; filtres</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ol style="margin-left: 1.2em;">
+                    <li>🔢 Compte les fichiers Python dans <code>/usr/lib/python3/</code>.</li>
+                    <li>🔥 Affiche les 5 processus consommant le plus de mémoire (<code>ps aux</code> + <code>sort</code> + <code>head</code>).</li>
+                    <li>👥 Depuis <code>/etc/passwd</code> : extrais les noms (col. 1, sépa <code>:</code>), trie alphabétiquement, affiche les 10 premiers.</li>
+                    <li>🍎 Crée <code>fruits.txt</code> avec : pomme, banane, cerise, pomme, kiwi, banane, pomme (un par ligne). Compte chaque fruit, trié par fréquence décroissante.</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Indice 3</strong> : <code>cut -d: -f1 ... | sort | head -10</code>. Indice 4 : <code>sort | uniq -c | sort -rn</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏋️ Exo 4 — Script <code>infos_systeme.sh</code></h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>🎯 Écris un script qui affiche un <strong>rapport système</strong> :</p>
+                <pre><code class="language-text">=== Rapport système ===
+Date            : 2025-10-15 14:32:01
+Utilisateur     : alice
+Machine         : debian
+Répertoire      : /home/alice
+Espace disque   : 26G disponible sur /
+Processus actifs: 142</code></pre>
+                <p>⚠️ Toutes les infos doivent être <strong>dynamiques</strong> (commandes), pas en dur !</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Indices</strong> : <code>date</code>, <code>$USER</code>, <code>hostname</code>, <code>pwd</code>, <code>df -h /</code>, <code>ps aux | wc -l</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏋️ Exo 5 — Permissions</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ol style="margin-left: 1.2em;">
+                    <li>🔐 Crée <code>secret.txt</code>, applique <code>chmod 600</code>. Vérifie avec <code>ls -l</code>. Que signifient ces permissions ?</li>
+                    <li>📝 Crée <code>bonjour.sh</code> contenant <code>echo "Bonjour !"</code>. Lance <code>./bonjour.sh</code>. Que se passe-t-il ? Corrige.</li>
+                    <li>🤔 Quelle différence entre <code>rwxr-xr-x</code> et <code>rwx------</code> sur un répertoire ? Quand utiliser l'un ou l'autre ?</li>
+                    <li>🔢 Convertis en octal : <code>rw-r--r--</code>, <code>rwxrwxrwx</code>, <code>r--------</code>.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏋️ Exo 6 — Défi : <code>organiser.sh</code></h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>🎯 Écris un script qui, dans le répertoire courant :</p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🏗️ Crée 3 sous-dossiers : <code>textes/</code>, <code>scripts/</code>, <code>autres/</code></li>
+                    <li>📝 Déplace tous les <code>.txt</code> dans <code>textes/</code></li>
+                    <li>🐍 Déplace tous les <code>.py</code> et <code>.sh</code> dans <code>scripts/</code></li>
+                    <li>📦 Déplace le reste (sauf les 3 dossiers créés) dans <code>autres/</code></li>
+                    <li>📊 Affiche un résumé du nombre de fichiers déplacés par catégorie</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Test</strong> : crée des fichiers factices avec <code>touch a.txt b.py c.sh d.png</code> avant de lancer.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏋️ Exo 7 — Bash ↔ Python (avancé)</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>🎯 Crée <code>eleves.csv</code> :</p>
+                <pre><code class="language-text">alice,Terminale,15,12,18,10
+bob,Premiere,10,14,9,16
+charlie,Terminale,18,17,19,20
+diane,Premiere,12,8,15,11
+eve,Terminale,9,11,14,13</code></pre>
+                <p>Colonnes : <code>nom,classe,n1,n2,n3,n4</code></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🎓 Affiche uniquement les élèves de Terminale (uniquement Bash).</li>
+                    <li>👥 Affiche uniquement les noms.</li>
+                    <li>🔡 Trie le fichier par nom.</li>
+                    <li>🔢 Compte les élèves de Première.</li>
+                    <li>🐍 Écris <code>moyennes.py</code> qui lit le CSV et affiche la moyenne par élève. Appelle-le depuis un script Bash qui trie le résultat.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚀 Et ensuite ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🧠 <strong>Maintenant tu sais…</strong></p>
+                    <ul>
+                        <li>🧭 Naviguer dans une machine Linux</li>
+                        <li>🚰 Brancher des programmes avec des pipes</li>
+                        <li>🔐 Gérer permissions et utilisateurs</li>
+                        <li>📝 Écrire des scripts Bash avec variables, conditions, boucles, fonctions</li>
+                        <li>🐍 Orchestrer Python depuis Bash</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p>🎓 <strong>Pour aller plus loin</strong></p>
+                    <ul>
+                        <li>🧬 Le cours <em>Processus Unix</em> (fork, signaux, ordonnancement)</li>
+                        <li>📚 Le livre <em>The Linux Command Line</em> (gratuit en PDF)</li>
+                        <li>🛠️ Apprendre <code>jq</code> (le « grep pour JSON »)</li>
+                        <li>🐙 <code>git</code> en ligne de commande</li>
+                        <li>🐳 Docker pour isoler des environnements</li>
+                        <li>⚡ Zsh + <code>oh-my-zsh</code> pour un shell encore plus puissant</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>

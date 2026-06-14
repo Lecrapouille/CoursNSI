@@ -1,0 +1,646 @@
+<!-- Introduction -->
+<section style="margin-bottom: 20px;">
+    <h2>🎯 Introduction à Forth</h2>
+
+    <div
+        style="background-color: rgba(255, 121, 198, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Histoire de Forth 📚</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Les Origines</h3>
+                <ul>
+                    <li>Créé par Charles H. Moore dans les années 1970 🚀</li>
+                    <li>Pour l'Observatoire National de Radio-Astronomie 🔭</li>
+                    <li>Besoin d'un langage simple et efficace</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Évolution</h3>
+                <ul>
+                    <li>Utilisé par la NASA 🛸</li>
+                    <li>Populaire sur les premiers Macintosh 🍎</li>
+                    <li>Toujours utilisé en systèmes embarqués</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div
+        style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Qu'est-ce que Forth ? 🤔</h2>
+        <ul>
+            <li>Un langage basé sur des <strong>piles</strong> 📚</li>
+            <li>Une syntaxe très simple : des <strong>mots</strong> et des <strong>nombres</strong></li>
+            <li>Un dictionnaire de <strong>mots</strong> qui s'enrichit</li>
+            <li>Un langage <strong>extensible</strong> : on crée ses propres mots !</li>
+            <li>Un langage qui est aussi un <strong>système d'exploitation</strong> 🖥️</li>
+        </ul>
+    </div>
+
+    <div style="background-color: rgba(80, 250, 123, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <h2>Pourquoi Forth ? 🌟</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Avantages</h3>
+                <ul>
+                    <li>Très compact (150 mots de base) 📦</li>
+                    <li>Rapide et efficace en mémoire ⚡</li>
+                    <li>Parfait pour l'embarqué 🤖</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Applications</h3>
+                <ul>
+                    <li>Contrôle de robots 🦾</li>
+                    <li>Systèmes temps réel ⏱️</li>
+                    <li>Microcontrôleurs 🎛️</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Particularités de Forth -->
+<section style="margin-bottom: 20px;">
+    <h1>🎯 Les Particularités de Forth</h1>
+    <div
+        style="background-color: rgba(139, 233, 253, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Un Langage Sans Syntaxe ! 😮</h2>
+        <pre><code class="forth">2 3 4 * +    ( équivaut à 2 + (3 * 4) )
+2 3 4 + *    ( équivaut à 2 * (3 + 4) )</code></pre>
+        <ul>
+            <li>Pas de parenthèses nécessaires 🎯</li>
+            <li>Notation polonaise inversée (RPN) 📝</li>
+            <li>Les opérandes avant les opérateurs ✨</li>
+        </ul>
+    </div>
+
+    <div style="background-color: rgba(255, 121, 198, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <h2>Deux Piles au Lieu d'Une ! 🏢</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Pile de Données</h3>
+                <ul>
+                    <li>Pour les calculs 🔢</li>
+                    <li>Accessible au programmeur 👨‍💻</li>
+                    <li>Manipulée par DUP, SWAP, etc. 🔄</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Pile de Retour</h3>
+                <ul>
+                    <li>Pour les appels de fonctions 📞</li>
+                    <li>Gérée par l'interpréteur 🤖</li>
+                    <li>Semi-privée 🔒</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Les Bases -->
+<section style="margin-bottom: 20px;">
+    <h1>🎯 Les Bases de Forth</h1>
+    <div
+        style="background-color: rgba(255, 121, 198, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>La Pile de Données 📚</h2>
+        <pre><code class="forth">5     ( met 5 sur la pile )      ⬆️
+3     ( met 3 sur la pile )      ⬆️
++     ( retire 5 et 3, met leur somme 8 )
+.     ( affiche et retire 8 )     ⬇️</code></pre>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Arithmétique 🔢</h3>
+                <ul>
+                    <li><code>+</code> : Addition ➕</li>
+                    <li><code>-</code> : Soustraction ➖</li>
+                    <li><code>*</code> : Multiplication ✖️</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Manipulation de Pile 🔄</h3>
+                <ul>
+                    <li><code>DUP</code> : Duplique le sommet 📋</li>
+                    <li><code>DROP</code> : Supprime le sommet 🗑️</li>
+                    <li><code>SWAP</code> : Échange les 2 premiers 🔄</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- La Mémoire -->
+<section style="margin-bottom: 20px;">
+    <h1>🎯 La Mémoire en Forth</h1>
+    <div
+        style="background-color: rgba(80, 250, 123, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Variables et Mémoire 💾</h2>
+        <pre><code class="forth">VARIABLE compteur  ( crée une variable )     📦
+5 compteur !      ( stocke 5 dans compteur )   ⬇️
+compteur @        ( met la valeur sur la pile ) ⬆️</code></pre>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Dictionnaire 📖</h3>
+                <ul>
+                    <li>Liste chaînée de mots 🔗</li>
+                    <li>Nom et définition 📝</li>
+                    <li>Code à exécuter ⚡</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Piles 📚</h3>
+                <ul>
+                    <li>Pile de données 🔢</li>
+                    <li>Pile de retour 🔄</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Mémoire 💾</h3>
+                <ul>
+                    <li>Variables 📦</li>
+                    <li>Tableaux 📊</li>
+                    <li>Code compilé 🔧</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Créer ses Propres Mots -->
+<section style="margin-bottom: 20px;">
+    <h1>🎯 Créer ses Propres Mots</h1>
+    <div
+        style="background-color: rgba(139, 233, 253, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Définition de Nouveaux Mots ✨</h2>
+        <pre><code class="forth">: DOUBLE DUP + ;   ( définit un mot qui double un nombre ) 🔄
+5 DOUBLE .         ( affiche 10 ) ➡️</code></pre>
+
+        <h2>Structure d'un Mot 🏗️</h2>
+        <ol>
+            <li><code>:</code> commence la définition 📝</li>
+            <li>Nom du nouveau mot 📌</li>
+            <li>Liste des mots à exécuter ▶️</li>
+            <li><code>;</code> termine la définition ✅</li>
+        </ol>
+    </div>
+</section>
+
+<!-- TP Avancé -->
+<section style="margin-bottom: 20px;">
+    <h1>🎯 TP Avancé : Créons Notre Mini-Forth !</h1>
+    <div
+        style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Architecture du Projet 🏗️</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Composants Principaux 🔧</h3>
+                <ul>
+                    <li>Interpréteur principal 🎮</li>
+                    <li>Gestionnaire de piles 📚</li>
+                    <li>Dictionnaire 📖</li>
+                    <li>Compilateur ⚙️</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Fonctionnalités ✨</h3>
+                <ul>
+                    <li>Mots primitifs 🔤</li>
+                    <li>Structures de contrôle 🔄</li>
+                    <li>Variables et constantes 📦</li>
+                    <li>Entrées/Sorties 🔌</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div
+        style="background-color: rgba(255, 121, 198, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Implémentation des Piles 📚</h2>
+        <pre><code class="python"># Implémentation d'une pile simple et efficace 🚀
+class Stack:
+    def __init__(self, size=100):
+        self.items = []        # Liste pour stocker les éléments 📦
+        self.size = size       # Taille maximale de la pile ⚡
+
+    def push(self, item):
+        if len(self.items) >= self.size:
+            raise StackOverflow()  # Protection contre le débordement 🛡️
+        self.items.append(item)    # Ajout d'un élément ⬆️
+
+    def pop(self):
+        if not self.items:
+            raise StackUnderflow()  # Protection contre le sous-débordement 🛡️
+        return self.items.pop()     # Retrait d'un élément ⬇️</code></pre>
+    </div>
+
+    <div style="background-color: rgba(80, 250, 123, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <h2>Structure du Dictionnaire 📖</h2>
+        <pre><code class="python"># Gestion du dictionnaire de mots Forth 📚
+class DictionaryEntry:
+    def __init__(self, name, immediate=False):
+        self.name = name.upper()     # Nom du mot en majuscules 📝
+        self.immediate = immediate    # Exécution immédiate ? ⚡
+        self.code = []               # Code à exécuter 🔧
+        self.previous = None         # Chaînage des mots 🔗
+
+class Dictionary:
+    def __init__(self):
+        self.latest = None  # Dernier mot défini 📌
+
+    def find(self, name):
+        current = self.latest        # Commence par le dernier mot 🔍
+        while current:               # Parcours de la chaîne 🔄
+            if current.name == name.upper():
+                return current       # Mot trouvé ! ✨
+            current = current.previous</code></pre>
+    </div>
+</section>
+
+<!-- Exercices Pratiques -->
+<section style="margin-bottom: 20px;">
+    <h1>🎯 Exercices Pratiques</h1>
+    <div
+        style="background-color: rgba(139, 233, 253, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>1. Implémentation des Primitives ⚡</h2>
+        <pre><code class="python"># Ajout des opérations de base 🔧
+def add_primitives(forth):
+    # Opérations de pile 📚
+    forth.add_primitive("+", lambda vm: vm.push(vm.pop() + vm.pop()))  # Addition ➕
+    forth.add_primitive("DUP", lambda vm: vm.push(vm.peek()))         # Duplication 📋
+    forth.add_primitive("SWAP", lambda vm: vm.swap())                 # Échange 🔄
+
+    # Entrées/Sorties 🔌
+    forth.add_primitive(".", lambda vm: print(vm.pop()))              # Affichage 📺</code></pre>
+    </div>
+
+    <div
+        style="background-color: rgba(255, 184, 108, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>2. Structures de Contrôle 🔄</h2>
+        <pre><code class="forth">: IF    ( -- addr )     \ Début d'une condition 🔀
+    COMPILE 0BRANCH  HERE 0 , ; IMMEDIATE
+
+: THEN  ( addr -- )   \ Fin d'une condition ✅
+    HERE SWAP ! ; IMMEDIATE
+
+: ELSE  ( addr1 -- addr2 )  \ Branche alternative 🔄
+    COMPILE BRANCH  HERE 0 ,
+    SWAP HERE SWAP ! ; IMMEDIATE</code></pre>
+    </div>
+
+    <div style="background-color: rgba(241, 250, 140, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <h2>Mini-Projets 🚀</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>1. Calculatrice RPN 🔢</h3>
+                <ul>
+                    <li>Opérations de base ➕➖✖️</li>
+                    <li>Affichage de la pile 📊</li>
+                    <li>Gestion des erreurs ⚠️</li>
+                </ul>
+            </div>
+            <div>
+                <h3>2. Mini Jeu 🎮</h3>
+                <ul>
+                    <li>Devine le nombre 🎲</li>
+                    <li>Utilise IF/ELSE 🔀</li>
+                    <li>Boucles DO/LOOP 🔄</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Conseils et Astuces -->
+<section style="margin-bottom: 20px;">
+    <h1>🎯 Conseils et Astuces</h1>
+    <div
+        style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Bonnes Pratiques 📝</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Code 👨‍💻</h3>
+                <ul>
+                    <li>Commentez les effets sur la pile 📚</li>
+                    <li>Utilisez des noms explicites 📝</li>
+                    <li>Testez chaque mot séparément ✅</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Débogage 🔍</h3>
+                <ul>
+                    <li>Utilisez .S fréquemment 👀</li>
+                    <li>Vérifiez la pile de retour 🔄</li>
+                    <li>Testez les cas limites ⚠️</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div style="background-color: rgba(255, 121, 198, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <h2>Points d'Attention ⚠️</h2>
+        <ul>
+            <li>Gérez les débordements de pile 📊</li>
+            <li>Attention aux mots immédiats ⚡</li>
+            <li>Vérifiez la cohérence du dictionnaire 📖</li>
+            <li>Testez les structures de contrôle 🔄</li>
+        </ul>
+    </div>
+</section>
+
+<!-- Le Dictionnaire Forth -->
+<section>
+    <h1>🎯 Le Dictionnaire Forth</h1>
+    <div class="violet-box">
+        <h2>Structure d'un Mot dans le Dictionnaire 📚</h2>
+        <pre><code class="forth">+---------------+------+------------------------+-------+-------------+
+| [Taille,flags] | Nom  | Pointeur mot précédent | Token | Définition  |
++---------------+------+------------------------+-------+-------------+
+      ^            ^             ^                 ^         ^
+      |            |             |                 |         |
+     NFA          LFA           CFA              PFA     Code/Data</code></pre>
+    </div>
+
+    <div class="rose-box">
+        <h2>Les Composants d'une Entrée 🔍</h2>
+        <div class="grid-2">
+            <div>
+                <h3>En-tête</h3>
+                <ul>
+                    <li>Taille du nom (5 bits) 📏</li>
+                    <li>Flags (3 bits) 🚩</li>
+                    <li>Nom du mot 📝</li>
+                    <li>Lien précédent ⛓️</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Corps</h3>
+                <ul>
+                    <li>Token d'exécution 🎯</li>
+                    <li>Code ou données 💾</li>
+                    <li>Définition compilée 🔧</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="vert-box">
+        <h2>Les Flags Importants 🚩</h2>
+        <div class="grid-3">
+            <div>
+                <h3>Smudge</h3>
+                <ul>
+                    <li>Mot visible/caché</li>
+                    <li>Utilisé pendant la compilation</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Immediate</h3>
+                <ul>
+                    <li>Exécution immédiate</li>
+                    <li>Ex: ORANGE(;) et ORANGE(IF)</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Séparateur</h3>
+                <ul>
+                    <li>Toujours à 1</li>
+                    <li>Marque le début d'un mot</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- La Compilation -->
+<section style="margin-bottom: 20px;">
+    <h1>🎯 La Compilation en Forth</h1>
+    <div
+        style="background-color: rgba(139, 233, 253, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Les Deux Modes de Forth 🔄</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Mode Interprétation 🏃</h3>
+                <ul>
+                    <li>Exécute immédiatement ⚡</li>
+                    <li>Empile les nombres 📊</li>
+                    <li>Mode par défaut ✨</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Mode Compilation 🔨</h3>
+                <ul>
+                    <li>Compile les mots 📝</li>
+                    <li>Activé par BLUE(:) 🔵</li>
+                    <li>Désactivé par ORANGE(;) 🔸</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div
+        style="background-color: rgba(255, 184, 108, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Exemple de Compilation ⚡</h2>
+        <pre><code class="forth">: CARRE    ( n -- n*n )     \ Définition d'un mot pour carré 📝
+    DUP *    ( duplique et multiplie )  \ Duplique puis multiplie ✖️
+;           ( termine la définition )    \ Fin de la définition ✅</code></pre>
+        <ol>
+            <li>BLUE(:) active le mode compilation 🔵</li>
+            <li>CARRE est créé dans le dictionnaire 📖</li>
+            <li>DUP et * sont compilés (leurs CFA) 🔧</li>
+            <li>ORANGE(;) termine et revient en interprétation 🔸</li>
+        </ol>
+    </div>
+</section>
+
+<!-- Structures de Contrôle -->
+<section style="margin-bottom: 20px;">
+    <h1>🎯 Les Structures de Contrôle</h1>
+    <div
+        style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Tests Conditionnels 🔀</h2>
+        <pre><code class="forth">: POSITIF? ( n -- )    \ Test si un nombre est positif 🔍
+    DUP 0> IF          \ Compare avec 0 ⚖️
+        ." Positif "   \ Si vrai ✅
+    ELSE
+        ." Négatif "   \ Si faux ❌
+    THEN
+    DROP ;</code></pre>
+        <ul>
+            <li>IF attend une condition sur la pile 🎯</li>
+            <li>ELSE et THEN sont immédiats ⚡</li>
+            <li>Compilés comme des sauts 🔄</li>
+        </ul>
+    </div>
+
+    <div
+        style="background-color: rgba(255, 121, 198, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Les Boucles 🔄</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>DO LOOP 🔁</h3>
+                <pre><code class="forth">: COMPTER    \ Compte de 0 à 9 📊
+    10 0 DO    \ Début de boucle ▶️
+        I .     \ Affiche le compteur 📝
+    LOOP ;     \ Fin de boucle ⏹️</code></pre>
+            </div>
+            <div>
+                <h3>BEGIN UNTIL 🔄</h3>
+                <pre><code class="forth">: ATTENDRE   \ Attend une touche ⌨️
+    BEGIN     \ Début de boucle ▶️
+        KEY?  \ Une touche ? 🔍
+    UNTIL ;   \ Répète si faux ⏹️</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <div style="background-color: rgba(80, 250, 123, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <h2>Comment Ça Marche ? 🤔</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Compilation 🔨</h3>
+                <ul>
+                    <li>Calcul des offsets de saut 📏</li>
+                    <li>Gestion de la pile de retour 📚</li>
+                    <li>Optimisation possible ⚡</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Exécution ▶️</h3>
+                <ul>
+                    <li>Sauts conditionnels 🔀</li>
+                    <li>Compteurs sur R> 🔢</li>
+                    <li>Tests de condition ✅</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Les Mots Immédiats -->
+<section style="margin-bottom: 20px;">
+    <h1>🎯 Les Mots Immédiats</h1>
+    <div
+        style="background-color: rgba(139, 233, 253, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Qu'est-ce qu'un Mot Immédiat ? ⚡</h2>
+        <ul>
+            <li>Exécuté même en mode compilation 🏃</li>
+            <li>Permet de contrôler la compilation 🔧</li>
+            <li>Utilisé pour les structures de contrôle 🔀</li>
+        </ul>
+    </div>
+
+    <div
+        style="background-color: rgba(255, 184, 108, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Créer un Mot Immédiat 🛠️</h2>
+        <pre><code class="forth">: ENDIF    ( -- )           \ Alias pour THEN 🔄
+    [COMPILE] THEN         \ Compile THEN immédiatement ⚡
+; IMMEDIATE               \ Rend le mot immédiat ✨</code></pre>
+        <ul>
+            <li>IMMEDIATE rend le dernier mot immédiat ⚡</li>
+            <li>Utile pour créer des alias 🏷️</li>
+            <li>Permet d'étendre la syntaxe 📝</li>
+        </ul>
+    </div>
+
+    <div style="background-color: rgba(241, 250, 140, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <h2>Exemples de Mots Immédiats 📝</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Structures 🏗️</h3>
+                <ul>
+                    <li>IF ELSE THEN 🔀</li>
+                    <li>DO LOOP 🔄</li>
+                    <li>BEGIN UNTIL ⏯️</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Compilation 🔨</h3>
+                <ul>
+                    <li>[ et ] 📦</li>
+                    <li>LITERAL 📝</li>
+                    <li>POSTPONE ⏳</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Utilitaires 🛠️</h3>
+                <ul>
+                    <li>( et \ 💭</li>
+                    <li>." 📢</li>
+                    <li>ABORT" ⚠️</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Ressources et Références -->
+<section style="margin-bottom: 20px;">
+    <h1>🎯 Pour Aller Plus Loin</h1>
+    <div
+        style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Ressources d'Apprentissage 📚</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Livres Recommandés 📖</h3>
+                <ul>
+                    <li>Starting Forth (Leo Brodie) 📗</li>
+                    <li>Forth (W.P. Salman) 📘</li>
+                    <li>Thinking Forth (Leo Brodie) 📙</li>
+                    <li>Object-Oriented Forth (Dick Pountain) 📕</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Implémentations 🔧</h3>
+                <ul>
+                    <li>GForth (GNU Forth) 🐧</li>
+                    <li>JonesForth (Tutoriel) 📝</li>
+                    <li>CoreForth (Arduino) 🤖</li>
+                    <li>ColorForth (Chuck Moore) 🎨</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div
+        style="background-color: rgba(255, 121, 198, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-bottom: 20px;">
+        <h2>Standards et Documentation 📋</h2>
+        <ul>
+            <li>ANS Forth Standard 2012 📜</li>
+            <li>Forth Style Guide 📏</li>
+            <li>Forth Scientific Library 🔬</li>
+            <li>Forth Interest Group (FIG) 👥</li>
+        </ul>
+    </div>
+
+    <div style="background-color: rgba(80, 250, 123, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <h2>Projets Avancés 🚀</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+            <div>
+                <h3>Systèmes 🖥️</h3>
+                <ul>
+                    <li>OS Forth 💻</li>
+                    <li>Boot Loader 🔄</li>
+                    <li>RTOS ⚡</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Applications 📱</h3>
+                <ul>
+                    <li>Contrôle Robot 🤖</li>
+                    <li>Traitement Signal 📊</li>
+                    <li>IoT 🌐</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Extensions 🔌</h3>
+                <ul>
+                    <li>Forth OO 🎯</li>
+                    <li>Forth GPU 🎮</li>
+                    <li>Web Forth 🌍</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>

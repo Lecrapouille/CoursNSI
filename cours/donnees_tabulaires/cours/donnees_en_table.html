@@ -1,0 +1,1882 @@
+<!-- Cours Données en table — CSV, Excel, Python, Pandas — 1ère NSI -->
+<!-- Fil rouge : un fichier d'élèves du lycée (moyennes, classe, ville) -->
+<!-- Ce cours précède le cours SQL : Pandas y prépare en douceur. -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS DU COURS                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📊 Données tabulaires : le langage du quotidien</strong></p>
+                    <ul>
+                        <li>📋 <strong>Lire</strong> et <strong>écrire</strong> des fichiers CSV / Excel.</li>
+                        <li>🐍 <strong>Représenter</strong> une table en Python (listes, dicts, tuples).</li>
+                        <li>🪄 Comprendre la <strong>magie Python</strong> face au C/C++ rigide.</li>
+                        <li>🐼 Découvrir <strong>Pandas</strong> et ses <code>DataFrame</code>.</li>
+                        <li>🔍 <strong>Filtrer</strong>, <strong>trier</strong>, <strong>grouper</strong>, <strong>joindre</strong> des données.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin du cours :</strong></p>
+                    <ul>
+                        <li>✍️ Charger un CSV de 10 000 lignes en 1 ligne de Python.</li>
+                        <li>📈 Calculer la moyenne d'une classe en 1 instruction.</li>
+                        <li>🧱 Préparer ton cerveau au cours <strong>SQL</strong> qui suit (même logique !).</li>
+                        <li>🧹 <strong>Nettoyer</strong> un fichier sale (doublons, valeurs manquantes).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Questions à garder en tête tout le cours :</strong></p>
+                <ul>
+                    <li>🤔 Pourquoi un CSV a-t-il « explosé » la première fois que tu l'as ouvert dans Excel ?</li>
+                    <li>🤔 Pourquoi Python peut-il mettre une <code>str</code> et un <code>int</code> dans la même liste, alors que le C++ refuse ?</li>
+                    <li>🤔 Comment compter les élèves de chaque ville sans écrire une seule boucle ?</li>
+                </ul>
+            </div>
+        </div>
+        <aside class="notes" aria-label="Notes pour le professeur">
+            Annoncer le fil rouge : un fichier <code>eleves.csv</code> du lycée. On va le maltraiter de toutes les façons possibles.
+        </aside>
+    </section>
+
+    <!-- Diapo : Fil rouge -->
+    <section>
+        <h3>🧵 Fil rouge : le fichier du lycée</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>📂 Notre dataset :</strong> <code>eleves.csv</code> exporté du logiciel du lycée.</p>
+<pre><code class="language-text">id,nom,prenom,classe,ville,moyenne
+101,Martin,Alice,1ere,Lyon,14.2
+102,Nguyen,Yanis,1ere,Bordeaux,11.8
+103,Bernard,Inès,Tle,Lyon,15.4
+104,Diallo,Paul,1ere,Lyon,9.7
+105,Petit,Léa,Tle,Marseille,16.1</code></pre>
+            </div>
+            <div class="card color1">
+                <p>🎯 <strong>Le contrat :</strong> à la fin du cours, tu sauras répondre à ces questions <em>en 1 ligne</em> :</p>
+                <ul>
+                    <li>🏆 Quelle est la moyenne <strong>par ville</strong> ?</li>
+                    <li>🔝 Qui sont les <strong>3 meilleurs</strong> élèves ?</li>
+                    <li>📉 Combien d'élèves ont la <strong>moyenne en dessous de 10</strong> ?</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Spoiler :</strong> Pandas répond aux 3 questions en 3 lignes. SQL fera pareil avec une autre syntaxe — c'est <strong>la même musique</strong>, juste un instrument différent. 🎻</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : QU'EST-CE QU'UNE DONNÉE TABULAIRE ?           ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Vocabulaire -->
+    <section>
+        <h3>📋 Une table, c'est quoi ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Une <strong>donnée tabulaire</strong> = des informations organisées en <strong>lignes</strong> et <strong>colonnes</strong>, comme un tableau Excel.</p>
+                <table>
+                    <tr>
+                        <th scope="col">Terme</th>
+                        <th scope="col">Aussi appelé</th>
+                        <th scope="col">Exemple sur <code>eleves.csv</code></th>
+                    </tr>
+                    <tr>
+                        <td>📏 <strong>Ligne</strong></td>
+                        <td>Enregistrement, individu, observation</td>
+                        <td><em>Toutes</em> les infos sur Alice</td>
+                    </tr>
+                    <tr>
+                        <td>📐 <strong>Colonne</strong></td>
+                        <td>Attribut, champ, variable</td>
+                        <td>La <em>moyenne</em> (partagée par tous)</td>
+                    </tr>
+                    <tr>
+                        <td>🎯 <strong>Cellule</strong></td>
+                        <td>Valeur</td>
+                        <td><code>14.2</code> (moyenne d'Alice)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>💡 <strong>Métaphore Insta :</strong></p>
+                <ul>
+                    <li>📱 <strong>Ligne</strong> = un compte (toi, ton pote, ton chat)</li>
+                    <li>📊 <strong>Colonne</strong> = un attribut commun (pseudo, followers, bio)</li>
+                    <li>🎯 <strong>Cellule</strong> = la valeur précise (ton nombre de followers)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Où on en croise -->
+    <section>
+        <h3>🌍 Tu en croises tous les jours (sans le savoir)</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Contexte</th>
+                        <th scope="col">Table cachée derrière</th>
+                        <th scope="col">Lignes ≈</th>
+                    </tr>
+                    <tr>
+                        <td>🎵 Spotify</td>
+                        <td>Catalogue : titre, artiste, durée, genre</td>
+                        <td>100 millions</td>
+                    </tr>
+                    <tr>
+                        <td>🛒 Carte Vitale / Tickets de caisse</td>
+                        <td>Achats : produit, prix, date, magasin</td>
+                        <td>Milliards</td>
+                    </tr>
+                    <tr>
+                        <td>📚 Pronote</td>
+                        <td>Notes : élève, matière, note, devoir</td>
+                        <td>~10 000 par lycée</td>
+                    </tr>
+                    <tr>
+                        <td>🏆 Leaderboard d'un jeu</td>
+                        <td>Joueurs : pseudo, score, niveau, K/D</td>
+                        <td>Millions</td>
+                    </tr>
+                    <tr>
+                        <td>🦠 Stats Covid</td>
+                        <td>Cas : date, région, hospitalisés, décès</td>
+                        <td>Centaines de milliers</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ À ton avis :</strong> sur ton portable, à part les images, où sont stockées des données tabulaires que tu utilises chaque jour ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : LE FORMAT CSV                                 ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Définition CSV -->
+    <section>
+        <h3>📝 CSV : le plus petit format universel</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>CSV</strong> = <em>Comma-Separated Values</em> = valeurs séparées par des virgules.</p>
+                <ul>
+                    <li>📄 C'est juste du <strong>texte brut</strong>, ouvrable avec n'importe quel éditeur (Notepad, VS Code…).</li>
+                    <li>🧱 Une <strong>ligne</strong> du fichier = un enregistrement de la table.</li>
+                    <li>✂️ Les <strong>cellules</strong> d'une ligne sont séparées par un <strong>délimiteur</strong> (souvent <code>,</code> ou <code>;</code>).</li>
+                    <li>🏷️ La <strong>1ère ligne</strong> contient en général les noms des colonnes (l'<em>en-tête</em>).</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>📂 Exemple : <code>eleves.csv</code> ouvert dans Notepad</strong></p>
+<pre><code class="language-text">id,nom,prenom,classe,moyenne
+101,Martin,Alice,1ere,14.2
+102,Nguyen,Yanis,1ere,11.8
+103,Bernard,Inès,Tle,15.4</code></pre>
+                <p>👉 4 colonnes, 3 enregistrements + 1 en-tête. Lisible par <strong>Python, Excel, R, ton frigo connecté</strong>… 🥶</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Variantes -->
+    <section>
+        <h3>🌐 Délimiteurs : le piège n°1</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Délimiteur</th>
+                        <th scope="col">Quand l'utiliser</th>
+                        <th scope="col">Exemple</th>
+                    </tr>
+                    <tr>
+                        <td><code>,</code></td>
+                        <td>Standard international (US, UK)</td>
+                        <td><code>Alice,17,Lyon</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>;</code></td>
+                        <td>🇫🇷 Excel français (la virgule sert au décimal)</td>
+                        <td><code>Alice;17;Lyon</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>\t</code> (tab)</td>
+                        <td>Fichiers TSV, sciences, copier-coller</td>
+                        <td><code>Alice⇥17⇥Lyon</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>|</code></td>
+                        <td>Bases legacy, télécoms</td>
+                        <td><code>Alice|17|Lyon</code></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Piège classique :</strong> Excel français écrit <code>14,2</code> pour la moyenne ET <code>14,2;Alice</code> entre cellules. Si on prend <code>,</code> comme délimiteur → tout casse.</p>
+                <p><strong>❓</strong> Si tu reçois un CSV bizarre, quelle est la <strong>première</strong> chose à vérifier ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Cas particuliers -->
+    <section>
+        <h3>🔐 Et si une valeur contient une virgule ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Le CSV utilise des <strong>guillemets</strong> <code>"…"</code> pour <em>protéger</em> une cellule qui contient le délimiteur ou un saut de ligne.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Sans protection (bug)</strong></p>
+<pre><code class="language-text">nom,commentaire
+Dupont,Habite à Lyon, France</code></pre>
+                    <p>👉 Python pense qu'il y a <strong>3 colonnes</strong> au lieu de 2.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Avec guillemets (OK)</strong></p>
+<pre><code class="language-text">nom,commentaire
+Dupont,"Habite à Lyon, France"</code></pre>
+                    <p>👉 La virgule est <strong>encapsulée</strong>, 2 colonnes bien lues. ✅</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir :</strong> bibliothèques comme <code>csv</code> ou <code>pandas</code> gèrent ces guillemets <em>automatiquement</em>. Pas besoin de réinventer la roue.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Pour / contre CSV -->
+    <section>
+        <h3>⚖️ CSV : avantages et limites</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>✅ Pourquoi tout le monde l'utilise</strong></p>
+                    <ul>
+                        <li>👀 <strong>Lisible</strong> par un humain (texte brut).</li>
+                        <li>🌍 <strong>Universel</strong> : Excel, Python, R, Java, le PHP de ton stage…</li>
+                        <li>🪶 <strong>Léger</strong> : pas de mise en forme stockée.</li>
+                        <li>🔧 <strong>Diffable</strong> en git (chaque ligne = 1 enregistrement).</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Ce qu'il ne sait PAS faire</strong></p>
+                    <ul>
+                        <li>🏷️ Pas de <strong>type</strong> : tout est <code>str</code> à la lecture (<code>"17"</code> et pas <code>17</code>).</li>
+                        <li>📐 Pas de <strong>formules</strong> ni de mise en forme.</li>
+                        <li>📑 Une <strong>seule feuille</strong> par fichier.</li>
+                        <li>❓ <strong>Ambigu</strong> : quel délimiteur ? quel encodage ?</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>En pratique :</strong> CSV = <em>format d'échange</em>. On reçoit / on envoie en CSV, on travaille avec Pandas ou SQL, on ré-exporte en CSV.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : EXCEL VS CSV                                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Excel vs CSV -->
+    <section>
+        <h3>📊 Excel vs CSV : qui fait quoi ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Critère</th>
+                        <th scope="col">📄 CSV (<code>.csv</code>)</th>
+                        <th scope="col">📊 Excel (<code>.xlsx</code>)</th>
+                    </tr>
+                    <tr>
+                        <td>Format</td>
+                        <td>Texte brut</td>
+                        <td>Archive ZIP de fichiers XML</td>
+                    </tr>
+                    <tr>
+                        <td>Lisible avec Notepad</td>
+                        <td>✅ Oui</td>
+                        <td>❌ Non (binaire compressé)</td>
+                    </tr>
+                    <tr>
+                        <td>Plusieurs feuilles</td>
+                        <td>❌ Une seule</td>
+                        <td>✅ Onglets multiples</td>
+                    </tr>
+                    <tr>
+                        <td>Formules (<code>=SOMME(A1:A10)</code>)</td>
+                        <td>❌ Non</td>
+                        <td>✅ Oui</td>
+                    </tr>
+                    <tr>
+                        <td>Mise en forme (couleurs, polices)</td>
+                        <td>❌ Aucune</td>
+                        <td>✅ Riche</td>
+                    </tr>
+                    <tr>
+                        <td>Graphiques</td>
+                        <td>❌ Non</td>
+                        <td>✅ Oui</td>
+                    </tr>
+                    <tr>
+                        <td>Taille (1000 élèves)</td>
+                        <td>~30 Ko</td>
+                        <td>~50 Ko (compressé) à 1 Mo</td>
+                    </tr>
+                    <tr>
+                        <td>Compatible avec un autre logiciel</td>
+                        <td>✅ Toujours</td>
+                        <td>⚠️ Pas tous (LibreOffice OK)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Règle d'or :</strong> Excel pour <em>présenter</em> à un humain (rapports, formules) ; CSV pour <em>échanger</em> avec un programme.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Lire Excel en Python -->
+    <section>
+        <h3>🐍 Lire un Excel en Python ? Pandas le fait !</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📂 Lire le CSV</strong></p>
+<pre><code class="language-python">import pandas as pd
+
+df = pd.read_csv("eleves.csv")</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📊 Lire l'Excel</strong></p>
+<pre><code class="language-python">import pandas as pd
+
+df = pd.read_excel(
+    "eleves.xlsx",
+    sheet_name="Premiere"
+)</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Petit prix à payer :</strong> pour Excel, il faut installer une dépendance (<code>pip install openpyxl</code>). Le format est plus complexe que du texte.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Conseil pro :</strong> ton patron t'envoie un <code>.xlsx</code> ? Tu l'ouvres avec Pandas, tu sauvegardes en CSV avec <code>df.to_csv()</code>, et tu travailles tranquille. 🍵</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : REPRÉSENTER UNE TABLE EN PYTHON               ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Approche 1, liste de tuples -->
+    <section>
+        <h3>🐍 Approche 1 : liste de <code>tuple</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Un <strong>tuple</strong> = une séquence <strong>immuable</strong> (= non modifiable) d'éléments. Idéal pour un enregistrement <em>figé</em>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code class="language-python">alice = ("Martin", "Alice", 17, "Lyon")
+yanis = ("Nguyen", "Yanis", 16, "Bordeaux")
+ines  = ("Bernard", "Inès", 17, "Lyon")
+
+table = [alice, yanis, ines]
+
+print(table[0][2])
+print(table[2][1])</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Console</strong></p>
+<pre><code class="language-python">17
+Inès</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Limite :</strong> on accède aux champs par <strong>indice</strong> (<code>[2]</code>). Tu dois te souvenir que la 3ème colonne, c'est l'âge. Bonjour les bugs.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Approche 2, liste de dicts -->
+    <section>
+        <h3>📚 Approche 2 : liste de <code>dict</code> (préférée en NSI)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Un <strong>dictionnaire</strong> associe des <strong>clés nommées</strong> à des valeurs. On accède par nom, c'est lisible.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code class="language-python">eleves = [
+    {"nom": "Martin",  "prenom": "Alice",
+     "age": 17, "ville": "Lyon"},
+    {"nom": "Nguyen",  "prenom": "Yanis",
+     "age": 16, "ville": "Bordeaux"},
+    {"nom": "Bernard", "prenom": "Inès",
+     "age": 17, "ville": "Lyon"},
+]
+
+print(eleves[0]["age"])
+print(eleves[2]["ville"])</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Console</strong></p>
+<pre><code class="language-python">17
+Lyon</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Le code se lit comme du français :</strong> <em>« âge de l'élève zéro »</em>. C'est la représentation que tu utiliseras le plus souvent en 1ère NSI. 🏆</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Comparaison des structures -->
+    <section>
+        <h3>📊 Tuple vs liste vs dict : laquelle choisir ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Structure</th>
+                        <th scope="col">Ordonnée ?</th>
+                        <th scope="col">Modifiable ?</th>
+                        <th scope="col">Accès par</th>
+                        <th scope="col">Quand l'utiliser</th>
+                    </tr>
+                    <tr>
+                        <td><code>tuple</code></td>
+                        <td>✅ Oui</td>
+                        <td>❌ Non</td>
+                        <td>Indice <code>[0]</code></td>
+                        <td>Coordonnées GPS, retour multiple</td>
+                    </tr>
+                    <tr>
+                        <td><code>list</code></td>
+                        <td>✅ Oui</td>
+                        <td>✅ Oui</td>
+                        <td>Indice <code>[0]</code></td>
+                        <td>Séquence d'éléments du même style</td>
+                    </tr>
+                    <tr>
+                        <td><code>dict</code></td>
+                        <td>✅ (Python 3.7+)</td>
+                        <td>✅ Oui</td>
+                        <td>Clé nommée <code>["nom"]</code></td>
+                        <td>Enregistrement avec champs nommés</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Pour stocker les coordonnées d'un point <code>(x, y)</code> qu'on ne change jamais, quel type prends-tu ? Et pour un panier d'achats qui grandit ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : LA "MAGIE" PYTHON FACE AU C/C++               ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Le drame du C++ -->
+    <section>
+        <h3>🥶 En C/C++ : tableaux <strong>monomaniaques</strong></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>En C/C++, un tableau (<code>array</code>, <code>vector</code>) ne peut contenir <strong>qu'UN seul type</strong> de valeurs. C'est gravé dans le marbre à la compilation.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>✅ Légal en C++</strong></p>
+<pre><code class="language-cpp">// Tableau d'entiers : OK
+int notes[3] = {14, 17, 12};
+
+// Tableau de strings : OK
+std::string villes[2] = {
+    "Lyon", "Paris"
+};</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>❌ ILLÉGAL en C++</strong></p>
+<pre><code class="language-cpp">// 🚨 Erreur de compilation
+auto melange[3] = {
+    "Alice",   // string
+    17,        // int
+    14.2       // double
+};
+// → "narrowing conversion"</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>🥬 <strong>Métaphore du panier</strong> : en C++, c'est comme un <em>cageot de tomates</em>. Tu ne peux PAS y mettre des pommes de terre à côté. Si tu essaies, le compilateur te claque la porte au nez. 🚪</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Pourquoi C++ est si strict -->
+    <section>
+        <h3>🤔 Mais pourquoi le C++ est si rigide ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Raison</th>
+                        <th scope="col">Conséquence pratique</th>
+                    </tr>
+                    <tr>
+                        <td>📏 <strong>Taille fixe en mémoire</strong></td>
+                        <td>Un <code>int</code> = 4 octets, une <code>string</code> = ? Le compilateur doit savoir.</td>
+                    </tr>
+                    <tr>
+                        <td>⚡ <strong>Vitesse</strong></td>
+                        <td>Pas besoin de vérifier le type à chaque accès → ultra rapide.</td>
+                    </tr>
+                    <tr>
+                        <td>🛡️ <strong>Sécurité</strong></td>
+                        <td>Erreur attrapée à la <em>compilation</em>, pas à l'exécution chez le client.</td>
+                    </tr>
+                    <tr>
+                        <td>🧠 <strong>Adresse calculée</strong></td>
+                        <td><code>tab[3]</code> = adresse_de_base + <code>3 × 4</code> octets. Magique mais rigide.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ À ton avis :</strong> sur quel type d'appareil cette rigueur est-elle <em>indispensable</em> ? (indice : pas dans ton navigateur web…)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : La magie Python -->
+    <section>
+        <h3>🪄 En Python : <strong>liberté totale</strong></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>En Python, une liste (et un dict !) peut contenir <strong>tout ce que tu veux</strong>, mélangé sans drame.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code class="language-python">salade = [
+    "Alice",     # str
+    17,          # int
+    14.2,        # float
+    True,        # bool
+    [1, 2, 3],   # list dans une list !
+    {"x": 42},   # dict dans une list !
+]
+print(salade)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Console</strong></p>
+<pre><code class="language-python">['Alice', 17, 14.2, True,
+ [1, 2, 3], {'x': 42}]</code></pre>
+                    <p>✅ <strong>Aucune erreur.</strong> Python s'en fiche.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>🥬🥔🍅 <strong>Métaphore du panier (suite) :</strong> en Python, c'est un <em>cabas</em>. Tomates + pommes de terre + ton pull + tes clés = tout passe. La caissière ne fronce même pas un sourcil. 🤷‍♂️</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Comment Python fait cette magie -->
+    <section>
+        <h3>🎩 Comment Python réussit ce tour de magie ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Python triche un peu : chaque valeur est en réalité un <strong>objet</strong> avec une étiquette de type, et la liste stocke des <em>références</em> (pointeurs) vers ces objets.</p>
+                <table>
+                    <tr>
+                        <th scope="col"></th>
+                        <th scope="col">C++</th>
+                        <th scope="col">Python</th>
+                    </tr>
+                    <tr>
+                        <td>Stockage</td>
+                        <td>Valeurs <strong>brutes</strong> côte à côte</td>
+                        <td><strong>Pointeurs</strong> vers des objets ailleurs</td>
+                    </tr>
+                    <tr>
+                        <td>Type connu quand ?</td>
+                        <td>À la <strong>compilation</strong></td>
+                        <td>À l'<strong>exécution</strong> (chaque objet sait ce qu'il est)</td>
+                    </tr>
+                    <tr>
+                        <td>Vitesse</td>
+                        <td>🚀 Très rapide</td>
+                        <td>🐌 ~10× plus lent</td>
+                    </tr>
+                    <tr>
+                        <td>Souplesse</td>
+                        <td>⚙️ Rigide</td>
+                        <td>🪄 Élastique</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Le deal :</strong> Python échange un peu de vitesse contre <em>énormément</em> de souplesse. Pour des CSV de 10 000 lignes, c'est un excellent choix.</p>
+                <p>🚀 Et si on veut la vitesse ? On utilise <strong>Pandas</strong> (qui sous le capot est en C !).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Le "miracle" str -> int -->
+    <section>
+        <h3>✨ Le mystère du <code>e["age"] = int(e["age"])</code></h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎬 Scène culte :</strong> on lit un CSV, et tout arrive en <code>str</code>.</p>
+<pre><code class="language-python">eleves = [
+    {"nom": "Alice", "age": "17"},   # ⚠️ "17" = str
+    {"nom": "Yanis", "age": "16"},
+]
+
+for e in eleves:
+    e["age"] = int(e["age"])   # 🪄 conversion
+
+print(eleves[0]["age"] + 1)   # 18 (int + int = OK)</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>🤯 Pour un fan de C++, ça pique :</strong></p>
+                <ul>
+                    <li>📝 La case du dictionnaire contenait une <code>str</code> (<code>"17"</code>).</li>
+                    <li>🪄 On y met maintenant un <code>int</code> (<code>17</code>) et… <strong>aucun crash</strong>.</li>
+                    <li>🤔 En C++, ça serait <em>refusé à la compilation</em> (« on ne range pas un entier dans une boîte à chaîne ! »).</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Décortiquer la magie -->
+    <section>
+        <h3>🔬 Décortiquons la « magie »</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Le secret : <strong>la variable Python n'a pas de type</strong>. Seule la <strong>valeur</strong> en a un. Une variable, c'est juste une <em>étiquette</em> collée sur un objet.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>1️⃣ Avant <code>int()</code></strong></p>
+<pre><code class="language-python"># En mémoire :
+e["age"]  ──►  "17"  (objet str)
+                ↑
+        type(e["age"]) == str</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>2️⃣ Après <code>int(e["age"])</code></strong></p>
+<pre><code class="language-python"># En mémoire :
+e["age"]  ──►  17    (objet int, NOUVEAU)
+                ↑
+        type(e["age"]) == int</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Conclusion :</strong> on n'a pas <em>« changé »</em> la <code>str</code> en <code>int</code>. On a <strong>jeté</strong> l'objet <code>"17"</code> et collé l'étiquette <code>e["age"]</code> sur un <strong>nouvel</strong> objet <code>17</code>. Python s'occupe du nettoyage tout seul (garbage collection 🗑️).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : équivalent C++ -->
+    <section>
+        <h3>🆚 Le même geste en C++ : galère !</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Python (1 ligne)</strong></p>
+<pre><code class="language-python">for e in eleves:
+    e["age"] = int(e["age"])</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>💻 C++ (beaucoup plus)</strong></p>
+<pre><code class="language-cpp">// On ne PEUT PAS écraser
+// le type d'un champ.
+// Il faut DEUX structures :
+struct EleveStr  { string age; };
+struct EleveInt  { int age; };
+
+for (auto& e : eleves_str) {
+    eleves_int.push_back(
+        { stoi(e.age) }
+    );
+}</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir :</strong> Python te laisse <em>« remplacer une tomate par une pomme de terre »</em> dans le panier sans rien dire. C'est ce qui rend le traitement de données <strong>ultra-rapide à coder</strong>… mais aussi piégeux si on n'est pas attentif (bug silencieux possible).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Synthèse C++ vs Python -->
+    <section>
+        <h3>📌 À retenir : Python souple, C++ strict</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <table>
+                    <tr>
+                        <th scope="col">Question</th>
+                        <th scope="col">C / C++</th>
+                        <th scope="col">Python</th>
+                    </tr>
+                    <tr>
+                        <td>Mélanger types dans un tableau ?</td>
+                        <td>❌ Refusé</td>
+                        <td>✅ Aucune limite</td>
+                    </tr>
+                    <tr>
+                        <td>Changer le type d'une variable ?</td>
+                        <td>❌ Impossible</td>
+                        <td>✅ Avec <code>=</code> on change tout</td>
+                    </tr>
+                    <tr>
+                        <td>Erreur de type détectée…</td>
+                        <td>À la <strong>compilation</strong> 🛡️</td>
+                        <td>À l'<strong>exécution</strong> 💥</td>
+                    </tr>
+                    <tr>
+                        <td>Vitesse brute</td>
+                        <td>🚀 Top niveau</td>
+                        <td>🐌 Plus lent (sauf via Pandas/NumPy)</td>
+                    </tr>
+                    <tr>
+                        <td>Idéal pour…</td>
+                        <td>OS, jeux, embarqué</td>
+                        <td>Data, scripts, web, IA</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question pour la classe :</strong> tu écris du code pour la console de la Tesla qui doit calculer la trajectoire en 1 ms. Python ou C++ ? Et pour analyser les ventes d'un magasin sur 1 an ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : MANIPULER UNE TABLE EN PYTHON PUR             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Lire un CSV -->
+    <section>
+        <h3>📂 Lire un CSV avec le module <code>csv</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Le module <code>csv</code> est dans la <strong>bibliothèque standard</strong> (pas besoin d'installer). On utilise <code>DictReader</code> pour récupérer une <em>liste de dicts</em>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code class="language-python">import csv
+
+def lire_csv(chemin):
+    table = []
+    with open(chemin, encoding="utf-8") as f:
+        lecteur = csv.DictReader(f)
+        for ligne in lecteur:
+            table.append(dict(ligne))
+    return table
+
+eleves = lire_csv("eleves.csv")
+print(eleves[0])</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Console</strong></p>
+<pre><code class="language-python">{'id': '101',
+ 'nom': 'Martin',
+ 'prenom': 'Alice',
+ 'classe': '1ere',
+ 'ville': 'Lyon',
+ 'moyenne': '14.2'}</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Tout est <code>str</code> !</strong> Même <code>14.2</code> est une chaîne. Il faut convertir avant de calculer.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Conversion des types -->
+    <section>
+        <h3>🪄 Conversion des types après lecture</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Avant tout calcul, on convertit les colonnes numériques. C'est ici qu'apparaît le fameux <code>e["age"] = int(e["age"])</code> qu'on a démystifié au chapitre précédent. ✨</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code class="language-python">for e in eleves:
+    e["moyenne"] = float(e["moyenne"])
+    e["id"] = int(e["id"])
+
+print(eleves[0]["moyenne"] + 1)
+print(type(eleves[0]["moyenne"]))</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Console</strong></p>
+<pre><code class="language-python">15.2
+&lt;class 'float'&gt;</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>🐛 Bug classique :</strong> oublier la conversion → tu fais <code>"14.2" + 1</code> → <code>TypeError</code>. Et pire, <code>"14.2" &gt; "9"</code> renvoie <code>True</code> par <em>ordre alphabétique</em> ! 😱</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Filtrer -->
+    <section>
+        <h3>🔍 Filtrer : ne garder que ce qu'on veut</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>Filtrer</strong> = sélectionner les lignes qui respectent une condition. C'est le <code>WHERE</code> de SQL en Python. 🚧</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code (compréhension de liste)</strong></p>
+<pre><code class="language-python"># Élèves de Lyon
+lyonnais = [
+    e for e in eleves
+    if e["ville"] == "Lyon"
+]
+
+# Élèves avec la moyenne
+admis = [
+    e for e in eleves
+    if e["moyenne"] >= 10
+]</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Résultat</strong></p>
+<pre><code class="language-python">len(lyonnais)  # 3
+len(admis)     # 4</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Astuce :</strong> la <em>compréhension de liste</em> = boucle <code>for</code> + <code>if</code> compressés en 1 ligne. Pythonique et rapide. 🐍⚡</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Trier -->
+    <section>
+        <h3>📊 Trier avec <code>sorted</code> et <code>key</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Tri simple</strong></p>
+<pre><code class="language-python"># Tri par moyenne croissante
+tries = sorted(
+    eleves,
+    key=lambda e: e["moyenne"]
+)
+
+# Décroissant
+top = sorted(
+    eleves,
+    key=lambda e: e["moyenne"],
+    reverse=True
+)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Tri multi-critères</strong></p>
+<pre><code class="language-python"># Par ville, puis nom
+tries = sorted(
+    eleves,
+    key=lambda e: (
+        e["ville"], e["nom"]
+    )
+)</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Pourquoi <code>sorted()</code> et pas <code>eleves.sort()</code> ? (indice : effet de bord)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Agrégation -->
+    <section>
+        <h3>🧮 Agréger : moyenne, comptages, max</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Calculs globaux</strong></p>
+<pre><code class="language-python">moyennes = [e["moyenne"] for e in eleves]
+
+m_globale = sum(moyennes) / len(moyennes)
+meilleure = max(moyennes)
+pire      = min(moyennes)
+
+print(f"Moyenne globale : {m_globale:.2f}")</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Compter par ville</strong></p>
+<pre><code class="language-python">from collections import Counter
+
+par_ville = Counter(
+    e["ville"] for e in eleves
+)
+# Counter({'Lyon': 3,
+#          'Bordeaux': 1,
+#          'Marseille': 1})</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>10 lignes pour 3 stats…</strong> avec Pandas, on va le faire en <strong>3 lignes</strong>. Tu vas voir, c'est magique. 🎩</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Synthèse Python pur -->
+    <section>
+        <h3>📌 Bilan : Python pur, ça marche mais…</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>✅ Ce qu'on sait faire :</strong> lire, filtrer, trier, agréger un CSV. Bravo. 🥳</p>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Ce qui devient pénible quand le fichier grossit :</strong></p>
+                <ul>
+                    <li>📝 Tu écris <strong>10 lignes</strong> pour ce qu'on aimerait écrire en <strong>1</strong>.</li>
+                    <li>🐌 Sur 1 million de lignes, ta boucle Python met <strong>plusieurs secondes</strong>.</li>
+                    <li>🤕 Tu réinventes filtre / tri / jointure à chaque projet.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Solution :</strong> une bibliothèque conçue exactement pour ça → <strong>Pandas</strong>. 🐼</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 8 : PANDAS — LE DATAFRAME                         ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Pourquoi Pandas -->
+    <section>
+        <h3>🐼 Pandas : la star de la data en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>Pandas</strong> est une bibliothèque Python pour manipuler des tables. Elle apporte 2 structures :</p>
+                <ul>
+                    <li>📊 <strong><code>DataFrame</code></strong> : une table avec lignes + colonnes nommées + types.</li>
+                    <li>📏 <strong><code>Series</code></strong> : une colonne (vecteur de valeurs).</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>📦 Installation et import (convention universelle)</strong></p>
+<pre><code class="language-bash">pip install pandas</code></pre>
+<pre><code class="language-python">import pandas as pd</code></pre>
+                <p>👉 Dans <strong>tout le monde de la data</strong>, Pandas s'importe sous l'alias <code>pd</code>. C'est une convention sacrée. 🙏</p>
+            </div>
+            <div class="card color4">
+                <p>🚀 <strong>Pourquoi c'est rapide ?</strong> Pandas s'appuie sur <strong>NumPy</strong>, lui-même écrit en <strong>C</strong>. Tu écris du Python, mais ça tourne en C sous le capot. Le meilleur des deux mondes. 🌍</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Créer un DataFrame -->
+    <section>
+        <h3>🛠️ Créer un <code>DataFrame</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Depuis une liste de dicts</strong></p>
+<pre><code class="language-python">import pandas as pd
+
+data = [
+    {"nom": "Alice",  "age": 17, "ville": "Lyon"},
+    {"nom": "Yanis",  "age": 16, "ville": "Bordeaux"},
+    {"nom": "Inès",   "age": 17, "ville": "Lyon"},
+]
+df = pd.DataFrame(data)
+print(df)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Console</strong></p>
+<pre><code class="language-text">     nom  age     ville
+0  Alice   17      Lyon
+1  Yanis   16  Bordeaux
+2   Inès   17      Lyon</code></pre>
+                </div>
+            </div>
+            <div class="card color1">
+                <p>📊 Un <code>DataFrame</code> a :</p>
+                <ul>
+                    <li>🏷️ Des <strong>colonnes</strong> nommées (<code>nom, age, ville</code>).</li>
+                    <li>🔢 Un <strong>index</strong> à gauche (0, 1, 2…) qu'on peut personnaliser.</li>
+                    <li>🎨 Des <strong>types</strong> auto-détectés (<code>object</code>, <code>int64</code>, <code>float64</code>).</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Lire / écrire CSV -->
+    <section>
+        <h3>📂 Lire et écrire un CSV en 1 ligne</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📥 Lire</strong></p>
+<pre><code class="language-python">df = pd.read_csv("eleves.csv")
+
+# Avec options utiles
+df = pd.read_csv(
+    "eleves.csv",
+    sep=";",
+    encoding="utf-8",
+    nrows=100,
+)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📤 Écrire</strong></p>
+<pre><code class="language-python">df.to_csv(
+    "eleves_modifies.csv",
+    index=False,
+    sep=";",
+)
+
+# Excel ? Aussi simple
+df.to_excel(
+    "eleves.xlsx",
+    index=False,
+)</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Bonus magique :</strong> Pandas <em>devine tout seul</em> les types : <code>"17"</code> devient <code>int</code>, <code>"14.2"</code> devient <code>float</code>. Plus besoin de boucler avec <code>int()</code> ! 🪄</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Explorer un DataFrame -->
+    <section>
+        <h3>🔭 Explorer un DataFrame inconnu</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>1ère chose à faire avec un fichier inconnu : voir à quoi il ressemble. Pandas a 5 méthodes incontournables.</p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Méthode</th>
+                        <th scope="col">Ce que ça fait</th>
+                        <th scope="col">Exemple de sortie</th>
+                    </tr>
+                    <tr>
+                        <td><code>df.shape</code></td>
+                        <td>Dimensions (lignes, colonnes)</td>
+                        <td><code>(5, 6)</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>df.head(3)</code></td>
+                        <td>3 premières lignes</td>
+                        <td>Aperçu rapide</td>
+                    </tr>
+                    <tr>
+                        <td><code>df.tail(3)</code></td>
+                        <td>3 dernières lignes</td>
+                        <td>Voir la fin</td>
+                    </tr>
+                    <tr>
+                        <td><code>df.columns</code></td>
+                        <td>Liste des noms de colonnes</td>
+                        <td><code>['nom', 'age', …]</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>df.dtypes</code></td>
+                        <td>Type de chaque colonne</td>
+                        <td><code>age: int64</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>df.info()</code></td>
+                        <td>Résumé complet (NaN, mémoire)</td>
+                        <td>Tout-en-un</td>
+                    </tr>
+                    <tr>
+                        <td><code>df.describe()</code></td>
+                        <td>Stats des colonnes numériques</td>
+                        <td>min, max, moyenne…</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : describe en action -->
+    <section>
+        <h3>🔬 <code>describe()</code> : stats automatiques</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code class="language-python">df = pd.read_csv("eleves.csv")
+print(df.describe())</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Console</strong></p>
+<pre><code class="language-text">         age   moyenne
+count   5.00     5.000
+mean   16.80    13.440
+std     0.84     2.487
+min    16.00     9.700
+max    18.00    16.100</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>1 ligne</strong> et tu as : nombre, moyenne, écart-type, min, max, quartiles. Pour un prof de NSI qui doit corriger 200 copies, c'est la <em>vie qui change</em>. 🌅</p>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Pourquoi <code>describe()</code> ne calcule pas la moyenne de la colonne <code>nom</code> ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 9 : SÉLECTIONNER ET FILTRER AVEC PANDAS           ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Sélection de colonnes -->
+    <section>
+        <h3>🎯 Sélectionner des colonnes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Pour récupérer 1 ou plusieurs colonnes du <code>DataFrame</code>, on utilise les crochets <code>[…]</code>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Une colonne → <code>Series</code></strong></p>
+<pre><code class="language-python">df["nom"]
+# 0     Alice
+# 1     Yanis
+# 2     Inès
+
+# Syntaxe alternative (point)
+df.nom
+</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Plusieurs → <code>DataFrame</code></strong></p>
+<pre><code class="language-python">df[["nom", "ville"]]
+#       nom     ville
+# 0   Alice      Lyon
+# 1   Yanis  Bordeaux
+# 2    Inès      Lyon</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Astuce :</strong> double crochets <code>df[[…]]</code> = liste de colonnes → on garde un <code>DataFrame</code>. Simple crochet = une seule colonne → on a une <code>Series</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : loc et iloc -->
+    <section>
+        <h3>📍 Sélection par étiquette ou position : <code>loc</code> / <code>iloc</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Deux outils pour cibler des lignes (et colonnes) précises :</p>
+                <ul>
+                    <li>🏷️ <code>df.loc[…]</code> : par <strong>étiquette</strong> (nom de l'index ou de la colonne).</li>
+                    <li>🔢 <code>df.iloc[…]</code> : par <strong>position</strong> entière (comme une liste Python).</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 <code>loc</code> (étiquette)</strong></p>
+<pre><code class="language-python">df.loc[0]              # ligne d'index 0
+df.loc[0, "nom"]       # cellule
+df.loc[0:2, "nom":"age"]  # plage</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 <code>iloc</code> (position)</strong></p>
+<pre><code class="language-python">df.iloc[0]          # 1ère ligne
+df.iloc[1:3, 0:2]   # lignes 1-2,
+                    # colonnes 0-1</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Si l'index du DataFrame est <code>["a", "b", "c"]</code>, que renvoie <code>df.loc["b"]</code> ? Et <code>df.iloc[1]</code> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Filtrage booléen -->
+    <section>
+        <h3>🔍 Filtrer avec un masque booléen</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>Idée :</strong> on crée une <code>Series</code> de <code>True</code>/<code>False</code> (le <em>masque</em>), puis on l'utilise pour ne garder que les lignes <code>True</code>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code class="language-python"># Élèves de Lyon
+df[df["ville"] == "Lyon"]
+
+# Moyenne >= 14
+df[df["moyenne"] >= 14]
+
+# Combinaison : & (et), | (ou), ~ (non)
+df[
+    (df["ville"] == "Lyon") &
+    (df["moyenne"] >= 14)
+]</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🪄 Décomposition</strong></p>
+<pre><code class="language-python">masque = df["moyenne"] >= 14
+# 0     True
+# 1    False
+# 2     True
+# 3    False
+# 4     True
+
+df[masque]
+# garde 3 lignes</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Pas <code>and</code>/<code>or</code> mais <code>&amp;</code>/<code>|</code></strong> ! Et <strong>parenthèses obligatoires</strong> autour de chaque condition.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : query et isin -->
+    <section>
+        <h3>✨ Filtrer encore plus lisible : <code>query</code> et <code>isin</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 <code>query()</code> : style SQL</strong></p>
+<pre><code class="language-python">df.query("moyenne >= 14")
+
+df.query(
+    "moyenne >= 14 and ville == 'Lyon'"
+)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 <code>isin()</code> : valeur dans une liste</strong></p>
+<pre><code class="language-python">df[df["ville"].isin(
+    ["Lyon", "Marseille"]
+)]
+
+df[df["nom"].isin(
+    ["Alice", "Inès"]
+)]</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Spoiler SQL :</strong> regarde la syntaxe de <code>query()</code>. C'est <em>presque</em> du SQL ! Tu auras déjà <strong>50 % du chemin</strong> fait avant le prochain cours. 🚀</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 10 : TRI, AJOUT, AGRÉGATION, GROUPBY              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Tri -->
+    <section>
+        <h3>📊 Trier avec <code>sort_values</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Tri simple</strong></p>
+<pre><code class="language-python"># Croissant
+df.sort_values("moyenne")
+
+# Décroissant : top 3
+df.sort_values(
+    "moyenne",
+    ascending=False
+).head(3)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Tri multi-critères</strong></p>
+<pre><code class="language-python">df.sort_values(
+    ["ville", "moyenne"],
+    ascending=[True, False]
+)</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>1 ligne</strong> pour répondre à <em>« qui sont les 3 meilleurs élèves ? »</em> ! En Python pur, on aurait écrit 5 lignes. 🚀</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Ajouter et modifier des colonnes -->
+    <section>
+        <h3>➕ Ajouter / modifier / supprimer des colonnes</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Colonnes calculées</strong></p>
+<pre><code class="language-python"># Bool : majeur ou non
+df["majeur"] = df["age"] >= 18
+
+# Nouvelle moyenne pondérée
+df["bonus"] = df["moyenne"] + 1
+
+# Mise en MAJ d'une colonne
+df["ville"] = df["ville"].str.upper()</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Renommer / supprimer</strong></p>
+<pre><code class="language-python"># Renommer
+df = df.rename(
+    columns={"moyenne": "note"}
+)
+
+# Supprimer
+df = df.drop(columns=["bonus"])</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pour la classe :</strong> en Python pur, comment ajouterais-tu la colonne <code>majeur</code> à une liste de dicts ? Combien de lignes ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Apply -->
+    <section>
+        <h3>🪄 <code>apply</code> : appliquer une fonction sur une colonne</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Quand le calcul est trop complexe pour une formule directe, on passe une <strong>fonction</strong> (souvent une <em>lambda</em>) à <code>apply</code>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Avec <code>lambda</code></strong></p>
+<pre><code class="language-python">df["mention"] = df["moyenne"].apply(
+    lambda x: "TB" if x >= 16
+              else "B" if x >= 14
+              else "AB" if x >= 12
+              else "Passable"
+)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Avec une fonction nommée</strong></p>
+<pre><code class="language-python">def categoriser(note):
+    if note >= 16: return "TB"
+    if note >= 14: return "B"
+    if note >= 12: return "AB"
+    return "Passable"
+
+df["mention"] = df["moyenne"].apply(
+    categoriser
+)</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pas de boucle <code>for</code> visible !</strong> Pandas l'exécute en interne en C, beaucoup plus vite.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Statistiques de base -->
+    <section>
+        <h3>📐 Stats : <code>mean</code>, <code>max</code>, <code>value_counts</code>…</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Sur une colonne</strong></p>
+<pre><code class="language-python">df["moyenne"].mean()    # moyenne
+df["moyenne"].median()  # médiane
+df["moyenne"].max()     # max
+df["moyenne"].min()     # min
+df["moyenne"].std()     # écart-type
+df["moyenne"].count()   # nb non-null</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Compter les occurrences</strong></p>
+<pre><code class="language-python">df["ville"].value_counts()
+# Lyon         3
+# Bordeaux     1
+# Marseille    1
+
+df["classe"].value_counts()
+# 1ere    3
+# Tle     2</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Pourquoi utiliser <code>median()</code> plutôt que <code>mean()</code> pour comparer des salaires ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Groupby -->
+    <section>
+        <h3>📦 <code>groupby</code> : la super-puissance de Pandas</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>Idée en 3 temps</strong> (« split-apply-combine ») :</p>
+                <ol>
+                    <li>✂️ <strong>Diviser</strong> le DataFrame en groupes selon une colonne.</li>
+                    <li>🧮 <strong>Appliquer</strong> une fonction (mean, count…) sur chaque groupe.</li>
+                    <li>📊 <strong>Combiner</strong> les résultats en un nouveau DataFrame.</li>
+                </ol>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code class="language-python"># Moyenne par ville
+df.groupby("ville")["moyenne"].mean()
+
+# Combien d'élèves par classe
+df.groupby("classe").size()
+
+# Plusieurs stats à la fois
+df.groupby("ville").agg({
+    "moyenne": ["mean", "max"],
+    "age":     ["min", "max"],
+})</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Sortie</strong></p>
+<pre><code class="language-text">ville
+Bordeaux     11.80
+Lyon         13.10
+Marseille    16.10
+Name: moyenne</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>🚀 <strong>Une question = une ligne :</strong> <em>« quelle ville a la meilleure moyenne ? »</em>. Avec une boucle, c'était 8 lignes minimum.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 11 : VALEURS MANQUANTES (NaN)                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Le problème des NaN -->
+    <section>
+        <h3>🕳️ Les données réelles sont sales</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Dans la vraie vie, un CSV est <strong>rarement parfait</strong> : cellules vides, fautes de frappe, doublons. Pandas représente les valeurs absentes par <code>NaN</code> (<em>Not a Number</em>).</p>
+            </div>
+            <div class="card color2">
+                <p><strong>📂 Exemple : <code>eleves_sales.csv</code></strong></p>
+<pre><code class="language-text">id,nom,ville,moyenne
+101,Alice,Lyon,14.2
+102,Yanis,,11.8
+103,Inès,Lyon,
+104,Paul,Lyon,9.7</code></pre>
+                <p>👉 Yanis n'a pas de ville, Inès n'a pas de moyenne. Sans précaution, <code>mean()</code> peut <strong>se casser la figure</strong>.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Si tu calcules la <em>moyenne d'âge</em> d'une classe et qu'un élève a <code>NaN</code>, tu fais quoi ? Tu l'ignores ? Tu mets 0 ? Tu mets la moyenne ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Détecter et nettoyer les NaN -->
+    <section>
+        <h3>🧹 Détecter et nettoyer les <code>NaN</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🔍 Détecter</strong></p>
+<pre><code class="language-python">df.isna().sum()
+# id          0
+# nom         0
+# ville       1
+# moyenne     1
+
+df.isna().any(axis=1)
+# True si la ligne a au moins
+# 1 NaN</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🩹 Réparer</strong></p>
+<pre><code class="language-python"># Supprimer les lignes incomplètes
+df_propre = df.dropna()
+
+# Remplacer par 0
+df.fillna(0)
+
+# Remplacer par la moyenne
+df["moyenne"] = df["moyenne"].fillna(
+    df["moyenne"].mean()
+)</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Choix éthique :</strong> ce n'est pas qu'une question technique. Remplir une note manquante par <code>0</code> ou par la <em>moyenne</em>, ça change le résultat. <strong>Documente toujours ton choix !</strong> 📝</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 12 : JOINTURE — LE PONT VERS SQL                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Pourquoi joindre ? -->
+    <section>
+        <h3>🔗 Joindre 2 tables : le besoin</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Quand l'info est <strong>répartie sur plusieurs fichiers</strong>, on a besoin de les <strong>relier</strong>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📂 <code>eleves.csv</code></strong></p>
+<pre><code class="language-text">id,nom,ville,moyenne
+101,Alice,Lyon,14.2
+102,Yanis,Bordeaux,11.8
+103,Inès,Lyon,15.4</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📂 <code>villes.csv</code></strong></p>
+<pre><code class="language-text">ville,code_postal,region
+Lyon,69000,ARA
+Bordeaux,33000,Nvelle-Aqu.
+Marseille,13000,PACA</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>🎯 Question :</strong> quelle est la <em>région</em> de chaque élève ? L'info est dans <strong>2 fichiers différents</strong>, on doit les relier sur la colonne commune <code>ville</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : merge en pratique -->
+    <section>
+        <h3>🪄 <code>merge</code> : la jointure Pandas (= JOIN SQL)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code Pandas</strong></p>
+<pre><code class="language-python">eleves = pd.read_csv("eleves.csv")
+villes = pd.read_csv("villes.csv")
+
+# Jointure sur la colonne "ville"
+df = eleves.merge(villes, on="ville")
+
+print(df[["nom", "ville", "region"]])</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Sortie</strong></p>
+<pre><code class="language-text">     nom     ville       region
+0  Alice      Lyon          ARA
+1  Yanis  Bordeaux  Nvelle-Aqu.
+2   Inès      Lyon          ARA</code></pre>
+                </div>
+            </div>
+            <div class="card color1">
+                <p>🪄 Pandas a <strong>cherché chaque ville d'<code>eleves</code> dans <code>villes</code></strong>, puis collé les colonnes correspondantes. Sans une seule boucle visible.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Spoiler SQL :</strong> en SQL, ça s'écrit <code>SELECT * FROM eleves JOIN villes ON eleves.ville = villes.ville;</code>. C'est <strong>la même opération</strong>, juste une autre syntaxe ! 🔁</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Types de jointures -->
+    <section>
+        <h3>🎚️ 4 types de jointures (à connaître pour SQL)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Pandas</th>
+                        <th scope="col">SQL</th>
+                        <th scope="col">Garde quoi ?</th>
+                        <th scope="col">Quand ?</th>
+                    </tr>
+                    <tr>
+                        <td><code>how="inner"</code></td>
+                        <td>INNER JOIN</td>
+                        <td>Lignes présentes <strong>des 2 côtés</strong></td>
+                        <td>Le plus courant ; défaut</td>
+                    </tr>
+                    <tr>
+                        <td><code>how="left"</code></td>
+                        <td>LEFT JOIN</td>
+                        <td><strong>Toutes</strong> les lignes de gauche</td>
+                        <td>« Garde tous mes élèves même sans ville »</td>
+                    </tr>
+                    <tr>
+                        <td><code>how="right"</code></td>
+                        <td>RIGHT JOIN</td>
+                        <td>Toutes les lignes de droite</td>
+                        <td>« Garde toutes les villes même sans élève »</td>
+                    </tr>
+                    <tr>
+                        <td><code>how="outer"</code></td>
+                        <td>FULL OUTER JOIN</td>
+                        <td><strong>Tout des 2 côtés</strong></td>
+                        <td>Détecter ce qui ne matche pas</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Tu veux savoir quels élèves <strong>n'ont pas</strong> de ville renseignée. Quel type de jointure utilises-tu ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 13 : PANDAS, PYTHON PUR ET SQL — LA SYNTHÈSE      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Tableau récap des 3 langages -->
+    <section>
+        <h3>🔁 La même musique, 3 instruments</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Action</th>
+                        <th scope="col">🐍 Python pur</th>
+                        <th scope="col">🐼 Pandas</th>
+                        <th scope="col">🗄️ SQL</th>
+                    </tr>
+                    <tr>
+                        <td>Lire</td>
+                        <td><code>csv.DictReader</code></td>
+                        <td><code>pd.read_csv()</code></td>
+                        <td><code>SELECT * FROM t</code></td>
+                    </tr>
+                    <tr>
+                        <td>Choisir colonnes</td>
+                        <td>compréhension dict</td>
+                        <td><code>df[["c1","c2"]]</code></td>
+                        <td><code>SELECT c1, c2</code></td>
+                    </tr>
+                    <tr>
+                        <td>Filtrer lignes</td>
+                        <td><code>if cond</code></td>
+                        <td><code>df[df["c"]==v]</code></td>
+                        <td><code>WHERE c = v</code></td>
+                    </tr>
+                    <tr>
+                        <td>Trier</td>
+                        <td><code>sorted(…)</code></td>
+                        <td><code>df.sort_values()</code></td>
+                        <td><code>ORDER BY</code></td>
+                    </tr>
+                    <tr>
+                        <td>Grouper</td>
+                        <td><code>Counter</code></td>
+                        <td><code>df.groupby()</code></td>
+                        <td><code>GROUP BY</code></td>
+                    </tr>
+                    <tr>
+                        <td>Joindre</td>
+                        <td>boucles imbriquées</td>
+                        <td><code>df.merge()</code></td>
+                        <td><code>JOIN ... ON</code></td>
+                    </tr>
+                    <tr>
+                        <td>NaN / Null</td>
+                        <td>test <code>None</code></td>
+                        <td><code>df.dropna()</code></td>
+                        <td><code>IS NULL</code></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Le secret :</strong> SQL, Pandas, Python pur posent <em>les mêmes questions</em> à des données tabulaires. Une fois que tu maîtrises Pandas, SQL devient une <strong>nouvelle syntaxe</strong> pour faire la <em>même chose</em> qu'avant. ✨</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Quand utiliser quoi ? -->
+    <section>
+        <h3>🎯 Lequel choisir, dans quelle situation ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Situation</th>
+                        <th scope="col">Outil idéal</th>
+                        <th scope="col">Pourquoi</th>
+                    </tr>
+                    <tr>
+                        <td>📁 Petit fichier (qq lignes)</td>
+                        <td>🐍 Python pur</td>
+                        <td>Pas de dépendance, suffisant</td>
+                    </tr>
+                    <tr>
+                        <td>📊 CSV/Excel local 1 K – 10 M lignes</td>
+                        <td>🐼 Pandas</td>
+                        <td>Rapide + concis</td>
+                    </tr>
+                    <tr>
+                        <td>🌐 Données partagées entre apps</td>
+                        <td>🗄️ SQL</td>
+                        <td>Concurrence, intégrité, sécurité</td>
+                    </tr>
+                    <tr>
+                        <td>🚀 1 milliard de lignes</td>
+                        <td>SQL ou Spark</td>
+                        <td>Hors-mémoire, distribué</td>
+                    </tr>
+                    <tr>
+                        <td>🤖 Pré-traitement pour IA</td>
+                        <td>Pandas</td>
+                        <td>Compatible NumPy / scikit-learn</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💼 <strong>Côté pro :</strong> un <em>data analyst</em> jongle entre les 3 toute la journée. SQL pour extraire d'une base, Pandas pour transformer, Python pur pour scripter le tout. 🎩</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 14 : EXERCICES + SYNTHÈSE FINALE                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Exercice 1 -->
+    <section>
+        <h3>✏️ Exo 1 — Python pur</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📝 À toi de jouer (15 min, en binôme)</strong></p>
+                <ol>
+                    <li>1️⃣ Lis <code>eleves.csv</code> avec <code>csv.DictReader</code> → liste de dicts.</li>
+                    <li>2️⃣ Convertis la colonne <code>moyenne</code> en <code>float</code>.</li>
+                    <li>3️⃣ Filtre les élèves de Lyon.</li>
+                    <li>4️⃣ Calcule leur moyenne d'âge.</li>
+                    <li>5️⃣ Affiche le résultat avec un f-string : <code>"Lyon : moyenne d'âge = X.XX ans"</code>.</li>
+                </ol>
+            </div>
+            <div class="card color1">
+                <p><strong>🎯 Objectif :</strong> sentir le <em>poids</em> du Python pur avant de découvrir le confort de Pandas.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exercice 2 -->
+    <section>
+        <h3>✏️ Exo 2 — Pandas, le Top 3</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📝 À toi (10 min)</strong></p>
+                <ol>
+                    <li>1️⃣ Charge <code>eleves.csv</code> avec Pandas.</li>
+                    <li>2️⃣ Affiche les <strong>3 meilleurs</strong> élèves (en <em>1 ligne</em>).</li>
+                    <li>3️⃣ Calcule la <strong>moyenne par classe</strong> (en <em>1 ligne</em>).</li>
+                    <li>4️⃣ Compte combien d'élèves <strong>par ville</strong> (en <em>1 ligne</em>).</li>
+                    <li>5️⃣ Ajoute une colonne <code>"mention"</code> selon la moyenne.</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Indices :</strong> <code>sort_values</code>, <code>head</code>, <code>groupby</code>, <code>value_counts</code>, <code>apply</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Correction Exo 2 -->
+    <section>
+        <h3>✅ Correction Exo 2</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-python">import pandas as pd
+
+df = pd.read_csv("eleves.csv")
+
+# 1. Top 3
+top3 = df.sort_values("moyenne", ascending=False).head(3)
+
+# 2. Moyenne par classe
+m_classe = df.groupby("classe")["moyenne"].mean()
+
+# 3. Effectif par ville
+par_ville = df["ville"].value_counts()
+
+# 4. Mention
+df["mention"] = df["moyenne"].apply(
+    lambda x: "TB" if x >= 16 else "B" if x >= 14 else "AB" if x >= 12 else "Passable"
+)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>4 questions, 4 lignes utiles.</strong> Tu mesures le gain. 🚀</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exercice 3 jointure -->
+    <section>
+        <h3>✏️ Exo 3 — Jointure et passerelle SQL</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📝 À toi (15 min)</strong></p>
+                <ol>
+                    <li>1️⃣ Crée un DataFrame <code>villes</code> à partir de <code>villes.csv</code>.</li>
+                    <li>2️⃣ Joins <code>eleves</code> et <code>villes</code> sur <code>ville</code>.</li>
+                    <li>3️⃣ Affiche la <strong>moyenne par région</strong>.</li>
+                    <li>4️⃣ <strong>Bonus :</strong> écris la requête SQL équivalente sur papier.</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Syntaxe SQL attendue (à anticiper)</strong></p>
+<pre><code class="language-sql">SELECT v.region, AVG(e.moyenne)
+FROM eleves e
+JOIN villes v ON e.ville = v.ville
+GROUP BY v.region;</code></pre>
+            </div>
+            <div class="card color4">
+                <p>🎁 <strong>Bonne nouvelle :</strong> tu n'as <em>pas encore vu</em> SQL en cours, mais tu comprends déjà la requête. 🧠</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Synthèse finale -->
+    <section>
+        <h3>📌 À retenir absolument</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>📋 Une <strong>donnée tabulaire</strong> = lignes + colonnes nommées + valeurs (CSV, Excel, base de données).</li>
+                    <li>🐍 En Python, on représente une table par une <strong>liste de dicts</strong> (lisible) ou une liste de tuples (compact).</li>
+                    <li>🪄 Python est <strong>souple</strong> : types mélangés, <code>str → int</code> en 1 ligne. C'est lent mais pratique. C/C++ est l'inverse.</li>
+                    <li>🐼 <strong>Pandas</strong> ajoute le <code>DataFrame</code> : filtrage, tri, agrégation, jointure en <strong>1 ligne</strong> et 100× plus rapide.</li>
+                    <li>🗄️ <strong>SQL</strong> reprend exactement la même logique sur des bases de données. Pandas est ta <em>répétition générale</em>. 🎭</li>
+                </ul>
+            </div>
+            <div class="card color1">
+                <p><strong>🚀 Prochain cours :</strong> les <em>bases de données relationnelles</em> et le langage <strong>SQL</strong>. Tu y arriveras avec un super-pouvoir : tu sais déjà <em>quoi</em> demander. Tu vas juste apprendre <em>comment</em> le dire en SQL. 💪</p>
+            </div>
+        </div>
+        <aside class="notes" aria-label="Notes pour le professeur">
+            Annoncer la transition : on va passer de fichiers locaux (CSV/Excel/Pandas) à des bases serveur (SQL). Mêmes opérations, contexte différent.
+        </aside>
+    </section>
+</section>

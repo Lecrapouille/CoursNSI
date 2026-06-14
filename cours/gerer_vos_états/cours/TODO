@@ -1,0 +1,18 @@
+Ajouter diagramme de sequence avec les machines a etat
+
+Introduir les soucis des FSM et ce que le langage Esterel resout avec syntchart.
+"Comment tout s'articule" Mettre a jour le graphe final en conclusion
+ A jouter statechart
+ Deplacer Machine a etat en bas
+ placer en dessous BT
+
+ Dans Quand utiliser quoi ?
+Remonter "Comportement complexe avec hierarchie" en dessous de "systeme simple"
+
+
+Montrer comment on passe de FSM a BT
+GOAP: liste d'actions ==> BT (comme fait dans ROS) ou introduire asyncio de Python
+
+Montrer un exemple simple PDDL
+
+A faire dans les arbres parser LISP: introduire Lexer, tokern AST => parser grammaire PDDL

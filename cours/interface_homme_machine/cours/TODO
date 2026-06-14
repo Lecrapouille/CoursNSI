@@ -1,0 +1,17 @@
+Comment lancer un serveur JS ?
+
+cd '/home/qq/MyGitHub/CoursNSI/build'
+python3 -m http.server
+
+Lancer firefox: URL
+http://0.0.0.0:8000/000_API_cours.html
+
+Expliquer comment installer http-server
+
+====
+
+Installer robot framework et comment tester la page web
+
+====
+
+Exercices: https://ntoulzac.github.io/Cours-NSI-Terminale/api/

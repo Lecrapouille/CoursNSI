@@ -1,0 +1,1776 @@
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 0 : Page d'accueil et objectifs               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🎓 Aujourd'hui : Git, GitHub & Licences</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Les 6 piliers du jour</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>📂 <strong>Pourquoi</strong> versionner son code (le drame de <code>rapport-final-v3-vraiment.pdf</code>)</li>
+                    <li>🦖 <strong>Histoire</strong> : CVS, SVN, et la révolution Git par Linus Torvalds</li>
+                    <li>⚙️ <strong>Commandes</strong> : init, add, commit, push, pull, rebase, branch…</li>
+                    <li>🌐 <strong>Hubs</strong> : GitHub, GitLab, Bitbucket — interfaces et workflow</li>
+                    <li>📜 <strong>Licences</strong> : MIT, BSD, GPL, propriétaire — choisir, comprendre, respecter</li>
+                    <li>💸 <strong>Vivre de l'open source</strong> sans finir bénévole épuisé</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p>🔗 <strong>Fil rouge</strong> : on suit le projet imaginaire <code>BD-Manga</code> codé par Léa, Tom et Anaïs.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À la fin</strong>, vous saurez collaborer sur GitHub <em>sans</em> casser le repo de toute la classe.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>❓ Question pour démarrer</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🤔 Levez la main si…</strong></p>
+                <ul>
+                    <li>📝 Vous avez déjà perdu un devoir car vous avez écrasé une bonne version</li>
+                    <li>📂 Vous avez un dossier qui ressemble à : <code>tpe.docx</code>, <code>tpe-old.docx</code>, <code>tpe-final.docx</code>, <code>tpe-final-vraiment.docx</code></li>
+                    <li>👯 Vous avez déjà bossé en groupe sur un Google Docs et vu vos modifs disparaître</li>
+                    <li>🐛 Vous avez « réparé » un programme et tout cassé sans pouvoir revenir en arrière</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 Si oui : <strong>git est fait pour vous</strong>. Sinon… vous mentez 😉</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 1 : Pourquoi versionner son code              -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📂 Le drame des fichiers en double</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎬 Scène vécue par tout le monde</strong></p>
+                <p>Vous travaillez sur votre TPE depuis trois mois. Votre dossier ressemble à ça :</p>
+                <pre><code class="language-bash">tpe.docx
+tpe-old.docx
+tpe-v2.docx
+tpe-v2-modif-Tom.docx
+tpe-final.docx
+tpe-final-PROF.docx
+tpe-final-vraiment-cette-fois.docx
+tpe-FINAL-FINAL.docx
+tpe-2024-03-15.docx
+tpe-Sauvegarde-Léa.docx</code></pre>
+            </div>
+            <div class="card color2">
+                <p>❓ <strong>Question à la classe</strong> :</p>
+                <ul>
+                    <li>📅 Quelle est la version la plus récente : <code>tpe-v2-modif-Tom.docx</code> ou <code>tpe-2024-03-15.docx</code> ?</li>
+                    <li>🤝 Est-ce que <code>tpe-final-PROF.docx</code> contient les modifs de Tom ?</li>
+                    <li>🔍 Qui a écrit quoi, et quand ?</li>
+                    <li>↩️ Comment revenir à la version d'il y a deux semaines ?</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Réponse honnête</strong> : <strong>personne ne sait</strong>. Et c'est ça que git résout.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>👯 Le drame du travail en équipe</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📖 Scénario : trois élèves codent un jeu en Python</strong></p>
+                <ul>
+                    <li>👧 <strong>Léa</strong> code le moteur du jeu dans <code>jeu.py</code></li>
+                    <li>👦 <strong>Tom</strong> ajoute les graphismes dans <code>jeu.py</code></li>
+                    <li>👧 <strong>Anaïs</strong> ajoute le son dans <code>jeu.py</code></li>
+                </ul>
+                <p>Ils s'envoient le fichier par Discord. À la fin, ils ont <strong>3 versions</strong> incompatibles.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>😱 Les problèmes classiques</strong></p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Problème</th><th style="padding: 6px;">Conséquence</th></tr>
+                    <tr><td style="padding: 6px;">📤 Tom écrase le travail de Léa</td><td style="padding: 6px;">Une nuit perdue 😭</td></tr>
+                    <tr><td style="padding: 6px;">🐛 Anaïs introduit un bug</td><td style="padding: 6px;">Impossible de savoir quand</td></tr>
+                    <tr><td style="padding: 6px;">📵 Léa n'a pas internet en TGV</td><td style="padding: 6px;">Elle ne peut pas bosser</td></tr>
+                    <tr><td style="padding: 6px;">🔀 Deux modifient la même fonction</td><td style="padding: 6px;">Conflit, lequel garde-t-on ?</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🛟 Ce qu'on attend d'un gestionnaire de version</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Le cahier des charges</strong></p>
+                <ul>
+                    <li>📜 Garder un <strong>historique complet</strong> de toutes les modifs</li>
+                    <li>👤 Savoir <strong>qui a fait quoi</strong>, <strong>quand</strong>, <strong>pourquoi</strong></li>
+                    <li>↩️ Pouvoir <strong>revenir en arrière</strong> à n'importe quel moment</li>
+                    <li>🌿 Travailler à <strong>plusieurs en parallèle</strong> sans s'écraser</li>
+                    <li>🔀 <strong>Fusionner</strong> intelligemment les contributions</li>
+                    <li>📵 Pouvoir bosser <strong>hors ligne</strong> (dans le train, l'avion…)</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Vocabulaire</strong> : on appelle ça un <strong>VCS</strong> = <em>Version Control System</em>.</p>
+                <p>🎁 Le plus utilisé aujourd'hui s'appelle <strong>git</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 2 : Histoire des VCS — CVS, SVN, Git          -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🦖 Les ancêtres : CVS et SVN</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📅 Brève chronologie</strong></p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Année</th><th style="padding: 6px;">Outil</th><th style="padding: 6px;">Particularité</th></tr>
+                    <tr><td style="padding: 6px;">1972</td><td style="padding: 6px;"><strong>SCCS</strong></td><td style="padding: 6px;">Le tout premier (Bell Labs)</td></tr>
+                    <tr><td style="padding: 6px;">1990</td><td style="padding: 6px;"><strong>CVS</strong></td><td style="padding: 6px;">Concurrent Versions System, libre</td></tr>
+                    <tr><td style="padding: 6px;">2000</td><td style="padding: 6px;"><strong>SVN</strong> (Subversion)</td><td style="padding: 6px;">Successeur de CVS, plus propre</td></tr>
+                    <tr><td style="padding: 6px;">2005</td><td style="padding: 6px;">🌟 <strong>Git</strong></td><td style="padding: 6px;">La révolution distribuée</td></tr>
+                    <tr><td style="padding: 6px;">2005</td><td style="padding: 6px;">Mercurial</td><td style="padding: 6px;">Concurrent direct de Git</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>🏛️ <strong>Le modèle CVS / SVN : centralisé</strong></p>
+                <ul>
+                    <li>🖥️ Un <strong>serveur unique</strong> garde toute l'histoire du projet</li>
+                    <li>👥 Chaque dév télécharge une <em>copie de travail</em> (sans l'historique !)</li>
+                    <li>📡 Pour commiter : il faut être <strong>connecté</strong> au serveur</li>
+                    <li>💀 Si le serveur tombe : <strong>tout le monde est bloqué</strong></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔒 Le drame du LOCK chez SVN</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎬 Histoire vraie (vécue par votre prof !)</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🧑‍💼 Le chef de projet pose un <code>svn lock</code> sur <code>moteur.c</code></li>
+                    <li>✈️ Il part deux semaines en vacances aux Maldives</li>
+                    <li>📵 Pas de réseau, son ordi reste bloqué chez lui</li>
+                    <li>🤬 Toute l'équipe ne peut <strong>plus modifier le fichier</strong></li>
+                    <li>⏳ Il faut attendre son retour OU appeler l'admin pour casser le lock</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>🔐 Le verrou SVN</strong></p>
+                <ul>
+                    <li>📌 Quand on travaille sur un binaire (image, doc Word…), SVN <strong>verrouille</strong> le fichier</li>
+                    <li>👤 Une seule personne peut le modifier à la fois</li>
+                    <li>🤝 Logique pour éviter les conflits sur du non-texte…</li>
+                    <li>💣 …mais une catastrophe pour la collaboration</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Avec git</strong> : pas de lock. Tout le monde modifie en parallèle, on fusionne <em>après</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐧 La naissance de Git (2005)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>👨‍💻 Linus Torvalds, créateur de Linux</strong></p>
+                <ul>
+                    <li>🛠️ Pour développer le noyau Linux, il utilisait <strong>BitKeeper</strong> (un VCS propriétaire)</li>
+                    <li>🎁 BitMover offrait une licence gratuite à la communauté Linux</li>
+                    <li>⚔️ <strong>2005</strong> : Andrew Tridgell tente de faire de la rétro-ingénierie sur BitKeeper</li>
+                    <li>😡 BitMover retire la licence gratuite</li>
+                    <li>🚨 Linus se retrouve <strong>sans VCS</strong> pour gérer un projet de millions de lignes</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>⚡ Sa réaction</strong></p>
+                <ul>
+                    <li>📝 En <strong>quelques jours</strong>, il code <em>git</em> en C, à partir de zéro</li>
+                    <li>🎯 Objectifs : <strong>rapide</strong>, <strong>distribué</strong>, gérer des projets énormes</li>
+                    <li>📅 Premier commit : 7 avril 2005. Le noyau Linux y migre dès juin</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p>😄 <strong>Citation de Linus</strong></p>
+                <blockquote style="border-left: 3px solid #ff79c6; padding-left: 10px; font-style: italic;">
+                    « Je suis un connard égocentrique, et je nomme tous mes projets d'après moi.
+                    D'abord <strong>Linux</strong>, maintenant <strong>git</strong>. »
+                </blockquote>
+                <p>🗣️ <em>git</em> est de l'argot anglais pour « connard / sale type ».</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>⚡ Pourquoi git a tout balayé</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Critère</th><th style="padding: 6px;">SVN</th><th style="padding: 6px;">Git</th></tr>
+                    <tr><td style="padding: 6px;">📡 Architecture</td><td style="padding: 6px;">Centralisée</td><td style="padding: 6px;"><strong>Distribuée</strong></td></tr>
+                    <tr><td style="padding: 6px;">📵 Travail hors ligne</td><td style="padding: 6px;">❌ Impossible</td><td style="padding: 6px;">✅ Total</td></tr>
+                    <tr><td style="padding: 6px;">🌿 Branches</td><td style="padding: 6px;">😩 Lentes, lourdes</td><td style="padding: 6px;">⚡ Instantanées</td></tr>
+                    <tr><td style="padding: 6px;">🔀 Fusion (merge)</td><td style="padding: 6px;">😱 Cauchemar</td><td style="padding: 6px;">😎 Routine</td></tr>
+                    <tr><td style="padding: 6px;">🔒 Lock</td><td style="padding: 6px;">Oui</td><td style="padding: 6px;">Aucun</td></tr>
+                    <tr><td style="padding: 6px;">💾 Historique local</td><td style="padding: 6px;">Sur le serveur</td><td style="padding: 6px;">Sur <strong>chaque</strong> machine</td></tr>
+                    <tr><td style="padding: 6px;">⚡ Vitesse</td><td style="padding: 6px;">Lent (réseau)</td><td style="padding: 6px;">Rapide (local)</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : aujourd'hui, SVN et CVS sont des <strong>fossiles</strong>. Tout l'open source utilise git.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 3 : Philosophie distribuée et multi-repos     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🌐 Centralisé vs Distribué</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>🏛️ SVN — Centralisé</strong></p>
+                    <pre><code class="language-bash">      ┌──────────┐
+      │  Serveur │
+      │  (TOUT)  │
+      └────┬─────┘
+           │
+   ┌───────┼───────┐
+   ▼       ▼       ▼
+  Léa     Tom    Anaïs
+(copie) (copie) (copie)</code></pre>
+                    <p>👉 Une seule source de vérité. Si elle tombe : 💀</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🕸️ Git — Distribué</strong></p>
+                    <pre><code class="language-bash">  Léa ◄────► Tom
+   ▲   ╲    ╱   ▲
+   │    ╲  ╱    │
+   ▼     ╳      ▼
+ GitHub ╱ ╲   Anaïs
+ (un    ╱   ╲  ▲
+  miroir   parmi
+  d'autres)</code></pre>
+                    <p>👉 <strong>Chaque clone</strong> contient TOUT l'historique.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Avec git, chaque dév a un <strong>repo complet</strong> sur sa machine. GitHub n'est qu'un miroir <em>parmi d'autres</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔀 Git ≠ GitHub : ne pas confondre !</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Outil</th><th style="padding: 6px;">Nature</th><th style="padding: 6px;">Analogie</th></tr>
+                    <tr><td style="padding: 6px;"><strong>git</strong></td><td style="padding: 6px;">Programme en ligne de commande</td><td style="padding: 6px;">📝 Le traitement de texte</td></tr>
+                    <tr><td style="padding: 6px;"><strong>GitHub</strong></td><td style="padding: 6px;">Site web qui héberge des repos git</td><td style="padding: 6px;">☁️ Google Drive</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Quiz éclair</strong> — pour chacun, c'est git ou GitHub ?</p>
+                <ul>
+                    <li>📥 <code>git clone https://github.com/torvalds/linux.git</code> → ?</li>
+                    <li>⭐ Donner une étoile à un projet → ?</li>
+                    <li>🐛 Ouvrir une <em>issue</em> avec un bug → ?</li>
+                    <li>💾 Faire un <code>commit</code> sans réseau → ?</li>
+                    <li>📊 Pull Request → ?</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Réponses</strong> : git, GitHub, GitHub, git, GitHub.</p>
+                <p>🎯 git fait le boulot technique, GitHub ajoute la couche sociale (issues, PR, étoiles, CI…).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📦 Repository : le dossier <code>.git</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🔍 Qu'est-ce qu'un <em>repo</em> (repository) ?</strong></p>
+                <ul>
+                    <li>📂 Un dossier normal (votre projet)</li>
+                    <li>➕ Un sous-dossier <strong>caché</strong> nommé <code>.git/</code></li>
+                    <li>🗄️ Ce dossier <code>.git/</code> contient <strong>tout l'historique</strong></li>
+                    <li>🚫 Vous n'y touchez <strong>jamais à la main</strong> — uniquement via les commandes git</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>📦 Règle pratique</strong> : <strong>1 projet = 1 repo</strong></p>
+                <ul>
+                    <li>🎮 Le code source du jeu → un repo</li>
+                    <li>🎨 Les sprites et musiques (gros fichiers binaires) → un autre repo</li>
+                    <li>📚 La doc du projet → encore un autre repo</li>
+                </ul>
+                <p>💡 On peut lier ces repos via les <strong>sous-modules</strong> (<em>submodules</em>).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌍 Plusieurs « remotes » : origin, upstream</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📡 Un <em>remote</em></strong> = un dépôt distant relié à votre repo local</p>
+                <p>Vous pouvez en avoir <strong>plusieurs</strong> en même temps !</p>
+            </div>
+            <div class="card color2">
+                <p><strong>📖 Vocabulaire usuel</strong></p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Nom</th><th style="padding: 6px;">Sens</th></tr>
+                    <tr><td style="padding: 6px;"><code>origin</code></td><td style="padding: 6px;">VOTRE dépôt principal (en général GitHub)</td></tr>
+                    <tr><td style="padding: 6px;"><code>upstream</code></td><td style="padding: 6px;">Le dépôt <em>parent</em> (quand on a fait un <em>fork</em>)</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>🎯 Cas d'usage typique</strong> : contribuer à un projet open source</p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🍴 Vous <em>forkez</em> <code>github.com/torvalds/linux</code> → <code>github.com/vous/linux</code></li>
+                    <li>📥 <code>git clone</code> votre fork → <code>origin = vous</code></li>
+                    <li>🔗 <code>git remote add upstream git@github.com:torvalds/linux.git</code></li>
+                    <li>🔄 Régulièrement <code>git fetch upstream</code> pour suivre Linus</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 4 : Les commandes de base                     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>⚙️ Configurer git (une fois pour toutes)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📛 Avant tout</strong> : git veut connaître votre identité.</p>
+                <pre><code class="language-bash">git config --global user.name  "Léa Dupont"
+git config --global user.email "lea@example.com"
+
+git config --global core.editor   "code --wait"
+git config --global merge.tool    "meld"
+git config --global init.defaultBranch "main"</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Astuce</strong> :</p>
+                <ul>
+                    <li>📧 Utilisez l'email associé à votre compte GitHub (sinon les commits ne vous sont pas attribués)</li>
+                    <li>🕵️ Sur GitHub : option <em>« Keep my email addresses private »</em> dans les <em>Settings</em></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚀 Démarrer un projet : <code>init</code> et <code>clone</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🆕 Cas 1 : projet local existant</strong></p>
+                    <pre><code class="language-bash">cd mon_projet/
+git init
+ls -a
+# .git/  jeu.py  README.md</code></pre>
+                    <p>Crée un repo vide ici.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>📥 Cas 2 : projet sur GitHub</strong></p>
+                    <pre><code class="language-bash">git clone git@github.com:lea/jeu.git
+cd jeu/
+ls -a
+# .git/  jeu.py  README.md</code></pre>
+                    <p>Récupère TOUT l'historique en local.</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Pièges classiques</strong></p>
+                <ul>
+                    <li>🚫 Ne JAMAIS télécharger le ZIP depuis GitHub : il ne contient pas <code>.git/</code> ni les sous-modules !</li>
+                    <li>🍒 Ajoutez <code>--recurse-submodules</code> si le projet a des sous-modules</li>
+                    <li>🔑 SSH (<code>git@github.com</code>) est plus sûr que HTTPS — il faut une clé SSH générée une fois</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📸 Le cycle de vie d'un fichier</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎬 Trois zones</strong> que git distingue :</p>
+                <pre><code class="language-bash">┌──────────────┐  git add   ┌──────────────┐  commit  ┌──────────┐
+│ Working Dir  │ ─────────► │  Staging     │ ───────► │  Repo    │
+│ (vos fichiers│            │  (index)     │          │  local   │
+│  modifiés)   │            │  pré-commit  │          │ (.git/)  │
+└──────────────┘            └──────────────┘          └────┬─────┘
+                                                            │
+                                                       git push
+                                                            ▼
+                                                     ┌──────────┐
+                                                     │  Repo    │
+                                                     │ distant  │
+                                                     │ (GitHub) │
+                                                     └──────────┘</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 La <strong>staging area</strong> permet de choisir <em>précisément</em> quelles modifs vont dans le prochain commit.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>💾 Le combo magique : <code>add</code> + <code>commit</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>📋 Cycle quotidien</strong></p>
+                <pre><code class="language-bash">git status                  # Que s'est-il passé ?
+git diff                    # Quelles lignes ont changé ?
+
+git add jeu.py              # ce fichier
+git add .                   # ou tout le dossier
+
+git commit -m "Ajout du déplacement du joueur"</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>🆔 Anatomie d'un commit</strong></p>
+                <ul>
+                    <li>🔑 Un identifiant unique sur 40 caractères : un <strong>SHA-1</strong> (ex. <code>9384d10e23407cb...</code>)</li>
+                    <li>👤 Un <strong>auteur</strong>, une <strong>date</strong></li>
+                    <li>✍️ Un <strong>titre</strong> (≤ 50 car.) + une description optionnelle</li>
+                    <li>📦 Un <em>patch</em> : seulement les lignes ajoutées / supprimées (pas les fichiers en entier)</li>
+                    <li>🔗 Un <strong>parent</strong> : chaque commit pointe sur le précédent (chaîne)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📝 Bons messages de commit</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ À ne PAS faire</strong></p>
+                    <pre><code class="language-bash">git commit -m "fix"
+git commit -m "asdf"
+git commit -m "ça marche enfin"
+git commit -m "modif"
+git commit -m "."
+git commit -m "WIP WIP WIP"</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ À faire</strong></p>
+                    <pre><code class="language-bash">git commit -m "Ajout: déplacement gauche/droite du joueur"
+
+git commit -m "Fix: collision avec le mur droit (#42)"
+
+git commit -m "Refactor: extraction de la classe Joueur"</code></pre>
+                </div>
+            </div>
+            <div class="card color1">
+                <p><strong>📜 La règle d'or</strong> : 1 changement = 1 commit (atomique)</p>
+                <ul>
+                    <li>🐜 Plein de petits commits clairs &gt; un seul commit géant</li>
+                    <li>🔍 Plus facile à <em>relire</em>, <em>tester</em>, et à <em>annuler</em> si bug</li>
+                    <li>🎯 Les collègues vous diront merci en <em>code review</em></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌐 Synchroniser avec le serveur : push, fetch, pull</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Commande</th><th style="padding: 6px;">Sens</th><th style="padding: 6px;">Effet</th></tr>
+                    <tr><td style="padding: 6px;"><code>git push</code></td><td style="padding: 6px;">⬆️ Local → GitHub</td><td style="padding: 6px;">Envoie vos commits</td></tr>
+                    <tr><td style="padding: 6px;"><code>git fetch</code></td><td style="padding: 6px;">⬇️ GitHub → Local</td><td style="padding: 6px;">Télécharge sans appliquer</td></tr>
+                    <tr><td style="padding: 6px;"><code>git pull</code></td><td style="padding: 6px;">⬇️ GitHub → Local</td><td style="padding: 6px;"><code>fetch</code> + <code>merge</code></td></tr>
+                    <tr><td style="padding: 6px;"><code>git pull --rebase</code></td><td style="padding: 6px;">⬇️ GitHub → Local</td><td style="padding: 6px;"><code>fetch</code> + <code>rebase</code> (historique propre)</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>🛣️ Routine quotidienne</strong></p>
+                <pre><code class="language-bash"># Le matin : récupérer le travail des collègues
+git pull --rebase origin main
+
+# Bosser, commiter…
+git add . && git commit -m "Ajout système de score"
+
+# Le soir : pousser
+git push origin main</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌿 Travailler sur des branches</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🌱 Pourquoi des branches ?</strong></p>
+                <ul>
+                    <li>🧪 Tester une idée sans casser le code stable</li>
+                    <li>👯 Plusieurs devs codent <em>en parallèle</em> sans se marcher dessus</li>
+                    <li>🚀 Préparer une <em>release</em> pendant que d'autres ajoutent des features</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">git branch                       # liste des branches locales
+git branch --all                  # locales + distantes
+
+git switch -c dev-multijoueur     # créer + sauter dessus
+# (ancienne syntaxe : git checkout -b dev-multijoueur)
+
+# … bosser, commiter …
+
+git switch main                   # revenir sur main
+git merge dev-multijoueur         # intégrer le travail
+git branch -d dev-multijoueur     # supprimer la branche finie</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <code>switch</code> est le successeur moderne de <code>checkout</code> pour changer de branche.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔀 Merge vs Rebase</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🔀 <code>git merge</code></strong></p>
+                    <pre><code class="language-bash">A---B---C  main
+     \
+      D---E  feature
+
+  →  git merge feature
+
+A---B---C-------M  main
+     \         /
+      D-------E</code></pre>
+                    <p>📜 Garde l'historique <em>réel</em>. Crée un commit de merge.</p>
+                </div>
+                <div class="card color3">
+                    <p><strong>📐 <code>git rebase</code></strong></p>
+                    <pre><code class="language-bash">A---B---C  main
+     \
+      D---E  feature
+
+  →  git rebase main feature
+
+A---B---C---D'---E'  feature</code></pre>
+                    <p>✨ Réécrit l'historique en ligne droite (plus propre).</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Règle d'or</strong> : on rebase ses commits <strong>locaux</strong>, jamais ceux déjà <em>poussés</em> que d'autres utilisent.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🛡️ Sauver / annuler : stash, reset, revert</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Situation</th><th style="padding: 6px;">Commande</th></tr>
+                    <tr><td style="padding: 6px;">😅 Pause dans mes modifs, je veux changer de branche</td><td style="padding: 6px;"><code>git stash</code> / <code>git stash pop</code></td></tr>
+                    <tr><td style="padding: 6px;">🤦 J'ai oublié un fichier dans mon dernier commit (local)</td><td style="padding: 6px;"><code>git commit --amend</code></td></tr>
+                    <tr><td style="padding: 6px;">↩️ Annuler un commit déjà poussé sans réécrire l'histoire</td><td style="padding: 6px;"><code>git revert &lt;sha1&gt;</code></td></tr>
+                    <tr><td style="padding: 6px;">💥 Tout effacer et revenir à un commit précis</td><td style="padding: 6px;"><code>git reset --hard &lt;sha1&gt;</code></td></tr>
+                    <tr><td style="padding: 6px;">😱 J'ai fait <code>reset --hard</code> et je regrette</td><td style="padding: 6px;"><code>git reflog</code> + <code>reset</code></td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Avant tout reset destructeur</strong> : créez une branche de secours avec <code>gitk</code> !</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔍 Enquêter : log, blame, bisect</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🕵️ Trouver qui a cassé quoi</strong></p>
+                <pre><code class="language-bash">git log --oneline --graph --all     # historique visuel
+
+git blame jeu.py                    # qui a écrit chaque ligne ?
+
+# Recherche dichotomique du commit fautif
+git bisect start
+git bisect bad                      # version actuelle KO
+git bisect good v1.0                # version v1.0 OK
+# git teste un commit, vous dites bad/good
+# en log(n) étapes, le coupable est trouvé !
+git bisect reset</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <code>git bisect</code> est <strong>l'arme secrète</strong> : il trouve un bug parmi 10 000 commits en ~14 essais.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📦 Sous-modules : un repo dans un repo</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Cas d'usage</strong></p>
+                <ul>
+                    <li>🎮 Votre jeu utilise un <strong>moteur graphique</strong> open source</li>
+                    <li>📚 Vous voulez l'inclure tel quel, sans copier-coller son code</li>
+                    <li>🔄 Pouvoir le mettre à jour en suivant le projet d'origine</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash"># Ajouter un sous-module
+git submodule add https://github.com/godotengine/godot.git engine
+
+# Lors d'un clone : récupérer aussi les sous-modules
+git clone --recurse-submodules &lt;url&gt;
+
+# Mettre à jour les sous-modules après coup
+git submodule update --init --recursive</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Subtilité</strong> : un sous-module est figé sur un <em>SHA-1 précis</em>. Mettre à jour = changer ce SHA dans votre repo parent.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🙈 <code>.gitignore</code> : les fichiers à ignorer</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📜 Pourquoi ?</strong> Beaucoup de fichiers ne doivent <em>jamais</em> être commités.</p>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash"># .gitignore
+
+# Fichiers de sauvegarde
+*~
+*.swp
+.DS_Store
+
+# Compilation Python
+__pycache__/
+*.pyc
+.venv/
+
+# Compilation C / C++
+*.o
+*.exe
+build/
+
+# Secrets — JAMAIS au git !
+.env
+secrets.yml
+*.key</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Ajoutez le <code>.gitignore</code> AVANT le premier commit</strong>. Sinon les fichiers déjà trackés ne sont plus ignorés.</p>
+                <p>🌐 Modèles tout faits sur <a>github.com/github/gitignore</a></p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎓 Quiz : quelle commande ?</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Situation</th><th style="padding: 6px;">Commande ?</th></tr>
+                    <tr><td style="padding: 6px;">1. Je veux récupérer le projet de Léa depuis GitHub</td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">2. Je viens de modifier 3 fichiers, je veux voir lesquels</td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">3. Mes commits locaux, comment les envoyer sur GitHub ?</td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">4. Je veux essayer une idée folle sans casser <code>main</code></td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">5. Je veux savoir qui a écrit la ligne 42 de <code>jeu.py</code></td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">6. Mon code marchait il y a 3 jours, plus aujourd'hui</td><td style="padding: 6px;">?</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎓 Quiz : correction</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Situation</th><th style="padding: 6px;">Réponse</th></tr>
+                    <tr><td style="padding: 6px;">1. Récupérer projet</td><td style="padding: 6px;"><code>git clone &lt;url&gt;</code></td></tr>
+                    <tr><td style="padding: 6px;">2. Voir mes modifs</td><td style="padding: 6px;"><code>git status</code> puis <code>git diff</code></td></tr>
+                    <tr><td style="padding: 6px;">3. Envoyer commits</td><td style="padding: 6px;"><code>git push origin main</code></td></tr>
+                    <tr><td style="padding: 6px;">4. Idée folle</td><td style="padding: 6px;"><code>git switch -c dev-idee-folle</code></td></tr>
+                    <tr><td style="padding: 6px;">5. Ligne 42</td><td style="padding: 6px;"><code>git blame jeu.py</code></td></tr>
+                    <tr><td style="padding: 6px;">6. Régression</td><td style="padding: 6px;"><code>git bisect</code> 🎯</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 5 : Branches en projet pro                    -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🏢 Stratégie de branches en entreprise</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📂 Les branches « classiques » d'un projet pro</strong></p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Branche</th><th style="padding: 6px;">Rôle</th><th style="padding: 6px;">Stable ?</th></tr>
+                    <tr><td style="padding: 6px;"><code>main</code> / <code>master</code></td><td style="padding: 6px;">Code livré aux clients (production)</td><td style="padding: 6px;">✅ Toujours stable</td></tr>
+                    <tr><td style="padding: 6px;"><code>develop</code> / <code>dev</code></td><td style="padding: 6px;">Intégration en cours</td><td style="padding: 6px;">⚠️ Peut casser</td></tr>
+                    <tr><td style="padding: 6px;"><code>feature/xxx</code></td><td style="padding: 6px;">Une nouvelle fonctionnalité</td><td style="padding: 6px;">🧪 Bac à sable</td></tr>
+                    <tr><td style="padding: 6px;"><code>release/v2.4</code></td><td style="padding: 6px;">Préparation d'une version</td><td style="padding: 6px;">🛠️ Stabilisation</td></tr>
+                    <tr><td style="padding: 6px;"><code>hotfix/xxx</code></td><td style="padding: 6px;">Correctif urgent en prod</td><td style="padding: 6px;">🚨 Express</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Cette organisation s'appelle <strong>Git Flow</strong> (Vincent Driessen, 2010).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌳 Git Flow en image</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code class="language-bash">main      ────●─────────────────●─────────────●────► v1.0  v1.1  v1.2
+              │                  │             │
+              │      tag v1.0    │  tag v1.1   │
+              │                  │             │
+release       │       ┌──●──────┘             │
+              │      ╱                         │
+develop   ────┴●────●────●──●─────●────────●───┴──●──
+                ╲      ╱     ╲   ╱         ╲     ╱
+                 ╲    ╱       ╲ ╱           ╲   ╱
+feature/score    ●──●          ●             ●─●
+              (Léa)        (Tom)         (Anaïs)</code></pre>
+            </div>
+            <div class="card color3">
+                <p>🛣️ <strong>Le voyage d'une feature</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🌱 Léa crée <code>feature/score</code> à partir de <code>develop</code></li>
+                    <li>💻 Elle code, commite, pousse sur GitHub</li>
+                    <li>🔁 Elle ouvre une <strong>Pull Request</strong> vers <code>develop</code></li>
+                    <li>👀 Tom relit, commente, demande des modifs</li>
+                    <li>✅ Une fois validée, Léa merge dans <code>develop</code></li>
+                    <li>🚀 Plus tard, <code>develop</code> → <code>release/v1.1</code> → <code>main</code> + tag</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚒 Le hotfix : urgence en production</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🚨 Scénario réel</strong></p>
+                <ul>
+                    <li>📅 Vendredi 18h, vous partez en week-end</li>
+                    <li>📞 Un client appelle : « <em>l'app plante au login !</em> »</li>
+                    <li>💥 Bug critique en <strong>production</strong></li>
+                    <li>🚫 Mais <code>develop</code> est en plein travaux, pas livrable</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash"># Branche depuis main (et NON develop)
+git switch main
+git pull
+git switch -c hotfix/login-crash
+
+# Corriger, tester, committer
+git add . && git commit -m "Fix: NPE login si email vide"
+
+# Merge dans main + tag patch
+git switch main
+git merge --no-ff hotfix/login-crash
+git tag v1.1.1
+git push origin main --tags
+
+# Rejouer le fix dans develop
+git switch develop
+git merge --no-ff hotfix/login-crash</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔁 Pull Request et code review</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📝 Une <em>Pull Request</em> (PR)</strong> = « Hé, mergez mes commits dans votre branche, s'il vous plaît »</p>
+                <ul>
+                    <li>👀 Permet une <strong>relecture</strong> par d'autres devs avant intégration</li>
+                    <li>💬 Discussion ligne par ligne sur GitHub</li>
+                    <li>🤖 Lance automatiquement les <em>tests CI</em> (Continuous Integration)</li>
+                    <li>📜 Trace écrite de <em>pourquoi</em> tel changement a été fait</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>✅ Bonne PR</strong></p>
+                <ul>
+                    <li>🎯 <strong>Petite</strong> (≤ 400 lignes idéalement)</li>
+                    <li>🔍 Une seule problématique</li>
+                    <li>📝 Description claire : <em>quoi ? pourquoi ? comment tester ?</em></li>
+                    <li>✅ Tests verts</li>
+                    <li>📷 Capture d'écran si UI</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>🚫 Mauvaise PR</strong> : 5000 lignes, 12 sujets mélangés, tests cassés, message « <em>fix</em> »</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎓 Exercice : votre stratégie</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>👥 En binôme, décidez</strong> : pour chaque tâche, sur quelle branche bossez-vous ?</p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Tâche</th><th style="padding: 6px;">Branche depuis</th></tr>
+                    <tr><td style="padding: 6px;">1. Ajouter le mode multijoueur</td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">2. Corriger une faute d'orthographe au login</td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">3. Préparer la sortie publique v2.0</td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">4. Crash chez les utilisateurs en prod</td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">5. Renommer 50 variables (refactoring)</td><td style="padding: 6px;">?</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Réponses</strong> : 1→<code>feature/</code> (depuis develop), 2→<code>feature/</code> ou directement develop, 3→<code>release/v2.0</code>, 4→<code>hotfix/</code> depuis main, 5→<code>feature/refactor-noms</code> (et petite PR !).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 6 : Outils graphiques pour git                -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🛠️ Pourquoi des outils graphiques ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>⌨️ La ligne de commande, c'est super…</strong></p>
+                <ul>
+                    <li>✅ Précise, scriptable, identique partout</li>
+                    <li>❌ Difficile pour <em>visualiser</em> un historique de 1000 commits</li>
+                    <li>❌ Sélectionner finement <em>quelques lignes</em> à commiter est pénible</li>
+                    <li>❌ Résoudre 30 conflits sur 5 fichiers à la main = enfer</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🧰 La boîte à outils du dév malin</strong></p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Outil</th><th style="padding: 6px;">Pour quoi ?</th></tr>
+                    <tr><td style="padding: 6px;">📜 <strong>gitk</strong></td><td style="padding: 6px;">Visualiser l'historique des commits</td></tr>
+                    <tr><td style="padding: 6px;">🥤 <strong>git-cola</strong></td><td style="padding: 6px;">Commiter (add/commit/push à la souris)</td></tr>
+                    <tr><td style="padding: 6px;">🔀 <strong>meld</strong></td><td style="padding: 6px;">Comparer / fusionner des fichiers</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📜 gitk : voir l'historique</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 À quoi ça sert ?</strong></p>
+                <ul>
+                    <li>👀 Voir le <strong>graphe</strong> de tous les commits + branches</li>
+                    <li>🔍 Cliquer sur un commit → voir le <em>patch</em> exact</li>
+                    <li>🏷️ Poser des <strong>tags</strong> ou créer des branches sur un SHA1</li>
+                    <li>🍒 Lancer un <em>cherry-pick</em> (récupérer un commit d'une autre branche)</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">sudo apt install gitk          # Linux
+brew install git-gui           # macOS
+
+gitk                           # branche courante (locale + distante)
+gitk --all                     # toutes les branches
+gitk jeu.py                    # historique d'un seul fichier</code></pre>
+            </div>
+            <div class="card color3">
+                <p>📷 <strong>Capture d'écran à insérer</strong> : <code>pics/gitk.png</code> (panneau du haut = graphe, panneau du bas = patch en vert/rouge).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🥤 git-cola : commiter à la souris</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Avantages</strong></p>
+                <ul>
+                    <li>👆 Cliquez sur un fichier pour le faire passer en <em>staging</em></li>
+                    <li>✂️ <strong>Sélectionner quelques lignes</strong> seulement à commiter (top !)</li>
+                    <li>📝 Tape le message + appuie sur le bouton « Commiter »</li>
+                    <li>⬆️ Bouton « Pousser » pour <code>git push</code></li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code class="language-bash">sudo apt install git-cola              # Linux
+brew install --cask git-cola           # macOS
+
+cd mon_projet/
+git cola                               # lance l'interface
+
+git cola --amend                       # corriger le dernier commit</code></pre>
+            </div>
+            <div class="card color3">
+                <p>📷 <strong>Capture d'écran à insérer</strong> : <code>pics/git_cola.png</code> (à gauche : titre + message + diff ; à droite : fichiers modifiés / pré-commités).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔀 meld : résoudre les conflits</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>💥 Un conflit de merge</strong></p>
+                <p>Léa et Tom modifient la <em>même fonction</em>. Au merge, git ne sait pas qui a raison.</p>
+                <pre><code class="language-bash">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+print("Bonjour " + nom)
+=======
+print(f"Salut {nom} !")
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/salutations</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>✨ meld</strong> affiche les fichiers côte à côte :</p>
+                <ul>
+                    <li>🟩 <strong>Vert</strong> : lignes ajoutées</li>
+                    <li>🟦 <strong>Bleu</strong> : lignes modifiées</li>
+                    <li>🟥 <strong>Rouge</strong> : lignes supprimées</li>
+                    <li>🖱️ Flèches souris pour <em>copier d'un côté à l'autre</em></li>
+                </ul>
+                <pre><code class="language-bash">sudo apt install meld
+git config --global merge.tool meld
+git mergetool                    # lance meld sur les conflits</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Convention</strong> : à gauche le fichier de référence, à droite celui qu'on modifie. Sinon on s'embrouille.</p>
+                <p>📷 <code>pics/meld.png</code> à insérer.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌟 Autres outils sympas</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Outil</th><th style="padding: 6px;">Particularité</th></tr>
+                    <tr><td style="padding: 6px;"><strong>GitHub Desktop</strong></td><td style="padding: 6px;">Tout-en-un officiel GitHub, simple</td></tr>
+                    <tr><td style="padding: 6px;"><strong>GitKraken</strong></td><td style="padding: 6px;">Très joli, payant pour usage pro</td></tr>
+                    <tr><td style="padding: 6px;"><strong>Sourcetree</strong></td><td style="padding: 6px;">Atlassian, gratuit, mac/win</td></tr>
+                    <tr><td style="padding: 6px;"><strong>Magit</strong> (Emacs)</td><td style="padding: 6px;">⚡ Le plus puissant pour les fans d'Emacs</td></tr>
+                    <tr><td style="padding: 6px;"><strong>VS Code</strong> (intégré)</td><td style="padding: 6px;">Suffit pour 80% des usages quotidiens</td></tr>
+                    <tr><td style="padding: 6px;"><strong>lazygit</strong></td><td style="padding: 6px;">Interface terminale rapide (TUI)</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Conseil de pro</strong> : mélangez ligne de commande + un outil graphique préféré. Personne n'utilise <em>tout</em> en CLI.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 7 : Hubs (GitHub, GitLab, Bitbucket)          -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🌐 Les grands hubs de code</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Hub</th><th style="padding: 6px;">Fondé</th><th style="padding: 6px;">Particularités</th></tr>
+                    <tr><td style="padding: 6px;">🐙 <strong>GitHub</strong></td><td style="padding: 6px;">2008</td><td style="padding: 6px;">N°1 mondial open source · racheté par Microsoft (7,5 G$, 2018)</td></tr>
+                    <tr><td style="padding: 6px;">🦊 <strong>GitLab</strong></td><td style="padding: 6px;">2011</td><td style="padding: 6px;">Open source · auto-hébergeable · favori des entreprises</td></tr>
+                    <tr><td style="padding: 6px;">🪣 <strong>Bitbucket</strong></td><td style="padding: 6px;">2008</td><td style="padding: 6px;">Atlassian · intégré à Jira/Confluence</td></tr>
+                    <tr><td style="padding: 6px;">🍃 <strong>Gitea / Forgejo</strong></td><td style="padding: 6px;">2016</td><td style="padding: 6px;">Léger, self-hosted, écrit en Go</td></tr>
+                    <tr><td style="padding: 6px;">🇫🇷 <strong>Codeberg</strong> / <strong>Framagit</strong></td><td style="padding: 6px;">—</td><td style="padding: 6px;">Européens, éthiques, anti-GAFAM</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Anecdote : à l'annonce du rachat de GitHub par Microsoft, des milliers de projets ont migré vers GitLab (le projet <strong>GTK</strong> par exemple).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐙 Anatomie d'un repo GitHub</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📍 Quand vous arrivez sur <code>github.com/torvalds/linux</code></strong> :</p>
+                <pre><code class="language-bash">┌─────────────────────────────────────────────────────────────┐
+│  torvalds / linux  ⭐ 173k   👁 7k   🍴 53k                  │
+├─────────────────────────────────────────────────────────────┤
+│ &lt;&gt; Code  ● Issues  ⇄ Pull requests  ▶ Actions  📊 Insights  │
+├─────────────────────────────────────────────────────────────┤
+│  Branche: master ▼     [🟢 Code] (clone/download)          │
+│                                                              │
+│  📁 arch/   📁 drivers/   📁 fs/   📁 kernel/                │
+│  📄 README   📄 COPYING (licence)   📄 .gitignore           │
+└─────────────────────────────────────────────────────────────┘</code></pre>
+            </div>
+            <div class="card color3">
+                <p>📷 <strong>Capture d'écran à insérer</strong> : <code>pics/github_repo.png</code> (page d'un projet GitHub avec annotations)</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧭 Onglets GitHub : à quoi ça sert ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Onglet</th><th style="padding: 6px;">Rôle</th></tr>
+                    <tr><td style="padding: 6px;"><code>&lt;&gt; Code</code></td><td style="padding: 6px;">Voir les fichiers, naviguer dans les branches/tags</td></tr>
+                    <tr><td style="padding: 6px;"><code>● Issues</code></td><td style="padding: 6px;">Tickets : bugs, demandes, questions des utilisateurs</td></tr>
+                    <tr><td style="padding: 6px;"><code>⇄ Pull requests</code></td><td style="padding: 6px;">Propositions de modif (à relire et merger)</td></tr>
+                    <tr><td style="padding: 6px;"><code>▶ Actions</code></td><td style="padding: 6px;">CI/CD : tests automatiques, build, déploiement</td></tr>
+                    <tr><td style="padding: 6px;"><code>📋 Projects</code></td><td style="padding: 6px;">Tableau Kanban (post-its virtuels)</td></tr>
+                    <tr><td style="padding: 6px;"><code>📚 Wiki</code></td><td style="padding: 6px;">Documentation collaborative</td></tr>
+                    <tr><td style="padding: 6px;"><code>📊 Insights</code></td><td style="padding: 6px;">Stats : contributeurs, vues, téléchargements</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>⭐ À droite : <strong>étoiles</strong> (favoris) · 👁 <strong>watchers</strong> (notifications) · 🍴 <strong>forks</strong> (clones publics).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌍 Repo public vs privé</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🌍 Public</strong></p>
+                    <ul>
+                        <li>👀 Visible par <strong>le monde entier</strong></li>
+                        <li>🆓 Gratuit (sans limite)</li>
+                        <li>🍴 N'importe qui peut <em>fork</em>er, ouvrir une issue, soumettre une PR</li>
+                        <li>📜 Une <strong>licence</strong> est <em>obligatoire</em> sinon code « tous droits réservés »</li>
+                        <li>🎓 Idéal pour : open source, portfolio, devoirs partagés</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>🔒 Privé</strong></p>
+                    <ul>
+                        <li>👤 Visible uniquement par vous + collaborateurs invités</li>
+                        <li>🆓 Gratuit aussi (depuis 2019), avec quotas si gros</li>
+                        <li>🏢 Idéal pour : code d'entreprise, projet en gestation, secrets</li>
+                        <li>⚠️ Vous n'apparaissez pas en public — pas de portfolio</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Règle</strong> : un projet privé peut devenir public, mais l'historique reste révélé. Donc <strong>jamais de secret dans un commit</strong>, même privé !</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🦊 Pourquoi choisir GitLab ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>✨ Atouts</strong></p>
+                <ul>
+                    <li>🆓 La version <em>Community</em> est <strong>open source</strong> (vraiment libre !)</li>
+                    <li>🏠 <strong>Auto-hébergeable</strong> : votre serveur, vos règles, votre RGPD</li>
+                    <li>🤖 CI/CD <strong>intégré nativement</strong> (avant GitHub Actions)</li>
+                    <li>📦 Registre Docker, gestion de paquets, monitoring…</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>🇫🇷 Choisi par</strong></p>
+                <ul>
+                    <li>🏛️ Beaucoup d'administrations européennes (souveraineté numérique)</li>
+                    <li>🏢 Air France, BNP, Orange…</li>
+                    <li>🛡️ La NASA, le département de la Défense US (instances internes)</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 GitHub a longtemps été en retard sur la CI/CD ; <strong>GitHub Actions</strong> (2019) a été créé pour rattraper GitLab CI.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 8 : Les licences logicielles                  -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📜 Pourquoi une licence ?</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>⚖️ La règle par défaut (méconnue !)</strong></p>
+                <p>Un code <strong>sans licence</strong> = <strong>tous droits réservés</strong> à l'auteur.</p>
+                <ul>
+                    <li>🚫 Personne ne peut le copier, modifier, redistribuer légalement</li>
+                    <li>📂 Même s'il est public sur GitHub !</li>
+                    <li>👀 « C'est public donc je peux l'utiliser » = ❌ FAUX</li>
+                </ul>
+            </div>
+            <div class="card color1">
+                <p><strong>📜 Une licence répond à 4 questions</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>👀 Puis-je <strong>lire</strong> et <strong>copier</strong> le code ?</li>
+                    <li>✏️ Puis-je le <strong>modifier</strong> ?</li>
+                    <li>📤 Puis-je le <strong>redistribuer</strong> (même modifié) ?</li>
+                    <li>💰 Puis-je le <strong>vendre</strong> / l'utiliser dans un produit commercial ?</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 Mettre une licence = un <strong>cadeau juridique</strong> aux autres devs.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>👨‍💻 Richard Stallman et le logiciel libre</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🧙 RMS, le « pape » du libre (1983–)</strong></p>
+                <ul>
+                    <li>🏛️ Fonde la <strong>FSF</strong> (Free Software Foundation) en 1985</li>
+                    <li>🐧 Lance le projet <strong>GNU</strong> : un système d'exploitation libre complet</li>
+                    <li>📜 Invente la <strong>GPL</strong> et le concept de <strong>copyleft</strong></li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🔄 Les 4 libertés du logiciel libre</strong></p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Liberté</th><th style="padding: 6px;">Sens</th></tr>
+                    <tr><td style="padding: 6px;">0️⃣</td><td style="padding: 6px;">Exécuter le programme pour tout usage</td></tr>
+                    <tr><td style="padding: 6px;">1️⃣</td><td style="padding: 6px;">Étudier son fonctionnement (= avoir le code source)</td></tr>
+                    <tr><td style="padding: 6px;">2️⃣</td><td style="padding: 6px;">Redistribuer des copies</td></tr>
+                    <tr><td style="padding: 6px;">3️⃣</td><td style="padding: 6px;">Améliorer et publier ses améliorations</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <em>Free</em> = <strong>libre</strong> (liberté), pas <em>gratuit</em>. « Free as in <em>freedom</em>, not as in <em>free beer</em> ».</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌳 Les deux grandes familles</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🤲 Permissives</strong></p>
+                    <ul>
+                        <li>🔓 « Faites-en ce que vous voulez »</li>
+                        <li>💰 Usage commercial OK</li>
+                        <li>🔒 Code dérivé peut être <strong>fermé</strong></li>
+                        <li>📜 Exemples : <strong>MIT</strong>, <strong>BSD</strong>, <strong>Apache 2.0</strong></li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>🔄 Copyleft</strong></p>
+                    <ul>
+                        <li>🤝 « Si vous l'utilisez, vous devez aussi le partager »</li>
+                        <li>📤 Code dérivé reste <strong>libre</strong></li>
+                        <li>🦠 Effet « viral » / contaminant</li>
+                        <li>📜 Exemples : <strong>GPL</strong>, <strong>LGPL</strong>, <strong>AGPL</strong></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color1">
+                <p><strong>🆓 Bonus : domaine public</strong> = <em>CC0</em>, <em>Unlicense</em> → vraiment <em>aucune contrainte</em>. Rare car juridiquement flou (le « domaine public » n'existe pas dans tous les pays).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🤲 Licences permissives : MIT, BSD, Apache</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Licence</th><th style="padding: 6px;">Note</th></tr>
+                    <tr><td style="padding: 6px;"><strong>MIT</strong></td><td style="padding: 6px;">~20 lignes, ultra simple. Citée + clause de non-responsabilité. Très populaire (React, jQuery, Rails).</td></tr>
+                    <tr><td style="padding: 6px;"><strong>BSD-2 / BSD-3</strong></td><td style="padding: 6px;">Cousine de MIT. La 3-clauses interdit d'utiliser le nom des auteurs pour faire la pub. Utilisée par FreeBSD, OpenBSD.</td></tr>
+                    <tr><td style="padding: 6px;"><strong>Apache 2.0</strong></td><td style="padding: 6px;">Plus longue. Ajoute une <strong>clause sur les brevets</strong> : interdit de poursuivre les utilisateurs pour brevets. Android, Kubernetes.</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>✅ <strong>Avantages</strong> : adoption massive, compatible avec tout, business-friendly.</p>
+                <p>❌ <strong>Inconvénient</strong> : Apple peut prendre votre code, le mettre dans macOS sans rien rendre à la communauté (ce qui s'est <em>vraiment</em> passé avec FreeBSD → Darwin).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔄 Le copyleft : GPL, LGPL, AGPL</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Licence</th><th style="padding: 6px;">Effet</th></tr>
+                    <tr><td style="padding: 6px;"><strong>GPL v2</strong> (1991)</td><td style="padding: 6px;">Tout dérivé doit être GPL. Linux, Git, GIMP, WordPress.</td></tr>
+                    <tr><td style="padding: 6px;"><strong>GPL v3</strong> (2007)</td><td style="padding: 6px;">+ protection brevets, + anti-<em>tivoization</em> (chiffrement matériel)</td></tr>
+                    <tr><td style="padding: 6px;"><strong>LGPL</strong></td><td style="padding: 6px;">« Lesser » : pour les <em>bibliothèques</em>. Lier sans contaminer le programme appelant. Utilisée par Qt, glibc.</td></tr>
+                    <tr><td style="padding: 6px;"><strong>AGPL</strong></td><td style="padding: 6px;">Comme GPL <em>même pour le SaaS</em> : si vous tournez l'app sur un serveur public, vous devez fournir le code aux utilisateurs. MongoDB (avant), Mastodon, Nextcloud.</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 La GPL est la licence du <strong>noyau Linux</strong>. C'est pour ça que Android (basé Linux) doit publier le code de son noyau, mais peut garder ses apps fermées.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🦠 La « contamination » du copyleft</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>⚠️ Le piège classique</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🏢 Une boîte développe un produit <em>propriétaire</em>, fermé</li>
+                    <li>📦 Un dév intègre une lib utile… sous <strong>GPL</strong></li>
+                    <li>💥 Tout le produit dérivé doit alors être <strong>GPL aussi</strong></li>
+                    <li>👨‍⚖️ Si refus de publier le code → procès</li>
+                </ol>
+            </div>
+            <div class="card color1">
+                <p><strong>👨‍⚖️ Affaires célèbres</strong></p>
+                <ul>
+                    <li>📡 <strong>Cisco / Linksys (2008)</strong> : routeurs WRT54G basés Linux, code fermé → action FSF, Cisco contraint d'ouvrir.</li>
+                    <li>📺 <strong>Vizio (2021)</strong> : SFC (Software Freedom Conservancy) attaque pour exiger le code de leurs TV.</li>
+                    <li>🚗 <strong>VMware (2015)</strong> : poursuivie par Christoph Hellwig pour usage de Linux dans ESXi.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Conseil</strong> : avant d'intégrer une dépendance, regardez sa licence. Sinon, votre boss va pleurer.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📊 Comparatif des licences</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <th style="padding: 6px;">Licence</th>
+                        <th style="padding: 6px;">Modif OK ?</th>
+                        <th style="padding: 6px;">Vente OK ?</th>
+                        <th style="padding: 6px;">Code dérivé doit être libre ?</th>
+                        <th style="padding: 6px;">Brevets protégés ?</th>
+                    </tr>
+                    <tr><td style="padding: 6px;">CC0 / Unlicense</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">❌</td><td style="padding: 6px;">❌</td></tr>
+                    <tr><td style="padding: 6px;">MIT / BSD</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">❌</td><td style="padding: 6px;">❌</td></tr>
+                    <tr><td style="padding: 6px;">Apache 2.0</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">❌</td><td style="padding: 6px;">✅</td></tr>
+                    <tr><td style="padding: 6px;">LGPL</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">⚠️ Lib uniquement</td><td style="padding: 6px;">✅ (v3)</td></tr>
+                    <tr><td style="padding: 6px;">GPL v2/v3</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">✅ (v3)</td></tr>
+                    <tr><td style="padding: 6px;">AGPL</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">✅</td><td style="padding: 6px;">✅ + SaaS</td><td style="padding: 6px;">✅</td></tr>
+                    <tr><td style="padding: 6px;">Propriétaire</td><td style="padding: 6px;">❌</td><td style="padding: 6px;">selon contrat</td><td style="padding: 6px;">N/A</td><td style="padding: 6px;">N/A</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎯 Comment choisir sa licence ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>❓ 4 questions à se poser</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🤝 Suis-je OK qu'une boîte gagne de l'argent avec mon code ?</li>
+                    <li>🔄 Veux-je que mes contributeurs <em>partagent</em> aussi leurs modifs ?</li>
+                    <li>☁️ Mon projet sera-t-il un service web (SaaS) ?</li>
+                    <li>🛡️ Ai-je besoin d'une protection contre les brevets ?</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Recettes courantes</strong></p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Si vous voulez…</th><th style="padding: 6px;">Choisissez</th></tr>
+                    <tr><td style="padding: 6px;">Adoption maximale, simplicité</td><td style="padding: 6px;"><strong>MIT</strong></td></tr>
+                    <tr><td style="padding: 6px;">+ protection brevets</td><td style="padding: 6px;"><strong>Apache 2.0</strong></td></tr>
+                    <tr><td style="padding: 6px;">Forcer le partage des améliorations</td><td style="padding: 6px;"><strong>GPL v3</strong></td></tr>
+                    <tr><td style="padding: 6px;">Bibliothèque ré-utilisable partout</td><td style="padding: 6px;"><strong>LGPL v3</strong></td></tr>
+                    <tr><td style="padding: 6px;">Empêcher les SaaS de fermer le code</td><td style="padding: 6px;"><strong>AGPL v3</strong></td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>🌐 <strong>Outils</strong> : <a>choosealicense.com</a> · <a>tldrlegal.com</a> · <a>opensource.org/licenses</a></p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 9 : Les bêtises à ne pas faire                -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>💣 Top 5 des bêtises classiques</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">#</th><th style="padding: 6px;">Bêtise</th><th style="padding: 6px;">Conséquence</th></tr>
+                    <tr><td style="padding: 6px;">1️⃣</td><td style="padding: 6px;">Commiter un mot de passe / token</td><td style="padding: 6px;">💸 Hack, fuite, amende</td></tr>
+                    <tr><td style="padding: 6px;">2️⃣</td><td style="padding: 6px;">Pousser le code privé de son employeur</td><td style="padding: 6px;">⚖️ Procès, licenciement</td></tr>
+                    <tr><td style="padding: 6px;">3️⃣</td><td style="padding: 6px;"><code>git push --force</code> sur <code>main</code></td><td style="padding: 6px;">🤯 Toute l'équipe perd son travail</td></tr>
+                    <tr><td style="padding: 6px;">4️⃣</td><td style="padding: 6px;">Sauter la licence sur un projet public</td><td style="padding: 6px;">🚫 Personne ne peut l'utiliser légalement</td></tr>
+                    <tr><td style="padding: 6px;">5️⃣</td><td style="padding: 6px;">Voler du code GPL dans un produit fermé</td><td style="padding: 6px;">👨‍⚖️ Action en justice de la FSF</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 On va voir chacune avec des <strong>histoires vraies</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔑 Bêtise #1 : commiter des secrets</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>❌ Le code à NE jamais commiter</strong></p>
+                <pre><code class="language-python">AWS_ACCESS_KEY = "AKIA1234567890ABCDEF"
+AWS_SECRET_KEY = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEX..."
+DB_PASSWORD    = "azertyuiop123"
+JWT_SECRET     = "monsupersecret"
+OPENAI_API_KEY = "sk-proj-..."</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>✅ Ce qu'il faut faire</strong></p>
+                <pre><code class="language-python"># Variables dans .env  (FICHIER IGNORÉ)
+import os
+AWS_ACCESS_KEY = os.environ["AWS_ACCESS_KEY"]
+DB_PASSWORD    = os.environ["DB_PASSWORD"]</code></pre>
+                <pre><code class="language-bash"># .gitignore
+.env
+*.key
+secrets.yml
+config.local.json</code></pre>
+            </div>
+            <div class="card color4">
+                <p>🚨 <strong>Histoire vraie</strong> : en 2016, <strong>Uber</strong> avait laissé une clé AWS dans un commit public GitHub. Conséquence : 57 millions de comptes piratés, <strong>148 M$ d'amende</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🕵️ Pourquoi git n'oublie jamais</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>😱 Le piège</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>📝 Vous commitez <code>config.py</code> avec une clé API</li>
+                    <li>😱 5 minutes plus tard, vous réalisez l'erreur</li>
+                    <li>🗑️ Vous supprimez la clé et faites un nouveau commit</li>
+                    <li>👻 <strong>La clé est encore dans l'historique git !</strong></li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>🤖 Les bots scannent en permanence</strong></p>
+                <ul>
+                    <li>🔍 Des bots fouillent GitHub <em>en temps réel</em></li>
+                    <li>⏱️ Une clé AWS publiée est exploitée en <strong>moins de 60 secondes</strong></li>
+                    <li>💰 Mineurs de crypto sur votre compte → facture à 4 chiffres</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Si la clé est leakée</strong> : ne la « cachez » pas, <em>révoquez-la immédiatement</em> sur la console AWS / OpenAI / etc., puis générez-en une nouvelle.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏢 Bêtise #2 : commiter le code de votre boîte</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🚫 Une faute pro grave</strong></p>
+                <ul>
+                    <li>📜 Votre contrat de travail dit que <strong>le code appartient à l'employeur</strong></li>
+                    <li>🌍 Le poster en public = <strong>fuite de secret industriel</strong></li>
+                    <li>⚖️ Sanctions possibles : licenciement pour faute lourde, dommages-intérêts, voire pénal</li>
+                </ul>
+            </div>
+            <div class="card color1">
+                <p><strong>📰 Cas réels</strong></p>
+                <ul>
+                    <li>🚗 <strong>Toyota (2022)</strong> : du code source de l'app T-Connect a stagné <strong>5 ans</strong> sur un GitHub public. ~300 000 clients exposés.</li>
+                    <li>🔵 <strong>Twitter (2023)</strong> : leak du code source d'algos sur un repo public. Plainte sous DMCA.</li>
+                    <li>🍎 <strong>Apple (2018)</strong> : un stagiaire publie <em>iBoot</em> sur GitHub. Retiré, mais déjà cloné des milliers de fois.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Règle</strong> : avant de pousser quoi que ce soit, demandez-vous <em>« est-ce à moi ? »</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>💥 Bêtise #3 : <code>git push --force</code> sur main</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎬 Le scénario d'horreur</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>👨 Vous voulez nettoyer l'historique avec un <code>rebase</code></li>
+                    <li>🚫 Git refuse le push : « your branch is behind »</li>
+                    <li>💪 Vous tapez <code>git push --force</code></li>
+                    <li>💥 Tous les commits de vos collègues, faits entre temps : <strong>EFFACÉS</strong></li>
+                    <li>📞 17 messages Slack arrivent en 30 secondes</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>✅ Les bonnes pratiques</strong></p>
+                <ul>
+                    <li>🔒 <strong>Branche protégée</strong> sur GitHub : interdire le force-push sur <code>main</code></li>
+                    <li>🛡️ Préférer <code>git push --force-with-lease</code> (refuse si l'autre a poussé entre temps)</li>
+                    <li>📜 Force-push autorisé <strong>uniquement</strong> sur ses propres branches feature</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>😡 L'affaire colors.js et faker.js (2022)</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎭 Les faits</strong></p>
+                <ul>
+                    <li>👨 <strong>Marak Squires</strong>, dév indé, maintient deux libs npm <em>très</em> populaires</li>
+                    <li>🌈 <code>colors.js</code> : ~20 millions de téléchargements/semaine</li>
+                    <li>🃏 <code>faker.js</code> : ~2 millions/semaine</li>
+                    <li>💸 Utilisées par AWS, Microsoft, FAANG… sans qu'il ne soit payé</li>
+                </ul>
+            </div>
+            <div class="card color1">
+                <p><strong>💣 Sa réaction (janvier 2022)</strong></p>
+                <ul>
+                    <li>🗑️ Il <em>vide</em> <code>faker.js</code> et publie un README accusateur</li>
+                    <li>🔁 Il pousse une version de <code>colors.js</code> avec une <strong>boucle infinie</strong> qui imprime « LIBERTY LIBERTY LIBERTY »</li>
+                    <li>💥 Des milliers de projets en prod cassent dans la nuit</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💬 Son cri du cœur : <em>« Je ne ferai plus de travail Fortune 500 gratis ».</em></p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🦠 Quand l'open source est utilisé sans contrepartie</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🩸 Autres histoires similaires</strong></p>
+                <ul>
+                    <li>🐱 <strong>left-pad (2016)</strong> : Azer Koçulu retire 11 lignes, casse Babel, React, npm pendant 2h. La cause : conflit avec npm sur un nom de package.</li>
+                    <li>🔥 <strong>log4j / Log4Shell (déc. 2021)</strong> : faille critique. La lib est maintenue par 3 bénévoles non payés. Utilisée par toute la planète y compris la NSA.</li>
+                    <li>🐍 <strong>event-stream (2018)</strong> : le mainteneur, fatigué, transfère son projet à un inconnu… qui y injecte un malware ciblant les wallets bitcoin.</li>
+                    <li>🍎 <strong>Apple ↔ FreeBSD</strong> : le cœur de macOS (Darwin) reprend BSD. Apple gagne des milliards, contribue peu.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Vincent Driessen</strong>, créateur de Git Flow, déclare en 2020 : « <em>Le projet n'est plus maintenu, gardez vos branches simples</em> ». Idem, fatigue de l'auteur.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📺 Quand les boîtes violent la GPL</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🚨 Affaires emblématiques</strong></p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Année</th><th style="padding: 6px;">Boîte</th><th style="padding: 6px;">Violation</th></tr>
+                    <tr><td style="padding: 6px;">2003</td><td style="padding: 6px;">Linksys / Cisco</td><td style="padding: 6px;">Routeur WRT54G basé Linux, code fermé</td></tr>
+                    <tr><td style="padding: 6px;">2008</td><td style="padding: 6px;">Skype</td><td style="padding: 6px;">Téléphone SMC WSKP100 basé Linux, code refusé</td></tr>
+                    <tr><td style="padding: 6px;">2009</td><td style="padding: 6px;">TomTom</td><td style="padding: 6px;">GPS utilisant Linux, code distribué après plainte</td></tr>
+                    <tr><td style="padding: 6px;">2015</td><td style="padding: 6px;">VMware</td><td style="padding: 6px;">ESXi mélangeant code GPL avec leur kernel (long procès)</td></tr>
+                    <tr><td style="padding: 6px;">2021</td><td style="padding: 6px;">Vizio</td><td style="padding: 6px;">SmartCast TV basé Linux, refus de fournir le code</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>🛡️ <strong>Le gendarme</strong> : la <strong>SFC</strong> (Software Freedom Conservancy) et la <strong>FSF</strong> traquent les violations et attaquent en justice.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎓 Quiz : repérez la bêtise</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Situation</th><th style="padding: 6px;">Bêtise ?</th></tr>
+                    <tr><td style="padding: 6px;">1. <code>git commit -am "WIP"</code> en local</td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">2. Mettre <code>OPENAI_API_KEY="sk-..."</code> dans <code>main.py</code></td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">3. Faire <code>git push --force</code> sur ma branche feature perso</td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">4. Pousser sur GitHub un fichier <code>.docx</code> du contrat de mon employeur</td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">5. Inclure une lib MIT dans un produit fermé</td><td style="padding: 6px;">?</td></tr>
+                    <tr><td style="padding: 6px;">6. Inclure une lib GPL dans un produit fermé</td><td style="padding: 6px;">?</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎓 Correction du quiz</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Situation</th><th style="padding: 6px;">Réponse</th></tr>
+                    <tr><td style="padding: 6px;">1. <code>commit -m "WIP"</code> local</td><td style="padding: 6px;">😅 OK en local, mais à <strong>squasher</strong> avant push</td></tr>
+                    <tr><td style="padding: 6px;">2. Token API en clair</td><td style="padding: 6px;">💣 <strong>OUI bêtise</strong> — dans <code>.env</code> + <code>.gitignore</code></td></tr>
+                    <tr><td style="padding: 6px;">3. Force-push sur sa propre branche</td><td style="padding: 6px;">✅ OK si vous êtes seul·e dessus</td></tr>
+                    <tr><td style="padding: 6px;">4. Contrat employeur</td><td style="padding: 6px;">⚖️ <strong>OUI grosse bêtise</strong></td></tr>
+                    <tr><td style="padding: 6px;">5. MIT dans produit fermé</td><td style="padding: 6px;">✅ OK (citer l'auteur)</td></tr>
+                    <tr><td style="padding: 6px;">6. GPL dans produit fermé</td><td style="padding: 6px;">🦠 <strong>NON</strong> : tout doit devenir GPL</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 10 : Vivre de l'open source                   -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>💸 Peut-on vivre de l'open source ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🤔 Le paradoxe du dév open source</strong></p>
+                <ul>
+                    <li>🌍 Votre code est utilisé par des millions de personnes</li>
+                    <li>🏢 Y compris les plus grandes boîtes (Google, Apple, Banque…)</li>
+                    <li>💸 Mais elles ne vous payent pas <strong>un centime</strong></li>
+                    <li>🥲 Et quand votre code casse, c'est vous qui ramez à 3h du matin</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p>📊 Étude GitHub 2023 : <strong>96 % des mainteneurs</strong> open source travaillent <em>gratuitement</em>. La moitié ressent un <em>burn-out</em>.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 Mais bonne nouvelle : il existe des <strong>modèles économiques</strong> pour s'en sortir.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>💰 Les 6 modèles économiques de l'open source</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Modèle</th><th style="padding: 6px;">Idée</th><th style="padding: 6px;">Exemple</th></tr>
+                    <tr><td style="padding: 6px;">🎁 <strong>Don / sponsor</strong></td><td style="padding: 6px;">Boutons « ❤️ Sponsor » sur GitHub</td><td style="padding: 6px;">Vue.js, Babel</td></tr>
+                    <tr><td style="padding: 6px;">🏢 <strong>Open core</strong></td><td style="padding: 6px;">80 % gratuit, 20 % entreprise payant</td><td style="padding: 6px;">GitLab, Sentry</td></tr>
+                    <tr><td style="padding: 6px;">☁️ <strong>SaaS hébergé</strong></td><td style="padding: 6px;">Code libre, mais on vend l'hébergement</td><td style="padding: 6px;">Plausible, Mattermost</td></tr>
+                    <tr><td style="padding: 6px;">🧑‍🏫 <strong>Support / formation</strong></td><td style="padding: 6px;">Outil gratuit, expertise payante</td><td style="padding: 6px;">Red Hat (Linux !)</td></tr>
+                    <tr><td style="padding: 6px;">📜 <strong>Dual licensing</strong></td><td style="padding: 6px;">GPL gratuit / commercial payant</td><td style="padding: 6px;">Qt, MySQL</td></tr>
+                    <tr><td style="padding: 6px;">🛠️ <strong>Bounties / consulting</strong></td><td style="padding: 6px;">Devs payés à la feature</td><td style="padding: 6px;">Algolia, ffmpeg</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏗️ Le modèle « open core » (le 80/20)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📐 Le principe</strong></p>
+                <ul>
+                    <li>🔓 <strong>80 % gratuit + open source</strong> : le cœur du produit</li>
+                    <li>💼 <strong>20 % payant</strong> : fonctionnalités « entreprise » (SSO, audit, multi-tenant, support 24/7)</li>
+                    <li>🎯 Les particuliers et petites équipes utilisent gratuitement</li>
+                    <li>💰 Les grandes boîtes payent pour les features pro et le support</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🌟 Exemples qui marchent</strong></p>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Produit</th><th style="padding: 6px;">Free</th><th style="padding: 6px;">Pro</th></tr>
+                    <tr><td style="padding: 6px;"><strong>GitLab</strong></td><td style="padding: 6px;">Repos, issues, CI</td><td style="padding: 6px;">Audits, SSO, sécurité</td></tr>
+                    <tr><td style="padding: 6px;"><strong>Sentry</strong></td><td style="padding: 6px;">Capture d'erreurs</td><td style="padding: 6px;">Volume, support</td></tr>
+                    <tr><td style="padding: 6px;"><strong>Grafana</strong></td><td style="padding: 6px;">Dashboards</td><td style="padding: 6px;">Alerting, RBAC</td></tr>
+                    <tr><td style="padding: 6px;"><strong>n8n</strong></td><td style="padding: 6px;">Automatisation</td><td style="padding: 6px;">Cloud, équipe</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>❤️ Sponsorisation : GitHub Sponsors & co</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>💸 Plateformes pour recevoir des dons</strong></p>
+                <ul>
+                    <li>🐙 <strong>GitHub Sponsors</strong> : bouton ❤️ sur votre profil, GitHub couvre les frais</li>
+                    <li>🎨 <strong>Patreon</strong> : abonnement mensuel, réseau hors dev</li>
+                    <li>🌍 <strong>Open Collective</strong> : transparent, association possible</li>
+                    <li>🍵 <strong>Buy Me a Coffee</strong> : dons ponctuels</li>
+                    <li>🇪🇺 <strong>Liberapay</strong> : européen, sans frais</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>📊 Réalité des montants</strong></p>
+                <ul>
+                    <li>👤 Mainteneur moyen : <strong>0 à 100 € / mois</strong></li>
+                    <li>⭐ Stars d'un projet (10k+ ⭐) : 500 à 5 000 € / mois</li>
+                    <li>🚀 Évan You (Vue.js) : ~25 000 $ / mois grâce aux sponsors</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 Les dons fonctionnent <strong>seulement si le projet a déjà une communauté</strong>. Ce n'est pas un revenu de base.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📜 Dual licensing : GPL + commerciale</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 L'astuce juridique</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>📜 Vous publiez votre projet sous <strong>GPL</strong> (donc copyleft viral)</li>
+                    <li>🏢 Une boîte veut l'utiliser dans son produit fermé</li>
+                    <li>🚫 Avec la GPL, elle devrait ouvrir tout son code</li>
+                    <li>💸 Solution : elle vous achète une <strong>licence commerciale</strong> qui supprime cette obligation</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>🏢 Cas d'école : <em>Qt</em></strong></p>
+                <ul>
+                    <li>🆓 Version GPL/LGPL gratuite pour open source</li>
+                    <li>💼 Version commerciale (~3500 € / dév / an) pour fermer son code</li>
+                    <li>💰 Trolltech (créateur) racheté par Nokia 153 M€, puis revendu à Digia</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Condition</strong> : il faut être <em>seul propriétaire</em> du code (CLA = Contributor License Agreement avec chaque contributeur).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚀 Conseils pour devenir indé</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🛣️ Une feuille de route réaliste</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🌱 Commencez par un projet qui <strong>résout VOTRE problème</strong></li>
+                    <li>📜 Choisissez la licence en pensant <strong>business dès le départ</strong></li>
+                    <li>📚 Soignez le README, la doc, les exemples</li>
+                    <li>🐦 Communiquez : Twitter, Reddit, HackerNews, conférences</li>
+                    <li>👥 Construisez une <strong>communauté</strong> avant de monétiser</li>
+                    <li>💼 Quand 1 000 ⭐, lancez l'offre Pro / Cloud / Support</li>
+                </ol>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Les pièges</strong></p>
+                <ul>
+                    <li>🆓 Tout donner <em>sans rien retenir</em> : impossible de monétiser après</li>
+                    <li>📜 Choisir la licence à la fin : « <em>relicence</em> » avec 200 contributeurs = enfer</li>
+                    <li>🥲 Penser que la qualité technique suffit : il faut aussi <em>vendre</em></li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Lecture conseillée</strong> : <em>Working in Public</em> de Nadia Eghbal (sur l'économie de l'open source).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 11 : Synthèse                                 -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🎯 Ce qu'on a couvert</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr><th style="padding: 6px;">Concept</th><th style="padding: 6px;">À retenir</th></tr>
+                    <tr><td style="padding: 6px;">📂 VCS</td><td style="padding: 6px;">Versionner pour ne plus perdre son travail</td></tr>
+                    <tr><td style="padding: 6px;">🐧 Git</td><td style="padding: 6px;">Distribué, par Linus Torvalds (2005)</td></tr>
+                    <tr><td style="padding: 6px;">⚙️ Commandes</td><td style="padding: 6px;">add, commit, push, pull, branch, rebase…</td></tr>
+                    <tr><td style="padding: 6px;">🛠️ Outils</td><td style="padding: 6px;">gitk, git-cola, meld + GUI préférée</td></tr>
+                    <tr><td style="padding: 6px;">🌐 Hubs</td><td style="padding: 6px;">GitHub, GitLab, Bitbucket — git ≠ GitHub</td></tr>
+                    <tr><td style="padding: 6px;">📜 Licences</td><td style="padding: 6px;">MIT/BSD permissives, GPL copyleft</td></tr>
+                    <tr><td style="padding: 6px;">💣 Bêtises</td><td style="padding: 6px;">Secrets, push --force, code employeur, GPL</td></tr>
+                    <tr><td style="padding: 6px;">💸 Modèles</td><td style="padding: 6px;">Open core, sponsoring, dual licensing</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📚 Aller plus loin</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📖 Lectures</strong></p>
+                <ul>
+                    <li>📘 <em>Pro Git</em> (Scott Chacon) — la bible, gratuite en ligne</li>
+                    <li>📘 <em>Git from the bottom up</em> — comprendre le modèle objet</li>
+                    <li>📘 <em>Working in Public</em> (Nadia Eghbal) — économie OSS</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Pour pratiquer</strong></p>
+                <ul>
+                    <li>🌳 <a>learngitbranching.js.org</a> — visualisation interactive</li>
+                    <li>🦊 <a>oh-my-git.com</a> — un jeu sur git</li>
+                    <li>👹 <a>ohshitgit.com</a> — les pires moments de git, et comment s'en sortir</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>🌟 Mission pour la prochaine fois</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>📦 Créer un repo GitHub <em>public</em> pour votre projet NSI</li>
+                    <li>📜 Y ajouter une licence (votre choix !)</li>
+                    <li>📝 Y ajouter un beau README avec captures et exemples</li>
+                    <li>🔁 Faire au moins une PR avec un·e camarade</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏁 Le mot de la fin</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <p>💡 <strong>Trois principes à graver</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🛟 <strong>Commitez tôt, commitez souvent</strong> — un projet sans git, c'est un château de cartes.</li>
+                    <li>📜 <strong>Lisez les licences</strong> — le « libre » ne veut pas dire « tout est permis ».</li>
+                    <li>❤️ <strong>Soutenez les mainteneurs</strong> que vous utilisez — ⭐, sponsor, PR, ou juste un merci.</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p>🎓 Vous savez maintenant collaborer comme une vraie équipe de dev pro.</p>
+                <p>🚀 Allez <em>forker</em> le monde !</p>
+            </div>
+        </div>
+    </section>
+</section>

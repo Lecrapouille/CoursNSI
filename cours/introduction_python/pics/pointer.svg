@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" style="background-color: transparent;">
+    <!-- Styles -->
+    <defs>
+        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+            <feOffset dx="2" dy="2"/>
+            <feComponentTransfer>
+                <feFuncA type="linear" slope="0.2"/>
+            </feComponentTransfer>
+            <feMerge>
+                <feMergeNode/>
+                <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+        </filter>
+        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#6272a4"/>
+        </marker>
+    </defs>
+
+    <!-- Variable and pointer -->
+    <g transform="translate(100, 30)">
+        <!-- Variable name -->
+        <text x="20" y="0" fill="#ff79c6" font-family="Monaco, monospace" font-size="16" font-weight="bold">ma_variable</text>
+        <!-- Arrow -->
+        <path d="M40 10 L40 40" stroke="#6272a4" stroke-width="2" marker-end="url(#arrowhead)"/>
+    </g>
+
+    <!-- Memory slots -->
+    <g transform="translate(100, 80)">
+        <!-- Main memory container -->
+        <rect x="0" y="0" width="450" height="60" fill="#282a36" stroke="#bd93f9" stroke-width="2" rx="5"/>
+
+        <!-- Memory cells -->
+        <rect x="10" y="10" width="100" height="40" fill="#44475a" stroke="#6272a4" rx="3"/>
+        <rect x="120" y="10" width="100" height="40" fill="#44475a" stroke="#6272a4" rx="3"/>
+        <rect x="230" y="10" width="100" height="40" fill="#44475a" stroke="#6272a4" rx="3"/>
+        <rect x="340" y="10" width="100" height="40" fill="#44475a" stroke="#6272a4" rx="3"/>
+
+        <!-- Memory values and addresses -->
+        <text x="20" y="30" fill="#f1fa8c" font-family="Monaco, monospace" font-size="14">200</text>
+        <text x="20" y="40" fill="#6272a4" font-family="Monaco, monospace" font-size="10">0xa5caa8</text>
+
+        <text x="130" y="30" fill="#f1fa8c" font-family="Monaco, monospace" font-size="14"></text>
+        <text x="130" y="40" fill="#6272a4" font-family="Monaco, monospace" font-size="10">0xa5caa9</text>
+
+        <text x="240" y="30" fill="#f1fa8c" font-family="Monaco, monospace" font-size="14"></text>
+        <text x="240" y="40" fill="#6272a4" font-family="Monaco, monospace" font-size="10">0xa5caaa</text>
+
+        <text x="350" y="30" fill="#f1fa8c" font-family="Monaco, monospace" font-size="14"></text>
+        <text x="350" y="40" fill="#6272a4" font-family="Monaco, monospace" font-size="10">...</text>
+
+        <!-- RAM label -->
+        <text x="225" y="90" fill="#50fa7b" font-family="Monaco, monospace" font-size="16" font-weight="bold">RAM</text>
+    </g>
+</svg>

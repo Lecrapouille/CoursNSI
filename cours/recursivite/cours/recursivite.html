@@ -31,8 +31,8 @@
             <div class="card color3">
                 <p><strong>❓ Questions à garder en tête tout le cours :</strong></p>
                 <ul>
-                    <li>🪆 Une fonction qui s'appelle elle-même : pourquoi est-ce que ça ne tourne pas en rond ?</li>
-                    <li>🔄 Boucle <code>while</code> et récursion, c'est vraiment différent ou juste une autre écriture ?</li>
+                    <li>🪆 Pourquoi une fonction pourrait-elle <em>s'appeler elle-même</em> sans tourner en rond ?</li>
+                    <li>🔄 Une récursion, c'est vraiment différent d'une <code>while</code>, ou juste une autre façon d'écrire ?</li>
                     <li>📦 Que se passe-t-il dans la mémoire à chaque appel récursif ?</li>
                     <li>🐍 Pourquoi Python « n'aime pas » la récursion alors qu'on en parle en NSI ?</li>
                 </ul>
@@ -53,8 +53,10 @@
                 <p><strong>📚 Définition</strong> : une fonction est <strong>récursive</strong> si elle s'appelle elle-même dans sa propre définition.</p>
                 <ul>
                     <li>🎯 <strong>Idée</strong> : résoudre un gros problème en le réduisant à un problème <em>identique mais plus petit</em>.</li>
-                    <li>🪆 <strong>Image</strong> : des poupées russes. Chaque poupée contient une plus petite… jusqu'à la plus petite.</li>
-                    <li>🛑 <strong>Cas de base</strong> : la « plus petite poupée » — le problème si simple qu'on s'arrête.</li>
+                    <li>🪆 <strong>Pile</strong> : des poupées russes. Chaque poupée contient une plus petite… jusqu'à la plus petite.</li>
+                    <li>🔽 <strong>Cas de base</strong> : ouvrir la poupée non ouverte.</li>
+                    <li>🛑 <strong>Cas de terminaison</strong> : la « plus petite poupée ne souvre pas » — le problème si simple qu'on s'arrête.</li>
+                    <li>🔼 <strong>Retour</strong> : fermer la poupée avec la plus petite poupée à l'intérieur.</li>
                 </ul>
             </div>
             <div class="card color3">
@@ -78,7 +80,7 @@
                     <tr>
                         <th scope="col">Exemple</th>
                         <th scope="col">Récursion</th>
-                        <th scope="col">Cas de base</th>
+                        <th scope="col">Cas de terminaison</th>
                     </tr>
                     <tr>
                         <td>🧀 <strong>Effet Droste</strong> (boîte Vache Qui Rit)</td>
@@ -88,78 +90,31 @@
                     <tr>
                         <td>🪞 <strong>Deux miroirs face à face</strong></td>
                         <td>Ton reflet se répète dans le reflet, du reflet, du reflet…</td>
-                        <td>⚠️ Pas de vrai cas de base → <em>infini</em> (mauvais exemple en code !)</td>
+                        <td>⚠️ Pas de vrai cas de terminaison → <em>infini</em> (mauvais code qui ne s'arrête jamais!)</td>
                     </tr>
                     <tr>
                         <td>🥦 <strong>Chou Romanesco / fougères</strong> (fractales)</td>
                         <td>Un morceau coupé ressemble au tout ; zoomer → encore des mini-têtes identiques</td>
                         <td>La taille d'un brin (limite physique)</td>
                     </tr>
-                </table>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>À retenir</strong> : sans cas de base, la récursion ne s'arrête jamais — comme les miroirs. En informatique → crash 💥</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo 3 : Rick and Morty — La batterie -->
-    <section>
-        <h3>🔋 Rick &amp; Morty — La batterie (univers imbriqués)</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📺 Épisode</strong> : <em>The Ricks Must Be Crazy</em> (S2 E6) — VF : « Les Ricks sont tombés sur la tête ».</p>
-                <p><strong>🎬 Pitch</strong> : la voiture de Rick est en panne. Sa batterie contient tout un <strong>Microverse</strong> dont la population pédale pour produire l'électricité. Rick et Morty descendent dedans pour réparer la panne. Ils découvrent que le scientifique du Microverse (Zeep) a créé son propre <strong>Miniverse</strong> dans sa batterie… dont le scientifique (Kyle) a créé un <strong>Teenyverse</strong>. Au fond, le dernier scientifique comprend qu'il vit dans une batterie — crise existentielle. Zeep, lui aussi, a compris qu'il alimente la batterie de Rick. Quand Rick et Morty veulent <strong>remonter</strong> vers leur univers, Zeep tente de les <strong>empêcher de revenir</strong> : il ne veut pas les laisser repartir.</p>
-            </div>
-            <div class="card color2">
-                <table>
                     <tr>
-                        <th scope="col">Niveau</th>
-                        <th scope="col">Univers</th>
-                        <th scope="col">Contient…</th>
+                        <td>🦛 <strong>Mot GNU</strong> (“GNU is Not Unix”)</td>
+                        <td>Le mot “GNU” signifie “GNU is Not Unix”, c’est-à-dire que dans sa propre définition, il utilise son propre nom (définition récursive)</td>
+                        <td>On s’arrête quand on admet que la définition ne va pas plus loin (“Not Unix” n’est pas défini de façon récursive, donc c'est le cas de base)</td>
                     </tr>
-                    <tr><td>0</td><td>Univers(Rick)</td><td>→ Microverse (batterie de la voiture)</td></tr>
-                    <tr><td>1</td><td>Microverse</td><td>→ Miniverse (batterie de Zeep)</td></tr>
-                    <tr><td>2</td><td>Miniverse</td><td>→ Teenyverse (batterie de Kyle)</td></tr>
-                    <tr><td>🛑</td><td>Teenyverse</td><td>Le scientifique comprend qu'il est dans une batterie → crise existentielle</td></tr>
                 </table>
             </div>
-            <div class="card color3">
-                <p><strong>🔒 Zeep bloque le retour !</strong> Descendre dans les univers = entrer dans des appels récursifs. Remonter = <strong>revenir</strong> à l'univers parent (<code>return</code> après l'appel). Zeep se met en travers : il refuse que Rick et Morty « sortent » de sa pile — il veut les empêcher de regagner leur univers.</p>
-            </div>
             <div class="card color4">
-                <p>💡 <strong>Lien NSI</strong> : <code>Univers(Rick) → Univers(Micro) → Univers(Mini) → Univers(Teeny)</code>. Chaque niveau = un appel récursif. Le retour = dépiler la pile. Zeep illustre ce qui se passe si le <strong>retour est bloqué</strong> : on reste coincé dans un sous-univers au lieu de remonter au programme principal.</p>
+                <p>💡 <strong>À retenir</strong> : sans cas de terminaison, la récursion ne s'arrête jamais — comme les miroirs. En informatique → crash 💥</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo 4 : Rick and Morty — Meeseeks -->
-    <section>
-        <h3>⛳ Rick &amp; Morty — Le golf et les Meeseeks</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📺 Épisode</strong> : <em>Meeseeks and Destroy</em> (S1 E5) — VF : « La Boîte à Meeseeks ».</p>
-                <p><strong>🎬 Pitch</strong> : Jerry invoque un <strong>Mr. Meeseeks</strong> (être bleu) pour enlever 2 coups à son swing de golf. Jerry est si nul que le Meeseeks n'y arrive pas. Il en invoque un autre pour l'aider… qui en invoque un autre… jusqu'à une <strong>armée de clones fous</strong>.</p>
-            </div>
-            <div class="card color3">
-                <p><strong>⚠️ Lien NSI — récursion <em>sans</em> cas de base efficace :</strong></p>
-                <ul>
-                    <li>🔁 <code>AméliorerGolf(Jerry)</code> s'appelle elle-même car la condition de réussite n'est <strong>jamais</strong> atteinte.</li>
-                    <li>📚 En code → saturation de la pile (mémoire). Ici → la pièce se sature de Meeseeks bleus.</li>
-                    <li>🛑 <strong>Cas de base</strong> (tardif) : Jerry réussit enfin un coup avec une arme de fortune → les Meeseeks disparaissent.</li>
-                </ul>
-            </div>
-            <div class="card color4">
-                <p>💡 Morale : une récursion sans convergence = boucle infinie. Toujours vérifier que le cas de base est <em>atteignable</em>.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo 5 : Rick and Morty — Mortyplicity -->
+    <!-- Diapo 3 : Rick and Morty — Mortyplicity -->
     <section>
         <h3>🤖 Rick &amp; Morty — Les leurres (paradoxe des clones)</h3>
         <div style="text-align: left;">
-            <div class="card color1">
+            <div class="card color1" style="font-size: 0.8em;">
                 <p><strong>📺 Épisode</strong> : <em>Mortyplicity</em> (S5 E2).</p>
                 <p><strong>🎬 Pitch</strong> : Rick a créé une famille de <strong>robots leurres</strong> pour protéger la vraie famille. Mais la famille de leurres a créé <em>sa propre</em> famille de leurres pour se protéger… qui a créé des leurres… L'épisode devient une guerre géante : chaque famille détruit une autre, sans jamais savoir si elle est l'<strong>original</strong> ou un <strong>sous-programme</strong>.</p>
             </div>
@@ -175,8 +130,95 @@
                     <tr><td>∞ ?</td><td>Guerre : personne ne sait qui est le « programme principal »</td></tr>
                 </table>
             </div>
+            <div class="card color4" style="font-size: 0.8em;">
+                <p>💡 <strong>Lien NSI</strong> : à l'image du <code>fork()</code> en Unix, où un processus crée une copie de lui-même et le même code
+                    s'exécute dans le parent comme dans le fils — seule une valeur (l'identifiant de processus retourné) permet de distinguer qui est
+                    l'original et qui est la copie et de les faire executer du code différent.</p>
+            </div>
+    
+        </div>
+    </section>
+
+    <!-- Diapo 4 : Rick and Morty — Meeseeks -->
+    <section>
+        <h3>⛳ Rick &amp; Morty — Le golf et les Meeseeks</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📺 Épisode</strong> : <em>Meeseeks and Destroy</em> (S1 E5) — VF : « La Boîte à Meeseeks ».</p>
+                <p><strong>🎬 Pitch</strong> : Jerry invoque un <strong>Mr. Meeseeks</strong>
+                    (être bleu qui disparaît une fois son but atteint) pour enlever 2 coups à son swing de golf.
+                    Jerry est si nul que le Meeseeks n'y arrive pas. Meeseeks invoque un autre Meeseeks pour l'aider… qui en
+                    invoque un autre… jusqu'à une <strong>armée de Meeseeks</strong> qui n'arrivent jamais à
+                    disparaître tant que le but du Meeseeks suivant n'est pas atteint.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Lien NSI — récursion <em>sans</em> cas de terminaison efficace :</strong></p>
+                <ul>
+                    <li>🔁 <code>AméliorerGolf(Jerry)</code> s'appelle elle-même car la condition de réussite n'est <strong>jamais</strong> atteinte.</li>
+                    <li>📚 En code → saturation de la pile (mémoire). Ici → la pièce se sature de Meeseeks bleus qui commence à se
+                        taper les uns les autres sans pouvoir disparaître.</li>
+                    <li>🛑 <strong>Cas de terminaison</strong> (tardif) : Jerry réussit enfin un coup avec une arme de fortune →
+                        les Meeseeks disparaissent les uns après les autres.</li>
+                </ul>
+            </div>
             <div class="card color4">
-                <p>💡 <strong>Lien NSI</strong> : comme une fonction qui s'appelle elle-même sans savoir si elle est la « vraie » ou une copie. En code, on évite ça avec un <strong>cas de base clair</strong> et une <strong>profondeur max</strong>.</p>
+                <p>💡 Morale : une récursion sans convergence = boucle infinie. Toujours vérifier que le cas de base est <em>atteignable</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 3 : Rick and Morty — La batterie -->
+    <section>
+        <h3>🔋 Rick &amp; Morty — La batterie (univers imbriqués)</h3>
+        <div style="text-align: left;">
+            <div class="card color1" style="font-size: 0.8em;">
+                <p><strong>📺 Épisode</strong> : <em>The Ricks Must Be Crazy</em> (S2 E6) — VF : « Les Ricks sont tombés sur la tête ».</p>
+                <p><strong>🎬 Pitch</strong> : la batterie de la voiture de Rick est en panne. Elle contient tout un <strong>Microverse</strong>
+                    dont la population pédale pour produire l'électricité. Rick descend dedans pour réparer la panne et découvre que le scientifique
+                    du Microverse (Zeep) a créé son propre <strong>Miniverse</strong> pour alimenter son monde… dont le scientifique (Kyle) a créé lui aussi
+                    un <strong>Teenyverse</strong>. Ce dernier comprend qu'il vit dans une batterie qui alimente une autre batterie — crise existentielle et
+                    quand Rick veut <strong>remonter</strong> vers son univers, Zeep tente de l'en <strong>empêcher</strong> : en cassant la machine qui
+                    le relie à l'univers supérieur.</p>
+            </div>
+   
+            <div class="card color2" style="font-size: 0.8em;">
+                <table>
+                    <tr>
+                        <th scope="col">Niveau</th>
+                        <th scope="col">Univers</th>
+                        <th scope="col">🔽 Descente (appel)</th>
+                        <th scope="col">🔼 Remontée (return)</th>
+                    </tr>
+                    <tr>
+                        <td>0</td>
+                        <td>Univers (Rick)</td>
+                        <td>⬇️ Microverse (batterie de Rick)</td>
+                        <td>⤴️ Rick a regagné son univers et sa voiture fonctionne à nouveau.</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>Microverse (Zeep)</td>
+                        <td>⬇️ Miniverse (batterie de Zeep)</td>
+                        <td>⤴️ Rick force Zeep à relancer la production d'électricité. <code>Second return</code> : Rick remonte vers le Microverse.</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>Miniverse (Kyle)</td>
+                        <td>➡️ Kyle détruit la machine qui relie Microverse</td>
+                        <td>⤴️ Rick et Zeep construisent une nouvelle machine. <code>Premier return</code> : Rick remonte vers le Microverse.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3" style="font-size: 0.8em;">
+                <p><strong>🔒 Zeep casse la pile !</strong> Descendre dans les univers = entrer dans des appels récursifs.
+                    Remonter = <strong>revenir</strong> à l'univers parent (<code>return</code> après l'appel).
+                    Zeep empêche Rick de « sortir de la pile des univers » — de regagner son univers.</p>
+            </div>
+            <div class="card color4" style="font-size: 0.8em;">
+                <p>💡 <strong>Lien NSI</strong> : <code>Univers(Rick) → Univers(Micro) → Univers(Mini) → Univers(Teeny)</code>.
+                    Chaque niveau = un appel récursif. Le retour = dépiler la pile.
+                    Zeep illustre ce qui se passe si le <strong>retour est bloqué</strong> : on reste coincé dans un sous-univers
+                    au lieu de remonter au programme principal.</p>
             </div>
         </div>
     </section>
@@ -212,7 +254,7 @@
                 </div>
             </div>
             <div class="card color3">
-                <p>💡 Tu viens de décrire la <strong>recherche dichotomique</strong> — un algorithme récursif qu'on codera plus loin.</p>
+                <p>💡 Tu viens de décrire la <strong>recherche dichotomique</strong> — un algorithme récursif qu'on codera dans un autre chapitre.</p>
                 <p><strong>❓</strong> Pourquoi ouvrir au milieu plutôt qu'à la première page ? Combien d'étapes pour 100 000 mots ?</p>
             </div>
         </div>
@@ -242,13 +284,30 @@
                     </tr>
                 </table>
             </div>
-            <div class="card color2">
-                <pre><code class="language-python">def ma_fonction(parametre):
-    if condition_d_arret:        # 🛑 CAS DE BASE
+            <div class="grid-container">
+                <div class="card color1">
+                    <p style="margin-bottom: .3em;"><strong>🔁 Pseudo-code</strong></p>
+                    <td><pre><code class="language-text">algorithme Proc(param)
+début
+    si &lt;condition d'arrêt&gt; alors
+        &lt;traitement de terminaison&gt;   🛑 CAS DE BASE
+    sinon
+        &lt;traitement de base&gt;
+        Proc(params modifiés)                   🔁 appel récursif
+    fin si
+fin</code></pre></td>
+                </div>
+                <div class="card color4">
+                    <p style="margin-bottom: .3em;"><strong>🔃 Python</strong></p>
+                    <td><pre><code class="language-text">def ma_fonction(parametre):
+    if condition_d_arret:          🛑 CAS DE BASE
         return valeur_simple
 
-    return ma_fonction(plus_petit)  # 🔁 CAS RÉCURSIF</code></pre>
+    return ma_fonction(plus_petit)  🔁 CAS RÉCURSIF
+</code></pre></td>
+                </div>
             </div>
+   
             <div class="card color4">
                 <p><strong>💡 Les 2 règles d'or :</strong> <strong>(1)</strong> il faut un cas de base, <strong>(2)</strong> chaque appel récursif doit se rapprocher de ce cas de base.</p>
             </div>
@@ -274,21 +333,20 @@
                     <tr>
 <td><pre><code class="language-text">algorithme Proc(param)
 début
-  si <condition> alors
-    <traitement de base>
-    <Proc(params modifiés)>   ← appel récursif
+  si &lt;condition&gt; alors
+    &lt;traitement de base&gt;
+    Proc(params modifiés)   ← appel récursif
   sinon
-    <traitement de fin terminaison></traitement>
+    &lt;traitement de fin terminaison&gt;
   fin si
 fin</code></pre></td>
 <td><pre><code class="language-text">algorithme Proc(param)
 début
-  tant que condition faire
-    traitement de base
-    modification des paramètres
+  tant que &lt;condition&gt; faire
+    &lt;traitement de base&gt;
+    &lt;modification des paramètres&gt;
   fin tant que
-  traitement de
-  terminaison
+  &lt;traitement de terminaison&gt;
 fin</code></pre></td>
                     </tr>
                 </table>
@@ -301,8 +359,8 @@ fin</code></pre></td>
                         <th scope="col">↔</th>
                         <th scope="col">Itératif</th>
                     </tr>
-                    <tr><td><code>si<condition> alors</code></td><td>↔</td><td><code>tant que condition faire</code></td></tr>
-                    <tr><td>appel récursif <code>Proc(param modifié)</code></td><td>↔</td><td>modification des paramètres dans la boucle</td></tr>
+                    <tr><td><code>si &lt;condition&gt; alors</code></td><td>↔</td><td><code>tant que &lt;condition&gt; faire</code></td></tr>
+                    <tr><td>appel récursif: <code>Proc(param modifié)</code></td><td>↔</td><td>modification des paramètres dans la boucle</td></tr>
                     <tr><td>branche <code>sinon</code></td><td>↔</td><td>ce qu'on fait <strong>après</strong> la boucle</td></tr>
                 </table>
             </div>
@@ -320,7 +378,7 @@ fin</code></pre></td>
                 <div class="card color2">
                     <p><strong>🔁 Récursif (Python)</strong></p>
 <pre><code class="language-python">def compte(n):
-    if n &gt;= 0:            # condition
+    if n &gt;= 0:              # condition
         print(n)             # traitement de base
         compte(n - 1)        # param modifié
     else:
@@ -331,7 +389,7 @@ compte(3)</code></pre>
                 <div class="card color2">
                     <p><strong>🔃 Itératif (Python)</strong></p>
 <pre><code class="language-python">def compte(n):
-    while n &gt;= 0:         # condition
+    while n &gt;= 0:            # condition
         print(n)             # traitement de base
         n = n - 1            # modif param
     print("Décollage !")     # terminaison
@@ -341,6 +399,7 @@ compte(3)</code></pre>
             </div>
             <div class="card color3">
                 <p><strong>❓</strong> Repère <em>la même</em> condition dans les deux versions. Et <em>le même</em> traitement de terminaison.</p>
+                <p><strong>🔢 Résultat</strong> : <code>3 2 1 0 Décollage !</code>.</p>
             </div>
         </div>
     </section>
@@ -350,7 +409,8 @@ compte(3)</code></pre>
         <h3>🐫 Le même exemple en OCaml</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>🐫 OCaml</strong> est un langage fonctionnel (<strong>hors programme NSI</strong>, mais très éclairant). On écrit <code>let rec</code> pour annoncer une fonction récursive.</p>
+                <p><strong>🐫 OCaml</strong> est un langage fonctionnel (<strong>hors programme NSI</strong>, mais très éclairant pour l'algorithmie,
+                    même si pour cet exemple le code semble plus complexe). On écrit <code>let rec</code> pour annoncer une fonction récursive.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
@@ -380,7 +440,8 @@ let () = compte 3</code></pre>
                 </div>
             </div>
             <div class="card color4">
-                <p>💡 La version récursive est <strong>plus naturelle en OCaml</strong> : la version itérative oblige à utiliser une variable mutable (<code>ref</code>), ce que la culture OCaml évite.</p>
+                <p>💡 La version récursive est <strong>plus naturelle en OCaml</strong> : la version itérative oblige à utiliser une
+                    variable mutable (<code>ref</code> et <code>!</code>), ce que la culture OCaml évite.</p>
             </div>
         </div>
     </section>

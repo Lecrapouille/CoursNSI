@@ -1,0 +1,1586 @@
+<!-- Cours hors-programme — Gérez vos états (Seconde → Terminale) -->
+<!-- Des réseaux de Petri à PDDL, en passant par les FSM, GRAFCET, BT et GOAP. -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS DU COURS                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🧠 Modéliser le temps et les comportements</strong></p>
+                    <ul>
+                        <li>🎮 Comprendre ce qu'est un <strong>état</strong> dans un programme.</li>
+                        <li>🟣 Découvrir les <strong>réseaux de Petri</strong> (l'outil le plus général).</li>
+                        <li>🔁 Maîtriser les <strong>machines à états</strong> et les <strong>Statecharts UML</strong>.</li>
+                        <li>🏭 Découvrir le <strong>GRAFCET</strong> (industrie, automatismes).</li>
+                        <li>🌳 Comprendre les <strong>Behavior Trees</strong> (jeux vidéo).</li>
+                        <li>🤖 Toucher à la <strong>planification</strong> : GOAP et PDDL.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin du cours :</strong></p>
+                    <ul>
+                        <li>✍️ Modéliser un comportement avec une FSM ou un GRAFCET.</li>
+                        <li>🐍 Coder un PNJ de jeu vidéo simple en Python.</li>
+                        <li>🌳 Lire et écrire un Behavior Tree.</li>
+                        <li>🧩 Décrire un problème de planification en <strong>PDDL</strong>.</li>
+                        <li>🤔 Choisir le bon outil selon le besoin.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Questions à garder en tête tout le cours :</strong></p>
+                <ul>
+                    <li>🎮 Comment un PNJ « se souvient » de ce qu'il fait ?</li>
+                    <li>🤖 Comment un robot peut-il <em>planifier</em> une suite d'actions ?</li>
+                    <li>🚦 Comment <strong>prouver</strong> qu'un programme ne se bloque jamais ?</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : QU'EST-CE QU'UN ÉTAT ?                        ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Intuition jeu vidéo -->
+    <section>
+        <h3>🎮 Un état, c'est quoi ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : un <strong>état</strong> est <em>une situation possible</em> dans laquelle peut se trouver un système, à un instant donné.</p>
+                <ul>
+                    <li>🏃 Mario peut être <strong>au sol</strong>, <strong>en saut</strong>, <strong>accroupi</strong>, <strong>mort</strong>...</li>
+                    <li>📱 Ton téléphone peut être <strong>verrouillé</strong>, <strong>en charge</strong>, <strong>en appel</strong>...</li>
+                    <li>🚦 Un feu tricolore est <strong>vert</strong>, <strong>orange</strong> ou <strong>rouge</strong>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 À chaque instant : un (ou plusieurs) état actif.</strong></p>
+                <ul>
+                    <li>⚡ Des <strong>événements</strong> (touche pressée, capteur, message...) font <strong>changer d'état</strong>.</li>
+                    <li>🎬 Connaître l'état → savoir ce que le programme <em>fait</em> et ce qu'il <em>peut faire</em>.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Pourquoi c'est partout -->
+    <section>
+        <h3>🌍 Les états sont partout</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Domaine</th>
+                        <th scope="col">Exemple</th>
+                        <th scope="col">États typiques</th>
+                    </tr>
+                    <tr>
+                        <td>🎮 Jeu vidéo</td>
+                        <td>Ennemi de FPS</td>
+                        <td>patrouille, alerte, attaque, mort</td>
+                    </tr>
+                    <tr>
+                        <td>🏭 Industrie</td>
+                        <td>Chaîne de montage</td>
+                        <td>repos, production, panne, maintenance</td>
+                    </tr>
+                    <tr>
+                        <td>🚗 Voiture</td>
+                        <td>Boîte automatique</td>
+                        <td>P, R, N, D, S</td>
+                    </tr>
+                    <tr>
+                        <td>📱 Application</td>
+                        <td>Bouton de like</td>
+                        <td>non liké, liké, en attente du serveur</td>
+                    </tr>
+                    <tr>
+                        <td>🤖 Robotique</td>
+                        <td>Aspirateur</td>
+                        <td>charge, nettoyage, retour base, bloqué</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pose-toi la question :</strong></p>
+                <ul>
+                    <li>🤔 Combien d'états a la fenêtre Discord que tu utilises ?</li>
+                    <li>💬 Combien en a un <em>match</em> de foot (mi-temps, fin de match, prolongations...) ?</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : RAPPEL — LES GRAPHES                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Définition + types -->
+    <section>
+        <h3>🕸️ Rappel : les graphes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Un graphe</strong> = des <strong>sommets</strong> (nœuds) reliés par des <strong>arcs</strong> (arêtes).</p>
+                <ul>
+                    <li>↔️ <strong>Non orienté</strong> : l'arête n'a pas de sens (amitié sur Insta).</li>
+                    <li>➡️ <strong>Orienté</strong> : l'arc a une flèche (suivre quelqu'un sur X / Twitter).</li>
+                    <li>⚖️ <strong>Pondéré</strong> : chaque arc a un poids (km entre deux villes).</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🗺️ Tu en utilises tous les jours sans le savoir :</strong></p>
+                <ul>
+                    <li>📍 Google Maps → graphe pondéré (routes + temps).</li>
+                    <li>🌐 Internet → graphe (pages web reliées par des liens).</li>
+                    <li>🤝 Réseaux sociaux → graphe (qui suit qui).</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Petit graphe ASCII + lien Petri -->
+    <section>
+        <h3>🧭 Un mini-graphe orienté</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📐 Représentation</strong></p>
+<pre><code class="language-text">    A ──→ B ──→ D
+    │          ▲
+    └──→ C ────┘</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📊 Lecture</strong></p>
+                    <ul>
+                        <li>🅰️ De A on va à B ou C.</li>
+                        <li>🅱️ De B on va à D.</li>
+                        <li>🆑 De C on va aussi à D.</li>
+                        <li>🛑 D est un puits (rien n'en sort).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Idée</strong> : on va <em>enrichir</em> les graphes pour modéliser <strong>le temps qui passe</strong> et <strong>plusieurs choses en même temps</strong>. C'est ce que font les <strong>réseaux de Petri</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : LES RÉSEAUX DE PETRI                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Définition + composants -->
+    <section>
+        <h3>🟣 Les réseaux de Petri — composants</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Inventés par Carl Adam Petri (1962)</strong> pour modéliser les systèmes <em>concurrents</em>.</p>
+                <ul>
+                    <li>⚪ <strong>Places</strong> (cercles) : conditions / ressources.</li>
+                    <li>⬛ <strong>Transitions</strong> (rectangles) : événements / actions.</li>
+                    <li>➡️ <strong>Arcs</strong> : place → transition ou transition → place. <em>Jamais place→place ni transition→transition !</em></li>
+                    <li>⚫ <strong>Jetons</strong> (tokens) : marquent les places actives = l'<strong>état courant</strong>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🖼️ Exemple minimal</strong></p>
+<pre><code class="language-text">  ⚫
+  ⚪ P1 ─→ ⬛ T1 ─→ ⚪ P2</code></pre>
+                <p>P1 contient un jeton ⚫. La transition T1 est <em>activable</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Règle de tir -->
+    <section>
+        <h3>🔥 La règle de tir</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Une transition peut tirer (« fire ») si</strong> chacune de ses places d'entrée contient au moins un jeton (par défaut).</p>
+                <ul>
+                    <li>1️⃣ On retire <strong>1 jeton</strong> de chaque place d'entrée.</li>
+                    <li>2️⃣ On dépose <strong>1 jeton</strong> dans chaque place de sortie.</li>
+                    <li>⚖️ Le total de jetons peut <em>changer</em> (synchronisation, fork, join).</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎬 Avant / après le tir de T1</strong></p>
+<pre><code class="language-text">Avant : ⚫⚪ P1 ─→ ⬛ T1 ─→ ⚪ P2
+Après : ⚪ P1  ─→ ⬛ T1 ─→ ⚫⚪ P2</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Intuition</strong> : un jeton, c'est une « unité de présence » — un client à la caisse, un message dans une file, une voiture à un feu...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exemple feu de circulation -->
+    <section>
+        <h3>🚦 Exemple — un feu tricolore</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🎯 Modélisation</strong></p>
+<pre><code class="language-text">État initial : un jeton dans Vert.
+
+⚫⚪ Vert ─→ ⬛ t_go    ─→ ⚪ Orange
+   ⚪ Orange ─→ ⬛ t_slow ─→ ⚪ Rouge
+   ⚪ Rouge  ─→ ⬛ t_stop ─→ ⚪ Vert (boucle)</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>🧠 Ce qu'on observe</strong></p>
+                <ul>
+                    <li>🔁 Le jeton tourne en <strong>boucle</strong> : Vert → Orange → Rouge → Vert.</li>
+                    <li>🟢 À chaque instant, exactement <strong>1</strong> place contient le jeton.</li>
+                    <li>♾️ Le système est <em>vivant</em> : il ne se bloque jamais.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Notions clés -->
+    <section>
+        <h3>📐 Notions importantes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Notion</th>
+                        <th scope="col">Définition courte</th>
+                    </tr>
+                    <tr>
+                        <td>🎯 <strong>Marquage</strong></td>
+                        <td>Distribution des jetons à un instant donné = l'<em>état</em> du réseau.</td>
+                    </tr>
+                    <tr>
+                        <td>🛣️ <strong>Accessibilité</strong></td>
+                        <td>Peut-on atteindre le marquage M' depuis M ? (problème difficile)</td>
+                    </tr>
+                    <tr>
+                        <td>♾️ <strong>Vivacité</strong></td>
+                        <td>Une transition est <em>vivante</em> si on peut toujours la tirer un jour. Réseau vivant = pas de blocage définitif.</td>
+                    </tr>
+                    <tr>
+                        <td>🛑 <strong>Blocage (deadlock)</strong></td>
+                        <td>Marquage où <em>aucune</em> transition ne peut tirer.</td>
+                    </tr>
+                    <tr>
+                        <td>📦 <strong>Bornitude</strong></td>
+                        <td>Le nombre de jetons dans une place reste-t-il borné ? (ex : tampon qui ne déborde pas)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Force des Petri</strong> : on peut <strong>prouver mathématiquement</strong> qu'un système ne se bloque jamais ou que sa file d'attente ne déborde pas.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Concurrence -->
+    <section>
+        <h3>🤹 La super-pouvoir : la concurrence</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Concurrence</strong> = plusieurs choses qui se passent <em>en même temps</em>, indépendamment.</p>
+                <ul>
+                    <li>👥 Deux clients à deux caisses différentes.</li>
+                    <li>🧵 Deux <em>threads</em> qui calculent en parallèle.</li>
+                    <li>🌐 Mille requêtes HTTP qui arrivent sur un serveur.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎯 Avec les Petri :</strong></p>
+                <ul>
+                    <li>⚡ Plusieurs jetons dans plusieurs places → <em>plusieurs transitions tirent en parallèle</em>.</li>
+                    <li>🔀 Les graphes classiques (un seul état actif) ne le permettent pas.</li>
+                    <li>🛡️ On peut <strong>prouver</strong> qu'il n'y a pas de course critique.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ À toi :</strong> imagine 2 personnes qui veulent passer une porte tournante à 1 jeton. Comment empêcher qu'elles entrent en même temps ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : SOUS-CLASSES DE RÉSEAUX DE PETRI              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Tableau des principales variantes -->
+    <section>
+        <h3>🧬 Les variantes de réseaux de Petri</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Variante</th>
+                        <th scope="col">Particularité</th>
+                        <th scope="col">Quand l'utiliser</th>
+                    </tr>
+                    <tr>
+                        <td>🎨 <strong>Coloré</strong></td>
+                        <td>Les jetons portent une <em>valeur</em> ou un <em>type</em></td>
+                        <td>Distinguer plusieurs ressources (rouge, bleu...)</td>
+                    </tr>
+                    <tr>
+                        <td>⏱️ <strong>Temporisé</strong></td>
+                        <td>Chaque transition a une <em>durée</em></td>
+                        <td>Modéliser un temps réel (latence, cadence)</td>
+                    </tr>
+                    <tr>
+                        <td>🎲 <strong>Stochastique</strong></td>
+                        <td>Les durées sont <em>aléatoires</em> (loi exponentielle)</td>
+                        <td>Performance, fiabilité</td>
+                    </tr>
+                    <tr>
+                        <td>📈 <strong>Graphe d'événements</strong></td>
+                        <td>Chaque place a <em>1 entrée</em> et <em>1 sortie</em></td>
+                        <td>Analyse algébrique fine (cf. ci-après)</td>
+                    </tr>
+                    <tr>
+                        <td>🔁 <strong>Machine à états</strong></td>
+                        <td>Chaque transition a <em>1 entrée</em> et <em>1 sortie</em></td>
+                        <td>Comportement séquentiel (cf. ci-après)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 On va se concentrer sur <strong>les graphes d'événements</strong> (rapide) et <strong>les machines à états</strong> (en détail).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Graphe d'événements + (max,+) -->
+    <section>
+        <h3>📈 Graphes d'événements et (max,+)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Graphe d'événements</strong> : un Petri où chaque place a <em>exactement</em> 1 arc entrant et 1 arc sortant.</p>
+                <ul>
+                    <li>🧮 On peut analyser le système avec une <strong>algèbre tropicale</strong>, dite <em>(max, +)</em>.</li>
+                    <li>➕ Le <code>+</code> classique devient <code>max</code>.</li>
+                    <li>✖️ Le <code>×</code> classique devient <code>+</code>.</li>
+                </ul>
+                <p>\[\text{départ}_n = \max(\text{arrivées des jetons précédents}) + \text{durée}\]</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Mathématiquement très élégant</strong> : on calcule cadences, délais, stabilité avec des « équations linéaires »… mais en (max, +).</p>
+                <p>⚠️ <strong>En pratique</strong> : le monde réel est plein de <strong>OU</strong> (« si la porte est ouverte OU si on appuie sur le bouton »). Les graphes d'événements ne savent <em>pas</em> modéliser les choix → on préfère les <strong>machines à états</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Machine à états vue comme Petri -->
+    <section>
+        <h3>🔁 La machine à états : un Petri très simple</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Machine à états (FSM)</strong> = Petri où chaque transition a <em>1 entrée</em> et <em>1 sortie</em>.</p>
+                <ul>
+                    <li>🪙 <strong>Un seul jeton</strong> dans tout le réseau.</li>
+                    <li>📍 Le jeton se déplace de place en place : c'est <em>l'état courant</em>.</li>
+                    <li>❌ <strong>Pas de concurrence</strong> : on est dans un seul état à la fois.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🚦 Le feu tricolore est exactement une FSM</strong>. C'est aussi le modèle le plus intuitif pour décrire le comportement d'un PNJ ou d'un menu d'application.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : MACHINES À ÉTATS — MOORE & MEALY              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Principe FSM -->
+    <section>
+        <h3>🤖 Machines à états finis (FSM)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Une FSM</strong> est définie par :</p>
+                <ul>
+                    <li>📍 Un <strong>ensemble fini d'états</strong> (S).</li>
+                    <li>🚪 Un <strong>état initial</strong> (s₀).</li>
+                    <li>⚡ Un <strong>ensemble d'événements</strong> (Σ) qui déclenchent les transitions.</li>
+                    <li>➡️ Une <strong>fonction de transition</strong> δ : (état, événement) → nouvel état.</li>
+                    <li>🎬 Éventuellement des <strong>actions / sorties</strong>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Métaphore</strong> : un menu de jeu vidéo.</p>
+                <ul>
+                    <li>🏠 État <em>Menu Principal</em> → événement <em>« Jouer »</em> → état <em>Sélection Niveau</em>.</li>
+                    <li>⏸️ État <em>En Jeu</em> → événement <em>« Pause »</em> → état <em>Pause</em>.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Moore vs Mealy -->
+    <section>
+        <h3>🆚 Moore vs Mealy</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🅼 Moore</strong> — actions sur les <em>états</em></p>
+                    <ul>
+                        <li>🟢 <em>« Quand je suis dans VEILLE, j'allume la LED orange. »</em></li>
+                        <li>📺 Sortie continue, dépend uniquement de l'état.</li>
+                        <li>🪶 Souvent plus <strong>lisible</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🅴 Mealy</strong> — actions sur les <em>transitions</em></p>
+                    <ul>
+                        <li>⚡ <em>« Quand je reçois APPUI depuis VEILLE, j'allume le moteur. »</em></li>
+                        <li>📍 Sortie ponctuelle, dépend de (état, événement).</li>
+                        <li>📦 Souvent plus <strong>compacte</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Bonne nouvelle</strong> : les deux modèles sont <em>équivalents</em> — on peut transformer l'un en l'autre. En pratique, on mélange souvent les deux.</p>
+            </div>
+            <aside class="notes">
+                Insister : Moore = sortie sur l'état, Mealy = sortie sur la transition. Demander un exemple oral à la classe (porte automatique, frigo, etc.).
+            </aside>
+        </div>
+    </section>
+
+    <!-- Diapo : Question -->
+    <section>
+        <h3>❓ Question — Moore ou Mealy ?</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🤔 Imagine une porte automatique de magasin.</strong></p>
+                <ul>
+                    <li>1️⃣ « Quand quelqu'un est devant le capteur, la porte est ouverte. » → ?</li>
+                    <li>2️⃣ « Quand le capteur détecte quelqu'un, on ouvre. » → ?</li>
+                    <li>3️⃣ « Quand le capteur ne voit plus personne, on ferme. » → ?</li>
+                </ul>
+                <p>💬 Discute avec ton voisin : Moore ou Mealy pour chaque phrase ?</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Réponses</strong> :</p>
+                <ul>
+                    <li>1️⃣ Moore (la sortie « ouverte » dépend de l'état « quelqu'un présent »).</li>
+                    <li>2️⃣ Mealy (l'action « ouvrir » est déclenchée par l'événement « détecter »).</li>
+                    <li>3️⃣ Mealy (idem : action sur transition).</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : LES STATECHARTS UML                           ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Le problème de l'explosion d'états -->
+    <section>
+        <h3>💥 Le problème de l'explosion d'états</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Une FSM pure « explose » vite.</strong></p>
+                <ul>
+                    <li>🎮 Un perso a 5 comportements (marche, course, saut, attaque, défense)…</li>
+                    <li>❤️ … et 4 niveaux de vie (plein, blessé, critique, mort) → <strong>5 × 4 = 20</strong> états.</li>
+                    <li>🔫 Ajoute 3 armes → 60 états.</li>
+                    <li>💣 Ajoute un bouclier → 120 états.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 David Harel propose en <strong>1987</strong> les <strong>Statecharts</strong> pour combattre cette explosion. Ils sont devenus la base des diagrammes d'états en <strong>UML</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : États hiérarchiques -->
+    <section>
+        <h3>🪆 1. États hiérarchiques (imbrication)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : un état peut <em>contenir</em> d'autres états.</p>
+                <ul>
+                    <li>📦 Les sous-états <em>héritent</em> des transitions du parent.</li>
+                    <li>🛡️ Une seule règle « si mort → Game Over » au niveau parent évite de la dupliquer dans chaque sous-état.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Exemple — un personnage en combat</strong></p>
+<pre><code class="language-text">┌────────── EN_COMBAT ──────────┐
+│  ┌─────────┐    ┌─────────┐   │
+│  │ ATTAQUE │    │ DÉFENSE │   │
+│  └─────────┘    └─────────┘   │
+└───────────────────────────────┘
+            │ pv ≤ 0
+            ▼
+        GAME_OVER</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : États orthogonaux -->
+    <section>
+        <h3>🤹 2. États orthogonaux (parallélisme)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : un état peut être <em>découpé en régions</em> qui vivent <em>en parallèle</em>.</p>
+                <ul>
+                    <li>🦵 Mouvement (marche / course / saut)</li>
+                    <li>🔫 ET en même temps : Arme (chargée / vide / en tir)</li>
+                    <li>👁️ ET en même temps : Vision (alerte / calme)</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🖼️ Représentation</strong></p>
+<pre><code class="language-text">┌────────── PERSONNAGE ──────────┐
+│ ┌────MOUVEMENT─┐ ┌────ARME────┐ │
+│ │ ○ Marche     │ │ ○ Chargée  │ │
+│ │ ○ Course     │ │ ○ En tir   │ │
+│ │ ○ Saut       │ │ ○ Vide     │ │
+│ └──────────────┘ └────────────┘ │
+└────────────────────────────────┘</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Historique -->
+    <section>
+        <h3>📜 3. États avec historique</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : revenir dans un état <em>composite</em> en se <em>souvenant</em> du sous-état actif avant qu'on en sorte.</p>
+                <ul>
+                    <li>🅷 <strong>Historique superficiel</strong> (<code>H</code>) : se souvient du dernier sous-état direct.</li>
+                    <li>🅷✱ <strong>Historique profond</strong> (<code>H*</code>) : se souvient de toute l'imbrication.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Cas d'usage</strong> : tu pauses ton jeu en plein combat, tu vas au menu, tu reviens → tu reprends <em>exactement</em> où tu en étais (combat ⊃ attaque ⊃ chargement-tir).</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : Statecharts = FSM + hiérarchie + parallélisme + historique. C'est l'outil <strong>standard de l'industrie</strong> pour modéliser un comportement complexe.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 8 : EXEMPLE — UN PNJ DE HALF-LIFE EN PYTHON       ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Présentation -->
+    <section>
+        <h3>🎮 Le PNJ de Half-Life — la FSM mythique</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Half-Life (1998)</strong> a popularisé l'IA des FPS modernes. Chaque ennemi tourne sur une <strong>FSM</strong> simple mais efficace.</p>
+                <ul>
+                    <li>🚶 <strong>PATROUILLE</strong> : le PNJ se balade.</li>
+                    <li>👀 <strong>ALERTE</strong> : il a entendu / vu quelque chose.</li>
+                    <li>🏃 <strong>POURSUITE</strong> : il court vers le joueur.</li>
+                    <li>🔫 <strong>ATTAQUE</strong> : il tire.</li>
+                    <li>💀 <strong>MORT</strong> : ses PV sont à 0.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 On va coder cette FSM <strong>sans aucun graphisme</strong> : juste des <em>états</em>, des <em>événements</em> et des <em>actions console</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Définition des états -->
+    <section>
+        <h3>🧱 1. Les états et le PNJ</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Énumération des états</strong></p>
+<pre><code class="language-python">class Etat:
+    PATROUILLE = "patrouille"
+    ALERTE     = "alerte"
+    POURSUITE  = "poursuite"
+    ATTAQUE    = "attaque"
+    MORT       = "mort"</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>👤 Le PNJ : nom, état, PV</strong></p>
+<pre><code class="language-python">class PNJ:
+    def __init__(self, nom):
+        self.nom = nom
+        self.etat = Etat.PATROUILLE
+        self.pv = 100</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Un PNJ a toujours <strong>un seul état</strong> à la fois. On part en <code>PATROUILLE</code> avec 100 PV.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Fonction de transition (match Python 3.10+) -->
+    <section>
+        <h3>⚡ 2. La fonction de transition</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🐍 Python 3.10+ — pattern matching <code>match/case</code></strong></p>
+<pre><code class="language-python">def transition(self, ev):
+    ancien = self.etat
+    match (self.etat, ev):
+        case (Etat.PATROUILLE, "ennemi_detecte"):
+            self.etat = Etat.ALERTE
+        case (Etat.ALERTE, "ennemi_proche"):
+            self.etat = Etat.POURSUITE
+        case (Etat.ALERTE, "ennemi_perdu"):
+            self.etat = Etat.PATROUILLE
+        case (Etat.POURSUITE, "ennemi_a_portee"):
+            self.etat = Etat.ATTAQUE
+        case (Etat.ATTAQUE, "ennemi_mort"):
+            self.etat = Etat.PATROUILLE
+        case (_, "touche"):
+            self.pv -= 30
+            if self.pv &lt;= 0:
+                self.etat = Etat.MORT
+        case _:
+            pass  # transition non définie : on reste
+    if self.etat != ancien:
+        print(f"[{self.nom}] {ancien} → {self.etat}")</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Méthode agir() + simulation -->
+    <section>
+        <h3>🎬 3. Agir + simulation</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🎭 Action selon l'état (Moore)</strong></p>
+<pre><code class="language-python">def agir(self):
+    match self.etat:
+        case Etat.PATROUILLE:
+            print(f"[{self.nom}] Je patrouille...")
+        case Etat.ALERTE:
+            print(f"[{self.nom}] J'ai entendu !")
+        case Etat.POURSUITE:
+            print(f"[{self.nom}] Je cours !")
+        case Etat.ATTAQUE:
+            print(f"[{self.nom}] *tir* *tir*")
+        case Etat.MORT:
+            print(f"[{self.nom}] ... (mort)")</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🎮 Simulation</strong></p>
+<pre><code class="language-python">soldat = PNJ("Soldat_01")
+evts = ["agir", "ennemi_detecte",
+        "agir", "ennemi_proche",
+        "agir", "ennemi_a_portee",
+        "agir", "touche", "touche",
+        "touche", "agir"]
+for e in evts:
+    if e == "agir":
+        soldat.agir()
+    else:
+        soldat.transition(e)</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Sortie console -->
+    <section>
+        <h3>🖥️ 4. Sortie console attendue</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-text">[Soldat_01] Je patrouille...
+[Soldat_01] patrouille → alerte
+[Soldat_01] J'ai entendu !
+[Soldat_01] alerte → poursuite
+[Soldat_01] Je cours !
+[Soldat_01] poursuite → attaque
+[Soldat_01] *tir* *tir*
+[Soldat_01] attaque → mort
+[Soldat_01] ... (mort)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Remarques</strong> :</p>
+                <ul>
+                    <li>🎯 Les actions sont <em>sur les états</em> → c'est une machine de <strong>Moore</strong>.</li>
+                    <li>🔄 La fonction <code>transition</code> ressemble exactement au tableau (état, événement) → nouvel état.</li>
+                    <li>📦 On pourrait remplacer <code>match</code> par un <code>dict</code> Python — même résultat.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 9 : LA LIMITE DES FSM PURES                       ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>⚠️ Le défaut majeur des FSM</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Une FSM pure</strong> ne permet de faire <em>qu'une seule chose à la fois</em>.</p>
+                <ul>
+                    <li>🎯 Le soldat patrouille... <em>OU</em> il vise... <em>OU</em> il tire.</li>
+                    <li>❌ Il ne peut pas <strong>en même temps</strong> regarder autour de lui, parler à un allié, gérer la régénération de sa vie...</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🧨 Solution naïve</strong> : créer un état <em>par combinaison</em>.</p>
+                <ul>
+                    <li>🦵 Marcher / Courir / Sauter (×3)</li>
+                    <li>🗣️ Parler / Silencieux (×2)</li>
+                    <li>👀 Vigilant / Détendu (×2)</li>
+                    <li>👉 <strong>3 × 2 × 2 = 12 états</strong> juste pour ces trois axes !</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pistes de solution</strong> : Statecharts (régions orthogonales), <strong>Behavior Trees</strong>, <strong>GOAP</strong>... C'est ce qu'on va voir.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 10 : LE GRAFCET                                   ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Origine -->
+    <section>
+        <h3>🏭 Le GRAFCET — d'où ça vient ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 GRAFCET</strong> : <em>GRAphe Fonctionnel de Commande Étape-Transition</em>.</p>
+                <ul>
+                    <li>🇫🇷 Inventé en <strong>France</strong> dans les années 1970 (AFCET).</li>
+                    <li>🏭 Pensé pour les <strong>automates programmables industriels</strong> (API / PLC).</li>
+                    <li>📜 Normalisé : <strong>IEC 60848</strong> (description) et <strong>IEC 61131-3</strong> (programmation).</li>
+                    <li>🔌 C'est ce qui fait tourner les chaînes de montage, ascenseurs, distributeurs, presses, etc.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Idée centrale</strong> : c'est un <em>réseau de Petri simplifié</em>, lisible par un ingénieur, et <strong>directement exécutable</strong> sur un automate.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Structure -->
+    <section>
+        <h3>🧱 Structure d'un GRAFCET</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Élément</th>
+                        <th scope="col">Symbole</th>
+                        <th scope="col">Rôle</th>
+                    </tr>
+                    <tr>
+                        <td>📦 <strong>Étape</strong></td>
+                        <td>case numérotée</td>
+                        <td>Une « place » de Petri (situation stable)</td>
+                    </tr>
+                    <tr>
+                        <td>📍 <strong>Étape initiale</strong></td>
+                        <td>double cadre ▣</td>
+                        <td>Marquée au démarrage</td>
+                    </tr>
+                    <tr>
+                        <td>➖ <strong>Transition</strong></td>
+                        <td>barre horizontale</td>
+                        <td>Franchie quand sa <em>réceptivité</em> est vraie</td>
+                    </tr>
+                    <tr>
+                        <td>🧮 <strong>Réceptivité</strong></td>
+                        <td>condition booléenne</td>
+                        <td>Ex : <code>bouton ET capteur_haut</code></td>
+                    </tr>
+                    <tr>
+                        <td>🎬 <strong>Action</strong></td>
+                        <td>boîte à droite de l'étape</td>
+                        <td>Sortie envoyée pendant l'étape</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Différence clé avec une FSM</strong> : plusieurs étapes peuvent être actives <em>en même temps</em> (parallélisme natif, hérité des Petri).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exemple chaîne de montage -->
+    <section>
+        <h3>🔧 Exemple — un vérin pneumatique</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-text">  ▣ Étape 1 : Repos                  ← initiale
+       │
+   ──── a (bouton pressé)
+       │
+  ⬜ Étape 2 : Montée du vérin
+       → Action : VERIN_MONTE = 1
+       │
+   ──── capteur_haut
+       │
+  ⬜ Étape 3 : Maintien
+       │
+   ──── 5s (temporisation)
+       │
+  ⬜ Étape 4 : Descente
+       → Action : VERIN_MONTE = 0
+       │
+   ──── capteur_bas
+       │
+  (retour à Étape 1)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Lisible <strong>même par un non-codeur</strong> : c'est l'objectif du GRAFCET. Un ingénieur mécanicien peut écrire le GRAFCET, un automaticien le programme.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 11 : LE GEMMA / GEMA                              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Pourquoi GEMMA -->
+    <section>
+        <h3>🧭 Le GEMMA — penser à TOUS les modes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 GEMMA</strong> : <em>Guide d'Étude des Modes de Marche et d'Arrêt</em>.</p>
+                <ul>
+                    <li>🛠️ Outil graphique standardisé (1981, ADEPA, France).</li>
+                    <li>🧠 Force le concepteur à lister <strong>tous</strong> les modes possibles d'une machine.</li>
+                    <li>🚨 Démarrage, arrêt normal, arrêt d'urgence, mode test, reprise après panne, dégradé...</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pourquoi c'est crucial ?</strong> Une machine industrielle <em>doit</em> savoir où elle en est même après une coupure de courant ou une erreur. Le GEMMA force à y réfléchir <strong>dès la conception</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Familles GEMMA -->
+    <section>
+        <h3>📋 Les familles de modes du GEMMA</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Famille</th>
+                        <th scope="col">Description</th>
+                        <th scope="col">Exemples</th>
+                    </tr>
+                    <tr>
+                        <td>🟢 <strong>F</strong> — Fonctionnement</td>
+                        <td>La machine produit normalement</td>
+                        <td>F1 production normale, F2 préparation</td>
+                    </tr>
+                    <tr>
+                        <td>⏸️ <strong>A</strong> — Arrêts</td>
+                        <td>Arrêt prévu / sain</td>
+                        <td>A1 arrêt initial, A2 fin de cycle</td>
+                    </tr>
+                    <tr>
+                        <td>🚨 <strong>D</strong> — Défaillances</td>
+                        <td>Arrêt suite à un problème</td>
+                        <td>D1 arrêt d'urgence, D3 diagnostic</td>
+                    </tr>
+                </table>
+            </div>
+                <div class="card color2">
+                    <p><strong>📜 Évolution</strong> : le GEMMA est lui-même devenu un <strong>GEMA</strong> (<em>Graphe des États de Modes et d'Arrêts</em>) — concrètement, c'est un <em>GRAFCET de GRAFCETS</em>. Chaque mode est lui-même un GRAFCET.</p>
+                </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 12 : UN GRAFCET EN PYTHON (style Arduino)         ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Présentation cuve -->
+    <section>
+        <h3>🛁 GRAFCET en Python — une cuve automatique</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Objectif</strong> : remplir, chauffer puis vider une cuve.</p>
+                <table>
+                    <tr><th scope="col">Étape</th><th scope="col">Action</th><th scope="col">Sortie vers la suivante quand…</th></tr>
+                    <tr><td>0 — Repos ▣</td><td>(rien)</td><td>bouton_start ET cuve_vide</td></tr>
+                    <tr><td>1 — Remplissage</td><td>Vanne entrée ouverte</td><td>niveau_haut</td></tr>
+                    <tr><td>2 — Chauffage</td><td>Résistance ON</td><td>température ≥ 80°C</td></tr>
+                    <tr><td>3 — Vidange</td><td>Vanne sortie ouverte</td><td>cuve_vide</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Le code qui suit pourrait tourner <strong>tel quel sur Arduino</strong> (en C++) en remplaçant les listes par des tableaux.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Définition GRAFCET -->
+    <section>
+        <h3>📝 1. Définir le GRAFCET en données</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🎬 Actions et transitions = simples listes/dicts</strong></p>
+<pre><code class="language-python">ACTIONS = {
+    0: None,
+    1: lambda: print("  → Vanne entrée OUVERTE"),
+    2: lambda: print("  → Résistance ON"),
+    3: lambda: print("  → Vanne sortie OUVERTE"),
+}
+
+# (étape_source, étape_dest, condition)
+TRANSITIONS = [
+    (0, 1, lambda c: c["start"] and c["vide"]),
+    (1, 2, lambda c: c["niveau_haut"]),
+    (2, 3, lambda c: c["temp"] &gt;= 80),
+    (3, 0, lambda c: c["vide"]),
+]</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Idée clé</strong> : le GRAFCET est <em>de la donnée</em>. On peut le modifier sans toucher au moteur.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Moteur d'exécution -->
+    <section>
+        <h3>⚙️ 2. Moteur d'exécution générique</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-python">def grafcet_step(actives, capteurs):
+    """Calcule les nouvelles étapes actives."""
+    nouvelles = set(actives)
+    for (src, dst, cond) in TRANSITIONS:
+        if src in actives and cond(capteurs):
+            nouvelles.discard(src)
+            nouvelles.add(dst)
+    return nouvelles
+
+def executer_actions(actives):
+    for e in actives:
+        if ACTIONS.get(e):
+            ACTIONS[e]()</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>15 lignes</strong> suffisent. Le même moteur fait tourner <em>n'importe quel</em> GRAFCET — il suffit de changer <code>ACTIONS</code> et <code>TRANSITIONS</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Simulation -->
+    <section>
+        <h3>🎬 3. Simulation tick par tick</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code class="language-python">capteurs = {"start": False, "vide": True,
+            "niveau_haut": False, "temp": 20}
+actives = {0}                        # étape initiale
+
+# Tick 1 : on appuie sur start
+capteurs["start"] = True
+actives = grafcet_step(actives, capteurs)
+executer_actions(actives)
+
+# Tick 2 : la cuve est pleine
+capteurs.update({"start": False,
+                 "vide": False,
+                 "niveau_haut": True})
+actives = grafcet_step(actives, capteurs)
+executer_actions(actives)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Sortie</strong></p>
+<pre><code class="language-text">→ Vanne entrée OUVERTE
+→ Résistance ON
+→ Vanne sortie OUVERTE
+(retour étape 0)</code></pre>
+                    <p>✨ On a programmé un automate industriel… avec 30 lignes de Python.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Question -->
+    <section>
+        <h3>❓ Bonus — à toi de chercher</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🤔 Questions ouvertes :</strong></p>
+                <ul>
+                    <li>1️⃣ Comment ajouter un <strong>arrêt d'urgence</strong> qui force toutes les étapes vers une étape « ALARME » ?</li>
+                    <li>2️⃣ Comment gérer la <strong>temporisation</strong> de 5 secondes en chauffage ?</li>
+                    <li>3️⃣ Que se passe-t-il si <em>deux</em> transitions deviennent franchissables au même tick ?</li>
+                </ul>
+                <p>💬 Discute en binôme — on en parle ensemble.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 13 : LES BEHAVIOR TREES                           ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Pourquoi -->
+    <section>
+        <h3>🌳 Behavior Trees — pourquoi ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Le problème</strong> : un PNJ moderne a 50+ comportements. Une FSM devient un <em>plat de spaghettis</em> : flèches dans tous les sens, impossible à maintenir.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 L'idée</strong> : un <strong>arbre</strong> où l'on lit le comportement <em>de haut en bas</em>, <em>de gauche à droite</em>.</p>
+                <ul>
+                    <li>🌿 <strong>Feuilles</strong> = actions (<em>tirer</em>) ou conditions (<em>ennemi visible ?</em>)</li>
+                    <li>🌳 <strong>Nœuds internes</strong> = <em>contrôleurs</em> qui orchestrent les enfants.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 Utilisé partout dans les jeux modernes : <strong>Halo</strong>, <strong>The Last of Us</strong>, <strong>Alien: Isolation</strong>, et en robotique avec <strong>BehaviorTree.CPP</strong> (ROS2).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 3 résultats possibles -->
+    <section>
+        <h3>🎯 Les 3 résultats d'un nœud</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Chaque nœud retourne une de ces 3 valeurs</strong> :</p>
+                <ul>
+                    <li>✅ <strong>SUCCÈS</strong> : la tâche est terminée correctement.</li>
+                    <li>❌ <strong>ÉCHEC</strong> : la tâche n'a pas pu être faite.</li>
+                    <li>🔄 <strong>EN_COURS</strong> (running) : la tâche est en train de s'exécuter, on retentera au tick suivant.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>⏱️ L'arbre est ré-évalué à chaque tick</strong> (souvent 30 ou 60 fois par seconde dans un jeu). Les nœuds <em>EN_COURS</em> sont le cœur du modèle.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Nœuds de contrôle -->
+    <section>
+        <h3>🎛️ Les nœuds de contrôle</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Nœud</th>
+                        <th scope="col">Symb.</th>
+                        <th scope="col">Logique</th>
+                        <th scope="col">Comportement</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Séquence</strong></td>
+                        <td>→</td>
+                        <td>ET</td>
+                        <td>Exécute de gauche à droite. Stoppe au premier ÉCHEC.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sélecteur</strong></td>
+                        <td>?</td>
+                        <td>OU</td>
+                        <td>Exécute de gauche à droite. Stoppe au premier SUCCÈS.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Décorateur</strong></td>
+                        <td>◆</td>
+                        <td>—</td>
+                        <td>Modifie un seul enfant : inverser, répéter, limiter le temps...</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Parallèle</strong></td>
+                        <td>⇉</td>
+                        <td>—</td>
+                        <td>Exécute tous les enfants en même temps.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>2 nœuds suffisent</strong> en pratique : <em>Séquence</em> et <em>Sélecteur</em>. Avec eux on construit déjà 90% des comportements.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exemple soldat -->
+    <section>
+        <h3>🪖 Exemple — un soldat intelligent</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-text">Sélecteur (?)               ← essaie chaque option
+├── Séquence (→)            ← « tirer si possible »
+│   ├── [Cond] Ennemi visible ?
+│   ├── [Cond] Munitions &gt; 0 ?
+│   └── [Action] Tirer
+├── Séquence (→)            ← sinon, fuir si blessé
+│   ├── [Cond] Vie &lt; 20% ?
+│   └── [Action] Chercher abri
+└── [Action] Patrouiller    ← sinon, patrouiller</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>🎯 Lecture</strong> :</p>
+                <ul>
+                    <li>1️⃣ Le sélecteur essaie d'abord la branche <em>Tirer</em>.</li>
+                    <li>2️⃣ Si une condition échoue (pas d'ennemi, pas de munitions) → on essaie <em>Fuir</em>.</li>
+                    <li>3️⃣ Si la fuite échoue (vie OK) → on patrouille (toujours réussit).</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Avantages + limite -->
+    <section>
+        <h3>⚖️ Forces et limites des BT</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>✅ Forces</strong></p>
+                    <ul>
+                        <li>🧩 <strong>Modulaire</strong> : on réutilise des sous-arbres.</li>
+                        <li>👀 <strong>Lisible</strong> : on lit le comportement de haut en bas.</li>
+                        <li>🐛 <strong>Débogable</strong> : on visualise quel nœud tourne en temps réel.</li>
+                        <li>🤹 <strong>Parallélisme</strong> via les nœuds parallèles.</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Limite principale</strong></p>
+                    <ul>
+                        <li>⚡ <strong>Réactif</strong> : excellent pour <em>« que faire maintenant ? »</em>.</li>
+                        <li>🚫 <strong>Pas planificateur</strong> : un BT ne sait pas <em>chercher</em> une suite d'actions menant à un but.</li>
+                        <li>👉 Pour planifier, il faut autre chose : <strong>GOAP</strong> ou <strong>PDDL</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 14 : LE GOAP                                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Idée -->
+    <section>
+        <h3>🤖 GOAP — Goal Oriented Action Planning</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée géniale</strong> : on ne code <em>pas</em> les transitions. On donne au PNJ :</p>
+                <ul>
+                    <li>🌍 Un <strong>état du monde</strong> : <code>{a_arme: False, ennemi_mort: False}</code></li>
+                    <li>🎯 Un <strong>but</strong> : <code>{ennemi_mort: True}</code></li>
+                    <li>📚 Une liste d'<strong>actions</strong> avec <em>préconditions</em> et <em>effets</em>.</li>
+                </ul>
+                <p>👉 Le PNJ <strong>cherche tout seul</strong> la suite d'actions qui mène au but.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 Popularisé par <strong>F.E.A.R.</strong> (2005, Monolith) — les ennemis « semblent réfléchir » : ils renversent une table pour se cacher, puis sortent une grenade, puis rechargent... jamais codé manuellement, tout est <em>planifié</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exemple actions -->
+    <section>
+        <h3>🧩 Exemple — actions, préconditions, effets</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-text">Actions disponibles :
+
+  RamasserArme
+    PRE   { a_arme: False }
+    EFFET { a_arme: True }
+
+  AttaquerEnnemi
+    PRE   { a_arme: True }
+    EFFET { ennemi_mort: True }
+
+  Fuir
+    PRE   { en_securite: False }
+    EFFET { en_securite: True }
+
+État initial : { a_arme: False, ennemi_mort: False }
+But          : { ennemi_mort: True }</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>🧠 Le solveur déduit le plan :</strong></p>
+                <p style="text-align: center;">RamasserArme → AttaquerEnnemi ✅</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Algorithme + limites -->
+    <section>
+        <h3>🔍 Comment ça marche ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🧮 Algorithme</strong></p>
+                    <ul>
+                        <li>🌐 On construit un <em>graphe d'états du monde</em>.</li>
+                        <li>🏁 Départ = état actuel ; arrivée = but.</li>
+                        <li>🧭 Recherche heuristique (souvent <strong>A*</strong>) pour trouver le chemin le moins coûteux.</li>
+                        <li>💰 Chaque action a un <em>coût</em> → l'IA préfère le plan le moins cher.</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Limites</strong></p>
+                    <ul>
+                        <li>📏 Espace d'états petit : OK. Énorme : ça rame.</li>
+                        <li>🎯 Pas de hiérarchie de buts (≠ HTN).</li>
+                        <li>🧠 Pour aller plus loin → <strong>PDDL</strong> et solveurs dédiés.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pratique</strong> : GOAP est un <em>moteur</em> spécifique aux jeux. PDDL est un <em>langage standardisé</em> avec des dizaines de solveurs en concurrence.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 15 : INTRODUCTION À PDDL                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Confusion à éviter -->
+    <section>
+        <h3>📜 PDDL ≠ solveur</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 PDDL</strong> = <em>Planning Domain Definition Language</em>, créé en <strong>1998</strong> pour standardiser les compétitions de planification en IA.</p>
+                <p>👉 PDDL est un <strong>langage</strong>, pas un programme.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>🌐 Analogie</strong> :</p>
+                <ul>
+                    <li>📄 <strong>HTML</strong> décrit une page → <strong>le navigateur</strong> l'affiche.</li>
+                    <li>📜 <strong>PDDL</strong> décrit un problème → <strong>un solveur</strong> le résout.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 Changer de solveur = changer de moteur. Le même fichier PDDL marche avec des dizaines de solveurs différents.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Deux fichiers -->
+    <section>
+        <h3>🗂️ Un problème PDDL = 2 fichiers</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📘 <code>domain.pddl</code></strong></p>
+                    <ul>
+                        <li>🎲 Les <em>règles du jeu</em>.</li>
+                        <li>🧱 Types d'objets.</li>
+                        <li>🏷️ Prédicats (faits).</li>
+                        <li>⚡ Actions (préconditions / effets).</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p><strong>📗 <code>problem.pddl</code></strong></p>
+                    <ul>
+                        <li>🎯 La <em>situation concrète</em>.</li>
+                        <li>📦 Objets précis (Gordon, salle 3...).</li>
+                        <li>🏁 État initial.</li>
+                        <li>🎯 But à atteindre.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Le solveur lit les <strong>2 fichiers</strong> et produit un <strong>plan</strong> = liste ordonnée d'actions.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Domaine - types et prédicats -->
+    <section>
+        <h3>📘 Domaine — types et prédicats</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-lisp">(define (domain monde-simple)
+
+  (:requirements :strips :typing)
+
+  ;; Hiérarchie de types
+  (:types
+    personnage lieu objet - object
+  )
+
+  ;; Faits possibles (vrais ou faux)
+  (:predicates
+    (est-a    ?p - personnage ?l - lieu)
+    (possede  ?p - personnage ?o - objet)
+    (objet-a  ?o - objet      ?l - lieu)
+    (connecte ?l1 ?l2 - lieu)
+  )</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Notation</strong> : <code>?p</code> est une variable, <code>- personnage</code> son type. C'est du Lisp : tout est entre parenthèses.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Domaine - actions -->
+    <section>
+        <h3>⚡ Domaine — actions</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-lisp">  (:action se-deplacer
+    :parameters (?p - personnage
+                 ?de - lieu
+                 ?vers - lieu)
+    :precondition (and
+      (est-a ?p ?de)
+      (connecte ?de ?vers))
+    :effect (and
+      (not (est-a ?p ?de))
+      (est-a ?p ?vers))
+  )
+
+  (:action ramasser
+    :parameters (?p - personnage
+                 ?o - objet
+                 ?l - lieu)
+    :precondition (and (est-a ?p ?l)
+                       (objet-a ?o ?l))
+    :effect (and (possede ?p ?o)
+                 (not (objet-a ?o ?l)))
+  )
+)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Problème -->
+    <section>
+        <h3>📗 Problème — Gordon et la clé rouge</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-lisp">(define (problem trouver-cle)
+  (:domain monde-simple)
+
+  (:objects
+    gordon                  - personnage
+    couloir labo bureau     - lieu
+    cle-rouge               - objet
+  )
+
+  (:init
+    (est-a gordon couloir)
+    (objet-a cle-rouge bureau)
+    (connecte couloir labo)
+    (connecte labo bureau)
+    (connecte bureau labo)
+  )
+
+  (:goal (possede gordon cle-rouge))
+)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Plan produit -->
+    <section>
+        <h3>🧩 Le plan produit par le solveur</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-text">; Plan trouvé en 0.003s
+0.000: (se-deplacer gordon couloir labo)
+0.001: (se-deplacer gordon labo bureau)
+0.002: (ramasser gordon cle-rouge bureau)
+; Plan de longueur 3</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>🧠 Ce qui est génial</strong> :</p>
+                <ul>
+                    <li>🤖 Le solveur a <em>déduit tout seul</em> qu'il fallait traverser deux salles.</li>
+                    <li>📐 On n'a écrit <strong>aucune logique de recherche</strong>, juste les règles du monde.</li>
+                    <li>🎮 Change la carte → le plan s'adapte automatiquement.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Syntaxe récap -->
+    <section>
+        <h3>📚 Les éléments clés de la syntaxe PDDL</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th scope="col">Élément</th><th scope="col">Rôle</th></tr>
+                    <tr><td><code>(:requirements …)</code></td><td>Fonctionnalités utilisées (<code>:strips</code>, <code>:typing</code>, <code>:durative-actions</code>…)</td></tr>
+                    <tr><td><code>(:types …)</code></td><td>Hiérarchie de types d'objets</td></tr>
+                    <tr><td><code>(:predicates …)</code></td><td>Faits du monde (booléens)</td></tr>
+                    <tr><td><code>(:functions …)</code></td><td>Valeurs numériques (énergie, distance) — avec <code>:numeric-fluents</code></td></tr>
+                    <tr><td><code>(:action …)</code></td><td>Action instantanée (préconditions + effets)</td></tr>
+                    <tr><td><code>(:durative-action …)</code></td><td>Action qui dure (PDDL 2.1)</td></tr>
+                    <tr><td><code>(:init …)</code></td><td>État initial du problème</td></tr>
+                    <tr><td><code>(:goal …)</code></td><td>Formule logique à satisfaire</td></tr>
+                    <tr><td><code>(:metric …)</code></td><td>Critère d'optimisation (durée, coût…)</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 16 : LES SOLVEURS PDDL                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🛠️ Quelques solveurs PDDL</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th scope="col">Solveur</th><th scope="col">Points forts</th></tr>
+                    <tr><td>🏆 <strong>Fast Downward</strong></td><td>Le plus utilisé en recherche ; excellent sur PDDL 2.x ; open-source (Python + C++).</td></tr>
+                    <tr><td>🏃 <strong>LAMA</strong></td><td>Variante de Fast Downward orientée plans rapides.</td></tr>
+                    <tr><td>⏱️ <strong>Optic</strong></td><td>Actions temporelles + métriques numériques.</td></tr>
+                    <tr><td>🏭 <strong>Tamer</strong></td><td>PDDL temporel, problèmes industriels.</td></tr>
+                    <tr><td>🔢 <strong>ENHSP</strong></td><td>Contraintes numériques complexes.</td></tr>
+                    <tr><td>🐍 <strong>Pyperplan</strong></td><td>100% Python, lent mais parfait pour apprendre.</td></tr>
+                    <tr><td>🧬 <strong>unified-planning</strong></td><td>Lib Python AIPlan4EU : interface unifiée vers plusieurs solveurs.</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Rappel</strong> : Fast Downward ne « connaît » pas PDDL — il reçoit un fichier formel et applique du <strong>A*</strong> + heuristiques (landmarks, pattern databases, etc.). Changer de solveur peut donner un plan différent (mais aussi valide).</p>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pour expérimenter chez toi :</strong></p>
+                <ul>
+                    <li>🌐 <a href="https://editor.planning.domains">editor.planning.domains</a> — éditeur PDDL en ligne avec solveur intégré.</li>
+                    <li>🐍 <code>pip install unified-planning</code> et tu écris ton premier plan en Python.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 17 : SYNTHÈSE — LA CARTE DU TERRITOIRE            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Arbre généalogique -->
+    <section>
+        <h3>🗺️ Comment tout s'articule</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+<pre><code class="language-text">Réseaux de Petri          → modéliser concurrence, prouver des propriétés
+  ├── Machines à états       → comportements séquentiels
+  │     └── Statecharts UML  → + hiérarchie, parallélisme, historique
+  ├── Graphes d'événements   → analyse algébrique (max, +)
+  └── GRAFCET                → Petri pour l'automatisme industriel
+        └── GEMMA / GEMA     → tous les modes d'une machine
+
+Behavior Trees              → comportements réactifs, modulaires
+GOAP                        → planification locale (A*)
+PDDL  (+ solveurs)          → planification symbolique standardisée</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Quand utiliser quoi -->
+    <section>
+        <h3>🎯 Quand utiliser quoi ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Besoin</th>
+                        <th scope="col">Outil conseillé</th>
+                    </tr>
+                    <tr>
+                        <td>🚦 Système simple, séquentiel (feu, menu, parser)</td>
+                        <td><strong>FSM</strong></td>
+                    </tr>
+                    <tr>
+                        <td>🏭 Pilotage industriel, automate, Arduino</td>
+                        <td><strong>GRAFCET</strong> (+ <strong>GEMMA</strong>)</td>
+                    </tr>
+                    <tr>
+                        <td>🎮 PNJ réactif dans un jeu (FPS, plateforme)</td>
+                        <td><strong>Behavior Tree</strong></td>
+                    </tr>
+                    <tr>
+                        <td>🧠 PNJ qui « raisonne » pour atteindre un but</td>
+                        <td><strong>GOAP</strong></td>
+                    </tr>
+                    <tr>
+                        <td>🤖 Robotique, logistique, IA symbolique</td>
+                        <td><strong>PDDL</strong> + solveur</td>
+                    </tr>
+                    <tr>
+                        <td>🛡️ Prouver qu'un système ne se bloque <em>jamais</em></td>
+                        <td><strong>Réseau de Petri</strong></td>
+                    </tr>
+                    <tr>
+                        <td>🌐 Comportement complexe avec hiérarchie</td>
+                        <td><strong>Statechart UML</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : À retenir -->
+    <section>
+        <h3>📌 À retenir</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>🎮 Un <strong>état</strong> = une situation possible. Les événements le font changer.</li>
+                    <li>🟣 Les <strong>réseaux de Petri</strong> sont l'outil le plus général : concurrence + preuves.</li>
+                    <li>🔁 La <strong>FSM</strong> est leur cas particulier le plus simple — un seul état actif.</li>
+                    <li>📐 Les <strong>Statecharts</strong> ajoutent hiérarchie + parallélisme pour combattre l'explosion d'états.</li>
+                    <li>🏭 Le <strong>GRAFCET</strong> applique Petri à l'industrie ; le <strong>GEMMA</strong> oblige à penser à tous les modes.</li>
+                    <li>🌳 Les <strong>Behavior Trees</strong> rendent les PNJ lisibles et modulaires.</li>
+                    <li>🤖 <strong>GOAP</strong> et <strong>PDDL</strong> permettent à un agent de <em>chercher</em> son plan d'action.</li>
+                    <li>🎯 Aucun outil n'est <em>la</em> bonne réponse — chacun a son terrain de jeu.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>🚀 Pour aller plus loin :</strong></p>
+                <ul>
+                    <li>📖 <em>Reactive Systems</em> — Harel &amp; Pnueli (Statecharts).</li>
+                    <li>📖 <em>Artificial Intelligence for Games</em> — Ian Millington (BT, GOAP).</li>
+                    <li>🌐 <a href="https://behaviortree.dev">behaviortree.dev</a> — BT.CPP utilisé en robotique.</li>
+                    <li>🎮 Le code source de <strong>F.E.A.R.</strong> a inspiré des dizaines d'articles sur le GOAP.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Bravo -->
+    <section>
+        <h3>🎉 Bravo !</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <p>✨ Tu as parcouru un grand voyage : de la <strong>théorie mathématique</strong> (Petri, max-plus) jusqu'à l'<strong>IA des jeux modernes</strong> (GOAP) et à la <strong>planification symbolique</strong> (PDDL), en passant par l'<strong>industrie</strong> (GRAFCET, GEMMA).</p>
+                <p>🧠 Surtout : tu sais maintenant <strong>choisir</strong> le bon outil selon le problème.</p>
+                <p>🚀 Et le prochain PNJ qui te tire dessus dans un FPS… tu sauras <em>comment il pense</em> 😉</p>
+            </div>
+        </div>
+    </section>
+</section>

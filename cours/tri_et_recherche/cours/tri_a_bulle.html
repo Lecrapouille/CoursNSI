@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css">
+  <style>
+    .array-container { 
+      display: flex;
+      justify-content: center;
+      margin: 20px;
+      gap: 5px;
+    }
+    .array-bar {
+      width: 40px;
+      background: #4a90e2;
+      margin: 0 2px;
+      transition: height 0.3s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+    }
+    .comparing { background: #f39c12; }
+    .sorted { background: #2ecc71; }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section>
+        <h2>Tri à bulles</h2>
+        <div class="array-container" id="array"></div>
+        <button onclick="resetArray()">Réinitialiser</button>
+        <button onclick="nextStep()">Étape suivante</button>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let array = [];
+    let i = 0;
+    let j = 0;
+    let sortedCount = 0;
+    let comparing = false;
+
+    function createArray() {
+      const container = document.getElementById('array');
+      container.innerHTML = '';
+      array.forEach((value, idx) => {
+        const bar = document.createElement('div');
+        bar.className = 'array-bar';
+        bar.style.height = `${value * 3}px`;
+        bar.textContent = value;
+        container.appendChild(bar);
+      });
+    }
+
+    function resetArray() {
+      array = [45, 25, 65, 30, 55, 15, 40];
+      i = 0;
+      j = 0;
+      sortedCount = 0;
+      comparing = false;
+      createArray();
+      updateVisuals();
+    }
+
+    function updateVisuals() {
+      const bars = document.getElementsByClassName('array-bar');
+      // Reset all bars
+      for (let k = 0; k < bars.length; k++) {
+        bars[k].classList.remove('comparing', 'sorted');
+      }
+      
+      // Mark sorted elements
+      for (let k = array.length - 1; k >= array.length - sortedCount; k--) {
+        bars[k].classList.add('sorted');
+      }
+      
+      // Mark comparing elements
+      if (comparing && j < array.length - sortedCount - 1) {
+        bars[j].classList.add('comparing');
+        bars[j + 1].classList.add('comparing');
+      }
+    }
+
+    function nextStep() {
+      const bars = document.getElementsByClassName('array-bar');
+      
+      if (i >= array.length - 1) {
+        return; // Sorting complete
+      }
+      
+      if (!comparing) {
+        comparing = true;
+        updateVisuals();
+        return;
+      }
+      
+      // Compare and swap if needed
+      if (array[j] > array[j + 1]) {
+        [array[j], array[j + 1]] = [array[j + 1], array[j]];
+        [bars[j].style.height, bars[j + 1].style.height] = 
+          [`${array[j] * 3}px`, `${array[j + 1] * 3}px`];
+        [bars[j].textContent, bars[j + 1].textContent] = 
+          [array[j], array[j + 1]];
+      }
+      
+      comparing = false;
+      j++;
+      
+      if (j >= array.length - sortedCount - 1) {
+        j = 0;
+        sortedCount++;
+        i++;
+      }
+      
+      updateVisuals();
+    }
+
+    Reveal.initialize();
+    resetArray();
+  </script>
+</body>
+</html>

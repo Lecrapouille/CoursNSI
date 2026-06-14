@@ -1,0 +1,1828 @@
+<!-- Introduction -->
+<section>
+    <section>
+        <h1>🌐 Les API Web</h1>
+        <h3>Une porte vers le monde des services web</h3>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📚 Dans ce cours</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>🎯 Comprendre les API Web.</li>
+                        <li>⚡ Découvrir FastAPI: un module Python pour créer des API.</li>
+                        <li>🎮 Créer notre API Pokemon avec une base de données et une page web pour interragir avec.
+                        </li>
+                        <li>🤖 Tester notre API avec Robot Framework.</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🛠️ Outils Nécessaires</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>💻 IDE: VS Code ou PyCharm</li>
+                        <li>📦 Python 3.7+ et son gestionnaire de paquets pip</li>
+                        <li>🐍 Paquets Python: FastAPI, SQLAlchemy, Uvicorn.</li>
+                        <li>🌐 Navigateur moderne (Firefox, Chrome, Edge)</li>
+                        <li>🤖 Robot Framework</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Concepts de Base -->
+    <section>
+        <h2>🎯 Qu'est-ce qu'une API Web ?</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <!-- Analogie du Restaurant -->
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🍽️ L'API comme un Restaurant</strong></p>
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <th style="padding: 8px;">🏠 Restaurant</th>
+                        <th style="padding: 8px;">📍 API</th>
+                        <th style="padding: 8px;">🔄 Actions</th>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px;">🍽️ Table</td>
+                        <td style="padding: 8px;">📍 Endpoint</td>
+                        <td style="padding: 8px;">Point d'accès spécifique aux services (je veux manger).</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 8px;">📜 Menu</td>
+                        <td style="padding: 8px;">📚 Documentation</td>
+                        <td style="padding: 8px;">Liste les services disponibles (description des plats).</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 8px;">👥 Client</td>
+                        <td style="padding: 8px;">👥 Utilisateur final</td>
+                        <td style="padding: 8px;">Fait la demande, reçoit le résultat (je veux ce plat).</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 8px;">🧑‍🍼 Garçon</td>
+                        <td style="padding: 8px;">🔌 API</td>
+                        <td style="padding: 8px;">Gère la communication entre le client et la cuisine (requêtes,
+                            réponses).</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <td style="padding: 8px;">👨‍🍳 Cuisinier</td>
+                        <td style="padding: 8px;">⚙️ Backend/Serveur</td>
+                        <td style="padding: 8px;">Traite la demande, prépare la réponse (menu -> repas).</td>
+                    </tr>
+                </table>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px;">
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📝 Définition</strong></p>
+                    <ul style="font-size: 0.7em;">
+                        <li>🔄 Interface de communication standardisée entre applications.</li>
+                        <li>📋 "Contrat" définissant les interactions.</li>
+                        <li>🌐 HTTP: Échange de données non sécurisé.</li>
+                        <li>🔒 HTTPS: HTTP sécurisé.</li>
+                    </ul>
+                </div>
+
+                <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🛠️ Caractéristiques</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>🔌 Interface standardisée</li>
+                        <li>🌐 Communication HTTP</li>
+                        <li>📦 Format JSON/XML</li>
+                        <li>🔄 Requêtes/Réponses</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🎭 Rôles</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>🔗 Connecter systèmes</li>
+                        <li>🔄 Partager données</li>
+                        <li>🛠️ Fournir services</li>
+                        <li>🔒 Sécuriser accès</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>🏗️ Architecture Client-Serveur</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>👥 Clients</strong>: Entité qui émet une requête</p>
+                    <ul style="font-size: 0.9em;">
+                        <li>📱 Applications mobiles</li>
+                        <li>🌐 Navigateurs web</li>
+                        <li>🖥️ Applications desktop</li>
+                        <li>🤖 Autres serveurs</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>💻 Serveur</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>📡 Écoute les requêtes</li>
+                        <li>🔍 Traite les demandes</li>
+                        <li>💾 Gère les données</li>
+                        <li>📤 Envoie les réponses</li>
+                    </ul>
+                </div>
+            </div>
+            <div
+                style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px; margin-top: 20px;">
+                <p><strong>🔄 Cycle de Communication</strong></p>
+                <pre><code class="plaintext">
+Client                              Serveur
+  │                                   │
+  ├──── 1. Requête GET /pokemon/25 ──►│
+  │                                   ├─── 2. Cherche Pikachu
+  │                                   ├─── 3. Prépare réponse
+  │◄── 4. Réponse {"name": "Pikachu"}─┤
+  │                                   │
+  └───────────────────────────────────┘
+                </code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>🐍 Teaser: Notre API Pokemon ... côté client</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🐍 Client en Python avec module requests</strong></p>
+                    <pre><code class="python">
+import requests
+
+URL = 'https://api.pokemon.com'
+request = 'v1/pokemon/25'
+response = requests.get(f"{URL}/{request}")
+pikachu = response.json()
+                    </code></pre>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🐧 Client CURL en ligne de commande</strong></p>
+                    <pre><code class="bash">
+curl -X GET -H "Accept: application/json" \
+     https://api.pokemon.com/v1/pokemon/25 \
+     | jq '.'
+                    </code></pre>
+                </div>
+            </div>
+
+            <div
+                style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                    <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                        <p><strong>🎮 Interface Client Pokemon HTML</strong></p>
+                        <img src="pics/pokedex.png" alt="IHM Pokemon client"
+                            style="width: 50%; display: block; margin: 20px auto;">
+                    </div>
+                    <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                        <p><strong>🎮 ... côté serveur aussi :)</strong></p>
+                        Avec une base de données de Pokemons: ajout, liste, recherche, etc.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section>
+        <h2>📊 Formats de Données</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📝 JSON</strong></p>
+                    <pre><code class="json">
+{
+    "name": "Pikachu",
+    "types": ["Electric"],
+    "stats": {
+        "hp": 35,
+        "attack": 55
+    },
+    "moves": [
+        "Thunder Shock",
+        "Quick Attack"
+    ]
+}
+                    </code></pre>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📄 XML</strong></p>
+                    <pre><code class="xml">
+&lt;pokemon&gt;
+    &lt;name&gt;Pikachu&lt;/name&gt;
+    &lt;types&gt;
+        &lt;type&gt;Electric&lt;/type&gt;
+    &lt;/types&gt;
+    &lt;stats&gt;
+        &lt;hp&gt;35&lt;/hp&gt;
+        &lt;attack&gt;55&lt;/attack&gt;
+    &lt;/stats&gt;
+&lt;/pokemon&gt;
+                    </code></pre>
+                </div>
+            </div>
+            <div
+                style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px; margin-top: 20px;">
+                <p><strong>💡 Avantages JSON</strong></p>
+                <ul style="font-size: 0.9em; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <li>📦 Plus compact</li>
+                    <li>🔍 Facile à lire</li>
+                    <li>🚀 Plus rapide à traiter</li>
+                    <li>🔄 Compatible JavaScript</li>
+                    <li>📱 Idéal pour mobile</li>
+                    <li>🛠️ Support natif</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>🌍 Les API dans Notre Quotidien</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📱 Applications Mobiles</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>🎵 Spotify</li>
+                        <li>🎮 Pokemon GO</li>
+                        <li>🌤️ Météo</li>
+                        <li>📍 Maps</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>💻 Sites Web</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>🎥 Netflix</li>
+                        <li>🛒 Amazon</li>
+                        <li>📸 Instagram</li>
+                        <li>✉️ Gmail</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🤖 Services</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>💳 Paiements</li>
+                        <li>🔐 Authentification</li>
+                        <li>📊 Analytics</li>
+                        <li>☁️ Stockage Cloud</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Exemples de clients réels -->
+    <section>
+        <h3>🌍 Exemples de clients</h3>
+        <div
+            style="display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, auto); gap: 20px;">
+            <!-- Haut Gauche: Affichage de la carte -->
+            <div style="background-color: rgba(189, 147, 249, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🌍 Carte Google Maps</strong></p>
+                <iframe src="https://www.google.com/maps/embed?q=48.8586,2.2948" width="100%" height="300"
+                    style="border:0;" allowfullscreen="" loading="lazy">
+                </iframe>
+            </div>
+
+            <!-- Haut Droit: Code de l'iframe -->
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Code HTML</strong></p>
+                <pre><code class="html">
+&lt;iframe
+    src="https://www.google.com/maps/embed?q=48.8586,2.2948"
+    width="800" height="600" style="border:0;"
+    allowfullscreen="" loading="lazy">
+&lt;/iframe>
+                </code></pre>
+            </div>
+
+            <!-- Bas Gauche: Résultat météo -->
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🌤️ Résultat JSON Open-Meteo</strong></p>
+                <iframe
+                    src="https://api.open-meteo.com/v1/forecast?latitude=48.8566&longitude=2.3522&current_weather=true"
+                    width="400" height="200">
+                </iframe>
+            </div>
+
+            <!-- Bas Droit: Code de la météo -->
+            <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Code HTML</strong></p>
+                <pre><code class="javascript">
+&lt;iframe
+src="https://api.open-meteo.com/v1/forecast?latitude=48.8566
+    &amp;longitude=2.3522&amp;current_weather=true"
+    width="400" height="200">
+&lt;/iframe>
+                </code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- API REST -->
+    <section>
+        <h2>🌍 L'API REST</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📝 Définition</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>🔄 REST = Representational State Transfer</li>
+                        <li>🎯 Architecture basée sur des ressources</li>
+                        <li>🌐 Utilisation standard des méthodes HTTP</li>
+                        <li>🔒 Sans état (stateless)</li>
+                        <li>⚡ Cache possible</li>
+                        <li>🔌 Interface uniforme</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🎯 Principes Clés</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>📦 Ressources identifiables (URLs)</li>
+                        <li>🔄 Manipulation par représentations</li>
+                        <li>📝 Messages auto-descriptifs</li>
+                        <li>🔗 HATEOAS (Hypermedia)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+                <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🌟 Avantages</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>🚀 Performance (cache)</li>
+                        <li>📈 Scalabilité</li>
+                        <li>🔄 Simplicité d'interface</li>
+                        <li>🔌 Indépendance client/serveur</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>💡 Exemple Concret</strong></p>
+                    <pre><code class="plaintext">
+# URL REST pour les Pokémon
+GET    /pokemon      # Liste tous les Pokémon
+GET    /pokemon/25   # Obtient Pikachu (ID=25)
+POST   /pokemon      # Crée un nouveau Pokémon
+PUT    /pokemon/25   # Met à jour Pikachu
+DELETE /pokemon/25   # Supprime Pikachu
+                    </code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Protocole vs Méthodes HTTP -->
+    <section>
+        <h2>🔄 Protocole HTTP vs Méthodes HTTP</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🌐 Protocole HTTP</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>📡 Protocole de communication</li>
+                        <li>🔄 Définit les règles d'échange</li>
+                        <li>🌍 Fonctionne sur TCP/IP</li>
+                        <li>📝 Format des messages</li>
+                        <li>🔒 Gestion des sessions</li>
+                        <li>🎯 Port 80 (HTTP) ou 443 (HTTPS)</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>⚡ Méthodes HTTP</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>🛠️ Actions possibles sur les ressources</li>
+                        <li>📥 GET : Lecture de données</li>
+                        <li>📤 POST : Création de données</li>
+                        <li>✏️ PUT/PATCH : Modification</li>
+                        <li>🗑️ DELETE : Suppression</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+                <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🔍 Analogie</strong></p>
+                    <pre><code class="plaintext">
+Protocole HTTP = Langue française
+- Règles de grammaire
+- Structure des phrases
+- Ponctuation
+
+Méthodes HTTP = Verbes d'action
+- Lire (GET)
+- Créer (POST)
+- Modifier (PUT/PATCH)
+- Supprimer (DELETE)
+                    </code></pre>
+                </div>
+                <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>💡 Exemple Concret</strong></p>
+                    <pre><code class="plaintext">
+# Protocole HTTP
+https://api.pokemon.com:443/v1/pokemon
+|______|______________|___|_________|
+Protocol    Domaine    Port Ressource
+
+# Méthode HTTP sur cette URL
+GET /v1/pokemon HTTP/1.1
+Host: api.pokemon.com
+Accept: application/json
+                    </code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GET -->
+    <section>
+        <h2>🔍 GET : La Méthode de Lecture</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📖 Caractéristiques</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>🔒 Ne modifie pas les données</li>
+                        <li>📎 Peut être mis en cache</li>
+                        <li>🔗 URL peut être partagée</li>
+                        <li>📨 Paramètres dans l'URL</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🌐 Dans le Navigateur</strong></p>
+                    <pre><code class="plaintext">
+# URL simple
+https://api.pokemon.com/v1/pokemon/25
+
+# Avec paramètres de recherche
+https://api.pokemon.com/v1/pokemon?type=electric&limit=10
+                    </code></pre>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+                <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>💻 CURL Avancé</strong></p>
+                    <pre><code class="bash">
+# Headers personnalisés
+curl -H "Accept: application/json" \
+     -H "Authorization: Bearer token123" \
+     https://api.pokemon.com/v1/pokemon/25
+
+# Avec format de sortie
+curl -s \
+     https://api.pokemon.com/v1/pokemon/25 \
+     | jq '.'
+                    </code></pre>
+                </div>
+                <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📤 Réponse Typique</strong></p>
+                    <pre><code class="json">
+{
+    "id": 25,
+    "name": "Pikachu",
+    "type": ["Electric"],
+    "stats": {
+        "hp": 35,
+        "attack": 55,
+        "defense": 40
+    }
+}
+                    </code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Paramètres d'URL -->
+    <section>
+        <h3>📝 Paramètres d'URL</h3>
+        <div
+            style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-top: 20px;">
+            <p>
+                <strong>📝 Paramètres d'URL :</strong> Dans une API REST, les paramètres peuvent être transmis de
+                plusieurs façons :
+            </p>
+            <ul style="font-size: 0.9em;">
+                <li>🔗 Via le symbole <code>&amp;</code> pour les paramètres de requête (query parameters)</li>
+                <li>📋 Exemple : <code>latitude=48.8586&amp;longitude=2.2948</code></li>
+                <li>🔍 Utilisé principalement pour les requêtes GET avec filtres ou options</li>
+                <li>⚡ Permet d'envoyer plusieurs paramètres en les chaînant</li>
+            </ul>
+        </div>
+
+        <div
+            style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left; margin-top: 20px;">
+            <p>
+                <strong>🔍 Structure des Paramètres de Requête</strong>
+            </p>
+            <ul style="font-size: 0.9em;">
+                <li>❓ Le symbole <code>?</code> marque le début des paramètres de requête et sépare l'URL de base</li>
+                <li>🔗 Le symbole <code>&amp;</code> sépare les différents paramètres entre eux</li>
+                <li>⚠️ La virgule <code>,</code> est à éviter car problématique en encodage (utiliser <code>%2C</code>
+                    si nécessaire)</li>
+            </ul>
+        </div>
+        <div
+            style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px; text-align: left; margin-top: 10px;">
+            <p><strong>📋 Exemple Détaillé</strong></p>
+            <pre><code class="plaintext">
+https://api.pokemon.com/v1/pokemon?type=electric&limit=10&sort=name
+|___________ URL de base ___________|?|__ param 1 __|&|_ param 2 _|&|_ param 3 _|
+                </code></pre>
+        </div>
+    </section>
+
+    <!-- POST -->
+    <section>
+        <h2>➕ POST : La Méthode de Création</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📝 Caractéristiques</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>❌ Non accessible via l'URL du navigateur</li>
+                        <li>🆕 Crée de nouvelles données</li>
+                        <li>📦 Corps de requête (body)</li>
+                        <li>🔐 Non idempotent</li>
+                        <li>📨 Données sensibles protégées</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🌐 Dans le Navigateur (JavaScript)</strong></p>
+                    <pre><code class="javascript">
+fetch('/pokemon', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+        name: 'Pikachu',
+        type: ['Electric']
+    })
+})
+                    </code></pre>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+                <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>💻 CURL Détaillé</strong></p>
+                    <pre><code class="bash" style="font-size: 0.8em;">
+# Création avec données JSON
+curl -X POST \
+     -H "Content-Type: application/json" \
+     -H "Authorization: Bearer token123" \
+     -d '{
+         "name": "Pikachu",
+         "type": ["Electric"],
+         "stats": {"hp": 35, "attack": 55}
+     }' \
+     https://api.pokemon.com/v1/pokemon
+
+# Avec un fichier
+curl -X POST \
+     -H "Content-Type: application/json" \
+     -d @pokemon.json \
+     https://api.pokemon.com/v1/pokemon
+                    </code></pre>
+                </div>
+                <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📤 Réponses Possibles</strong></p>
+                    <pre><code class="json" style="font-size: 0.8em;">
+# Succès (201 Created)
+{
+    "id": 25,
+    "name": "Pikachu",
+    "message": "Créé avec succès"
+}
+
+# Erreur (400 Bad Request)
+{
+    "error": "Le nom est requis",
+    "code": "INVALID_NAME"
+}
+                    </code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PUT -->
+    <section>
+        <h2>📝 PUT : La Méthode de Remplacement</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🔄 Caractéristiques</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>♻️ Remplace entièrement la ressource</li>
+                        <li>🔁 Idempotent (même résultat si répété)</li>
+                        <li>📝 Tous les champs sont requis</li>
+                        <li>🆕 Crée si n'existe pas</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>⚡ Différence avec PATCH</strong></p>
+                    <pre><code class="python">
+# Avant
+pokemon = {
+    "name": "Pikachu",
+    "type": ["Electric"],
+    "stats": {"hp": 35}
+}
+
+# Après PUT (remplace tout)
+pokemon = {
+    "name": "Raichu",
+    "type": ["Electric"]
+}  # ❌ stats supprimées !
+                    </code></pre>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+                <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>💻 CURL avec Vérification</strong></p>
+                    <pre><code class="bash">
+# Mise à jour avec vérification
+curl -X PUT \
+     -H "Content-Type: application/json" \
+     -H "If-Match: \"123\"" \
+     -d '{
+         "name": "Raichu",
+         "type": ["Electric"],
+         "stats": {"hp": 60, "attack": 90}
+     }' \
+     https://api.pokemon.com/v1/pokemon/25
+
+# Vérifier le résultat
+curl -X GET \
+     https://api.pokemon.com/v1/pokemon/25
+                    </code></pre>
+                </div>
+                <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📤 Codes de Réponse</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>✅ 200 : Mise à jour réussie</li>
+                        <li>✅ 201 : Créé (si nouveau)</li>
+                        <li>❌ 400 : Données invalides</li>
+                        <li>❌ 412 : Conflit de version</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PATCH -->
+    <section>
+        <h2>🔧 PATCH : La Méthode de Modification Partielle</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🎯 Caractéristiques</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>✂️ Modification partielle</li>
+                        <li>💡 Conserve les champs non modifiés</li>
+                        <li>🎨 Plus flexible que PUT</li>
+                        <li>⚠️ Non idempotent</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📊 Exemple Concret</strong></p>
+                    <pre><code class="python">
+# État initial
+pokemon = {
+    "name": "Pikachu",
+    "type": ["Electric"],
+    "stats": {"hp": 35}
+}
+
+# Après PATCH
+pokemon = {
+    "name": "Pikachu",
+    "type": ["Electric"],
+    "stats": {"hp": 40}  # ✅ Seul hp change
+}
+                    </code></pre>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+                <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>💻 CURL avec JSON Patch</strong></p>
+                    <pre><code class="bash">
+# Modification avec JSON Patch
+curl -X PATCH \
+     -H "Content-Type: application/json-patch+json" \
+     -d '[
+         { "op": "replace", "path": "/stats/hp", "value": 40 },
+         { "op": "add", "path": "/stats/speed", "value": 90 }
+     ]' \
+     https://api.pokemon.com/v1/pokemon/25
+
+# Modification simple
+curl -X PATCH \
+     -H "Content-Type: application/json" \
+     -d '{"stats": {"hp": 40}}' \
+     https://api.pokemon.com/v1/pokemon/25
+                    </code></pre>
+                </div>
+                <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🔄 Types de Modifications</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>📝 replace : Remplace une valeur</li>
+                        <li>➕ add : Ajoute un champ</li>
+                        <li>➖ remove : Supprime un champ</li>
+                        <li>🔄 move : Déplace un champ</li>
+                        <li>📋 copy : Copie un champ</li>
+                        <li>✅ test : Vérifie une valeur</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DELETE -->
+    <section>
+        <h2>🗑️ DELETE : La Méthode de Suppression</h2>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>❌ Caractéristiques</strong></p>
+                    <ul style="font-size: 0.9em;">
+                        <li>🗑️ Supprime la ressource</li>
+                        <li>🔁 Idempotent</li>
+                        <li>⚠️ Action irréversible</li>
+                        <li>🔒 Nécessite souvent une authentification</li>
+                    </ul>
+                </div>
+                <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>🌐 Dans le Navigateur (JavaScript)</strong></p>
+                    <pre><code class="javascript">
+// Avec confirmation
+if (confirm('Supprimer Pikachu ?')) {
+    fetch('/pokemon/25', {
+        method: 'DELETE',
+        headers: {
+            'Authorization': 'Bearer token123'
+        }
+    })
+}
+                    </code></pre>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+                <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>💻 CURL Sécurisé</strong></p>
+                    <pre><code class="bash">
+# Suppression avec token
+curl -X DELETE \
+     -H "Authorization: Bearer token123" \
+     https://api.pokemon.com/v1/pokemon/25
+
+# Avec confirmation serveur
+curl -X DELETE \
+     -H "If-Match: \"123\"" \
+     https://api.pokemon.com/v1/pokemon/25
+                    </code></pre>
+                </div>
+                <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                    <p><strong>📤 Réponses Possibles</strong></p>
+                    <pre><code class="json">
+# Succès (200 OK)
+{
+    "message": "Pokemon supprimé",
+    "id": 25
+}
+
+# Déjà supprimé (404 Not Found)
+{
+    "error": "Pokemon non trouvé",
+    "code": "NOT_FOUND"
+}
+                    </code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<section>
+    <h2>📡 Structure d'une requête API</h2>
+    <div style="background-color: rgba(80, 250, 123, 0.1); padding: 20px; border-radius: 10px;">
+        <pre><code class="bash">
+# Structure d'une URL d'API
+https://api.pokemon.com/v1/pokemon/25
+
+# Exemple de requête avec curl
+curl -X GET \
+     -H "Content-Type: application/json" \
+     https://api.pokemon.com/v1/pokemon/25
+        </code></pre>
+    </div>
+    <div style="background-color: rgba(139, 233, 253, 0.1); padding: 20px; border-radius: 10px; margin-top: 20px;">
+        <h3>Composants d'une requête</h3>
+        <ul>
+            <li>URL de base : <code>https://api.pokemon.com</code></li>
+            <li>Version : <code>/v1</code></li>
+            <li>Ressource : <code>/pokemon</code></li>
+            <li>Identifiant : <code>/25</code></li>
+        </ul>
+    </div>
+</section>
+
+<!-- Détails sur l'analogie -->
+<section>
+    <h2>🔄 Cycle de vie d'une requête API</h2>
+    <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
+        <div style="background-color: rgba(241, 250, 140, 0.1); padding: 20px; border-radius: 10px;">
+            <h3>1. Le client fait une requête</h3>
+            <pre><code class="python">
+import requests
+response = requests.get("https://api.pokemon.com/v1/pokemon/25")
+            </code></pre>
+        </div>
+        <div style="background-color: rgba(255, 121, 198, 0.1); padding: 20px; border-radius: 10px;">
+            <h3>2. Le serveur traite la requête</h3>
+            <pre><code class="python">
+@app.get("/pokemon/{pokemon_id}")
+def get_pokemon(pokemon_id: int):
+    # Traitement...
+    return {"name": "Pikachu", "id": pokemon_id}
+            </code></pre>
+        </div>
+    </div>
+</section>
+
+<!-- API Courantes -->
+<section>
+    <h2>🌍 Les API dans notre quotidien</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+        <div style="background-color: rgba(139, 233, 253, 0.1); padding: 20px; border-radius: 10px;">
+            <h3>🌤️ Météo</h3>
+            <p>Données météo en temps réel</p>
+        </div>
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px;">
+            <h3>🎵 Spotify</h3>
+            <p>Musique et playlists</p>
+        </div>
+        <div style="background-color: rgba(241, 250, 140, 0.1); padding: 20px; border-radius: 10px;">
+            <h3>⚡ Pokemon</h3>
+            <p>Données sur les Pokemon</p>
+        </div>
+    </div>
+</section>
+
+<!-- Exemples concrets d'API -->
+<section>
+    <h2>🌤️ Exemple : API Météo</h2>
+    <div style="background-color: rgba(139, 233, 253, 0.1); padding: 20px; border-radius: 10px;">
+        <pre><code class="python">
+import requests
+
+def get_weather(city):
+    url = f"https://api.weather.com/v1/{city}"
+    response = requests.get(url)
+    return response.json()
+
+# Résultat
+{
+    "city": "Paris",
+    "temp": 20,
+    "conditions": "Ensoleillé"
+}
+        </code></pre>
+    </div>
+</section>
+
+<!-- FastAPI Introduction -->
+<section>
+    <h2>🚀 FastAPI : Le Framework Moderne</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>✨ Pourquoi FastAPI ?</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>⚡ Ultra rapide (comparable à NodeJS et Go)</li>
+                    <li>🔍 Validation automatique des données</li>
+                    <li>📚 Documentation automatique</li>
+                    <li>🐍 100% compatible Python 3.6+</li>
+                </ul>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🛠️ Installation Complète</strong></p>
+                <pre><code class="bash">
+# Environnement virtuel
+python -m venv venv
+source venv/bin/activate
+
+# Dépendances
+pip install fastapi[all]
+pip install uvicorn[standard]
+                </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Premier pas avec FastAPI -->
+<section>
+    <h2>🎯 Votre Première API</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Code Minimal (main.py)</strong></p>
+                <pre><code class="python">
+from fastapi import FastAPI
+from typing import Optional
+
+app = FastAPI(
+    title="Mon API Pokemon",
+    description="Une API pour gérer des Pokemons",
+    version="1.0.0"
+)
+
+@app.get("/")
+def hello(name: Optional[str] = None):
+    if name:
+        return {"message": f"Hello {name}!"}
+    return {"message": "Hello World!"}
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🚀 Lancement du Serveur</strong></p>
+                <pre><code class="bash">
+# Mode développement
+uvicorn main:app --reload
+
+# Mode production
+uvicorn main:app --host 0.0.0.0 --port 80
+                </code></pre>
+                <p><strong>🌐 Test dans le Navigateur</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>http://localhost:8000/</li>
+                    <li>http://localhost:8000/?name=Ash</li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+            <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📊 Réponses JSON</strong></p>
+                <pre><code class="json">
+# GET /
+{
+    "message": "Hello World!"
+}
+
+# GET /?name=Ash
+{
+    "message": "Hello Ash!"
+}
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔍 Points Clés</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>🎯 Décorateur <code>@app.get</code></li>
+                    <li>📝 Paramètres typés</li>
+                    <li>🔄 Conversion automatique</li>
+                    <li>📦 Retour JSON automatique</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Validation des Données -->
+<section>
+    <h2>🛡️ Validation avec Pydantic</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Modèle de Données</strong></p>
+                <pre><code class="python">
+from pydantic import BaseModel, Field
+from typing import List, Optional
+
+class Stats(BaseModel):
+    hp: int = Field(gt=0, description="Points de vie")
+    attack: int = Field(ge=0)
+    defense: int = Field(ge=0)
+
+class Pokemon(BaseModel):
+    name: str = Field(min_length=1)
+    types: List[str]
+    stats: Stats
+    description: Optional[str] = None
+
+    class Config:
+        schema_extra = {
+            "example": {
+                "name": "Pikachu",
+                "types": ["Electric"],
+                "stats": {
+                    "hp": 35,
+                    "attack": 55,
+                    "defense": 40
+                }
+            }
+        }
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔍 Validation Automatique</strong></p>
+                <pre><code class="python">
+@app.post("/pokemon/")
+def create_pokemon(pokemon: Pokemon):
+    # ✅ Validation automatique
+    # ❌ Erreur si données invalides
+    return pokemon
+
+# Exemple d'erreur (400 Bad Request)
+{
+    "detail": [{
+        "loc": ["body", "stats", "hp"],
+        "msg": "ensure this value is greater than 0",
+        "type": "value_error.number.not_gt"
+    }]
+}
+                </code></pre>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+            <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🎯 Validation Avancée</strong></p>
+                <pre><code class="python">
+from pydantic import validator
+
+class Pokemon(BaseModel):
+    name: str
+    level: int = Field(ge=1, le=100)
+
+    @validator('name')
+    def name_must_be_capitalized(cls, v):
+        if not v[0].isupper():
+            raise ValueError('name must be capitalized')
+        return v
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>💡 Bonnes Pratiques</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>📝 Toujours valider les entrées</li>
+                    <li>🔒 Définir des limites claires</li>
+                    <li>📚 Documenter avec des exemples</li>
+                    <li>⚡ Utiliser les validateurs personnalisés</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Documentation Automatique -->
+<section>
+    <h2>📚 Documentation Interactive</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🌐 Endpoints de Documentation</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>📘 Swagger UI : <code>/docs</code></li>
+                    <li>📗 ReDoc : <code>/redoc</code></li>
+                    <li>📋 OpenAPI JSON : <code>/openapi.json</code></li>
+                </ul>
+                <img src="../pics/swagger-ui.png" alt="Swagger UI"
+                    style="width: 100%; border-radius: 5px; margin-top: 10px;">
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Documentation des Routes</strong></p>
+                <pre><code class="python">
+@app.get(
+    "/pokemon/{pokemon_id}",
+    response_model=Pokemon,
+    summary="Récupère un Pokemon par ID",
+    description="""
+    Récupère les détails d'un Pokemon par son ID.
+    - **pokemon_id** : L'ID unique du Pokemon
+    - Retourne 404 si non trouvé
+    """,
+    responses={
+        200: {"description": "Pokemon trouvé"},
+        404: {"description": "Pokemon non trouvé"}
+    }
+)
+def get_pokemon(
+    pokemon_id: int = Path(..., gt=0),
+    detailed: bool = Query(False)
+):
+    """
+    Récupère un Pokemon par son ID.
+
+    - **pokemon_id** : ID du Pokemon (>0)
+    - **detailed** : Inclure les stats détaillées
+    """
+    return {"id": pokemon_id, "name": "Pikachu"}
+                </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Projet Pokemon - Étape 1 -->
+<section>
+    <h2>⚡ Projet Pokemon - Base de données simulée</h2>
+    <div style="background-color: rgba(241, 250, 140, 0.1); padding: 20px; border-radius: 10px;">
+        <pre><code class="python">
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+class Pokemon(BaseModel):
+    id: int
+    name: str
+    type: str
+
+pokemons = []  # Notre "base de données"
+                    </code></pre>
+    </div>
+</section>
+
+<!-- Détails Base de données simulée -->
+<section>
+    <h2>📋 Structure des données Pokemon</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px;">
+            <h3>Modèle Pydantic</h3>
+            <pre><code class="python">
+from typing import Optional, List
+
+class Stats(BaseModel):
+    hp: int
+    attack: int
+    defense: int
+
+class Pokemon(BaseModel):
+    id: int
+    name: str
+    type: List[str]
+    stats: Stats
+    description: Optional[str] = None
+            </code></pre>
+        </div>
+        <div style="background-color: rgba(80, 250, 123, 0.1); padding: 20px; border-radius: 10px;">
+            <h3>Exemple de données</h3>
+            <pre><code class="python">
+pokemon = Pokemon(
+    id=25,
+    name="Pikachu",
+    type=["Electric"],
+    stats=Stats(
+        hp=35,
+        attack=55,
+        defense=40
+    )
+)
+            </code></pre>
+        </div>
+    </div>
+</section>
+
+<!-- SQLAlchemy Integration -->
+<section>
+    <h2>🗃️ Migration vers SQLAlchemy</h2>
+    <div style="background-color: rgba(139, 233, 253, 0.1); padding: 20px; border-radius: 10px;">
+        <pre><code class="python">
+from sqlalchemy import create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
+SQLALCHEMY_DATABASE_URL = "sqlite:///./pokemon.db"
+engine = create_engine(SQLALCHEMY_DATABASE_URL)
+SessionLocal = sessionmaker(engine)
+Base = declarative_base()
+                    </code></pre>
+    </div>
+</section>
+
+<!-- Détails SQLAlchemy -->
+<section>
+    <h2>🗃️ Modèle SQLAlchemy</h2>
+    <div style="background-color: rgba(139, 233, 253, 0.1); padding: 20px; border-radius: 10px;">
+        <pre><code class="python">
+from sqlalchemy import Column, Integer, String, JSON
+from database import Base
+
+class PokemonDB(Base):
+    __tablename__ = "pokemons"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, unique=True, index=True)
+    type = Column(JSON)  # Pour stocker la liste des types
+    stats = Column(JSON)  # Pour stocker l'objet stats
+        </code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>🔄 Dépendances FastAPI</h2>
+    <div style="background-color: rgba(255, 121, 198, 0.1); padding: 20px; border-radius: 10px;">
+        <pre><code class="python">
+from fastapi import Depends
+from sqlalchemy.orm import Session
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+@app.post("/pokemon/")
+def create_pokemon(
+    pokemon: Pokemon,
+    db: Session = Depends(get_db)
+):
+    db_pokemon = PokemonDB(**pokemon.dict())
+    db.add(db_pokemon)
+    db.commit()
+    db.refresh(db_pokemon)
+    return db_pokemon
+        </code></pre>
+    </div>
+</section>
+
+<!-- Interface Web -->
+<section>
+    <h2>💫 Interface Web</h2>
+    <div style="background-color: rgba(255, 121, 198, 0.1); padding: 20px; border-radius: 10px;">
+        <pre><code class="html">
+&lt;!-- templates/index.html -->
+&lt;div id="pokemons">
+    &lt;div class="pokemon-card" v-for="pokemon in pokemons">
+        &lt;h3>{{ pokemon.name }}&lt;/h3>
+        &lt;p>Type: {{ pokemon.type }}&lt;/p>
+        &lt;button @click="deletePokemon(pokemon.id)">
+            Supprimer
+        &lt;/button>
+    &lt;/div>
+&lt;/div>
+                    </code></pre>
+    </div>
+</section>
+
+<!-- Détails Interface Web -->
+<section>
+    <h2>🎨 Style CSS</h2>
+    <div style="background-color: rgba(241, 250, 140, 0.1); padding: 20px; border-radius: 10px;">
+        <pre><code class="css">
+.pokemon-card {
+    border-radius: 10px;
+    padding: 20px;
+    margin: 10px;
+    background: linear-gradient(145deg, #fafafa, #f0f0f0);
+    box-shadow: 5px 5px 15px #d1d1d1,
+               -5px -5px 15px #ffffff;
+}
+
+.pokemon-card h3 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+        </code></pre>
+    </div>
+</section>
+
+<section>
+    <h2>📱 JavaScript Interactif</h2>
+    <div style="background-color: rgba(255, 121, 198, 0.1); padding: 20px; border-radius: 10px;">
+        <pre><code class="javascript">
+const app = Vue.createApp({
+    data() {
+        return {
+            pokemons: [],
+            newPokemon: {
+                name: '',
+                type: '',
+                stats: { hp: 0, attack: 0, defense: 0 }
+            }
+        }
+    },
+    methods: {
+        async fetchPokemons() {
+            const response = await fetch('/pokemon/');
+            this.pokemons = await response.json();
+        },
+        async deletePokemon(id) {
+            await fetch(`/pokemon/${id}`, {
+                method: 'DELETE'
+            });
+            this.fetchPokemons();
+        }
+    },
+    mounted() {
+        this.fetchPokemons();
+    }
+});
+        </code></pre>
+    </div>
+</section>
+
+<!-- Conclusion -->
+<section>
+    <h2>🎯 Pour aller plus loin</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div style="background-color: rgba(241, 250, 140, 0.1); padding: 20px; border-radius: 10px;">
+            <h3>Idées d'amélioration</h3>
+            <ul>
+                <li>Ajouter des images</li>
+                <li>Système de combat</li>
+                <li>Stats des Pokemon</li>
+            </ul>
+        </div>
+        <div style="background-color: rgba(255, 184, 108, 0.1); padding: 20px; border-radius: 10px;">
+            <h3>Ressources</h3>
+            <ul>
+                <li>Documentation FastAPI</li>
+                <li>PokeAPI</li>
+                <li>SQLAlchemy Tutorial</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- Projet Pokemon Complet -->
+<section>
+    <h2>🎮 Projet Pokemon : Vue d'ensemble</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📁 Structure du Projet</strong></p>
+                <pre><code class="plaintext">
+pokemon_api/
+├── main.py           # Point d'entrée
+├── database.py       # Configuration BD
+├── models/
+│   ├── pokemon.py    # Modèles SQLAlchemy
+│   └── schemas.py    # Schémas Pydantic
+├── static/
+│   ├── style.css     # Styles
+│   └── app.js        # Vue.js
+└── templates/
+    └── index.html    # Interface web
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🛠️ Technologies Utilisées</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>🐍 FastAPI + Pydantic</li>
+                    <li>🗃️ SQLAlchemy (SQLite)</li>
+                    <li>🎨 Vue.js + CSS moderne</li>
+                    <li>📄 Jinja2 Templates</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Configuration Base de Données -->
+<section>
+    <h2>🗃️ Configuration de la Base de Données</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 database.py</strong></p>
+                <pre><code class="python">
+from sqlalchemy import create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
+SQLALCHEMY_DATABASE_URL = "sqlite:///./pokemon.db"
+
+# Configuration du moteur SQLite
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL,
+    connect_args={"check_same_thread": False}  # SQLite only
+)
+
+# Création de la session
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+
+# Base pour les modèles
+Base = declarative_base()
+
+# Fonction utilitaire pour la dépendance
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔧 Initialisation de la BD</strong></p>
+                <pre><code class="python">
+# models/pokemon.py
+from sqlalchemy import Column, Integer, String, JSON
+from database import Base
+
+class PokemonDB(Base):
+    __tablename__ = "pokemons"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, unique=True, index=True)
+    types = Column(JSON)  # ["Electric", "Flying"]
+    stats = Column(JSON)  # {"hp": 35, "attack": 55}
+    image_url = Column(String, nullable=True)
+
+# Création des tables
+from database import engine
+import models.pokemon
+models.pokemon.Base.metadata.create_all(bind=engine)
+                </code></pre>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+            <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📊 Schémas Pydantic</strong></p>
+                <pre><code class="python">
+# models/schemas.py
+from pydantic import BaseModel, Field
+from typing import List, Optional
+
+class StatsBase(BaseModel):
+    hp: int = Field(gt=0, le=255)
+    attack: int = Field(ge=0, le=255)
+    defense: int = Field(ge=0, le=255)
+    speed: Optional[int] = Field(None, ge=0, le=255)
+
+class PokemonCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+    types: List[str] = Field(min_items=1, max_items=2)
+    stats: StatsBase
+    image_url: Optional[str] = None
+
+class Pokemon(PokemonCreate):
+    id: int
+
+    class Config:
+        orm_mode = True  # Pour la conversion ORM
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>💡 Points Clés</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>🔒 Validation des données</li>
+                    <li>📊 Conversion JSON ↔ SQL</li>
+                    <li>🎯 Indices pour performances</li>
+                    <li>🔄 Mode ORM pour sérialisation</li>
+                </ul>
+                <p><strong>⚡ Exemple de Données</strong></p>
+                <pre><code class="json">
+{
+    "name": "Pikachu",
+    "types": ["Electric"],
+    "stats": {
+        "hp": 35,
+        "attack": 55,
+        "defense": 40,
+        "speed": 90
+    },
+    "image_url": "/static/pikachu.png"
+}
+                </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Routes CRUD -->
+<section>
+    <h2>🛣️ Implémentation des Routes CRUD</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Routes Principales (main.py)</strong></p>
+                <pre><code class="python">
+from fastapi import FastAPI, Depends, HTTPException
+from sqlalchemy.orm import Session
+from typing import List
+from models import schemas, pokemon
+from database import get_db
+
+app = FastAPI(title="PokéAPI")
+
+@app.post("/pokemon/", response_model=schemas.Pokemon)
+def create_pokemon(
+    pokemon_data: schemas.PokemonCreate,
+    db: Session = Depends(get_db)
+):
+    db_pokemon = pokemon.PokemonDB(**pokemon_data.dict())
+    db.add(db_pokemon)
+    db.commit()
+    db.refresh(db_pokemon)
+    return db_pokemon
+
+@app.get("/pokemon/", response_model=List[schemas.Pokemon])
+def list_pokemons(
+    skip: int = 0,
+    limit: int = 10,
+    db: Session = Depends(get_db)
+):
+    return db.query(pokemon.PokemonDB).offset(skip).limit(limit).all()
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔍 Routes de Recherche</strong></p>
+                <pre><code class="python">
+@app.get("/pokemon/{pokemon_id}", response_model=schemas.Pokemon)
+def get_pokemon(pokemon_id: int, db: Session = Depends(get_db)):
+    db_pokemon = db.query(pokemon.PokemonDB).filter(
+        pokemon.PokemonDB.id == pokemon_id
+    ).first()
+    if db_pokemon is None:
+        raise HTTPException(status_code=404, detail="Pokemon not found")
+    return db_pokemon
+
+@app.get("/pokemon/type/{type_name}")
+def get_by_type(type_name: str, db: Session = Depends(get_db)):
+    return db.query(pokemon.PokemonDB).filter(
+        pokemon.PokemonDB.types.contains(type_name)
+    ).all()
+                </code></pre>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+            <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>✏️ Routes de Modification</strong></p>
+                <pre><code class="python">
+@app.put("/pokemon/{pokemon_id}")
+def update_pokemon(
+    pokemon_id: int,
+    pokemon_data: schemas.PokemonCreate,
+    db: Session = Depends(get_db)
+):
+    db_pokemon = db.query(pokemon.PokemonDB).filter(
+        pokemon.PokemonDB.id == pokemon_id
+    ).first()
+    if not db_pokemon:
+        raise HTTPException(status_code=404, detail="Pokemon not found")
+
+    for key, value in pokemon_data.dict().items():
+        setattr(db_pokemon, key, value)
+
+    db.commit()
+    db.refresh(db_pokemon)
+    return db_pokemon
+
+@app.patch("/pokemon/{pokemon_id}/stats")
+def update_stats(
+    pokemon_id: int,
+    stats: schemas.StatsBase,
+    db: Session = Depends(get_db)
+):
+    db_pokemon = db.query(pokemon.PokemonDB).get(pokemon_id)
+    if not db_pokemon:
+        raise HTTPException(status_code=404, detail="Pokemon not found")
+
+    db_pokemon.stats.update(stats.dict(exclude_unset=True))
+    db.commit()
+    return {"message": "Stats updated"}
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🧪 Test des Routes</strong></p>
+                <pre><code class="bash">
+# Création d'un Pokemon
+curl -X POST http://localhost:8000/pokemon/ \
+     -H "Content-Type: application/json" \
+     -d '{
+         "name": "Pikachu",
+         "types": ["Electric"],
+         "stats": {
+             "hp": 35,
+             "attack": 55,
+             "defense": 40
+         }
+     }'
+
+# Recherche par type
+curl http://localhost:8000/pokemon/type/Electric
+
+# Mise à jour des stats
+curl -X PATCH \
+     http://localhost:8000/pokemon/1/stats \
+     -H "Content-Type: application/json" \
+     -d '{"hp": 40}'
+                </code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Interface Web -->
+<section>
+    <h2>🎨 Interface Web Interactive</h2>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📄 Template HTML (templates/index.html)</strong></p>
+                <pre><code class="html">
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PokéAPI Manager</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://unpkg.com/vue@3"></script>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>🎮 PokéAPI Manager</h1>
+        </header>
+
+        <div class="pokemon-grid">
+            <div v-for="pokemon in pokemons"
+                 :key="pokemon.id"
+                 class="pokemon-card">
+                <img :src="pokemon.image_url || '/static/default.png'">
+                <h3>{{ pokemon.name }}</h3>
+                <div class="types">
+                    <span v-for="type in pokemon.types"
+                          :class="type.toLowerCase()">
+                        {{ type }}
+                    </span>
+                </div>
+                <div class="stats">
+                    <div class="stat">HP: {{ pokemon.stats.hp }}</div>
+                    <div class="stat">ATK: {{ pokemon.stats.attack }}</div>
+                </div>
+                <div class="actions">
+                    <button @click="editPokemon(pokemon)">✏️</button>
+                    <button @click="deletePokemon(pokemon.id)">🗑️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire Modal -->
+        <div v-if="showModal" class="modal">
+            <div class="modal-content">
+                <h2>{{ editing ? 'Modifier' : 'Ajouter' }} un Pokemon</h2>
+                <form @submit.prevent="savePokemon">
+                    <!-- Champs du formulaire -->
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🎨 Style CSS (static/style.css)</strong></p>
+                <pre><code class="css">
+/* Variables CSS */
+:root {
+    --primary: #bd93f9;
+    --secondary: #ff79c6;
+    --success: #50fa7b;
+    --warning: #f1fa8c;
+    --danger: #ff5555;
+}
+
+.pokemon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.pokemon-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.pokemon-card:hover {
+    transform: translateY(-5px);
+}
+
+.types {
+    display: flex;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.types span {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    color: white;
+}
+
+/* Types de Pokemon */
+.electric { background-color: #fbd100; }
+.fire { background-color: #ff4422; }
+.water { background-color: #3399ff; }
+/* etc... */
+                </code></pre>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px;">
+            <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📱 Vue.js (static/app.js)</strong></p>
+                <pre><code class="javascript">
+const app = Vue.createApp({
+    data() {
+        return {
+            pokemons: [],
+            showModal: false,
+            editing: false,
+            currentPokemon: null,
+            newPokemon: {
+                name: '',
+                types: [],
+                stats: { hp: 0, attack: 0 }
+            }
+        }
+    },
+    methods: {
+        async fetchPokemons() {
+            const response = await fetch('/pokemon/');
+            this.pokemons = await response.json();
+        },
+        async savePokemon() {
+            const url = this.editing
+                ? `/pokemon/${this.currentPokemon.id}`
+                : '/pokemon/';
+
+            const method = this.editing ? 'PUT' : 'POST';
+            const data = this.editing
+                ? this.currentPokemon
+                : this.newPokemon;
+
+            await fetch(url, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            this.showModal = false;
+            this.fetchPokemons();
+        },
+        editPokemon(pokemon) {
+            this.currentPokemon = {...pokemon};
+            this.editing = true;
+            this.showModal = true;
+        }
+    },
+    mounted() {
+        this.fetchPokemons();
+    }
+});
+
+app.mount('#app');
+                </code></pre>
+            </div>
+            <div style="background-color: rgba(241, 250, 140, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔌 Intégration FastAPI</strong></p>
+                <pre><code class="python">
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+templates = Jinja2Templates(directory="templates")
+
+@app.get("/", response_class=HTMLResponse)
+async def read_root(request: Request):
+    return templates.TemplateResponse(
+        "index.html",
+        {"request": request}
+    )
+                </code></pre>
+                <p><strong>🚀 Fonctionnalités</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>✨ Interface réactive</li>
+                    <li>📱 Design responsive</li>
+                    <li>🎨 Animations fluides</li>
+                    <li>🔄 Mise à jour en temps réel</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>

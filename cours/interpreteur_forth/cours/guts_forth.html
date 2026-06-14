@@ -1,0 +1,241 @@
+<!-- Introduction -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <p><strong>🔧 Les Entrailles de Forth</strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Vue d'Ensemble</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>🧠 Organisation de la mémoire</li>
+                    <li>📖 Structure du dictionnaire</li>
+                    <li>⚙️ Interpréteur et compilateur</li>
+                    <li>🔄 Exécution des mots</li>
+                </ul>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🎯 Objectifs</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>🔍 Comprendre le fonctionnement interne</li>
+                    <li>🛠️ Pouvoir implémenter un Forth</li>
+                    <li>⚡ Optimiser son utilisation</li>
+                    <li>🔧 Étendre le système</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Organisation de la Mémoire -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <p><strong>💾 Organisation de la Mémoire</strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🗺️ Zones Mémoire</strong></p>
+                <pre><code class="plaintext">
++------------------+  ← Adresse haute
+|    Pile Retour   |
++------------------+
+|   Pile Données   |
++------------------+
+|      TIB         |  Terminal Input Buffer
++------------------+
+|   Zone ALLOT     |  Mémoire allouée
++------------------+
+|   Dictionnaire   |  Définitions des mots
++------------------+  ← Adresse basse</code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📍 Pointeurs Système</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>📌 HERE : Prochain emplacement libre</li>
+                    <li>🔝 SP0 : Base pile données</li>
+                    <li>↩️ RP0 : Base pile retour</li>
+                    <li>📖 LATEST : Dernier mot du dictionnaire</li>
+                    <li>📥 >IN : Position dans TIB</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Structure du Dictionnaire -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <p><strong>📚 Structure du Dictionnaire</strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 En-tête de Mot</strong></p>
+                <pre><code class="plaintext">
++----------------+  ← En-tête
+| Lien précédent|  Pointeur vers mot précédent
++----------------+
+| Longueur+Flags|  Longueur nom + bits flags
++----------------+
+|      Nom      |  Nom du mot (caractères)
++----------------+  ← Code
+|   Code Field  |  Pointeur vers code
++----------------+
+| Parameter Field|  Corps du mot (données/code)
++----------------+</code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🚩 Flags</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>⚡ IMMEDIATE : Exécution en compilation</li>
+                    <li>🔒 HIDDEN : Mot temporairement caché</li>
+                    <li>📝 SMUDGE : Mot en cours de définition</li>
+                    <li>🔍 Bits 5-7 : Longueur du nom</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Interpréteur et Compilateur -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <p><strong>⚙️ Interpréteur et Compilateur</strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🔄 Boucle QUIT</strong></p>
+                <pre><code class="forth">
+: QUIT  ( -- )
+    BEGIN
+        REFILL IF            \ Lire ligne
+            INTERPRET        \ Interpréter
+            STATE @ 0= IF    \ Mode interprétation?
+                ." ok"       \ Afficher prompt
+            THEN
+        THEN
+    AGAIN ;</code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🎯 INTERPRET</strong></p>
+                <pre><code class="forth">
+: INTERPRET  ( -- )
+    BEGIN
+        BL WORD DUP C@ WHILE  \ Lire mot
+        FIND ?DUP IF          \ Chercher dans dico
+            STATE @ IF         \ Mode compilation?
+                IMMEDIATE? 0= IF
+                    COMPILE,   \ Compiler CFA
+                ELSE
+                    EXECUTE   \ Exécuter immédiat
+                THEN
+            ELSE
+                EXECUTE      \ Exécuter
+            THEN
+        ELSE                  \ Pas trouvé
+            NUMBER           \ Convertir nombre
+        THEN
+    REPEAT DROP ;</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Exécution des Mots -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <p><strong>▶️ Exécution des Mots</strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📍 Registres Virtuels</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>🎯 IP : Instruction Pointer</li>
+                    <li>📌 W : Working Register (CFA)</li>
+                    <li>🔄 RSP : Return Stack Pointer</li>
+                    <li>📊 PSP : Parameter Stack Pointer</li>
+                </ul>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>⚡ NEXT</strong></p>
+                <pre><code class="assembly">
+NEXT:
+    LODSL           ; IP -> W
+    JMP [EAX]      ; Saute au code
+
+DOCOL:             ; Mot composé
+    push IP        ; Sauve IP
+    mov IP, W+4    ; IP -> corps
+    NEXT           ; Continue</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CREATE et DOES> -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <p><strong>🏗️ CREATE et DOES></strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📝 Fonctionnement</strong></p>
+                <pre><code class="forth">
+: CONSTANT  ( n -- )
+    CREATE ,         \ Crée et stocke n
+    DOES> ( -- n )   \ À l'exécution
+        @           \ Récupère n
+;
+
+42 CONSTANT THE-ANSWER</code></pre>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>⚙️ Implémentation</strong></p>
+                <pre><code class="assembly">
+DOES>:              ; Runtime de DOES>
+    pop IP          ; Récupère adresse retour
+    push W+4        ; Sauve PFA
+    mov W, IP       ; Code DOES>
+    NEXT            ; Continue
+
+CREATE:             ; Crée entrée dictionnaire
+    header,         ; En-tête
+    ['] DOVAR ,     ; Code par défaut
+    NEXT</code></pre>
+            </div>
+        </div>
+
+        <div style="background-color: rgba(139, 233, 253, 0.1); padding: 15px; border-radius: 8px; margin-top: 20px;">
+            <p><strong>🔄 Exemple Complet</strong></p>
+            <pre><code class="forth">
+: ARRAY  ( n -- )   \ Crée tableau de n cellules
+    CREATE          \ Crée l'entrée
+    CELLS ALLOT    \ Alloue mémoire
+    DOES> ( n -- addr )  \ À l'exécution
+        SWAP CELLS +     \ Calcule adresse
+;
+
+10 ARRAY TEMPERATURES   \ Crée tableau 10 éléments
+20 3 TEMPERATURES !    \ Stocke 20 à l'index 3</code></pre>
+        </div>
+    </div>
+</section>
+
+<!-- Optimisations -->
+<section>
+    <div style="background-color: rgba(189, 147, 249, 0.1); padding: 20px; border-radius: 10px; text-align: left;">
+        <p><strong>⚡ Optimisations</strong></p>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+            <div style="background-color: rgba(255, 121, 198, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>🎯 Techniques</strong></p>
+                <ul style="font-size: 0.9em;">
+                    <li>🔄 Threaded Code : Direct, Indirect</li>
+                    <li>📦 Subroutine Threading</li>
+                    <li>⚡ Token Threading</li>
+                    <li>🚀 Native Code Generation</li>
+                </ul>
+            </div>
+            <div style="background-color: rgba(80, 250, 123, 0.1); padding: 15px; border-radius: 8px;">
+                <p><strong>📊 Comparaison</strong></p>
+                <pre><code class="plaintext">
+Direct Threaded:    Rapide, plus gros
+Indirect:          Compact, portable
+Subroutine:        Rapide, non portable
+Token:             Très compact, plus lent
+Native:            Très rapide, très gros</code></pre>
+            </div>
+        </div>
+    </div>
+</section>

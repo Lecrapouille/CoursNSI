@@ -1,0 +1,461 @@
+<!-- Objectifs -->
+<section>
+    <div class="objectifs">
+        <h3>Objectifs du cours</h3>
+        <ul>
+            <li>Comprendre ce qu'est un algorithme.</li>
+            <li>Identifier des algorithmes dans la vie quotidienne.</li>
+            <li>Écrire son premier algorithme simple.</li>
+        </ul>
+    </div>
+</section>
+
+<!-- Définition -->
+<section>
+    <h3>Qu'est-ce qu'un algorithme ?</h3>
+    <div class="fragment">
+        <p>Un algorithme est une suite d'instructions</p>
+        <p class="fragment"><strong>ordonnées</strong> et <strong>non ambiguës</strong></p>
+        <p>permettant de résoudre un problème.</p>
+    </div>
+</section>
+
+<section>
+    <h3>Exemple : La recette de cuisine</h3>
+    <img src="pics/recette.webp" alt="Image d'une recette" style="width: 400px;">
+    <p class="fragment">Une recette est un algorithme !</p>
+</section>
+
+<!-- Exemple concret -->
+<section>
+    <h3>Exemple : Faire un gâteau au chocolat</h3>
+    <ol>
+        <li class="fragment">Préchauffer le four à 180°C.</li>
+        <li class="fragment">Mélanger 3 œufs et 150g de sucre. </li>
+        <li class="fragment">Ajouter 200g de chocolat fondu.</li>
+        <li class="fragment">Verser 100g de farine.</li>
+        <li class="fragment">Cuire pendant 25 minutes.</li>
+    </ol>
+</section>
+
+<!-- Activité 1 -->
+<section>
+    <div class="activite">
+        <h3>Activité 1 : Algorithme pour faire un sandwich</h3>
+        <p>Voici un algorithme pour faire un sandwich :</p>
+        <ol class="fragment">
+            <li>Mettre le jambon.</li>
+            <li>Mettre le fromage.</li>
+            <li>Prendre deux tranches de pain.</li>
+            <li>Fermer le sandwich.</li>
+        </ol>
+        <p class="fragment">👉 Argumentez pour savoir si cet algorithme est correct ou non!</p>
+    </div>
+</section>
+
+<!-- Correction Activité 1 -->
+<section class="scrollable" style="height: 100vh;">
+    <h3>Correction Activité 1</h3>
+    <div class="fragment">
+        <p>L'ordre des étapes n'est pas correct ! Voici la bonne solution :</p>
+        <ol>
+            <li class="fragment">Prendre deux tranches de pain.</li>
+            <li class="fragment">Mettre le jambon sur une tranche.</li>
+            <li class="fragment">Mettre le fromage sur le jambon.</li>
+            <li class="fragment">Fermer le sandwich avec l'autre tranche.</li>
+        </ol>
+        <p class="fragment">👉 Est-ce grave si on inverse l'ordre du jambon et du fromage ?</p>
+        <p class="fragment">Cela peut affecter la texture et le goût du sandwich, mais l'algorithme
+            reste fonctionnel.</p>
+    </div>
+</section>
+
+<section>
+    <h3>L'ordre des instructions est donc important ...</h3>
+    <div style="display: flex; justify-content: space-around; align-items: center;">
+        <p class="fragment"><img src="pics/sandwich_ok.webp" alt="Sandwich bien fait" style="width: 400px;"></p>
+        <p class="fragment">versus</p>
+        <p class="fragment"><img src="pics/sandwich_ko.webp" alt="Sandwich mal fait" style="width: 400px;"></p>
+    </div>
+</section>
+
+<!-- Exemple instruction non précise -->
+<section>
+    <h3>... Les instructions doivent être précises</h3>
+    <div class="fragment">
+        <div style="background-color: rgba(255, 0, 0, 0.2); padding: 10px; margin: 10px;">
+            <p>"Avance un peu"</p>
+        </div>
+    </div>
+    <p class="fragment">Instruction ambiguë !</p>
+    <p class="fragment">👉 Un robot ne peut pas deviner ce que veut dire "un peu" !</p>
+    <div class="fragment">
+        <div style="background-color: rgba(255, 123, 0, 0.986); padding: 10px; margin: 10px;">
+            <p>"Avance de 3 pas"</p>
+        </div>
+    </div>
+    <p class="fragment">Instruction un peu moins ambiguë !</p>
+    <p class="fragment">👉 Un pas d'enfant n'est pas un pas d'adulte !</p>
+    <div class="fragment">
+        <div style="background-color: rgba(0, 255, 0, 0.2); padding: 10px; margin: 10px;">
+            <p>"Avance de 3 mètres"</p>
+        </div>
+    </div>
+    <p class="fragment">Instruction précise !</p>
+</section>
+
+<!-- Activité 2 -->
+<section>
+    <div class="activite">
+        <h3>Activité 2 : À vous de jouer !</h3>
+        <p>Par groupes de 2, écrivez l'algorithme pour :</p>
+        <p class="fragment"><strong>Se brosser les dents</strong></p>
+        <p class="fragment"><img src="pics/brosser_dents.webp" alt="Se brosser les dents" style="width: 400px;"></p>
+        <ul>
+            <li class="fragment">Listez toutes les étapes !</li>
+            <li class="fragment">N'oubliez aucune action !</li>
+            <li class="fragment">Soyez précis !</li>
+        </ul>
+    </div>
+</section>
+
+<!-- Mise en commun -->
+<section>
+    <h3>Correction collective</h3>
+    <div class="fragment">
+        <p>Un exemple de solution :</p>
+        <ol style="font-size: 0.8em;">
+            <li class="fragment">Prendre sa brosse à dents</li>
+            <li class="fragment">Mettre du dentifrice sur la brosse</li>
+            <li class="fragment">Mouiller la brosse</li>
+            <li class="fragment">Brosser les dents :</li>
+            <ol type="a">
+                <li class="fragment">Brosser les dents du bas (1 minute) :
+                    <ol type="i">
+                        <li>Devant</li>
+                        <li>Derrière</li>
+                        <li>Surface de mastication</li>
+                    </ol>
+                </li>
+                <li class="fragment">Brosser les dents du haut (1 minute) :
+                    <ol type="i">
+                        <li>Devant</li>
+                        <li>Derrière</li>
+                        <li>Surface de mastication</li>
+                    </ol>
+                </li>
+            </ol>
+            </li>
+            <li class="fragment">Rincer la bouche</li>
+            <li class="fragment">Rincer la brosse</li>
+            <li class="fragment">Remettre la brosse à son emplacement initial</li>
+        </ol>
+    </div>
+</section>
+
+<!-- Questions de réflexion -->
+<section>
+    <h3>Réfléchissons ensemble ...</h3>
+    <div class="fragment">
+        <ol>
+            <li class="fragment">Quelles sont les entrées et sorties du système ?
+                <ul>
+                    <li>Quels objets et conditions sont nécessaires au départ ?</li>
+                    <li>Quel est le résultat attendu et comment sait-on que c'est terminé ?</li>
+                </ul>
+            </li>
+            <li class="fragment">Analysons les instructions :
+                <ul>
+                    <li>Les instructions "Brosser les dents du bas/haut" sont-elles redondantes ?</li>
+                </ul>
+            </li>
+        </ol>
+    </div>
+</section>
+
+<!-- Réponses aux questions de réflexion -->
+<section>
+    <h3>Réponses aux questions de réflexion</h3>
+    <ul>
+        <li>Entrées explicites : Brosse à dents, dentifrice, eau, dents à brosser.</li>
+        <li>Environnement implicite : Lavabo (receuillir le crachat).</li>
+        <li>Sorties implicites : Dents propres, brosse rincée, bouche rincée.</li>
+        <li>Instructions : Préciser le mouvement, l'ordre et les surfaces à brosser.</li>
+    </ul>
+</section>
+
+<!-- Initialisation des données -->
+<section>
+    <h3>Initialisation des données</h3>
+    <ul>
+        <li>Préparer brosse à dents, dentifrice, et verre d'eau.</li>
+    </ul>
+</section>
+
+<!-- Prétraitement des entrées -->
+<section>
+    <h3>Prétraitement des entrées</h3>
+    <ul>
+        <li>Appliquer dentifrice et mouiller la brosse.</li>
+    </ul>
+</section>
+
+<!-- La boucle principale -->
+<section>
+    <h3>La boucle principale</h3>
+    <p>Brosser chaque dent :</p>
+    <ul>
+        <li>De haut en bas et de gauche à droite.</li>
+    </ul>
+</section>
+
+<!-- Les sous-algorithmes -->
+<section>
+    <h3>Les sous-algorithmes</h3>
+    <ul>
+        <li><strong>Brosser une dent :</strong> Haut-bas, gauche-droite.</li>
+        <li><strong>Rincer :</strong> Utiliser de l'eau.</li>
+    </ul>
+</section>
+
+<!-- Assertions -->
+<section>
+    <h3>Assertions</h3>
+    <ul>
+        <li>Brosse propre après rinçage, dents propres après brossage.</li>
+    </ul>
+</section>
+
+<!-- Finalisation de l'algorithme -->
+<section>
+    <h3>Finalisation de l'algorithme</h3>
+    <ul>
+        <li>Rincer et ranger la brosse.</li>
+    </ul>
+</section>
+
+<!-- Éviter la duplication de code -->
+<section>
+    <h3>Éviter la duplication de code</h3>
+    <p>Utiliser des fonctions pour les étapes répétitives.</p>
+</section>
+
+<!-- Entrées du système -->
+<section>
+    <h4>1. Les entrées du système (nécessaires)</h4>
+    <ul>
+        <li>Une brosse à dents. </li>
+        <li>Du dentifrice.</li>
+        <li>De l'eau.</li>
+        <li>Des dents à brosser.</li>
+        <li>Un lavabo (environnement implicite nécessaire).</li>
+    </ul>
+</section>
+<!-- Sorties du système -->
+<section>
+    <h4>2. Les sorties du système</h4>
+    <ul>
+        <li>Des dents propres</li>
+        <li>Une brosse à dents rincée</li>
+        <li>Une bouche rincée</li>
+        <li>→ Point important : Comment mesurer que les dents sont "propres" ?</li>
+    </ul>
+</section>
+<!-- Analyse des instructions -->
+<section>
+    <h4>3. Analyse des instructions</h4>
+    <p>Les instructions "Brosser les dents du bas/haut" ne sont pas assez précises car :</p>
+    <ul>
+        <li>Le mouvement de brossage n'est pas spécifié :
+            <ul>
+                <li>Dans quel sens ? (horizontal, vertical, circulaire)</li>
+                <li>Avec quelle force ?</li>
+                <li>À quelle vitesse ?</li>
+            </ul>
+        </li>
+        <li>L'ordre de brossage des différentes zones n'est pas précisé :
+            <ul>
+                <li>De gauche à droite ?</li>
+                <li>De l'avant vers l'arrière ?</li>
+            </ul>
+        </li>
+        <li>Les surfaces à brosser ne sont pas toutes mentionnées :
+            <ul>
+                <li>Face externe</li>
+                <li>Face interne</li>
+                <li>Surface de mastication</li>
+            </ul>
+        </li>
+    </ul>
+</section>
+
+<!-- Gestion de projet - Une histoire de balançoire d'arbre -->
+<section>
+    <h3>Les défis de la conception d'algorithmes</h3>
+    <p class="fragment">La blague célèbre illustre les défis de la conception...</p>
+</section>
+
+<section data-background-image="pics/tree_swing.jpg" data-background-size="contain">
+    <!-- Section vide pour l'image en plein écran -->
+    <aside class="notes">https://fr.zentao.pm/partage/trees-wing-project-management-cartoon-513.mhtml
+    </aside>
+</section>
+
+<section>
+    <h4>La morale de l'histoire...</h4>
+    <ul style="font-size: 0.9em;">
+        <li class="fragment">Ce que le client demande...</li>
+        <li class="fragment">Ce que l'analyste comprend...</li>
+        <li class="fragment">Ce que le développeur code...</li>
+        <li class="fragment">Ce qui est livré au final...</li>
+        <li class="fragment">Ce que le client voulait vraiment !</li>
+    </ul>
+    <p class="fragment"><em>Comme pour notre algorithme de brossage de dents, la description d'une
+            solution n'est pas si simple !</em></p>
+</section>
+
+<!-- La philosophie Unix -->
+<section>
+    <h3>La philosophie Unix</h3>
+    <blockquote class="fragment">
+        <p>"Faire une seule chose, mais la faire bien !"</p>
+    </blockquote>
+    <ul style="font-size: 0.9em;">
+        <li class="fragment">Un programme = une tâche spécifique</li>
+        <li class="fragment">Se concentrer sur cette tâche</li>
+        <li class="fragment">La réaliser parfaitement</li>
+    </ul>
+    <div class="fragment">
+        <p><em>Pour notre algorithme de brossage de dents :</em></p>
+        <ul>
+            <li>Une fonction pour le brossage d'une dent</li>
+            <li>Une fonction pour le rinçage</li>
+            <li>Une fonction pour la préparation</li>
+        </ul>
+    </div>
+</section>
+
+<!-- Conclusion -->
+<section>
+    <h3>Ce qu'il faut retenir</h3>
+    <ul>
+        <li class="fragment">Un algorithme est une suite d'instructions.</li>
+        <li class="fragment">L'ordre des instructions est important.</li>
+        <li class="fragment">Les instructions doivent être précises.</li>
+        <li class="fragment">On en utilise tous les jours sans le savoir.</li>
+        <li class="fragment">En pratique, il n'est pas simple de trouver les bonnes instructions,</li>
+        <li class="fragment">parfois plusieurs solutions sont possibles.</li>
+    </ul>
+</section>
+
+<!-- Après la section "Ce qu'est un algorithme" -->
+<section>
+    <h3>Les structures de base</h3>
+    <ul>
+        <li class="fragment">Les séquences (comme notre recette)</li>
+        <li class="fragment">Les répétitions (les boucles)</li>
+        <li class="fragment">Les choix (les conditions)</li>
+        <li class="fragment">Les actions simultanées (le parallélisme)</li>
+    </ul>
+</section>
+
+<!-- Les boucles -->
+<section>
+    <section>
+        <h3>Les répétitions (boucles)</h3>
+        <div class="fragment">
+            <p>Exemple : Se brosser les dents</p>
+            <div class="activite">
+                <p>RÉPÉTER 10 FOIS :</p>
+                <ul>
+                    <li>Brosser de gauche à droite</li>
+                    <li>Brosser de droite à gauche</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- Les conditions -->
+<section>
+    <section>
+        <h3>Les choix (conditions)</h3>
+        <div class="fragment">
+            <p>Exemple : Sortir de la maison</p>
+            <div class="activite">
+                <p>SI il pleut ALORS</p>
+                <ul>
+                    <li>Prendre un parapluie</li>
+                </ul>
+                <p>SINON</p>
+                <ul>
+                    <li>Mettre des lunettes de soleil</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- Le parallélisme -->
+<section>
+    <section>
+        <h3>Les actions simultanées</h3>
+        <div class="fragment">
+            <p>Exemple : Faire cuire un repas</p>
+            <div class="activite">
+                <p>EN MÊME TEMPS :</p>
+                <ul>
+                    <li>Faire cuire les pâtes (10 min)</li>
+                    <li>Préparer la sauce (10 min)</li>
+                    <li>Mettre la table (5 min)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- Activité pratique -->
+<section>
+    <div class="activite">
+        <h3>Activité : La danse robotique</h3>
+        <p>Créez une chorégraphie simple en utilisant :</p>
+        <ul>
+            <li class="fragment">Une répétition (RÉPÉTER)</li>
+            <li class="fragment">Un choix (SI/ALORS)</li>
+            <li class="fragment">Des actions simultanées (EN MÊME TEMPS)</li>
+        </ul>
+        <div class="fragment">
+            <p>Exemple :</p>
+            <pre><code>RÉPÉTER 3 FOIS :
+    Lever les bras
+    SI la musique est rapide ALORS
+        Sauter deux fois
+    SINON
+        Tourner sur soi-même
+    EN MÊME TEMPS :
+        - Bouger la tête
+        - Taper du pied</code></pre>
+        </div>
+    </div>
+</section>
+
+<!-- Pour la prochaine fois -->
+<section>
+    <h3>Pour la prochaine séance</h3>
+    <div class="fragment">
+        <p>Créez un algorithme pour "Lacer ses chaussures" en utilisant :</p>
+        <ul>
+            <li class="fragment">Un choix de style de laçage (croisé, droit, ou en échelle)</li>
+            <li class="fragment">Une répétition pour les trous de lacets</li>
+            <li class="fragment">Des actions simultanées quand c'est possible</li>
+        </ul>
+        <div class="fragment">
+            <p>Pensez à :</p>
+            <ul>
+                <li>Être précis dans vos instructions</li>
+                <li>Bien décrire le sens d'insertion des lacets</li>
+                <li>Détailler chaque étape importante</li>
+            </ul>
+        </div>
+    </div>
+</section>

@@ -1,2 +1,4 @@
 Parler de parseur XML
 En pratique quand utiliser la recursivité => interdit en aeronautoque
+Faire faire les exercices de Rick:
+variante 2 Mr Meeseeks: comment les nommer 2i et 2i+1 si i = 0 ou i=1 2i et 2i-1 
