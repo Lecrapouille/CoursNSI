@@ -196,96 +196,74 @@
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 3 : RAPPEL — LES GRAPHES                          ===== -->
+<!-- ===== CHAPITRE 3 : RAPPEL — GRAPHES & ARBRES (avant Petri)       ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : Définition + types -->
+
+    <!-- Diapo 1 : Pourquoi parler de graphes ? (fil rouge) -->
     <section>
-        <h3>🕸️ Rappel : les graphes</h3>
+        <h3>🕸️ Pourquoi parler de graphes ici ?</h3>
         <div style="text-align: left;">
-            <div class="card color1" style="font-size: 0.8em;">
-                <p><strong>📚 Un graphe</strong> = des <strong>sommets</strong> (nœuds) reliés par des <strong>arcs</strong> (arêtes).</p>
+            <div class="card color4">
+                <p>💡 <strong>Quasiment tous les outils de ce cours sont des graphes.</strong> Maîtriser le vocabulaire de base, c'est <em>comprendre quatre outils d'un coup</em> — et anticiper pourquoi les <strong>réseaux de Petri</strong> vont bientôt nous obliger à <em>enrichir</em> ce vocabulaire.</p>
+            </div>
+            <div class="card color1" style="font-size: 0.9em;">
+                <table>
+                    <tr>
+                        <th scope="col">Outil</th>
+                        <th scope="col">Type de graphe</th>
+                        <th scope="col">Ce qui circule</th>
+                    </tr>
+                    <tr><td>🔁 FSM / GRAFCET</td><td>Orienté</td><td>Un pointeur d'état courant</td></tr>
+                    <tr><td>🟣 Réseau de Petri</td><td>Orienté <strong>biparti</strong></td><td>Des <strong>jetons</strong> (tokens)</td></tr>
+                    <tr><td>🤖 GOAP / PDDL</td><td>Graphe d'<em>états</em></td><td>On cherche un <em>chemin</em> vers le but</td></tr>
+                    <tr><td>🌳 Behavior Tree</td><td><strong>Arbre</strong> (graphe sans cycle)</td><td>Un curseur d'évaluation</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>👉 On commence par <strong>le b.a.-ba</strong> (sommets, arcs, chemins, cycles), puis on introduira les <em>jetons</em> qui font la différence chez Petri.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 2 : Le graphe — définition + vocabulaire -->
+    <section>
+        <h3>📐 Le graphe — définition et vocabulaire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Un graphe</strong> = un ensemble de <strong>sommets</strong> (nœuds) reliés par des <strong>arcs</strong> (ou <em>arêtes</em>).</p>
+                <table>
+                    <tr>
+                        <th scope="col">Variante</th>
+                        <th scope="col">Définition</th>
+                        <th scope="col">Exemple du quotidien</th>
+                    </tr>
+                    <tr><td>↔️ Non orienté</td><td>L'arête n'a pas de sens</td><td>Amitié sur Insta (symétrique)</td></tr>
+                    <tr><td>➡️ Orienté</td><td>L'arc a une direction</td><td>Abonnement sur X / Twitter</td></tr>
+                    <tr><td>⚖️ Pondéré</td><td>Chaque arc a un poids (coût, durée…)</td><td>Google Maps (distances)</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>🧭 Vocabulaire essentiel</strong></p>
                 <ul>
-                    <li>↔️ <strong>Non orienté</strong> : l'arête n'a pas de sens (amitié sur Insta).</li>
-                    <li>➡️ <strong>Orienté</strong> : l'arc a une flèche (suivre quelqu'un sur X / Twitter).</li>
-                    <li>⚖️ <strong>Pondéré</strong> : chaque arc a un poids (km, temps, coût…).</li>
-                    <li>🛤️ <strong>Chemin</strong> : suite de sommets reliés par des arcs (A → B → D).</li>
-                    <li>🔁 <strong>Cycle</strong> : chemin qui revient au point de départ (feu : vert → orange → rouge → vert).</li>
-                    <li>🚪 <strong>Source / puits</strong> : sommet sans arc entrant / sans arc sortant.</li>
+                    <li>🛤️ <strong>Chemin</strong> : suite de sommets reliés par des arcs (ex. A → B → D).</li>
+                    <li>🔁 <strong>Cycle</strong> : chemin qui revient à son point de départ.</li>
+                    <li>🚪 <strong>Source</strong> : sommet sans arc entrant. &nbsp; <strong>Puits</strong> : sommet sans arc sortant.</li>
+                    <li>🤝 <strong>Voisin</strong> : sommet relié par un arc.</li>
                 </ul>
             </div>
-            <div class="grid-container" style="font-size: 0.8em;">
-                <div class="card color2">
-                    <p><strong>🗺️ Tu en utilises tous les jours sans le savoir :</strong></p>
-                    <ul>
-                        <li>📍 Google Maps → graphe <strong>pondéré</strong> (routes + temps).</li>
-                        <li>🌐 Internet → graphe orienté (pages reliées par des liens).</li>
-                        <li>🤝 Réseaux sociaux → graphe (qui suit qui).</li>
-                    </ul>
-                </div>
-                <div class="card color4">
-                    <p>💡 <strong>Pourquoi on rappelle ça ?</strong> Dans ce cours, presque tout est un graphe (ou presque) :</p>
-                    <ul>
-                        <li>🔁 <strong>FSM / GRAFCET</strong> → graphe orienté (états = sommets, transitions = arcs).</li>
-                        <li>🟣 <strong>Réseaux de Petri</strong> → graphe orienté <em>biparti</em> (deux types de noeuds).</li>
-                        <li>🤖 <strong>GOAP / PDDL</strong> → <strong>graphe d'états</strong> : on cherche un chemin du départ au but.</li>
-                    </ul>
-                </div>
-            </div>
         </div>
     </section>
 
-    <!-- Diapo : Arbres — rappel + lien BT -->
+    <!-- Diapo 3 : Mini-graphe orienté à la loupe -->
     <section>
-        <h3>🌳 Rappel : les arbres</h3>
+        <h3>🧭 Un graphe orienté — à la loupe</h3>
         <div style="text-align: left;">
             <div class="grid-container">
-                <div class="card color1">
-                    <p><strong>📚 Un arbre</strong> = un graphe orienté <strong>sans cycle</strong>, avec une hiérarchie claire :</p>
-                    <ul>
-                        <li>🌱 <strong>Racine</strong> : le sommet de départ (en haut du Behavior Tree).</li>
-                        <li>🌿 <strong>Nœuds internes</strong> : ont des <strong>enfants</strong> (séquence, sélecteur…).</li>
-                        <li>🍃 <strong>Feuilles</strong> : n'ont pas d'enfant (actions, conditions).</li>
-                        <li>👆 Chaque nœud a <strong>au plus un parent</strong> (sauf la racine).</li>
-                    </ul>
-                </div>
-                <div class="card color2">
-                    <table>
-                        <tr>
-                            <th scope="col">Graphe général</th>
-                            <th scope="col">Arbre</th>
-                        </tr>
-                        <tr>
-                            <td>🔁 Peut avoir des <strong>cycles</strong></td>
-                            <td>🚫 <strong>Pas de cycle</strong></td>
-                        </tr>
-                        <tr>
-                            <td>🛤️ Plusieurs chemins possibles entre deux sommets</td>
-                            <td>🎯 <strong>Un seul chemin</strong> de la racine à chaque feuille</td>
-                        </tr>
-                        <tr>
-                            <td>🤖 GOAP, Petri, FSM</td>
-                            <td>🌳 <strong>Behavior Trees</strong></td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>À retenir</strong> : un <strong>arbre</strong> est un cas particulier de graphe — plus structuré, plus lisible. Le <strong>GOAP</strong> explore un <em>graphe</em> d'états (souvent avec cycles possibles) ; les <strong>Behavior Trees</strong> s'organisent en <em>arbre</em> qu'on parcourt de haut en bas.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : Petit graphe ASCII + lien Petri -->
-    <section>
-        <h3>🧭 Un mini-graphe orienté</h3>
-        <div style="text-align: left;">
-            <div class="grid-container">
-                <div class="card color2">
-                    <p><strong>📐 Représentation</strong></p>
-                    <svg viewBox="0 0 450 210" xmlns="http://www.w3.org/2000/svg" role="img"
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 440 220" xmlns="http://www.w3.org/2000/svg" role="img"
                         aria-label="Graphe orienté avec chemin A-B-D et cycle B-E-B"
-                        style="width: 100%; max-height: 210px; display: block; margin: 10px auto;">
+                        style="width: 100%; max-width: 440px; height: auto; display: block;">
                         <defs>
                             <marker id="arrow-graphe-mini" markerWidth="10" markerHeight="7"
                                 refX="9" refY="3.5" orient="auto">
@@ -315,188 +293,734 @@
                         <path d="M 238 142 Q 285 100 238 58" fill="none" stroke="#ffb86c"
                             stroke-width="2.5" marker-end="url(#arrow-graphe-cycle)"/>
                         <!-- Chemin mis en évidence : A → B → D -->
-                        <line x1="90" y1="55" x2="198" y2="55" stroke="#ff79c6" stroke-width="4"
+                        <line x1="90" y1="55" x2="198" y2="55" stroke="#ff79c6" stroke-width="5"
                             stroke-opacity="0.45" marker-end="url(#arrow-graphe-chemin)"/>
-                        <line x1="242" y1="55" x2="378" y2="55" stroke="#ff79c6" stroke-width="4"
+                        <line x1="242" y1="55" x2="378" y2="55" stroke="#ff79c6" stroke-width="5"
                             stroke-opacity="0.45" marker-end="url(#arrow-graphe-chemin)"/>
                         <!-- Sommets -->
-                        <circle cx="70" cy="55" r="20" fill="rgba(189,147,249,0.25)"
-                            stroke="#bd93f9" stroke-width="2"/>
-                        <text x="70" y="61" text-anchor="middle" fill="#f8f8f2"
-                            font-size="18" font-family="sans-serif" font-weight="bold">A</text>
-                        <circle cx="220" cy="55" r="20" fill="rgba(189,147,249,0.25)"
-                            stroke="#bd93f9" stroke-width="2"/>
-                        <text x="220" y="61" text-anchor="middle" fill="#f8f8f2"
-                            font-size="18" font-family="sans-serif" font-weight="bold">B</text>
-                        <circle cx="400" cy="55" r="20" fill="rgba(189,147,249,0.25)"
-                            stroke="#bd93f9" stroke-width="2"/>
-                        <text x="400" y="61" text-anchor="middle" fill="#f8f8f2"
-                            font-size="18" font-family="sans-serif" font-weight="bold">D</text>
-                        <circle cx="70" cy="160" r="20" fill="rgba(189,147,249,0.25)"
-                            stroke="#bd93f9" stroke-width="2"/>
-                        <text x="70" y="166" text-anchor="middle" fill="#f8f8f2"
-                            font-size="18" font-family="sans-serif" font-weight="bold">C</text>
-                        <circle cx="220" cy="160" r="20" fill="rgba(255,184,108,0.2)"
-                            stroke="#ffb86c" stroke-width="2"/>
-                        <text x="220" y="166" text-anchor="middle" fill="#f8f8f2"
-                            font-size="18" font-family="sans-serif" font-weight="bold">E</text>
+                        <circle cx="70" cy="55" r="20" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="70" y="61" text-anchor="middle" fill="#f8f8f2" font-size="18" font-family="sans-serif" font-weight="bold">A</text>
+                        <circle cx="220" cy="55" r="20" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="220" y="61" text-anchor="middle" fill="#f8f8f2" font-size="18" font-family="sans-serif" font-weight="bold">B</text>
+                        <circle cx="400" cy="55" r="20" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2.5" stroke-dasharray="5,3"/>
+                        <text x="400" y="61" text-anchor="middle" fill="#f8f8f2" font-size="18" font-family="sans-serif" font-weight="bold">D</text>
+                        <circle cx="70" cy="160" r="20" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="70" y="166" text-anchor="middle" fill="#f8f8f2" font-size="18" font-family="sans-serif" font-weight="bold">C</text>
+                        <circle cx="220" cy="160" r="20" fill="rgba(255,184,108,0.2)" stroke="#ffb86c" stroke-width="2"/>
+                        <text x="220" y="166" text-anchor="middle" fill="#f8f8f2" font-size="18" font-family="sans-serif" font-weight="bold">E</text>
+                        <!-- Étiquettes source / puits -->
+                        <text x="40" y="32" fill="#bd93f9" font-size="11" font-family="sans-serif">source</text>
+                        <text x="375" y="32" fill="#50fa7b" font-size="11" font-family="sans-serif">puits</text>
                         <!-- Légende -->
-                        <text x="10" y="200" fill="#ff79c6" font-size="11" font-family="sans-serif">━━ chemin A→B→D</text>
-                        <text x="150" y="200" fill="#ffb86c" font-size="11" font-family="sans-serif">━━ cycle B→E→B</text>
+                        <rect x="5" y="195" width="430" height="20" fill="rgba(0,0,0,0.3)" rx="4"/>
+                        <line x1="15" y1="206" x2="48" y2="206" stroke="#ff79c6" stroke-width="4"/>
+                        <text x="53" y="210" fill="#ff79c6" font-size="11" font-family="sans-serif">chemin A→B→D</text>
+                        <line x1="175" y1="206" x2="208" y2="206" stroke="#ffb86c" stroke-width="3"/>
+                        <text x="213" y="210" fill="#ffb86c" font-size="11" font-family="sans-serif">cycle B→E→B</text>
+                        <line x1="315" y1="206" x2="345" y2="206" stroke="#50fa7b" stroke-width="2" stroke-dasharray="4,2"/>
+                        <text x="350" y="210" fill="#50fa7b" font-size="11" font-family="sans-serif">puits (D)</text>
                     </svg>
                 </div>
-                <div class="card color2">
-                    <p><strong>📊 Lecture</strong></p>
-                    <ul>
-                        <li>🅰️ De A on va à <strong>B</strong> ou <strong>C</strong>.</li>
-                        <li>🛤️ <strong>Chemin</strong> <span style="color:#ff79c6">A → B → D</span> : suite de 3 sommets (autre chemin possible : A → C → D).</li>
-                        <li>🔁 <strong>Cycle</strong> <span style="color:#ffb86c">B → E → B</span> : on peut boucler indéfiniment entre B et E.</li>
-                        <li>🛑 <strong>D</strong> est un <strong>puits</strong> (aucun arc sortant).</li>
-                    </ul>
+                <div>
+                    <div class="card color1" style="font-size: 0.88em;">
+                        <p><strong>📖 Lecture</strong></p>
+                        <ul>
+                            <li>🅰️ <strong>A</strong> est la <em>source</em> : on en part, rien n'y arrive.</li>
+                            <li>🛤️ <strong>Chemin</strong> <span style="color:#ff79c6">A → B → D</span> (un autre : A → C → D).</li>
+                            <li>🔁 <strong>Cycle</strong> <span style="color:#ffb86c">B → E → B</span> : on peut boucler indéfiniment.</li>
+                            <li>🛑 <strong>D</strong> est le <em>puits</em> : 2 arcs entrants, 0 sortant.</li>
+                        </ul>
+                    </div>
+                    <div class="card color4" style="font-size: 0.86em;">
+                        <p>💡 <strong>Un état dans une FSM, c'est un sommet.</strong> Une transition, c'est un arc orienté. Tout ce cours se lit comme un graphe.</p>
+                    </div>
                 </div>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>Idée</strong> : on va <em>enrichir</em> les graphes pour modéliser <strong>le temps qui passe</strong> et <strong>plusieurs choses en même temps</strong>. C'est ce que font les <strong>réseaux de Petri</strong>.</p>
             </div>
         </div>
     </section>
+
+    <!-- Diapo 4 : L'arbre = graphe sans cycle -->
+    <section>
+        <h3>🌳 L'arbre — un graphe sans cycle</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>📚 Un arbre</strong> = graphe orienté <strong>sans cycle</strong>, avec une hiérarchie :</p>
+                    <ul>
+                        <li>🌱 <strong>Racine</strong> : le sommet de départ (en haut).</li>
+                        <li>🌿 <strong>Nœuds internes</strong> : ont des <em>enfants</em>.</li>
+                        <li>🍃 <strong>Feuilles</strong> : pas d'enfant (les actions dans un BT).</li>
+                        <li>👆 Chaque nœud a <strong>au plus un parent</strong>.</li>
+                        <li>🎯 <strong>Un seul chemin</strong> de la racine à chaque feuille.</li>
+                    </ul>
+                </div>
+                <div>
+                    <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Arbre avec racine, séquence et sélecteur, et 4 feuilles"
+                        style="width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto;">
+                        <defs>
+                            <marker id="arrow-tree-mini" markerWidth="8" markerHeight="6"
+                                refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#50fa7b"/>
+                            </marker>
+                        </defs>
+                        <!-- arêtes -->
+                        <line x1="160" y1="38" x2="80"  y2="98"  stroke="#50fa7b" stroke-width="2" marker-end="url(#arrow-tree-mini)"/>
+                        <line x1="160" y1="38" x2="240" y2="98"  stroke="#50fa7b" stroke-width="2" marker-end="url(#arrow-tree-mini)"/>
+                        <line x1="80"  y1="118" x2="40"  y2="158" stroke="#50fa7b" stroke-width="2" marker-end="url(#arrow-tree-mini)"/>
+                        <line x1="80"  y1="118" x2="120" y2="158" stroke="#50fa7b" stroke-width="2" marker-end="url(#arrow-tree-mini)"/>
+                        <line x1="240" y1="118" x2="200" y2="158" stroke="#50fa7b" stroke-width="2" marker-end="url(#arrow-tree-mini)"/>
+                        <line x1="240" y1="118" x2="280" y2="158" stroke="#50fa7b" stroke-width="2" marker-end="url(#arrow-tree-mini)"/>
+                        <!-- nœuds internes -->
+                        <circle cx="160" cy="28"  r="22" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="160" y="32"  text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Racine</text>
+                        <circle cx="80"  cy="108" r="22" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="80"  y="112" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Seq →</text>
+                        <circle cx="240" cy="108" r="22" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="240" y="112" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Sel ?</text>
+                        <!-- feuilles -->
+                        <rect x="18"  y="155" width="44" height="26" rx="5" fill="rgba(255,121,198,0.18)" stroke="#ff79c6" stroke-width="1.5"/>
+                        <text x="40"  y="172" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Voir</text>
+                        <rect x="98"  y="155" width="44" height="26" rx="5" fill="rgba(255,121,198,0.18)" stroke="#ff79c6" stroke-width="1.5"/>
+                        <text x="120" y="172" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Tirer</text>
+                        <rect x="178" y="155" width="44" height="26" rx="5" fill="rgba(255,121,198,0.18)" stroke="#ff79c6" stroke-width="1.5"/>
+                        <text x="200" y="172" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Fuir</text>
+                        <rect x="258" y="155" width="44" height="26" rx="5" fill="rgba(255,121,198,0.18)" stroke="#ff79c6" stroke-width="1.5"/>
+                        <text x="280" y="172" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Patr.</text>
+                        <text x="10"  y="196" fill="#ff79c6" font-size="10" font-family="sans-serif">🍃 feuilles = actions</text>
+                    </svg>
+                </div>
+            </div>
+            <div class="card color2" style="font-size: 0.88em;">
+                <table>
+                    <tr>
+                        <th scope="col">Graphe général</th>
+                        <th scope="col">Arbre</th>
+                    </tr>
+                    <tr><td>🔁 Peut avoir des <strong>cycles</strong></td><td>🚫 <strong>Aucun cycle</strong></td></tr>
+                    <tr><td>🛤️ Plusieurs chemins entre deux sommets</td><td>🎯 <strong>Un seul chemin</strong> racine → feuille</td></tr>
+                    <tr><td>🤖 FSM, GRAFCET, Petri, GOAP, PDDL</td><td>🌳 <strong>Behavior Trees</strong></td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 5 : Graphes & arbres dans la vraie vie + lien avec le cours -->
+    <section>
+        <h3>🗺️ Graphes &amp; arbres dans la vraie vie</h3>
+        <div style="text-align: left;">
+            <div class="grid-container" style="font-size: 0.9em;">
+                <div class="card color2">
+                    <p><strong>🗺️ Tu en utilises tous les jours sans le savoir :</strong></p>
+                    <ul>
+                        <li>📍 Google Maps → graphe <strong>pondéré</strong> (routes + temps).</li>
+                        <li>🌐 Internet → graphe orienté (pages reliées par des liens).</li>
+                        <li>🤝 Réseaux sociaux → graphe (qui suit qui).</li>
+                        <li>🧬 Arbre généalogique → arbre orienté.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p>💡 <strong>Et dans ce cours :</strong></p>
+                    <ul>
+                        <li>🔁 <strong>FSM / GRAFCET</strong> → graphe orienté.</li>
+                        <li>🟣 <strong>Petri</strong> → graphe orienté <em>biparti</em> + <em>jetons</em> (la nouveauté !).</li>
+                        <li>🤖 <strong>GOAP / PDDL</strong> → graphe d'états à explorer.</li>
+                        <li>🌳 <strong>Behavior Trees</strong> → arbre parcouru de haut en bas.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>🎬 <strong>Prochaine étape : Petri.</strong> On va enrichir les graphes avec une notion neuve — les <strong>jetons</strong> — pour pouvoir modéliser <em>plusieurs choses qui se passent en même temps</em>. C'est ce que les graphes simples (et les FSM) ne savent pas faire.</p>
+            </div>
+        </div>
+    </section>
+
 </section>
+
 
 <!-- ===================================================================== -->
 <!-- ===== CHAPITRE 4 : LES RÉSEAUX DE PETRI                          ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : Définition + composants -->
-    <section>
-        <h3>🟣 Les réseaux de Petri — composants</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Inventés par Carl Adam Petri (1962)</strong> pour modéliser les systèmes <em>concurrents</em>.</p>
-                <ul>
-                    <li>⚪ <strong>Places</strong> (cercles) : conditions / ressources.</li>
-                    <li>⬛ <strong>Transitions</strong> (rectangles) : événements / actions.</li>
-                    <li>➡️ <strong>Arcs</strong> : place → transition ou transition → place. <em>Jamais place→place ni transition→transition !</em></li>
-                    <li>⚫ <strong>Jetons</strong> (tokens) : marquent les places actives = l'<strong>état courant</strong>.</li>
-                </ul>
-            </div>
-            <div class="card color2">
-                <p><strong>🖼️ Exemple minimal</strong></p>
-<pre><code class="language-text">  ⚫
-  ⚪ P1 ─→ ⬛ T1 ─→ ⚪ P2</code></pre>
-                <p>P1 contient un jeton ⚫. La transition T1 est <em>activable</em>.</p>
-            </div>
-        </div>
-    </section>
 
-    <!-- Diapo : Règle de tir -->
+    <!-- Diapo 1 : Pourquoi Petri ? Le problème des FSM -->
     <section>
-        <h3>🔥 La règle de tir</h3>
+        <h3>🤔 Le problème que les FSM ne résolvent pas</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Une transition peut tirer (« fire ») si</strong> chacune de ses places d'entrée contient au moins un jeton (par défaut).</p>
+                <p><strong>📚 Une FSM = un seul état à la fois.</strong> Parfait pour un feu tricolore. Mais…</p>
                 <ul>
-                    <li>1️⃣ On retire <strong>1 jeton</strong> de chaque place d'entrée.</li>
-                    <li>2️⃣ On dépose <strong>1 jeton</strong> dans chaque place de sortie.</li>
-                    <li>⚖️ Le total de jetons peut <em>changer</em> (synchronisation, fork, join).</li>
+                    <li>🏭 Dans une usine, la machine A <em>et</em> la machine B tournent <strong>en même temps</strong>.</li>
+                    <li>🌐 Sur un serveur web, 1 000 requêtes arrivent <strong>simultanément</strong>.</li>
+                    <li>🤖 Un robot saisit un objet <em>pendant qu'</em>il parle <em>et que</em> ses capteurs scannent.</li>
                 </ul>
-            </div>
-            <div class="card color2">
-                <p><strong>🎬 Avant / après le tir de T1</strong></p>
-<pre><code class="language-text">Avant : ⚫⚪ P1 ─→ ⬛ T1 ─→ ⚪ P2
-Après : ⚪ P1  ─→ ⬛ T1 ─→ ⚫⚪ P2</code></pre>
+                <p>👉 C'est ce qu'on appelle la <strong>concurrence</strong>.</p>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Intuition</strong> : un jeton, c'est une « unité de présence » — un client à la caisse, un message dans une file, une voiture à un feu...</p>
+                <p>💡 Les <strong>réseaux de Petri</strong> (Carl Adam Petri, <strong>1962</strong>) ont été inventés <em>précisément</em> pour modéliser et raisonner sur des systèmes concurrents.<br>
+                Ils <strong>généralisent</strong> les FSM, tout en restant formellement <em>prouvables</em>.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Exemple feu de circulation -->
+    <!-- Diapo 2 : Concurrence — c'est quoi ? -->
     <section>
-        <h3>🚦 Exemple — un feu tricolore</h3>
+        <h3>🤹 La concurrence — qu'est-ce que c'est concrètement ?</h3>
         <div style="text-align: left;">
-            <div class="card color2">
-                <p><strong>🎯 Modélisation</strong></p>
-<pre><code class="language-text">État initial : un jeton dans Vert.
-
-⚫⚪ Vert ─→ ⬛ t_go    ─→ ⚪ Orange
-   ⚪ Orange ─→ ⬛ t_slow ─→ ⚪ Rouge
-   ⚪ Rouge  ─→ ⬛ t_stop ─→ ⚪ Vert (boucle)</code></pre>
-            </div>
             <div class="card color1">
-                <p><strong>🧠 Ce qu'on observe</strong></p>
+                <p><strong>📚 Concurrence</strong> = plusieurs <em>processus indépendants</em> qui avancent <strong>en parallèle</strong> et qui peuvent se synchroniser ou partager des ressources.</p>
+            </div>
+            <div class="grid-container" style="font-size: 0.9em;">
+                <div class="card color2">
+                    <p><strong>🏦 Analogie — une banque à 3 guichets</strong></p>
+                    <ul>
+                        <li>Chaque guichet sert un client <em>indépendamment</em> des autres.</li>
+                        <li>Ils partagent pourtant la <strong>même caisse centrale</strong>.</li>
+                        <li>🚨 Si deux guichetiers retirent en même temps, le solde peut devenir faux → <strong>race condition</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ En informatique</strong></p>
+                    <ul>
+                        <li>🧵 Deux <em>threads</em> lisent et modifient la même variable.</li>
+                        <li>📶 Deux paquets réseau modifient la même table de routage.</li>
+                        <li>🔒 Solution classique : un <strong>verrou (mutex)</strong> → un seul à la fois.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>💡 <strong>Les réseaux de Petri permettent de modéliser ces situations</strong> et de <em>prouver mathématiquement</em> qu'une race condition est impossible, ou qu'un <em>deadlock</em> ne peut pas survenir.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 3 : La notion de ressource -->
+    <section>
+        <h3>📦 La notion de <em>ressource</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Une ressource</strong> = quelque chose qu'un processus consomme, produit ou se réserve pour avancer.<br>
+                Dans un Petri, le mot <em>ressource</em> peut désigner <strong>deux choses différentes selon le contexte</strong> :</p>
+            </div>
+            <div class="grid-container" style="font-size: 0.9em;">
+                <div class="card color2">
+                    <p><strong>1️⃣ La <em>place</em> = le <u>type</u> de ressource</strong> (le conteneur).</p>
+                    <ul>
+                        <li>🖨️ Place « Imprimantes libres ».</li>
+                        <li>🍽️ Place « Tables vides » d'un restau.</li>
+                        <li>🪑 Place « Sièges disponibles » dans une salle.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>2️⃣ Le <em>jeton</em> = une <u>unité</u> de ressource</strong> (instance présente).</p>
+                    <ul>
+                        <li>⚫ 1 jeton dans « Imprimantes libres » = <em>1</em> imprimante dispo.</li>
+                        <li>⚫⚫⚫ 3 jetons = 3 imprimantes dispo.</li>
+                        <li>(vide) = aucune ressource disponible.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>💡 <strong>Image à retenir :</strong> la <em>place</em> est l'<u>étagère étiquetée</u> ; le <em>jeton</em> est <u>l'objet</u> qu'on pose dessus. On dit aussi bien « il me reste 2 ressources imprimantes » (2 jetons) que « l'imprimante est une ressource » (la place).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 4 : Places et jetons - définition formelle -->
+    <section>
+        <h3>⚪ Place et ⚫ jeton — la brique de base</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>⚪ La <em>place</em></strong> (un <strong>cercle</strong>) représente :</p>
+                    <ul>
+                        <li>Une <strong>condition</strong> ou une <strong>situation possible</strong>.</li>
+                        <li>Un <strong>type de ressource</strong> (cf. diapo précédente).</li>
+                    </ul>
+                    <p style="font-size: 0.95em;"><em>Exemples :</em> « Feu vert », « File non vide », « Imprimantes libres », « Client en attente ».</p>
+                </div>
+                <div class="card color2" style="font-size: 0.9em;">
+                    <p><strong>⚫ Le <em>jeton</em></strong> (un <strong>petit disque</strong> dans une place) représente :</p>
+                    <ul>
+                        <li>Une <strong>unité de présence</strong> dans cette place.</li>
+                        <li>Concrètement : 1 client, 1 paquet, 1 permission, 1 ressource disponible…</li>
+                    </ul>
+                    <p style="font-size: 0.95em;"><em>« Imprimantes »</em> ⚫⚫ = 2 imprimantes dispo.</p>
+                </div>
+            </div>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>💡 <strong>Résumé visuel :</strong></p>
                 <ul>
-                    <li>🔁 Le jeton tourne en <strong>boucle</strong> : Vert → Orange → Rouge → Vert.</li>
-                    <li>🟢 À chaque instant, exactement <strong>1</strong> place contient le jeton.</li>
-                    <li>♾️ Le système est <em>vivant</em> : il ne se bloque jamais.</li>
+                    <li>⚪ Place = le <strong>conteneur</strong>.</li>
+                    <li>⚫ Jeton = ce qu'on <strong>compte dedans</strong>.</li>
+                    <li>📊 Nombre de jetons dans une place = quantité de ressource <em>à cet instant</em>.</li>
                 </ul>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Notions clés -->
+    <!-- Diapo 5 : Les transitions -->
     <section>
-        <h3>📐 Notions importantes</h3>
+        <h3>⬛ Les transitions — les événements</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>⬛ Une <em>transition</em></strong> (un <strong>rectangle</strong>) représente un <strong>événement</strong> ou une <strong>action</strong> qui :</p>
+                <ul>
+                    <li>🔻 <strong>Consomme</strong> des jetons dans ses places d'entrée (prérequis).</li>
+                    <li>🔺 <strong>Produit</strong> des jetons dans ses places de sortie (effets).</li>
+                </ul>
+            </div>
+            <div class="grid-container" style="font-size: 0.9em;">
+                <div class="card color2">
+                    <p><strong>📌 Exemples concrets</strong></p>
+                    <ul>
+                        <li>⬛ <em>« Servir un client »</em> : consomme (1 client + 1 guichet libre) → produit (1 guichet occupé).</li>
+                        <li>⬛ <em>« Imprimer »</em> : consomme (1 fichier + 1 imprimante libre) → produit (1 impression en cours).</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Règle d'or absolue :</strong></p>
+                    <ul>
+                        <li>✅ <strong>Place → Transition</strong> : autorisé.</li>
+                        <li>✅ <strong>Transition → Place</strong> : autorisé.</li>
+                        <li>❌ Place → Place : <strong>INTERDIT</strong>.</li>
+                        <li>❌ Transition → Transition : <strong>INTERDIT</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>👉 Cette règle d'or rend tout Petri <strong>biparti</strong>. On voit ce que ça veut dire à la diapo suivante.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 6 : Graphe biparti — définition + SVG -->
+    <section>
+        <h3>🟢🟧 Un graphe <em>biparti</em> — c'est quoi ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Graphe biparti</strong> = graphe dont les sommets sont séparés en <strong>deux groupes</strong>, et où les arcs ne relient <em>jamais</em> deux sommets d'un même groupe.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Graphe biparti : deux groupes places et transitions reliés par des arcs"
+                        style="width: 100%; max-width: 360px; height: auto; display: block;">
+                        <defs>
+                            <marker id="arr-bipart" markerWidth="9" markerHeight="6"
+                                refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 9 3, 0 6" fill="#8be9fd"/>
+                            </marker>
+                        </defs>
+                        <!-- Titres des deux groupes -->
+                        <text x="65" y="22" text-anchor="middle" fill="#50fa7b" font-size="13" font-family="sans-serif" font-weight="bold">PLACES ⚪</text>
+                        <text x="295" y="22" text-anchor="middle" fill="#ffb86c" font-size="13" font-family="sans-serif" font-weight="bold">TRANSITIONS ⬛</text>
+                        <!-- Places à gauche -->
+                        <circle cx="65" cy="75"  r="24" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="65" y="81"  text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">P1</text>
+                        <circle cx="65" cy="150" r="24" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="65" y="156" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">P2</text>
+                        <!-- Transitions à droite -->
+                        <rect x="270" y="55"  width="50" height="34" rx="3" fill="rgba(255,184,108,0.2)" stroke="#ffb86c" stroke-width="2"/>
+                        <text x="295" y="77"  text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">T1</text>
+                        <rect x="270" y="130" width="50" height="34" rx="3" fill="rgba(255,184,108,0.2)" stroke="#ffb86c" stroke-width="2"/>
+                        <text x="295" y="152" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">T2</text>
+                        <!-- Arcs valides P→T et T→P -->
+                        <line x1="89" y1="72"  x2="269" y2="68"  stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-bipart)"/>
+                        <line x1="89" y1="150" x2="269" y2="145" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-bipart)"/>
+                        <line x1="270" y1="78"  x2="89" y2="148" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-bipart)"/>
+                        <!-- Arcs interdits (croix rouges) -->
+                        <line x1="65" y1="99" x2="65" y2="126" stroke="#ff5555" stroke-width="2" stroke-dasharray="4,3"/>
+                        <text x="32" y="118" fill="#ff5555" font-size="14" font-family="sans-serif" font-weight="bold">✗</text>
+                        <line x1="295" y1="89"  x2="295" y2="130" stroke="#ff5555" stroke-width="2" stroke-dasharray="4,3"/>
+                        <text x="325" y="115" fill="#ff5555" font-size="14" font-family="sans-serif" font-weight="bold">✗</text>
+                        <!-- Légende -->
+                        <text x="180" y="200" text-anchor="middle" fill="#8be9fd" font-size="11" font-family="sans-serif">Arcs uniquement entre ⚪ et ⬛</text>
+                        <text x="180" y="214" text-anchor="middle" fill="#ff5555" font-size="11" font-family="sans-serif">✗ Jamais ⚪→⚪ ni ⬛→⬛</text>
+                    </svg>
+                </div>
+                <div>
+                    <div class="card color2" style="font-size: 0.9em;">
+                        <p><strong>👉 Dans un Petri :</strong></p>
+                        <ul>
+                            <li>Groupe 1 = <strong>Places ⚪</strong> (conditions / ressources)</li>
+                            <li>Groupe 2 = <strong>Transitions ⬛</strong> (événements / actions)</li>
+                            <li>Arcs = uniquement ⚪→⬛ ou ⬛→⚪</li>
+                        </ul>
+                    </div>
+                    <div class="card color4" style="font-size: 0.88em;">
+                        <p>💡 Cette contrainte n'est pas arbitraire : elle force à <em>séparer</em> ce qui <strong>existe</strong> (place) de ce qui <strong>arrive</strong> (transition). C'est la force conceptuelle du modèle.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 7 : Le marquage = la photo de l'état -->
+    <section>
+        <h3>🗺️ Le marquage — la photo de l'état</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Le marquage M</strong> = la distribution des jetons dans <em>toutes</em> les places à un instant donné.<br>
+                C'est <strong>l'état global</strong> du système — comme une photo instantanée.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Marquage M0 = (1,0,2) sur trois places"
+                        style="width: 100%; max-width: 340px; height: auto; display: block;">
+                        <defs>
+                            <marker id="arr-mark" markerWidth="8" markerHeight="6"
+                                refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#8be9fd"/>
+                            </marker>
+                        </defs>
+                        <text x="170" y="18" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif" font-weight="bold">Marquage M₀ = (1, 0, 2)</text>
+                        <!-- P1 avec 1 jeton -->
+                        <circle cx="55"  cy="85" r="28" fill="rgba(80,250,123,0.12)" stroke="#50fa7b" stroke-width="2.5"/>
+                        <text x="55"  y="76" text-anchor="middle" fill="#50fa7b" font-size="11" font-family="sans-serif">P1</text>
+                        <circle cx="55"  cy="92" r="8" fill="#f1fa8c"/>
+                        <!-- P2 vide -->
+                        <circle cx="170" cy="85" r="28" fill="rgba(80,250,123,0.08)" stroke="#50fa7b" stroke-width="2" stroke-dasharray="5,3"/>
+                        <text x="170" y="76" text-anchor="middle" fill="#50fa7b" font-size="11" font-family="sans-serif">P2</text>
+                        <text x="170" y="96" text-anchor="middle" fill="#6272a4" font-size="10" font-family="sans-serif">vide</text>
+                        <!-- P3 avec 2 jetons -->
+                        <circle cx="285" cy="85" r="28" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2.5"/>
+                        <text x="285" y="76" text-anchor="middle" fill="#50fa7b" font-size="11" font-family="sans-serif">P3</text>
+                        <circle cx="277" cy="93" r="7" fill="#f1fa8c"/>
+                        <circle cx="293" cy="93" r="7" fill="#f1fa8c"/>
+                        <!-- Transitions -->
+                        <rect x="100" y="72" width="22" height="26" rx="3" fill="rgba(255,184,108,0.2)" stroke="#ffb86c" stroke-width="1.5"/>
+                        <text x="111" y="89" text-anchor="middle" fill="#f8f8f2" font-size="10" font-family="sans-serif">T1</text>
+                        <rect x="215" y="72" width="22" height="26" rx="3" fill="rgba(255,184,108,0.2)" stroke="#ffb86c" stroke-width="1.5"/>
+                        <text x="226" y="89" text-anchor="middle" fill="#f8f8f2" font-size="10" font-family="sans-serif">T2</text>
+                        <!-- Arcs -->
+                        <line x1="83"  y1="85" x2="99"  y2="85" stroke="#8be9fd" stroke-width="1.5" marker-end="url(#arr-mark)"/>
+                        <line x1="122" y1="85" x2="142" y2="85" stroke="#8be9fd" stroke-width="1.5" marker-end="url(#arr-mark)"/>
+                        <line x1="198" y1="85" x2="214" y2="85" stroke="#8be9fd" stroke-width="1.5" marker-end="url(#arr-mark)"/>
+                        <line x1="237" y1="85" x2="256" y2="85" stroke="#8be9fd" stroke-width="1.5" marker-end="url(#arr-mark)"/>
+                        <!-- Légende -->
+                        <circle cx="30" cy="155" r="7" fill="#f1fa8c"/>
+                        <text x="42" y="159" fill="#f1fa8c" font-size="11" font-family="sans-serif">= jeton (token)</text>
+                    </svg>
+                </div>
+                <div>
+                    <div class="card color2" style="font-size: 0.9em;">
+                        <p><strong>📖 Lecture de M₀ = (1, 0, 2)</strong></p>
+                        <ul>
+                            <li>P1 : <strong>1 jeton</strong> → ex. 1 client en attente.</li>
+                            <li>P2 : <strong>0 jeton</strong> → vide.</li>
+                            <li>P3 : <strong>2 jetons</strong> → ex. 2 imprimantes dispo.</li>
+                        </ul>
+                    </div>
+                    <div class="card color4" style="font-size: 0.86em;">
+                        <p>💡 <strong>Changer le marquage = changer l'état du système.</strong> Un réseau de Petri en action, c'est un marquage qui <em>évolue</em> au fil des tirs de transitions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 8 : Règle de tir - concept -->
+    <section>
+        <h3>🔥 La règle de tir — comment un événement se déclenche</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Une transition est <em>franchissable</em></strong> (peut « tirer ») si et seulement si <strong>chaque place d'entrée contient au moins 1 jeton</strong>.</p>
+                <p>Quand elle tire :</p>
+                <ol>
+                    <li>🔻 On <strong>retire</strong> 1 jeton de chaque place d'entrée.</li>
+                    <li>🔺 On <strong>dépose</strong> 1 jeton dans chaque place de sortie.</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Intuition :</strong> la transition <em>consomme</em> ses prérequis et <em>produit</em> ses résultats.<br>
+                C'est exactement la philosophie d'une action en PDDL (préconditions + effets) — mais en version <em>visuelle</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 9 : Règle de tir - avant / après SVG -->
+    <section>
+        <h3>🎬 La règle de tir — avant / après</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2" style="text-align: center;">
+                    <p style="margin: 0 0 0.3em;"><strong>⬅️ AVANT le tir de T1</strong></p>
+                    <svg viewBox="0 0 290 130" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Avant tir : P1 contient un jeton, T1 franchissable, P2 vide"
+                        style="width: 100%; max-width: 290px; height: auto; display: block; margin: 0 auto;">
+                        <defs>
+                            <marker id="arr-before" markerWidth="8" markerHeight="6"
+                                refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#8be9fd"/>
+                            </marker>
+                        </defs>
+                        <!-- P1 avec jeton -->
+                        <circle cx="55"  cy="65" r="30" fill="rgba(80,250,123,0.22)" stroke="#50fa7b" stroke-width="2.5"/>
+                        <text x="55"  y="52"  text-anchor="middle" fill="#50fa7b" font-size="13" font-family="sans-serif" font-weight="bold">P1</text>
+                        <circle cx="55"  cy="73" r="11" fill="#f1fa8c"/>
+                        <!-- T1 -->
+                        <rect x="125" y="48" width="34" height="34" rx="3" fill="rgba(255,184,108,0.3)" stroke="#ffb86c" stroke-width="2.5"/>
+                        <text x="142" y="69" text-anchor="middle" fill="#ffb86c" font-size="13" font-family="sans-serif" font-weight="bold">T1</text>
+                        <!-- P2 vide -->
+                        <circle cx="232" cy="65" r="30" fill="rgba(80,250,123,0.08)" stroke="#50fa7b" stroke-width="2" stroke-dasharray="5,3"/>
+                        <text x="232" y="52"  text-anchor="middle" fill="#50fa7b" font-size="13" font-family="sans-serif">P2</text>
+                        <text x="232" y="78"  text-anchor="middle" fill="#6272a4" font-size="11" font-family="sans-serif">vide</text>
+                        <!-- Arcs -->
+                        <line x1="85"  y1="65" x2="124" y2="65" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-before)"/>
+                        <line x1="159" y1="65" x2="202" y2="65" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-before)"/>
+                        <!-- Annotation -->
+                        <text x="145" y="118" text-anchor="middle" fill="#50fa7b" font-size="11" font-family="sans-serif">✅ T1 franchissable (P1 ≥ 1 jeton)</text>
+                    </svg>
+                </div>
+                <div class="card color2" style="text-align: center;">
+                    <p style="margin: 0 0 0.3em;"><strong>➡️ APRÈS le tir de T1</strong></p>
+                    <svg viewBox="0 0 290 130" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Après tir : P1 vide, le jeton est passé en P2"
+                        style="width: 100%; max-width: 290px; height: auto; display: block; margin: 0 auto;">
+                        <defs>
+                            <marker id="arr-after" markerWidth="8" markerHeight="6"
+                                refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#8be9fd"/>
+                            </marker>
+                        </defs>
+                        <!-- P1 vide -->
+                        <circle cx="55"  cy="65" r="30" fill="rgba(80,250,123,0.08)" stroke="#50fa7b" stroke-width="2" stroke-dasharray="5,3"/>
+                        <text x="55"  y="52"  text-anchor="middle" fill="#50fa7b" font-size="13" font-family="sans-serif">P1</text>
+                        <text x="55"  y="78"  text-anchor="middle" fill="#6272a4" font-size="11" font-family="sans-serif">vide</text>
+                        <!-- T1 -->
+                        <rect x="125" y="48" width="34" height="34" rx="3" fill="rgba(255,184,108,0.3)" stroke="#ffb86c" stroke-width="2.5"/>
+                        <text x="142" y="69" text-anchor="middle" fill="#ffb86c" font-size="13" font-family="sans-serif" font-weight="bold">T1</text>
+                        <!-- P2 avec jeton -->
+                        <circle cx="232" cy="65" r="30" fill="rgba(80,250,123,0.22)" stroke="#50fa7b" stroke-width="2.5"/>
+                        <text x="232" y="52"  text-anchor="middle" fill="#50fa7b" font-size="13" font-family="sans-serif" font-weight="bold">P2</text>
+                        <circle cx="232" cy="73" r="11" fill="#f1fa8c"/>
+                        <!-- Arcs -->
+                        <line x1="85"  y1="65" x2="124" y2="65" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-after)"/>
+                        <line x1="159" y1="65" x2="202" y2="65" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-after)"/>
+                        <!-- Annotation -->
+                        <text x="145" y="118" text-anchor="middle" fill="#f1fa8c" font-size="11" font-family="sans-serif">Le jeton a migré de P1 vers P2</text>
+                    </svg>
+                </div>
+            </div>
+            <div class="card color1" style="font-size: 0.9em;">
+                <p>🎯 <strong>Concrètement :</strong> une ressource a été <em>consommée</em> (P1 : le client est passé au guichet) et une nouvelle ressource est <em>produite</em> (P2 : le guichet est maintenant occupé).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 10 : Exemple complet feu tricolore -->
+    <section>
+        <h3>🚦 Exemple complet — feu tricolore en Petri</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Réseau de Petri d'un feu tricolore avec une boucle Vert-Orange-Rouge-Vert"
+                        style="width: 100%; max-width: 280px; height: auto; display: block; margin: 0 auto;">
+                        <defs>
+                            <marker id="arr-feu" markerWidth="9" markerHeight="7"
+                                refX="8" refY="3.5" orient="auto">
+                                <polygon points="0 0, 9 3.5, 0 7" fill="#8be9fd"/>
+                            </marker>
+                        </defs>
+                        <!-- Place Vert avec jeton initial -->
+                        <circle cx="150" cy="50"  r="32" fill="rgba(80,250,123,0.28)" stroke="#50fa7b" stroke-width="2.5"/>
+                        <text x="150" y="44"  text-anchor="middle" fill="#50fa7b" font-size="13" font-family="sans-serif" font-weight="bold">Vert</text>
+                        <circle cx="150" cy="60" r="10" fill="#f1fa8c"/>
+                        <!-- Transition t_go -->
+                        <rect x="124" y="105" width="52" height="28" rx="3" fill="rgba(255,184,108,0.22)" stroke="#ffb86c" stroke-width="2"/>
+                        <text x="150" y="124" text-anchor="middle" fill="#ffb86c" font-size="12" font-family="sans-serif">t_go</text>
+                        <!-- Place Orange -->
+                        <circle cx="150" cy="190" r="32" fill="rgba(255,184,108,0.18)" stroke="#ffb86c" stroke-width="2.5"/>
+                        <text x="150" y="196" text-anchor="middle" fill="#ffb86c" font-size="13" font-family="sans-serif">Orange</text>
+                        <!-- Transition t_slow -->
+                        <rect x="124" y="242" width="52" height="28" rx="3" fill="rgba(255,184,108,0.22)" stroke="#ffb86c" stroke-width="2"/>
+                        <text x="150" y="261" text-anchor="middle" fill="#ffb86c" font-size="12" font-family="sans-serif">t_slow</text>
+                        <!-- Place Rouge -->
+                        <circle cx="150" cy="320" r="32" fill="rgba(255,85,85,0.18)" stroke="#ff5555" stroke-width="2.5"/>
+                        <text x="150" y="326" text-anchor="middle" fill="#ff5555" font-size="13" font-family="sans-serif">Rouge</text>
+                        <!-- Transition t_stop -->
+                        <rect x="220" y="175" width="52" height="28" rx="3" fill="rgba(255,184,108,0.22)" stroke="#ffb86c" stroke-width="2"/>
+                        <text x="246" y="194" text-anchor="middle" fill="#ffb86c" font-size="12" font-family="sans-serif">t_stop</text>
+                        <!-- Arcs descendant -->
+                        <line x1="150" y1="82"  x2="150" y2="105" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-feu)"/>
+                        <line x1="150" y1="133" x2="150" y2="158" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-feu)"/>
+                        <line x1="150" y1="222" x2="150" y2="242" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-feu)"/>
+                        <line x1="150" y1="270" x2="150" y2="288" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-feu)"/>
+                        <!-- Arcs Rouge → t_stop → Vert (boucle) -->
+                        <line x1="182" y1="320" x2="220" y2="200" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-feu)"/>
+                        <line x1="246" y1="175" x2="185" y2="58"  stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-feu)"/>
+                    </svg>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.5em;">
+                    <div class="card color1" style="font-size: 0.88em;">
+                        <p><strong>📖 Analyse</strong></p>
+                        <ul>
+                            <li>🟢 Marquage initial : 1 jeton dans <strong>Vert</strong>.</li>
+                            <li>⚡ <code>t_go</code> tire → le jeton migre vers <strong>Orange</strong>.</li>
+                            <li>⚡ <code>t_slow</code> → jeton vers <strong>Rouge</strong>.</li>
+                            <li>⚡ <code>t_stop</code> → jeton revient à <strong>Vert</strong>.</li>
+                            <li>♾️ Boucle infinie — jamais bloqué.</li>
+                        </ul>
+                    </div>
+                    <div class="card color4" style="font-size: 0.86em;">
+                        <p>💡 Ce réseau de Petri est <strong>équivalent à une FSM</strong> : 1 seul jeton, transitions à 1 entrée / 1 sortie. On verra que <em>toute FSM est un Petri</em>… mais pas l'inverse.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 11 : La vraie force - fork / join -->
+    <section>
+        <h3>🤹 La vraie force — fork / join (concurrence)</h3>
+        <div style="text-align: left;">
+            <div class="card color1" style="font-size: 0.92em;">
+                <p><strong>Voyons maintenant ce qu'une FSM ne sait pas faire</strong> : deux processus en parallèle qui doivent se synchroniser.</p>
+                <p>🍕 <em>Scénario :</em> la pizza est prête quand <strong>la pâte ET la sauce</strong> sont préparées (en parallèle).</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 340 260" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Petri pizza : fork t_start vers Pate et Sauce, puis join t_assemble"
+                        style="width: 100%; max-width: 330px; height: auto; display: block; margin: 0 auto;">
+                        <defs>
+                            <marker id="arr-fork" markerWidth="9" markerHeight="7"
+                                refX="8" refY="3.5" orient="auto">
+                                <polygon points="0 0, 9 3.5, 0 7" fill="#8be9fd"/>
+                            </marker>
+                        </defs>
+                        <!-- Place Commande avec jeton -->
+                        <circle cx="170" cy="30" r="26" fill="rgba(189,147,249,0.2)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="170" y="27" text-anchor="middle" fill="#bd93f9" font-size="10" font-family="sans-serif">Com-</text>
+                        <text x="170" y="40" text-anchor="middle" fill="#bd93f9" font-size="10" font-family="sans-serif">mande</text>
+                        <circle cx="178" cy="20" r="6" fill="#f1fa8c"/>
+                        <!-- t_start (fork) -->
+                        <rect x="144" y="72" width="52" height="24" rx="3" fill="rgba(255,184,108,0.22)" stroke="#ffb86c" stroke-width="2"/>
+                        <text x="170" y="89" text-anchor="middle" fill="#ffb86c" font-size="11" font-family="sans-serif">t_start</text>
+                        <!-- Place Pâte -->
+                        <circle cx="70"  cy="160" r="28" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="70"  y="164" text-anchor="middle" fill="#50fa7b" font-size="12" font-family="sans-serif">Pâte</text>
+                        <!-- Place Sauce -->
+                        <circle cx="270" cy="160" r="28" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="270" y="164" text-anchor="middle" fill="#50fa7b" font-size="12" font-family="sans-serif">Sauce</text>
+                        <!-- t_assemble (join) -->
+                        <rect x="138" y="212" width="64" height="24" rx="3" fill="rgba(255,184,108,0.22)" stroke="#ffb86c" stroke-width="2"/>
+                        <text x="170" y="229" text-anchor="middle" fill="#ffb86c" font-size="11" font-family="sans-serif">t_assemble</text>
+                        <!-- Arcs Commande → t_start -->
+                        <line x1="170" y1="56" x2="170" y2="72" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-fork)"/>
+                        <!-- Fork t_start → Pâte + Sauce -->
+                        <line x1="153" y1="96" x2="90"  y2="138" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-fork)"/>
+                        <line x1="187" y1="96" x2="250" y2="138" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-fork)"/>
+                        <!-- Join Pâte + Sauce → t_assemble -->
+                        <line x1="90"  y1="183" x2="150" y2="212" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-fork)"/>
+                        <line x1="250" y1="183" x2="190" y2="212" stroke="#8be9fd" stroke-width="2" marker-end="url(#arr-fork)"/>
+                        <!-- Légendes -->
+                        <text x="5"  y="115" fill="#ffb86c" font-size="10" font-family="sans-serif">← fork (1→2)</text>
+                        <text x="40" y="208" fill="#ff79c6" font-size="10" font-family="sans-serif">join (2→1) →</text>
+                        <text x="170" y="255" text-anchor="middle" fill="#f1fa8c" font-size="12" font-family="sans-serif" font-weight="bold">🍕 Pizza prête !</text>
+                    </svg>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 0.5em;">
+                    <div class="card color2" style="font-size: 0.88em;">
+                        <p><strong>📖 Lecture</strong></p>
+                        <ul>
+                            <li>🍴 <strong>Fork</strong> : <code>t_start</code> dépose 1 jeton dans <em>Pâte</em> <strong>ET</strong> dans <em>Sauce</em> → 2 cuisines travaillent <em>en parallèle</em>.</li>
+                            <li>🔗 <strong>Join</strong> : <code>t_assemble</code> nécessite 1 jeton dans <em>Pâte</em> <strong>ET</strong> dans <em>Sauce</em> → synchronisation.</li>
+                            <li>⏳ Si la sauce n'est pas prête, <code>t_assemble</code> <em>attend</em>, même si la pâte est prête.</li>
+                        </ul>
+                    </div>
+                    <div class="card color4" style="font-size: 0.86em;">
+                        <p>💡 Une FSM ne peut pas exprimer ça (1 seul jeton, pas de parallélisme). Avec Petri : 2 transitions et c'est <strong>prouvable</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 12 : Propriétés à analyser -->
+    <section>
+        <h3>📐 Propriétés qu'on peut analyser sur un Petri</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <table>
                     <tr>
                         <th scope="col">Notion</th>
-                        <th scope="col">Définition courte</th>
+                        <th scope="col">Question posée</th>
+                        <th scope="col">Exemple concret</th>
                     </tr>
                     <tr>
                         <td>🎯 <strong>Marquage</strong></td>
-                        <td>Distribution des jetons à un instant donné = l'<em>état</em> du réseau.</td>
+                        <td>Où sont les jetons <em>maintenant</em> ?</td>
+                        <td>M = (1, 0, 2) : l'état courant.</td>
                     </tr>
                     <tr>
                         <td>🛣️ <strong>Accessibilité</strong></td>
-                        <td>Peut-on atteindre le marquage M' depuis M ? (problème difficile)</td>
+                        <td>Peut-on atteindre M' depuis M₀ ?</td>
+                        <td>La commande peut-elle être « livrée » ?</td>
                     </tr>
                     <tr>
                         <td>♾️ <strong>Vivacité</strong></td>
-                        <td>Une transition est <em>vivante</em> si on peut toujours la tirer un jour. Réseau vivant = pas de blocage définitif.</td>
+                        <td>Toutes les transitions peuvent-elles toujours tirer un jour ?</td>
+                        <td>La machine peut-elle toujours reprendre ?</td>
                     </tr>
                     <tr>
-                        <td>🛑 <strong>Blocage (deadlock)</strong></td>
-                        <td>Marquage où <em>aucune</em> transition ne peut tirer.</td>
+                        <td>🛑 <strong>Deadlock</strong></td>
+                        <td>Existe-t-il un marquage où <em>aucune</em> transition ne tire ?</td>
+                        <td>Deux threads s'attendent mutuellement.</td>
                     </tr>
                     <tr>
                         <td>📦 <strong>Bornitude</strong></td>
-                        <td>Le nombre de jetons dans une place reste-t-il borné ? (ex : tampon qui ne déborde pas)</td>
+                        <td>Le nombre de jetons reste-t-il borné ?</td>
+                        <td>La file d'attente ne déborde pas.</td>
                     </tr>
                 </table>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Force des Petri</strong> : on peut <strong>prouver mathématiquement</strong> qu'un système ne se bloque jamais ou que sa file d'attente ne déborde pas.</p>
+                <p>💡 <strong>Force des Petri :</strong> ces propriétés se <em>prouvent mathématiquement</em>, sans simulation. On peut garantir qu'un système industriel ne se bloquera <em>jamais</em> avant même de le construire.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Concurrence -->
+    <!-- Diapo 13 : Teaser — FSM comme Petri restreint -->
     <section>
-        <h3>🤹 La super-pouvoir : la concurrence</h3>
+        <h3>🔁 Et la machine à états dans tout ça ?</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Concurrence</strong> = plusieurs choses qui se passent <em>en même temps</em>, indépendamment.</p>
+                <p><strong>📚 Une FSM est un réseau de Petri très contraint :</strong></p>
                 <ul>
-                    <li>👥 Deux clients à deux caisses différentes.</li>
-                    <li>🧵 Deux <em>threads</em> qui calculent en parallèle.</li>
-                    <li>🌐 Mille requêtes HTTP qui arrivent sur un serveur.</li>
+                    <li>🪙 <strong>Un seul jeton</strong> dans tout le réseau.</li>
+                    <li>1️⃣ Chaque transition a <strong>exactement 1 place d'entrée</strong> et <strong>1 place de sortie</strong>.</li>
+                    <li>❌ Donc <strong>pas de fork / join</strong>, pas de parallélisme.</li>
                 </ul>
             </div>
-            <div class="card color2">
-                <p><strong>🎯 Avec les Petri :</strong></p>
-                <ul>
-                    <li>⚡ Plusieurs jetons dans plusieurs places → <em>plusieurs transitions tirent en parallèle</em>.</li>
-                    <li>🔀 Les graphes classiques (un seul état actif) ne le permettent pas.</li>
-                    <li>🛡️ On peut <strong>prouver</strong> qu'il n'y a pas de course critique.</li>
-                </ul>
+            <div class="grid-container" style="font-size: 0.9em;">
+                <div class="card color2">
+                    <p><strong>FSM = Petri restreint</strong></p>
+                    <table>
+                        <tr><th scope="col">Petri général</th><th scope="col">FSM</th></tr>
+                        <tr><td>N jetons, N places actives</td><td>1 seul jeton</td></tr>
+                        <tr><td>Fork / join</td><td>❌ impossible</td></tr>
+                        <tr><td>Concurrence vraie</td><td>❌</td></tr>
+                        <tr><td>Très expressif</td><td>Très lisible</td></tr>
+                    </table>
+                </div>
+                <div class="card color3">
+                    <p><strong>❓ Question pour la classe</strong></p>
+                    <ul>
+                        <li>🚪 Imagine une porte tournante à 1 personne max. Comment empêcher avec un Petri que 2 personnes entrent en même temps ?</li>
+                        <li>💡 Indice : 1 place <em>« porte libre »</em> + 1 jeton initial.</li>
+                    </ul>
+                </div>
             </div>
-            <div class="card color3">
-                <p><strong>❓ À toi :</strong> imagine 2 personnes qui veulent passer une porte tournante à 1 jeton. Comment empêcher qu'elles entrent en même temps ?</p>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>🎯 <strong>À retenir :</strong> <em>toute FSM est un Petri, mais tout Petri n'est pas une FSM.</em> La suite du cours va plonger en détail dans les FSM (Moore, Mealy, Statecharts) puis le GRAFCET — qui est lui-même un Petri adapté à l'industrie.</p>
             </div>
         </div>
     </section>
+
 </section>
 
 <!-- ===================================================================== -->
