@@ -1114,387 +1114,1032 @@
 <!-- ===== CHAPITRE 6 : MACHINES À ÉTATS — MOORE & MEALY              ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : Principe FSM -->
-    <section>
-        <h3>🤖 Machines à états finis (FSM)</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Une FSM</strong> est définie par :</p>
-                <ul>
-                    <li>📍 Un <strong>ensemble fini d'états</strong> (S).</li>
-                    <li>🚪 Un <strong>état initial</strong> (s₀).</li>
-                    <li>⚡ Un <strong>ensemble d'événements</strong> (Σ) qui déclenchent les transitions.</li>
-                    <li>➡️ Une <strong>fonction de transition</strong> δ : (état, événement) → nouvel état.</li>
-                    <li>🎬 Éventuellement des <strong>actions / sorties</strong>.</li>
-                </ul>
-            </div>
-            <div class="card color2">
-                <p><strong>🎮 Métaphore</strong> : un menu de jeu vidéo.</p>
-                <ul>
-                    <li>🏠 État <em>Menu Principal</em> → événement <em>« Jouer »</em> → état <em>Sélection Niveau</em>.</li>
-                    <li>⏸️ État <em>En Jeu</em> → événement <em>« Pause »</em> → état <em>Pause</em>.</li>
-                </ul>
-            </div>
-        </div>
-    </section>
 
-    <!-- Diapo : Moore vs Mealy -->
+    <!-- Diapo 1 : Définition formelle d'une FSM -->
     <section>
-        <h3>🆚 Moore vs Mealy</h3>
+        <h3>🤖 Une FSM — définition formelle</h3>
         <div style="text-align: left;">
             <div class="grid-container">
-                <div class="card color2">
-                    <p><strong>🅼 Moore</strong> — actions sur les <em>états</em></p>
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>📚 Une FSM est le quintuplet</strong> \( (S, \Sigma, \delta, s_0, F) \) :</p>
                     <ul>
-                        <li>🟢 <em>« Quand je suis dans VEILLE, j'allume la LED orange. »</em></li>
-                        <li>📺 Sortie continue, dépend uniquement de l'état.</li>
-                        <li>🪶 Souvent plus <strong>lisible</strong>.</li>
+                        <li>📍 \(S\) : ensemble <strong>fini</strong> d'états.</li>
+                        <li>⚡ \(\Sigma\) : ensemble d'<strong>événements</strong> (l'alphabet).</li>
+                        <li>➡️ \(\delta : S \times \Sigma \to S\) : fonction de <strong>transition</strong>.</li>
+                        <li>🚪 \(s_0 \in S\) : <strong>état initial</strong>.</li>
+                        <li>🏁 \(F \subseteq S\) : états <em>finaux/acceptants</em> (optionnel).</li>
                     </ul>
+                    <p>🎬 On ajoute souvent des <strong>actions / sorties</strong> : c'est là que Moore et Mealy divergent.</p>
                 </div>
-                <div class="card color2">
-                    <p><strong>🅴 Mealy</strong> — actions sur les <em>transitions</em></p>
+                <div class="card color2" style="font-size: 0.9em;">
+                    <p><strong>🎮 Métaphore — menu de jeu vidéo</strong></p>
                     <ul>
-                        <li>⚡ <em>« Quand je reçois APPUI depuis VEILLE, j'allume le moteur. »</em></li>
-                        <li>📍 Sortie ponctuelle, dépend de (état, événement).</li>
-                        <li>📦 Souvent plus <strong>compacte</strong>.</li>
+                        <li>🏠 État <em>Menu</em> + événement <em>Jouer</em> → état <em>Sélection Niveau</em>.</li>
+                        <li>⏸️ État <em>En Jeu</em> + événement <em>Pause</em> → état <em>Pause</em>.</li>
+                        <li>🚪 \(s_0\) = <em>Menu</em>, l'utilisateur démarre toujours là.</li>
                     </ul>
+                    <p>📐 La fonction \(\delta\) se lit dans un <strong>tableau d'états</strong> ou un <strong>graphe orienté</strong> (les états = sommets, les transitions = arcs).</p>
                 </div>
             </div>
-            <div class="card color4">
-                <p>💡 <strong>Bonne nouvelle</strong> : les deux modèles sont <em>équivalents</em> — on peut transformer l'un en l'autre. En pratique, on mélange souvent les deux.</p>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>💡 <strong>Lien avec Petri</strong> : la FSM est le Petri où 1 seul jeton se promène et où chaque transition a 1 entrée et 1 sortie. Tout ce qui suit s'applique donc <em>aussi</em> aux Petri en cas particulier.</p>
             </div>
-            <aside class="notes">
-                Insister : Moore = sortie sur l'état, Mealy = sortie sur la transition. Demander un exemple oral à la classe (porte automatique, frigo, etc.).
-            </aside>
         </div>
     </section>
 
-    <!-- Diapo : Question -->
+    <!-- Diapo 2 : Le besoin de représenter les sorties -->
     <section>
-        <h3>❓ Question — Moore ou Mealy ?</h3>
+        <h3>🎬 Et les <em>sorties</em> de la FSM ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Une FSM <em>pure</em> ne dit pas <strong>ce que la machine fait</strong> ; elle ne décrit que <em>où elle est</em>. Mais on veut souvent :</p>
+                <ul>
+                    <li>💡 Allumer une LED tant qu'on est dans l'état <em>« en charge »</em>.</li>
+                    <li>🔊 Jouer un son <em>au moment</em> où on entre dans <em>« attaque »</em>.</li>
+                    <li>📤 Envoyer un signal <em>au moment</em> où on reçoit l'événement <em>« touche pressée »</em>.</li>
+                </ul>
+                <p>👉 Deux écoles historiques s'en chargent : <strong>Moore</strong> (1956) et <strong>Mealy</strong> (1955).</p>
+            </div>
+            <div class="card color2">
+                <p><strong>🅼 Moore</strong> : la sortie est <em>attachée à l'état</em>.<br>
+                <strong>🅴 Mealy</strong> : la sortie est <em>attachée à la transition</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 3 : Moore — schéma SVG + définition -->
+    <section>
+        <h3>🅼 Machine de Moore — sortie sur les états</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Moore : actions affichées dans chaque état"
+                        style="width: 100%; max-width: 360px; height: auto; display: block;">
+                        <defs>
+                            <marker id="arr-moore" markerWidth="10" markerHeight="7"
+                                refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#50fa7b"/>
+                            </marker>
+                        </defs>
+                        <!-- État VEILLE -->
+                        <circle cx="70" cy="100" r="42" fill="rgba(189,147,249,0.2)" stroke="#bd93f9" stroke-width="2.5"/>
+                        <text x="70" y="92"  text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif" font-weight="bold">VEILLE</text>
+                        <text x="70" y="110" text-anchor="middle" fill="#f1fa8c" font-size="10" font-family="sans-serif">do/ LED orange</text>
+                        <!-- État ACTIF -->
+                        <circle cx="280" cy="100" r="42" fill="rgba(189,147,249,0.2)" stroke="#bd93f9" stroke-width="2.5"/>
+                        <text x="280" y="92"  text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif" font-weight="bold">ACTIF</text>
+                        <text x="280" y="110" text-anchor="middle" fill="#f1fa8c" font-size="10" font-family="sans-serif">do/ moteur ON</text>
+                        <!-- Arc aller -->
+                        <path d="M 112 88 Q 175 50 238 88" fill="none" stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-moore)"/>
+                        <text x="175" y="50" text-anchor="middle" fill="#8be9fd" font-size="11" font-family="sans-serif">appui</text>
+                        <!-- Arc retour -->
+                        <path d="M 238 112 Q 175 150 112 112" fill="none" stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-moore)"/>
+                        <text x="175" y="170" text-anchor="middle" fill="#8be9fd" font-size="11" font-family="sans-serif">relâche</text>
+                        <!-- Flèche d'entrée -->
+                        <line x1="10" y1="100" x2="26" y2="100" stroke="#bd93f9" stroke-width="2" marker-end="url(#arr-moore)"/>
+                    </svg>
+                </div>
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>📚 Règles</strong></p>
+                    <ul>
+                        <li>🎬 La sortie ne dépend <strong>que de l'état</strong>.</li>
+                        <li>📺 Tant qu'on est dans <em>VEILLE</em>, la LED orange brille.</li>
+                        <li>🔁 La sortie est <em>continue</em>, elle ne dépend pas de <em>quand</em> on est arrivé là.</li>
+                        <li>✏️ Notation UML : <code>do/ action</code> dans l'état.</li>
+                    </ul>
+                    <p>⚖️ <strong>Avantage :</strong> très lisible — chaque état « porte » ce qu'il fait.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 4 : Mealy — schéma SVG + définition -->
+    <section>
+        <h3>🅴 Machine de Mealy — sortie sur les transitions</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Mealy : actions affichées sur chaque transition"
+                        style="width: 100%; max-width: 360px; height: auto; display: block;">
+                        <defs>
+                            <marker id="arr-mealy" markerWidth="10" markerHeight="7"
+                                refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#50fa7b"/>
+                            </marker>
+                        </defs>
+                        <!-- État VEILLE -->
+                        <circle cx="70" cy="100" r="38" fill="rgba(189,147,249,0.2)" stroke="#bd93f9" stroke-width="2.5"/>
+                        <text x="70" y="105" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif" font-weight="bold">VEILLE</text>
+                        <!-- État ACTIF -->
+                        <circle cx="280" cy="100" r="38" fill="rgba(189,147,249,0.2)" stroke="#bd93f9" stroke-width="2.5"/>
+                        <text x="280" y="105" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif" font-weight="bold">ACTIF</text>
+                        <!-- Arc aller : événement / action -->
+                        <path d="M 108 88 Q 175 40 242 88" fill="none" stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-mealy)"/>
+                        <text x="175" y="38" text-anchor="middle" fill="#8be9fd" font-size="11" font-family="sans-serif">appui</text>
+                        <text x="175" y="52" text-anchor="middle" fill="#f1fa8c" font-size="11" font-family="sans-serif">/ moteur ON</text>
+                        <!-- Arc retour -->
+                        <path d="M 242 112 Q 175 160 108 112" fill="none" stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-mealy)"/>
+                        <text x="175" y="172" text-anchor="middle" fill="#8be9fd" font-size="11" font-family="sans-serif">relâche</text>
+                        <text x="175" y="185" text-anchor="middle" fill="#f1fa8c" font-size="11" font-family="sans-serif">/ moteur OFF</text>
+                        <!-- Flèche d'entrée -->
+                        <line x1="10" y1="100" x2="30" y2="100" stroke="#bd93f9" stroke-width="2" marker-end="url(#arr-mealy)"/>
+                    </svg>
+                </div>
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>📚 Règles</strong></p>
+                    <ul>
+                        <li>🎬 La sortie dépend de la <strong>paire (état, événement)</strong>.</li>
+                        <li>⚡ L'action est <em>ponctuelle</em> : elle ne se produit qu'à l'instant de la transition.</li>
+                        <li>✏️ Notation UML : <code>événement / action</code> sur l'arc.</li>
+                    </ul>
+                    <p>⚖️ <strong>Avantage :</strong> plus <em>compact</em> — souvent moins d'états qu'un Moore équivalent.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 5 : Comparaison côte à côte -->
+    <section>
+        <h3>🆚 Moore vs Mealy — comparaison côte à côte</h3>
+        <div style="text-align: left;">
+            <div class="card color1" style="font-size: 0.92em;">
+                <table>
+                    <tr>
+                        <th scope="col"></th>
+                        <th scope="col">🅼 Moore</th>
+                        <th scope="col">🅴 Mealy</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Action attachée à…</strong></td>
+                        <td>l'<em>état</em> (<code>do/ …</code>)</td>
+                        <td>la <em>transition</em> (<code>évt / …</code>)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sortie</strong></td>
+                        <td>continue (tant qu'on est dans l'état)</td>
+                        <td>ponctuelle (au moment du tir)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Réactivité</strong></td>
+                        <td>1 tick de retard (état atteint → sortie)</td>
+                        <td>immédiate (sortie pendant la transition)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Nb d'états</strong></td>
+                        <td>plus nombreux (1 état par sortie)</td>
+                        <td>plus compact</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Lecture</strong></td>
+                        <td>très visuelle</td>
+                        <td>flèches chargées</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Usage typique</strong></td>
+                        <td>UI, jeux, FPGA <em>synchrone</em></td>
+                        <td>protocoles réseau, parsers</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>💡 <strong>Théorème (Moore ⇔ Mealy) :</strong> les deux modèles sont <em>équivalents</em> en pouvoir d'expression. On peut transformer mécaniquement l'un en l'autre. En pratique on <strong>mélange</strong> les deux : <em>entry / exit / do</em> sur les états (Moore) + actions <em>sur événement</em> sur les arcs (Mealy). C'est ce que fait UML.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 6 : Question pour la classe -->
+    <section>
+        <h3>❓ Moore ou Mealy ? — porte automatique</h3>
         <div style="text-align: left;">
             <div class="card color3">
-                <p><strong>🤔 Imagine une porte automatique de magasin.</strong></p>
+                <p><strong>🤔 Imagine la porte automatique d'un magasin.</strong></p>
                 <ul>
                     <li>1️⃣ « Quand quelqu'un est devant le capteur, la porte est ouverte. » → ?</li>
                     <li>2️⃣ « Quand le capteur détecte quelqu'un, on ouvre. » → ?</li>
                     <li>3️⃣ « Quand le capteur ne voit plus personne, on ferme. » → ?</li>
+                    <li>4️⃣ « Tant que l'alarme incendie est active, la porte reste ouverte. » → ?</li>
                 </ul>
                 <p>💬 Discute avec ton voisin : Moore ou Mealy pour chaque phrase ?</p>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Réponses</strong> :</p>
+                <p>💡 <strong>Corrigé</strong> :</p>
                 <ul>
-                    <li>1️⃣ Moore (la sortie « ouverte » dépend de l'état « quelqu'un présent »).</li>
-                    <li>2️⃣ Mealy (l'action « ouvrir » est déclenchée par l'événement « détecter »).</li>
-                    <li>3️⃣ Mealy (idem : action sur transition).</li>
+                    <li>1️⃣ <strong>Moore</strong> — la sortie « ouverte » dépend de l'état (présence).</li>
+                    <li>2️⃣ <strong>Mealy</strong> — l'action « ouvrir » est déclenchée par l'événement (détection).</li>
+                    <li>3️⃣ <strong>Mealy</strong> — action sur la transition (perte de détection).</li>
+                    <li>4️⃣ <strong>Moore</strong> — sortie continue liée à l'état <em>« alarme active »</em>.</li>
                 </ul>
             </div>
         </div>
     </section>
+
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 7 : LES STATECHARTS UML                           ===== -->
+<!-- ===== CHAPITRE 7 : DIAGRAMMES DE SÉQUENCE (UML)                  ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : Le problème de l'explosion d'états -->
+
+    <!-- Diapo 1 : Pourquoi un diagramme de séquence ? -->
+    <section>
+        <h3>🕒 Le diagramme de séquence — la vue <em>temporelle</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Une FSM regarde <em>une</em> machine</strong> et décrit ses états internes. Mais le monde réel, c'est <strong>plusieurs entités qui s'envoient des messages</strong> dans le temps :</p>
+                <ul>
+                    <li>🎮 Le <em>joueur</em> appuie sur <kbd>Espace</kbd> → le <em>jeu</em> reçoit l'événement → il prévient le <em>personnage</em>.</li>
+                    <li>📱 Le <em>navigateur</em> envoie une requête HTTP au <em>serveur</em> qui interroge la <em>base de données</em>.</li>
+                </ul>
+                <p>👉 Le <strong>diagramme de séquence (UML)</strong> est l'outil standard pour visualiser ça : qui parle à qui, dans quel ordre.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Lien direct avec les FSM :</strong> chaque <em>message</em> reçu par une entité <strong>est un événement</strong> qui peut déclencher une transition dans sa FSM. Les deux diagrammes UML se complètent.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 2 : Éléments + SVG -->
+    <section>
+        <h3>🧱 Éléments d'un diagramme de séquence</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>📚 Vocabulaire</strong></p>
+                    <ul>
+                        <li>👤 <strong>Acteur / objet</strong> : une entité (en haut, dans une boîte).</li>
+                        <li>📏 <strong>Lifeline</strong> : ligne verticale pointillée sous chaque acteur (le temps s'écoule du haut vers le bas).</li>
+                        <li>➡️ <strong>Message synchrone</strong> : flèche pleine (appel + on attend la réponse).</li>
+                        <li>↩️ <strong>Réponse</strong> : flèche pointillée (return).</li>
+                        <li>⚡ <strong>Message asynchrone</strong> : flèche ouverte (« je signale, je n'attends pas »).</li>
+                        <li>🟩 <strong>Bande d'activation</strong> : rectangle sur la lifeline = l'objet « travaille ».</li>
+                    </ul>
+                </div>
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 360 280" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Diagramme de séquence : Joueur, Jeu, Personnage"
+                        style="width: 100%; max-width: 360px; height: auto; display: block;">
+                        <defs>
+                            <marker id="arr-seq-sync" markerWidth="9" markerHeight="6"
+                                refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 9 3, 0 6" fill="#50fa7b"/>
+                            </marker>
+                            <marker id="arr-seq-ret" markerWidth="8" markerHeight="6"
+                                refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#ff79c6"/>
+                            </marker>
+                        </defs>
+                        <!-- En-têtes -->
+                        <rect x="20"  y="10" width="80" height="26" rx="4" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="60"  y="28" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif" font-weight="bold">Joueur</text>
+                        <rect x="140" y="10" width="80" height="26" rx="4" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="180" y="28" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif" font-weight="bold">Jeu</text>
+                        <rect x="260" y="10" width="80" height="26" rx="4" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="300" y="28" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif" font-weight="bold">Perso</text>
+                        <!-- Lifelines pointillées -->
+                        <line x1="60"  y1="36" x2="60"  y2="270" stroke="#6272a4" stroke-width="1" stroke-dasharray="3,3"/>
+                        <line x1="180" y1="36" x2="180" y2="270" stroke="#6272a4" stroke-width="1" stroke-dasharray="3,3"/>
+                        <line x1="300" y1="36" x2="300" y2="270" stroke="#6272a4" stroke-width="1" stroke-dasharray="3,3"/>
+                        <!-- Bandes d'activation -->
+                        <rect x="175" y="60"  width="10" height="170" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="1"/>
+                        <rect x="295" y="100" width="10" height="110" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="1"/>
+                        <!-- Message 1 : appui Espace -->
+                        <line x1="60" y1="65" x2="174" y2="65" stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-seq-sync)"/>
+                        <text x="115" y="58" text-anchor="middle" fill="#8be9fd" font-size="11" font-family="sans-serif">appui(Espace)</text>
+                        <!-- Message 2 : sauter() -->
+                        <line x1="186" y1="105" x2="294" y2="105" stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-seq-sync)"/>
+                        <text x="240" y="98" text-anchor="middle" fill="#8be9fd" font-size="11" font-family="sans-serif">sauter()</text>
+                        <!-- Réponse : ok -->
+                        <line x1="294" y1="200" x2="186" y2="200" stroke="#ff79c6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-seq-ret)"/>
+                        <text x="240" y="193" text-anchor="middle" fill="#ff79c6" font-size="11" font-family="sans-serif">ok</text>
+                        <!-- Réponse finale -->
+                        <line x1="174" y1="225" x2="62"  y2="225" stroke="#ff79c6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-seq-ret)"/>
+                        <text x="115" y="218" text-anchor="middle" fill="#ff79c6" font-size="11" font-family="sans-serif">frame suivant</text>
+                        <!-- Axe temps -->
+                        <text x="345" y="280" fill="#6272a4" font-size="10" font-family="sans-serif">↓ temps</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 3 : Le lien explicite avec la FSM -->
+    <section>
+        <h3>🔗 Diagramme de séquence ⇄ Machine à états</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Les deux diagrammes UML sont <em>complémentaires</em> :</strong></p>
+                <table>
+                    <tr>
+                        <th scope="col"></th>
+                        <th scope="col">Diagramme de séquence</th>
+                        <th scope="col">Machine à états</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Question</strong></td>
+                        <td>Qui parle à qui, quand ?</td>
+                        <td>Comment <em>une</em> entité réagit ?</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Vue</strong></td>
+                        <td><em>Inter</em>-objets (plusieurs)</td>
+                        <td><em>Intra</em>-objet (un seul)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Axe</strong></td>
+                        <td>Temporel (haut → bas)</td>
+                        <td>Topologique (états + arcs)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>En pratique :</strong> on dessine d'abord un diagramme de séquence pour décrire un <em>scénario</em> (« le joueur attaque l'ennemi »), puis on extrait la FSM de l'ennemi à partir des messages qu'il reçoit. Les <strong>messages reçus</strong> deviennent les <strong>événements</strong> de sa FSM.</p>
+            </div>
+        </div>
+    </section>
+
+</section>
+
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 8 : LES STATECHARTS UML                           ===== -->
+<!-- ===================================================================== -->
+<section>
+
+    <!-- Diapo 1 : Explosion d'états + le besoin -->
     <section>
         <h3>💥 Le problème de l'explosion d'états</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Une FSM pure « explose » vite.</strong></p>
-                <ul>
-                    <li>🎮 Un perso a 5 comportements (marche, course, saut, attaque, défense)…</li>
-                    <li>❤️ … et 4 niveaux de vie (plein, blessé, critique, mort) → <strong>5 × 4 = 20</strong> états.</li>
-                    <li>🔫 Ajoute 3 armes → 60 états.</li>
-                    <li>💣 Ajoute un bouclier → 120 états.</li>
-                </ul>
+            <div class="grid-container">
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>📚 Une FSM pure « explose » vite</strong> dès qu'on combine des comportements <em>indépendants</em> :</p>
+                    <ul>
+                        <li>🎮 5 comportements (marche, course, saut, attaque, défense)…</li>
+                        <li>❤️ × 4 niveaux de vie (plein, blessé, critique, mort) → <strong>20 états</strong>.</li>
+                        <li>🔫 × 3 armes → <strong>60 états</strong>.</li>
+                        <li>💣 × 2 (bouclier ON/OFF) → <strong>120 états</strong>.</li>
+                    </ul>
+                    <p>🤯 La même transition « <em>touché</em> » doit être redessinée <strong>120 fois</strong>. Ingérable.</p>
+                </div>
+                <div class="card color4" style="font-size: 0.9em;">
+                    <p>💡 <strong>David Harel</strong> (1987) propose les <strong>Statecharts</strong> pour casser l'explosion. Repris dans la norme <strong>UML</strong> en 1997, c'est aujourd'hui l'outil standard du logiciel <em>embarqué</em> et de l'aéronautique (Stateflow / MATLAB, Yakindu, Sparx EA).</p>
+                </div>
             </div>
-            <div class="card color4">
-                <p>💡 David Harel propose en <strong>1987</strong> les <strong>Statecharts</strong> pour combattre cette explosion. Ils sont devenus la base des diagrammes d'états en <strong>UML</strong>.</p>
+            <div class="card color2">
+                <p><strong>🛠️ 4 ingrédients</strong> ajoutés aux FSM :</p>
+                <ul>
+                    <li>🪆 <strong>Hiérarchie</strong> — un état peut <em>contenir</em> d'autres états.</li>
+                    <li>🤹 <strong>Orthogonalité</strong> — un état peut être découpé en <em>régions parallèles</em>.</li>
+                    <li>📜 <strong>Historique</strong> — on peut <em>revenir</em> dans un sous-état d'avant.</li>
+                    <li>⚡ <strong>Actions structurées</strong> — <code>entry / exit / do</code> sur chaque état.</li>
+                </ul>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : États hiérarchiques -->
+    <!-- Diapo 2 : Hiérarchie + SVG -->
     <section>
         <h3>🪆 1. États hiérarchiques (imbrication)</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Idée</strong> : un état peut <em>contenir</em> d'autres états.</p>
-                <ul>
-                    <li>📦 Les sous-états <em>héritent</em> des transitions du parent.</li>
-                    <li>🛡️ Une seule règle « si mort → Game Over » au niveau parent évite de la dupliquer dans chaque sous-état.</li>
-                </ul>
+            <div class="grid-container">
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>📚 Idée :</strong> un <em>super-état</em> contient des sous-états. Les sous-états <strong>héritent</strong> des transitions du parent.</p>
+                    <ul>
+                        <li>🛡️ Une seule règle <em>« si pv ≤ 0 → GAME_OVER »</em> au niveau parent évite de la dupliquer dans chaque sous-état.</li>
+                        <li>📥 Quand on entre dans le composite, on rentre dans son <strong>état initial</strong> (●).</li>
+                        <li>💡 <strong>Facteur de division d'arcs :</strong> on passe de N² arcs à N arcs par sous-état.</li>
+                    </ul>
+                </div>
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 300 270" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Statechart hiérarchique : super-état EN_COMBAT contenant ATTAQUE et DEFENSE, sortie pv=0 vers GAME_OVER"
+                        style="width: 100%; max-width: 300px; height: auto; display: block;">
+                        <defs>
+                            <marker id="arr-hier" markerWidth="9" markerHeight="6"
+                                refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 9 3, 0 6" fill="#50fa7b"/>
+                            </marker>
+                        </defs>
+                        <!-- Super-état EN_COMBAT (composite) -->
+                        <rect x="25" y="15" width="250" height="160" rx="14" fill="rgba(189,147,249,0.15)" stroke="#bd93f9" stroke-width="2.5"/>
+                        <text x="60" y="35" fill="#bd93f9" font-size="13" font-family="sans-serif" font-weight="bold">EN_COMBAT</text>
+                        <!-- Point initial -->
+                        <circle cx="80" cy="80" r="6" fill="#f8f8f2"/>
+                        <line x1="86" y1="80" x2="105" y2="80" stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-hier)"/>
+                        <!-- Sous-état ATTAQUE -->
+                        <rect x="105" y="60" width="78" height="44" rx="8" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="144" y="86" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif">ATTAQUE</text>
+                        <!-- Sous-état DEFENSE -->
+                        <rect x="105" y="120" width="78" height="44" rx="8" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="144" y="146" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif">DEFENSE</text>
+                        <!-- Transitions internes -->
+                        <line x1="184" y1="84"  x2="220" y2="120" stroke="#50fa7b" stroke-width="1.5" marker-end="url(#arr-hier)"/>
+                        <text x="225" y="100" fill="#8be9fd" font-size="10" font-family="sans-serif">vise</text>
+                        <line x1="220" y1="135" x2="184" y2="148" stroke="#50fa7b" stroke-width="1.5" marker-end="url(#arr-hier)"/>
+                        <text x="225" y="148" fill="#8be9fd" font-size="10" font-family="sans-serif">esquive</text>
+                        <!-- Transition globale pv≤0 (depuis le BORD du composite) -->
+                        <line x1="150" y1="175" x2="150" y2="215" stroke="#ff5555" stroke-width="2.5" marker-end="url(#arr-hier)"/>
+                        <text x="158" y="200" fill="#ff5555" font-size="11" font-family="sans-serif">pv ≤ 0</text>
+                        <!-- État final GAME_OVER -->
+                        <rect x="100" y="215" width="100" height="40" rx="8" fill="rgba(255,85,85,0.18)" stroke="#ff5555" stroke-width="2"/>
+                        <text x="150" y="240" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif">GAME_OVER</text>
+                    </svg>
+                </div>
             </div>
-            <div class="card color2">
-                <p><strong>🎮 Exemple — un personnage en combat</strong></p>
-<pre><code class="language-text">┌────────── EN_COMBAT ──────────┐
-│  ┌─────────┐    ┌─────────┐   │
-│  │ ATTAQUE │    │ DÉFENSE │   │
-│  └─────────┘    └─────────┘   │
-└───────────────────────────────┘
-            │ pv ≤ 0
-            ▼
-        GAME_OVER</code></pre>
+            <div class="card color4" style="font-size: 0.88em;">
+                <p>💡 La flèche <em>pv ≤ 0</em> part du <strong>cadre du super-état</strong> : elle vaut donc <em>quel que soit</em> le sous-état actif (ATTAQUE ou DEFENSE). Sans hiérarchie, il faudrait <strong>2 flèches identiques</strong>. Avec 5 sous-états : 5 flèches dupliquées. Avec 50 : oubli garanti.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : États orthogonaux -->
+    <!-- Diapo 3 : Orthogonalité + SVG -->
     <section>
         <h3>🤹 2. États orthogonaux (parallélisme)</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Idée</strong> : un état peut être <em>découpé en régions</em> qui vivent <em>en parallèle</em>.</p>
-                <ul>
-                    <li>🦵 Mouvement (marche / course / saut)</li>
-                    <li>🔫 ET en même temps : Arme (chargée / vide / en tir)</li>
-                    <li>👁️ ET en même temps : Vision (alerte / calme)</li>
-                </ul>
+            <div class="grid-container">
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>📚 Idée :</strong> un état peut être découpé en <strong>régions parallèles</strong> séparées par des traits pointillés. Chaque région évolue <em>indépendamment</em> et a sa propre FSM.</p>
+                    <ul>
+                        <li>🦵 Région <em>Mouvement</em> : Marche / Course / Saut.</li>
+                        <li>🔫 <strong>ET en même temps</strong>, région <em>Arme</em> : Chargée / Vide.</li>
+                    </ul>
+                    <p>👉 Au lieu de <strong>3 × 2 = 6</strong> états combinés, on a <strong>3 + 2 = 5</strong> états en 2 régions. Le gain explose avec le nombre d'axes.</p>
+                </div>
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="État composite PERSONNAGE avec 2 régions parallèles Mouvement et Arme"
+                        style="width: 100%; max-width: 320px; height: auto; display: block;">
+                        <!-- Composite PERSONNAGE -->
+                        <rect x="15" y="15" width="290" height="200" rx="14" fill="rgba(189,147,249,0.12)" stroke="#bd93f9" stroke-width="2.5"/>
+                        <text x="40" y="35" fill="#bd93f9" font-size="13" font-family="sans-serif" font-weight="bold">PERSONNAGE</text>
+                        <!-- Séparateur de régions (pointillés UML) -->
+                        <line x1="160" y1="50" x2="160" y2="210" stroke="#bd93f9" stroke-width="1.5" stroke-dasharray="6,4"/>
+                        <!-- Région MOUVEMENT -->
+                        <text x="86" y="60" text-anchor="middle" fill="#50fa7b" font-size="11" font-family="sans-serif" font-weight="bold">Mouvement</text>
+                        <rect x="35" y="70"  width="90" height="30" rx="7" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="1.5"/>
+                        <text x="80" y="89" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Marche</text>
+                        <rect x="35" y="115" width="90" height="30" rx="7" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="1.5"/>
+                        <text x="80" y="134" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Course</text>
+                        <rect x="35" y="160" width="90" height="30" rx="7" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="1.5"/>
+                        <text x="80" y="179" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Saut</text>
+                        <!-- Région ARME -->
+                        <text x="235" y="60" text-anchor="middle" fill="#ffb86c" font-size="11" font-family="sans-serif" font-weight="bold">Arme</text>
+                        <rect x="180" y="80" width="100" height="30" rx="7" fill="rgba(255,184,108,0.18)" stroke="#ffb86c" stroke-width="1.5"/>
+                        <text x="230" y="99" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Chargée</text>
+                        <rect x="180" y="140" width="100" height="30" rx="7" fill="rgba(255,184,108,0.18)" stroke="#ffb86c" stroke-width="1.5"/>
+                        <text x="230" y="159" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Vide</text>
+                    </svg>
+                </div>
             </div>
-            <div class="card color2">
-                <p><strong>🖼️ Représentation</strong></p>
-<pre><code class="language-text">┌────────── PERSONNAGE ──────────┐
-│ ┌────MOUVEMENT─┐ ┌────ARME────┐ │
-│ │ ○ Marche     │ │ ○ Chargée  │ │
-│ │ ○ Course     │ │ ○ En tir   │ │
-│ │ ○ Saut       │ │ ○ Vide     │ │
-│ └──────────────┘ └────────────┘ │
-└────────────────────────────────┘</code></pre>
+            <div class="card color4" style="font-size: 0.88em;">
+                <p>💡 <strong>Lien avec Petri</strong> : c'est <em>exactement</em> du parallélisme — chaque région contient un jeton qui évolue tout seul. On retrouve <em>fork</em> à l'entrée du composite et <em>join</em> à la sortie.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Historique -->
+    <!-- Diapo 4 : Pseudo-états + actions entry/exit/do -->
     <section>
-        <h3>📜 3. États avec historique</h3>
+        <h3>⚡ 3. Pseudo-états et actions structurées</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Idée</strong> : revenir dans un état <em>composite</em> en se <em>souvenant</em> du sous-état actif avant qu'on en sorte.</p>
-                <ul>
-                    <li>🅷 <strong>Historique superficiel</strong> (<code>H</code>) : se souvient du dernier sous-état direct.</li>
-                    <li>🅷✱ <strong>Historique profond</strong> (<code>H*</code>) : se souvient de toute l'imbrication.</li>
-                </ul>
+            <div class="grid-container">
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>📚 Pseudo-états</strong> : symboles UML qui ne sont pas <em>vraiment</em> des états mais aident à dessiner.</p>
+                    <ul>
+                        <li>● <strong>Initial</strong> : point plein, indique par où commencer.</li>
+                        <li>◉ <strong>Final</strong> : cercle plein dans un cercle ; le composite est terminé.</li>
+                        <li>◇ <strong>Choix</strong> : losange ; branchement selon une condition (<em>guard</em>).</li>
+                        <li>━━ <strong>Fork / Join</strong> : barre noire ; vers/depuis régions parallèles.</li>
+                        <li>🅷 <strong>Historique</strong> : on y revient dans la prochaine diapo.</li>
+                    </ul>
+                </div>
+                <div class="card color2" style="font-size: 0.9em;">
+                    <p><strong>📝 Actions structurées sur un état (UML)</strong></p>
+                    <ul>
+                        <li><code>entry / a()</code> : exécutée <em>au moment d'entrer</em> dans l'état.</li>
+                        <li><code>exit  / b()</code> : exécutée <em>au moment de sortir</em>.</li>
+                        <li><code>do    / c()</code> : exécutée <em>en continu</em> tant qu'on est dedans.</li>
+                        <li><code>on évt / d()</code> : action <em>au déclenchement</em> de l'événement (sans changer d'état).</li>
+                    </ul>
+                    <p>💡 <code>entry/exit</code> mélangent Moore + Mealy : très expressif.</p>
+                </div>
             </div>
-            <div class="card color2">
-                <p><strong>🎮 Cas d'usage</strong> : tu pauses ton jeu en plein combat, tu vas au menu, tu reviens → tu reprends <em>exactement</em> où tu en étais (combat ⊃ attaque ⊃ chargement-tir).</p>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>À retenir</strong> : Statecharts = FSM + hiérarchie + parallélisme + historique. C'est l'outil <strong>standard de l'industrie</strong> pour modéliser un comportement complexe.</p>
+            <div class="card color4" style="font-size: 0.88em;">
+                <p>📌 <strong>Exemple :</strong> état <em>Combat</em>, <code>entry/ jouer_son(combat.mp3)</code>, <code>do/ scanner_ennemis()</code>, <code>exit/ ranger_arme()</code>. Quand on entre depuis Patrouille, le son joue ; quand on sort vers Mort, l'arme est rangée — <strong>quelle que soit</strong> la transition empruntée.</p>
             </div>
         </div>
     </section>
+
+    <!-- Diapo 5 : Historique H et H* -->
+    <section>
+        <h3>📜 4. États avec historique (H et H*)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>📚 Idée :</strong> revenir dans un composite en se <em>souvenant</em> du sous-état actif <em>avant qu'on en sorte</em>.</p>
+                    <ul>
+                        <li>🅷 <strong>Historique superficiel</strong> (<code>H</code>) : on se souvient du dernier sous-état <em>direct</em>.</li>
+                        <li>🅷✱ <strong>Historique profond</strong> (<code>H*</code>) : on se souvient de toute l'imbrication (sous-état + sous-sous-état + …).</li>
+                        <li>🚪 Sans <code>H</code> : on rentre toujours par l'état initial.</li>
+                    </ul>
+                </div>
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Statechart avec historique H : sortie vers MENU et retour par H"
+                        style="width: 100%; max-width: 320px; height: auto; display: block;">
+                        <defs>
+                            <marker id="arr-hist" markerWidth="9" markerHeight="6"
+                                refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 9 3, 0 6" fill="#50fa7b"/>
+                            </marker>
+                        </defs>
+                        <!-- Composite JEU -->
+                        <rect x="15" y="15" width="180" height="170" rx="12" fill="rgba(189,147,249,0.12)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="42" y="35" fill="#bd93f9" font-size="12" font-family="sans-serif" font-weight="bold">EN_JEU</text>
+                        <!-- Sous-états -->
+                        <rect x="35" y="55"  width="80" height="30" rx="6" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="1.5"/>
+                        <text x="75" y="74" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Explore</text>
+                        <rect x="35" y="100" width="80" height="30" rx="6" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="1.5"/>
+                        <text x="75" y="119" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Combat</text>
+                        <rect x="35" y="145" width="80" height="30" rx="6" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="1.5"/>
+                        <text x="75" y="164" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">Dialogue</text>
+                        <!-- Pseudo-état H -->
+                        <circle cx="155" cy="115" r="14" fill="rgba(241,250,140,0.25)" stroke="#f1fa8c" stroke-width="2"/>
+                        <text x="155" y="120" text-anchor="middle" fill="#f1fa8c" font-size="13" font-family="sans-serif" font-weight="bold">H</text>
+                        <!-- MENU à droite -->
+                        <rect x="230" y="80"  width="70" height="40" rx="8" fill="rgba(255,121,198,0.15)" stroke="#ff79c6" stroke-width="2"/>
+                        <text x="265" y="105" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif">MENU</text>
+                        <!-- Sortie EN_JEU → MENU (touche P) -->
+                        <line x1="115" y1="115" x2="230" y2="95"  stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-hist)"/>
+                        <text x="172" y="92" text-anchor="middle" fill="#8be9fd" font-size="10" font-family="sans-serif">Pause (P)</text>
+                        <!-- Retour MENU → H -->
+                        <line x1="230" y1="115" x2="170" y2="115" stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-hist)"/>
+                        <text x="200" y="135" text-anchor="middle" fill="#8be9fd" font-size="10" font-family="sans-serif">Reprendre</text>
+                    </svg>
+                </div>
+            </div>
+            <div class="card color4" style="font-size: 0.88em;">
+                <p>🎮 <strong>Cas d'usage :</strong> tu es en plein <em>Combat</em>, tu appuies sur <kbd>P</kbd> → MENU. Tu choisis <em>Reprendre</em> → on rentre dans <code>EN_JEU</code> via <strong>H</strong>, donc on retourne <em>exactement</em> dans Combat (pas dans Explore qui est l'état initial par défaut). Avec <code>H*</code>, on se souviendrait aussi du sous-sous-état (ex : <em>Combat ⊃ Chargement</em>).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 6 : Statechart complet d'un PNJ + synthèse -->
+    <section>
+        <h3>🎯 Statechart complet d'un PNJ</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 340 240" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Statechart PNJ : composite VIVANT avec 2 régions Action et Vision, sortie vers MORT"
+                        style="width: 100%; max-width: 340px; height: auto; display: block;">
+                        <defs>
+                            <marker id="arr-pnj" markerWidth="9" markerHeight="6"
+                                refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 9 3, 0 6" fill="#50fa7b"/>
+                            </marker>
+                        </defs>
+                        <!-- Composite VIVANT -->
+                        <rect x="15" y="15" width="260" height="170" rx="12" fill="rgba(189,147,249,0.12)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="45" y="33" fill="#bd93f9" font-size="12" font-family="sans-serif" font-weight="bold">VIVANT</text>
+                        <!-- Séparateur de régions -->
+                        <line x1="150" y1="45" x2="150" y2="180" stroke="#bd93f9" stroke-width="1.5" stroke-dasharray="5,3"/>
+                        <!-- Région ACTION -->
+                        <text x="82" y="55" text-anchor="middle" fill="#50fa7b" font-size="10" font-family="sans-serif" font-weight="bold">Action</text>
+                        <rect x="35" y="65"  width="90" height="28" rx="6" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="1.5"/>
+                        <text x="80" y="83" text-anchor="middle" fill="#f8f8f2" font-size="10" font-family="sans-serif">Patrouille</text>
+                        <rect x="35" y="100" width="90" height="28" rx="6" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="1.5"/>
+                        <text x="80" y="118" text-anchor="middle" fill="#f8f8f2" font-size="10" font-family="sans-serif">Poursuite</text>
+                        <rect x="35" y="135" width="90" height="28" rx="6" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="1.5"/>
+                        <text x="80" y="153" text-anchor="middle" fill="#f8f8f2" font-size="10" font-family="sans-serif">Attaque</text>
+                        <!-- Région VISION -->
+                        <text x="213" y="55" text-anchor="middle" fill="#ffb86c" font-size="10" font-family="sans-serif" font-weight="bold">Vision</text>
+                        <rect x="165" y="75" width="95" height="28" rx="6" fill="rgba(255,184,108,0.18)" stroke="#ffb86c" stroke-width="1.5"/>
+                        <text x="213" y="93" text-anchor="middle" fill="#f8f8f2" font-size="10" font-family="sans-serif">Calme</text>
+                        <rect x="165" y="125" width="95" height="28" rx="6" fill="rgba(255,184,108,0.18)" stroke="#ffb86c" stroke-width="1.5"/>
+                        <text x="213" y="143" text-anchor="middle" fill="#f8f8f2" font-size="10" font-family="sans-serif">Alerte</text>
+                        <!-- Transition globale pv=0 -->
+                        <line x1="145" y1="185" x2="145" y2="205" stroke="#ff5555" stroke-width="2" marker-end="url(#arr-pnj)"/>
+                        <text x="155" y="200" fill="#ff5555" font-size="10" font-family="sans-serif">pv = 0</text>
+                        <!-- MORT -->
+                        <rect x="105" y="207" width="80" height="28" rx="8" fill="rgba(255,85,85,0.18)" stroke="#ff5555" stroke-width="2"/>
+                        <text x="145" y="225" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif">MORT</text>
+                    </svg>
+                </div>
+                <div>
+                    <div class="card color1" style="font-size: 0.88em;">
+                        <p><strong>📖 Lecture</strong></p>
+                        <ul>
+                            <li>Le PNJ est <em>en même temps</em> dans une <em>Action</em> et dans une <em>Vision</em>.</li>
+                            <li>Une seule règle <em>pv = 0 → MORT</em> au niveau du composite.</li>
+                            <li><strong>Hiérarchie + parallélisme</strong> divisent le nombre d'arcs par 2 ou 3.</li>
+                        </ul>
+                    </div>
+                    <div class="card color4" style="font-size: 0.86em;">
+                        <p>💡 <strong>À retenir :</strong> Statecharts = FSM + <em>hiérarchie</em> + <em>parallélisme</em> + <em>historique</em> + <em>actions structurées</em>. C'est l'outil <strong>standard</strong> du logiciel embarqué (Stateflow), de l'aéro (DO-178C), des UI modernes (xstate en JavaScript) et de la robotique.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 8 : EXEMPLE — UN PNJ DE HALF-LIFE EN PYTHON       ===== -->
+<!-- ===== CHAPITRE 9 : EXEMPLE — IA D'UN PNJ DE FPS EN PYTHON        ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : Présentation -->
+
+    <!-- Diapo 1 : Le PNJ de Half-Life + 4 niveaux d'abstraction -->
     <section>
-        <h3>🎮 Le PNJ de Half-Life — la FSM mythique</h3>
+        <h3>🎮 IA d'un PNJ — les 4 niveaux d'abstraction</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Half-Life (1998)</strong> a popularisé l'IA des FPS modernes. Chaque ennemi tourne sur une <strong>FSM</strong> simple mais efficace.</p>
+                <p><strong>📚 Half-Life (1998)</strong> a popularisé une architecture d'IA en <strong>4 couches</strong> qui sert encore aujourd'hui dans la plupart des FPS. Chaque couche s'appuie sur la précédente :</p>
+            </div>
+            <div class="card color2" style="font-size: 0.9em;">
+                <table>
+                    <tr>
+                        <th scope="col">Niveau</th>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Rôle</th>
+                        <th scope="col">Exemple</th>
+                    </tr>
+                    <tr>
+                        <td>1️⃣</td>
+                        <td>🧱 <strong>Action</strong></td>
+                        <td>Brique élémentaire (très courte)</td>
+                        <td><code>TIRER</code>, <code>WAIT(0.3s)</code></td>
+                    </tr>
+                    <tr>
+                        <td>2️⃣</td>
+                        <td>🎭 <strong>Comportement</strong></td>
+                        <td>Séquence d'actions</td>
+                        <td><code>attaque_a_distance</code></td>
+                    </tr>
+                    <tr>
+                        <td>3️⃣</td>
+                        <td>🧠 <strong>Logique</strong></td>
+                        <td>Règles « si … alors comportement »</td>
+                        <td>si <em>ennemi vu</em> → attaque</td>
+                    </tr>
+                    <tr>
+                        <td>4️⃣</td>
+                        <td>📍 <strong>État (FSM)</strong></td>
+                        <td>Choisit quel <em>sous-ensemble</em> de règles s'applique</td>
+                        <td>État <code>COMBAT</code> vs <code>ENQUETE</code></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Fil rouge :</strong> on monte les 4 niveaux un par un. À chaque étage, on découvre une <em>limite</em> qui motive l'étage suivant. À la fin, on coderont le tout en Python — et on verra le <strong>gros défaut</strong> de l'architecture FSM (qui ouvrira la suite du cours).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 2 : Niveau 1 — Actions -->
+    <section>
+        <h3>🧱 Niveau 1 — Les <em>actions</em> (briques)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1" style="font-size: 0.9em;">
+                    <p><strong>📚 Une action</strong> = la plus petite chose que l'IA peut faire. <em>Très</em> courte (quelques frames) et <em>autonome</em>.</p>
+                    <ul>
+                        <li>🔫 <code>TIRER</code></li>
+                        <li>🚶 <code>MARCHER</code> / 🏃 <code>COURIR</code></li>
+                        <li>🪖 <code>S_ACCROUPIR</code></li>
+                        <li>🔄 <code>DEMI_TOUR</code></li>
+                        <li>📦 <code>RECHARGER</code></li>
+                        <li>💣 <code>LANCER_GRENADE</code></li>
+                        <li>👊 <code>FRAPPER</code></li>
+                        <li>🗣️ <code>PARLER(ligne)</code></li>
+                        <li>⏱️ <code>WAIT(durée)</code></li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🐍 Exemple — l'action <code>WAIT</code></strong></p>
+<pre><code class="language-python">def action_wait(pnj, duree):
+    pnj.timer       = duree
+    pnj.velocity.x  = 0
+    pnj.velocity.y  = 0
+    # le moteur tickera l'action
+    # jusqu'à timer &lt;= 0</code></pre>
+                    <p style="font-size: 0.9em;">⚙️ Une action retourne <code>RUNNING</code> tant qu'elle n'a pas fini, puis <code>DONE</code> (ou <code>FAIL</code>).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 3 : Niveau 2 — Comportements -->
+    <section>
+        <h3>🎭 Niveau 2 — Les <em>comportements</em> (assemblage)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Un comportement</strong> = une <em>suite d'actions</em> qui forme une intention <em>de plus haut niveau</em>. Lisible comme un mini-script.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2" style="font-size: 0.9em;">
+                    <p><strong>🔫 Comportement <code>attaque_a_distance</code></strong></p>
+<pre><code class="language-python">ATTAQUE_A_DISTANCE = [
+    FACE_A_L_ENNEMI,
+    WAIT(0.3),     # vise
+    TIRER,
+    WAIT(0.1),
+    TIRER,
+    WAIT(0.1),
+    TIRER,
+    WAIT(0.5),     # respire
+]</code></pre>
+                </div>
+                <div class="card color2" style="font-size: 0.9em;">
+                    <p><strong>🚶 Autres exemples</strong></p>
+<pre><code class="language-python">PATROUILLE = [
+    MARCHER_VERS(pt_A),
+    WAIT(1.0),
+    DEMI_TOUR,
+    MARCHER_VERS(pt_B),
+    WAIT(1.0),
+]
+FUITE = [
+    DEMI_TOUR,
+    COURIR_VERS(abri),
+    S_ACCROUPIR,
+]
+INSPECTER_BRUIT = [
+    TOURNER_TETE_VERS(bruit),
+    MARCHER_VERS(bruit),
+    REGARDER_AUTOUR,
+]</code></pre>
+                </div>
+            </div>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>💡 À ce niveau on a déjà <em>l'air</em> d'avoir une IA. Mais il manque l'essentiel : <strong>quand</strong> déclencher quel comportement ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 4 : Niveau 3 — Logique simple… et son piège -->
+    <section>
+        <h3>🧠 Niveau 3 — La <em>logique</em> de déclenchement</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée naïve :</strong> on écrit des règles <em>« si … alors comportement »</em>.</p>
+<pre><code class="language-python">def decider(pnj, monde):
+    if monde.ennemi_vu and monde.ennemi_a_portee:
+        return ATTAQUE_A_DISTANCE
+    if monde.bruit_detecte:
+        return INSPECTER_BRUIT
+    return PATROUILLE</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>🚨 Trois pièges qui surgissent immédiatement</strong></p>
                 <ul>
-                    <li>🚶 <strong>PATROUILLE</strong> : le PNJ se balade.</li>
-                    <li>👀 <strong>ALERTE</strong> : il a entendu / vu quelque chose.</li>
-                    <li>🏃 <strong>POURSUITE</strong> : il court vers le joueur.</li>
-                    <li>🔫 <strong>ATTAQUE</strong> : il tire.</li>
-                    <li>💀 <strong>MORT</strong> : ses PV sont à 0.</li>
+                    <li>🔁 <strong>Boucle stupide</strong> : si <em>ennemi vu</em> reste vrai en continu, l'IA recommence <code>ATTAQUE_A_DISTANCE</code> à chaque tick → elle ne finit jamais le comportement courant.</li>
+                    <li>⚔️ <strong>Contradictions</strong> : ajoute <em>« si sante_basse → FUITE »</em>. Si les deux sont vrais (ennemi vu ET vie basse), l'ordre des <code>if</code> tranche arbitrairement.</li>
+                    <li>🎭 <strong>Pas de mémoire</strong> : entendre un bruit pendant l'attaque devrait <em>peut-être</em> interrompre, ou <em>peut-être</em> attendre. Avec des <code>if</code>, aucun moyen d'exprimer ça.</li>
                 </ul>
             </div>
             <div class="card color4">
-                <p>💡 On va coder cette FSM <strong>sans aucun graphisme</strong> : juste des <em>états</em>, des <em>événements</em> et des <em>actions console</em>.</p>
+                <p>💡 La logique pure suffit pour un <em>distributeur de boissons</em>, pas pour un PNJ. Il faut <strong>se souvenir de ce qu'on est en train de faire</strong>. C'est précisément le rôle d'un <strong>état</strong>.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Définition des états -->
+    <!-- Diapo 5 : Niveau 4 — États (FSM) qui résolvent -->
     <section>
-        <h3>🧱 1. Les états et le PNJ</h3>
+        <h3>📍 Niveau 4 — Les <em>états</em> mettent de l'ordre</h3>
         <div style="text-align: left;">
-            <div class="grid-container">
-                <div class="card color2">
-                    <p><strong>📝 Énumération des états</strong></p>
-<pre><code class="language-python">class Etat:
-    PATROUILLE = "patrouille"
-    ALERTE     = "alerte"
-    POURSUITE  = "poursuite"
-    ATTAQUE    = "attaque"
-    MORT       = "mort"</code></pre>
-                </div>
-                <div class="card color2">
-                    <p><strong>👤 Le PNJ : nom, état, PV</strong></p>
-<pre><code class="language-python">class PNJ:
-    def __init__(self, nom):
-        self.nom = nom
-        self.etat = Etat.PATROUILLE
-        self.pv = 100</code></pre>
-                </div>
+            <div class="card color1">
+                <p><strong>📚 Idée :</strong> à chaque instant, le PNJ est dans <em>un seul</em> état. Seules les règles <em>de cet état</em> s'appliquent. Le comportement en cours <em>termine</em> avant qu'on en redécide.</p>
             </div>
-            <div class="card color4">
-                <p>💡 Un PNJ a toujours <strong>un seul état</strong> à la fois. On part en <code>PATROUILLE</code> avec 100 PV.</p>
+            <div class="card color2" style="font-size: 0.9em;">
+                <table>
+                    <tr><th scope="col">État</th><th scope="col">Comportement par défaut</th><th scope="col">Règles actives</th></tr>
+                    <tr>
+                        <td>🚶 <strong>PATROUILLE</strong></td>
+                        <td><code>PATROUILLE</code></td>
+                        <td>bruit → ENQUETE ;&nbsp; ennemi → COMBAT</td>
+                    </tr>
+                    <tr>
+                        <td>🔎 <strong>ENQUETE</strong></td>
+                        <td><code>INSPECTER_BRUIT</code></td>
+                        <td>fini → PATROUILLE ;&nbsp; ennemi → COMBAT</td>
+                    </tr>
+                    <tr>
+                        <td>⚔️ <strong>COMBAT</strong></td>
+                        <td><code>ATTAQUE_A_DISTANCE</code></td>
+                        <td>vie&lt;30% → FUITE ;&nbsp; ennemi perdu → PATROUILLE</td>
+                    </tr>
+                    <tr>
+                        <td>🏃 <strong>FUITE</strong></td>
+                        <td><code>FUITE</code></td>
+                        <td>vie&gt;70% → COMBAT</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>💡 La FSM <strong>résout les contradictions</strong> : en <em>COMBAT</em>, le bruit n'a pas d'effet — on est déjà occupé. La transition vers <em>FUITE</em> ne se fait que si la vie chute. Chaque règle a <em>un contexte unique</em>.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Fonction de transition (match Python 3.10+) -->
+    <!-- Diapo 6 : Code Python — les briques -->
     <section>
-        <h3>⚡ 2. La fonction de transition</h3>
+        <h3>🐍 Code Python — actions + comportements</h3>
         <div style="text-align: left;">
             <div class="card color2">
-                <p><strong>🐍 Python 3.10+ — pattern matching <code>match/case</code></strong></p>
-<pre><code class="language-python">def transition(self, ev):
-    ancien = self.etat
-    match (self.etat, ev):
-        case (Etat.PATROUILLE, "ennemi_detecte"):
-            self.etat = Etat.ALERTE
-        case (Etat.ALERTE, "ennemi_proche"):
-            self.etat = Etat.POURSUITE
-        case (Etat.ALERTE, "ennemi_perdu"):
-            self.etat = Etat.PATROUILLE
-        case (Etat.POURSUITE, "ennemi_a_portee"):
-            self.etat = Etat.ATTAQUE
-        case (Etat.ATTAQUE, "ennemi_mort"):
-            self.etat = Etat.PATROUILLE
-        case (_, "touche"):
-            self.pv -= 30
-            if self.pv &lt;= 0:
-                self.etat = Etat.MORT
-        case _:
-            pass  # transition non définie : on reste
-    if self.etat != ancien:
-        print(f"[{self.nom}] {ancien} → {self.etat}")</code></pre>
+<pre><code class="language-python">from dataclasses import dataclass
+
+# --- Niveau 1 : actions (juste des fonctions print pour l'exemple) -------
+def tirer(pnj):           print(f"[{pnj.nom}] *PAN*")
+def marcher(pnj):         print(f"[{pnj.nom}] *pas, pas*")
+def courir(pnj):          print(f"[{pnj.nom}] *court vers l'abri*")
+def face_a_l_ennemi(pnj): print(f"[{pnj.nom}] *vise*")
+def regarder_autour(pnj): print(f"[{pnj.nom}] *scrute*")
+def wait(d):              return lambda pnj: print(f"[{pnj.nom}] (attend {d}s)")
+
+# --- Niveau 2 : comportements = listes d'actions -------------------------
+ATTAQUE = [face_a_l_ennemi, wait(0.3), tirer, wait(0.1), tirer, wait(0.5)]
+PATROU  = [marcher, wait(1.0), marcher, wait(1.0)]
+ENQUETE = [regarder_autour, marcher, regarder_autour]
+FUITE   = [courir, courir, courir]</code></pre>
+            </div>
+            <div class="card color4" style="font-size: 0.88em;">
+                <p>💡 <strong>Choix de conception :</strong> un comportement = simple liste de fonctions. Le « moteur » consomme la liste action par action.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Méthode agir() + simulation -->
+    <!-- Diapo 7 : Code Python — la FSM (niveau 4) + simulation -->
     <section>
-        <h3>🎬 3. Agir + simulation</h3>
+        <h3>🐍 Code Python — la machine à états</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code class="language-python"># --- Niveau 4 : la FSM choisit le comportement courant ------------------
+@dataclass
+class PNJ:
+    nom: str
+    etat: str          = "PATROUILLE"
+    pv: int            = 100
+    cpt: int           = 0     # index dans la liste d'actions
+
+COMPORTEMENT = {"PATROUILLE": PATROU, "ENQUETE": ENQUETE,
+                "COMBAT":     ATTAQUE, "FUITE":   FUITE}
+
+def transition(pnj, monde):
+    # règles selon l'état (niveau 3, mais cadré par l'état)
+    e = pnj.etat
+    if e == "PATROUILLE" and monde["ennemi"]:   pnj.etat = "COMBAT"
+    elif e == "PATROUILLE" and monde["bruit"]:  pnj.etat = "ENQUETE"
+    elif e == "ENQUETE"   and monde["ennemi"]:  pnj.etat = "COMBAT"
+    elif e == "COMBAT"    and pnj.pv &lt; 30:      pnj.etat = "FUITE"
+    elif e == "COMBAT"    and not monde["ennemi"]: pnj.etat = "PATROUILLE"
+    elif e == "FUITE"     and pnj.pv &gt; 70:      pnj.etat = "COMBAT"
+    if pnj.etat != e: pnj.cpt = 0     # reset du comportement
+
+def tick(pnj, monde):
+    transition(pnj, monde)
+    actions = COMPORTEMENT[pnj.etat]
+    actions[pnj.cpt % len(actions)](pnj)
+    pnj.cpt += 1</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 8 : Sortie console + commentaire -->
+    <section>
+        <h3>🎬 Simulation — sortie console</h3>
         <div style="text-align: left;">
             <div class="grid-container">
                 <div class="card color2">
-                    <p><strong>🎭 Action selon l'état (Moore)</strong></p>
-<pre><code class="language-python">def agir(self):
-    match self.etat:
-        case Etat.PATROUILLE:
-            print(f"[{self.nom}] Je patrouille...")
-        case Etat.ALERTE:
-            print(f"[{self.nom}] J'ai entendu !")
-        case Etat.POURSUITE:
-            print(f"[{self.nom}] Je cours !")
-        case Etat.ATTAQUE:
-            print(f"[{self.nom}] *tir* *tir*")
-        case Etat.MORT:
-            print(f"[{self.nom}] ... (mort)")</code></pre>
-                </div>
-                <div class="card color2">
-                    <p><strong>🎮 Simulation</strong></p>
+                    <p><strong>🎮 Boucle de jeu</strong></p>
 <pre><code class="language-python">soldat = PNJ("Soldat_01")
-evts = ["agir", "ennemi_detecte",
-        "agir", "ennemi_proche",
-        "agir", "ennemi_a_portee",
-        "agir", "touche", "touche",
-        "touche", "agir"]
-for e in evts:
-    if e == "agir":
-        soldat.agir()
-    else:
-        soldat.transition(e)</code></pre>
+ticks = [
+  {"ennemi": False, "bruit": False},   # PATROUILLE
+  {"ennemi": False, "bruit": True},    # → ENQUETE
+  {"ennemi": True,  "bruit": False},   # → COMBAT
+  {"ennemi": True,  "bruit": False},
+  {"ennemi": True,  "bruit": False},
+]
+for monde in ticks:
+    tick(soldat, monde)
+    if soldat.cpt % 4 == 0: soldat.pv -= 30  # encaisse</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Sortie</strong></p>
+<pre><code class="language-text">[Soldat_01] *pas, pas*
+[Soldat_01] *scrute*
+[Soldat_01] *vise*
+[Soldat_01] (attend 0.3s)
+[Soldat_01] *PAN*
+# → vie tombe à 70 puis 40
+[Soldat_01] *court vers l'abri*  # FUITE</code></pre>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <!-- Diapo : Sortie console -->
-    <section>
-        <h3>🖥️ 4. Sortie console attendue</h3>
-        <div style="text-align: left;">
-            <div class="card color2">
-<pre><code class="language-text">[Soldat_01] Je patrouille...
-[Soldat_01] patrouille → alerte
-[Soldat_01] J'ai entendu !
-[Soldat_01] alerte → poursuite
-[Soldat_01] Je cours !
-[Soldat_01] poursuite → attaque
-[Soldat_01] *tir* *tir*
-[Soldat_01] attaque → mort
-[Soldat_01] ... (mort)</code></pre>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>Remarques</strong> :</p>
-                <ul>
-                    <li>🎯 Les actions sont <em>sur les états</em> → c'est une machine de <strong>Moore</strong>.</li>
-                    <li>🔄 La fonction <code>transition</code> ressemble exactement au tableau (état, événement) → nouvel état.</li>
-                    <li>📦 On pourrait remplacer <code>match</code> par un <code>dict</code> Python — même résultat.</li>
-                </ul>
+            <div class="card color4" style="font-size: 0.88em;">
+                <p>💡 La même boucle (<code>tick → transition → action</code>) tournerait <strong>60 fois par seconde</strong> dans un vrai jeu, en remplaçant les <code>print</code> par des appels au moteur graphique.</p>
             </div>
         </div>
     </section>
-</section>
 
-<!-- ===================================================================== -->
-<!-- ===== CHAPITRE 9 : LA LIMITE DES FSM PURES                       ===== -->
-<!-- ===================================================================== -->
-<section>
+    <!-- Diapo 9 : Le gros souci — une seule chose à la fois -->
     <section>
-        <h3>⚠️ Le défaut majeur des FSM</h3>
+        <h3>🚨 Le gros souci — <em>une seule</em> chose à la fois</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Une FSM pure</strong> ne permet de faire <em>qu'une seule chose à la fois</em>.</p>
+                <p><strong>📚 Limite fondamentale d'une FSM pure :</strong> à un instant donné, le PNJ est dans <em>un</em> état. Donc il n'exécute qu'<em>un</em> comportement.</p>
                 <ul>
-                    <li>🎯 Le soldat patrouille... <em>OU</em> il vise... <em>OU</em> il tire.</li>
-                    <li>❌ Il ne peut pas <strong>en même temps</strong> regarder autour de lui, parler à un allié, gérer la régénération de sa vie...</li>
+                    <li>❌ Il ne peut pas <em>en même temps</em> marcher <em>et</em> recharger.</li>
+                    <li>❌ Il ne peut pas <em>en même temps</em> tirer <em>et</em> scanner les bruits.</li>
+                    <li>❌ Il ne peut pas <em>en même temps</em> parler à un allié <em>et</em> couvrir un angle.</li>
                 </ul>
             </div>
-            <div class="card color2">
-                <p><strong>🧨 Solution naïve</strong> : créer un état <em>par combinaison</em>.</p>
+            <div class="card color3">
+                <p><strong>🧨 Solution naïve : créer un état <em>par combinaison</em></strong></p>
                 <ul>
-                    <li>🦵 Marcher / Courir / Sauter (×3)</li>
-                    <li>🗣️ Parler / Silencieux (×2)</li>
-                    <li>👀 Vigilant / Détendu (×2)</li>
-                    <li>👉 <strong>3 × 2 × 2 = 12 états</strong> juste pour ces trois axes !</li>
+                    <li>🦵 Mouvement (marche / course / saut) × 🔫 Arme (chargée / vide) × 👁️ Vision (alerte / calme) = <strong>3 × 2 × 2 = 12 états</strong>.</li>
+                    <li>📈 Ajoute un 4ᵉ axe (parle / silencieux) → 24 états. Un 5ᵉ → 48…</li>
+                    <li>💥 C'est <strong>l'explosion d'états</strong> qu'on a vue au chapitre Statecharts.</li>
                 </ul>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>Pistes de solution</strong> : Statecharts (régions orthogonales), <strong>Behavior Trees</strong>, <strong>GOAP</strong>... C'est ce qu'on va voir.</p>
             </div>
         </div>
     </section>
+
+    <!-- Diapo 10 : Comment les IA modernes ont résolu -->
+    <section>
+        <h3>🚀 Comment les IA modernes ont résolu ça</h3>
+        <div style="text-align: left;">
+            <div class="card color1" style="font-size: 0.9em;">
+                <table>
+                    <tr>
+                        <th scope="col">Solution</th>
+                        <th scope="col">Idée</th>
+                        <th scope="col">Jeu emblématique</th>
+                    </tr>
+                    <tr>
+                        <td>🤹 <strong>Statecharts / régions parallèles</strong></td>
+                        <td>Plusieurs FSM <em>orthogonales</em> qui tournent en parallèle (mouvement || arme || vision).</td>
+                        <td>Stateflow MATLAB, Unreal Engine</td>
+                    </tr>
+                    <tr>
+                        <td>🌳 <strong>Behavior Trees</strong></td>
+                        <td>Arbre re-évalué à chaque tick ; nœuds <em>parallèles</em> intégrés ; modulaire.</td>
+                        <td>Halo 2, Alien: Isolation, The Last of Us</td>
+                    </tr>
+                    <tr>
+                        <td>🧠 <strong>GOAP / planification</strong></td>
+                        <td>L'IA <em>cherche</em> une suite d'actions vers un but. Préconditions + effets.</td>
+                        <td>F.E.A.R. (2005), S.T.A.L.K.E.R.</td>
+                    </tr>
+                    <tr>
+                        <td>⚖️ <strong>Utility AI</strong></td>
+                        <td>Chaque action a un <em>score</em> ; on choisit la plus utile (souvent stochastique).</td>
+                        <td>The Sims, Red Dead Redemption 2</td>
+                    </tr>
+                    <tr>
+                        <td>🧬 <strong>Apprentissage (RL)</strong></td>
+                        <td>La politique est <em>apprise</em> par essais/récompenses, pas codée.</td>
+                        <td>OpenAI Five (Dota 2), AlphaStar</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>💡 <strong>Synthèse :</strong> chacune répond à <em>« comment faire plusieurs choses cohérentes en même temps ? »</em>. On va voir les <strong>Behavior Trees</strong> en détail, puis <strong>GOAP</strong> et <strong>PDDL</strong>. Les langages synchrones comme <em>Esterel</em> (Berry, INRIA) attaquent le problème côté <em>logiciel embarqué</em> en compilant des Statecharts.</p>
+            </div>
+        </div>
+    </section>
+
 </section>
 
 <!-- ===================================================================== -->
 <!-- ===== CHAPITRE 10 : LE GRAFCET                                   ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : Origine -->
+
+    <!-- Diapo 1 : Origine + définition -->
     <section>
         <h3>🏭 Le GRAFCET — d'où ça vient ?</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>📚 GRAFCET</strong> : <em>GRAphe Fonctionnel de Commande Étape-Transition</em>.</p>
                 <ul>
-                    <li>🇫🇷 Inventé en <strong>France</strong> dans les années 1970 (AFCET).</li>
+                    <li>🇫🇷 Inventé en <strong>France</strong> en 1977 par l'<strong>AFCET</strong>.</li>
                     <li>🏭 Pensé pour les <strong>automates programmables industriels</strong> (API / PLC).</li>
-                    <li>📜 Normalisé : <strong>IEC 60848</strong> (description) et <strong>IEC 61131-3</strong> (programmation).</li>
-                    <li>🔌 C'est ce qui fait tourner les chaînes de montage, ascenseurs, distributeurs, presses, etc.</li>
+                    <li>📜 Normalisé : <strong>IEC 60848</strong> (description) et <strong>IEC 61131-3</strong> (programmation, sous le nom <em>SFC</em> = Sequential Function Chart).</li>
+                    <li>🔌 Tourne dans : chaînes de montage, ascenseurs, distributeurs, presses, feux de carrefour, machines à laver…</li>
                 </ul>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Idée centrale</strong> : c'est un <em>réseau de Petri simplifié</em>, lisible par un ingénieur, et <strong>directement exécutable</strong> sur un automate.</p>
+                <p>💡 <strong>En une phrase :</strong> c'est un <em>Petri sage</em>, lisible par un ingénieur mécanicien, <strong>directement exécutable</strong> sur automate. Conçu pour la <em>commande</em> de procédés (pas pour les prouver).</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Structure -->
+    <!-- Diapo 2 : Structure -->
     <section>
-        <h3>🧱 Structure d'un GRAFCET</h3>
+        <h3>🧱 Les briques d'un GRAFCET</h3>
         <div style="text-align: left;">
-            <div class="card color1">
+            <div class="card color1" style="font-size: 0.9em;">
                 <table>
                     <tr>
                         <th scope="col">Élément</th>
@@ -1503,124 +2148,441 @@ for e in evts:
                     </tr>
                     <tr>
                         <td>📦 <strong>Étape</strong></td>
-                        <td>case numérotée</td>
-                        <td>Une « place » de Petri (situation stable)</td>
+                        <td>case carrée numérotée</td>
+                        <td>Une <em>place</em> de Petri (situation stable).</td>
                     </tr>
                     <tr>
                         <td>📍 <strong>Étape initiale</strong></td>
                         <td>double cadre ▣</td>
-                        <td>Marquée au démarrage</td>
+                        <td>Active au démarrage du système.</td>
                     </tr>
                     <tr>
                         <td>➖ <strong>Transition</strong></td>
                         <td>barre horizontale</td>
-                        <td>Franchie quand sa <em>réceptivité</em> est vraie</td>
+                        <td>Franchie quand sa <em>réceptivité</em> devient vraie.</td>
                     </tr>
                     <tr>
                         <td>🧮 <strong>Réceptivité</strong></td>
-                        <td>condition booléenne</td>
-                        <td>Ex : <code>bouton ET capteur_haut</code></td>
+                        <td>condition booléenne <em>sur les entrées</em></td>
+                        <td>Ex : <code>m · b1 + ¬arret</code>.</td>
                     </tr>
                     <tr>
                         <td>🎬 <strong>Action</strong></td>
-                        <td>boîte à droite de l'étape</td>
-                        <td>Sortie envoyée pendant l'étape</td>
+                        <td>boîte à droite de l'étape (continue, conditionnée, impulsionnelle)</td>
+                        <td>Sortie envoyée <em>pendant</em> l'étape active.</td>
+                    </tr>
+                    <tr>
+                        <td>📏 <strong>Liaison</strong></td>
+                        <td>trait vertical</td>
+                        <td>Relie étape ⇄ transition (jamais étape ⇄ étape).</td>
                     </tr>
                 </table>
             </div>
-            <div class="card color4">
-                <p>💡 <strong>Différence clé avec une FSM</strong> : plusieurs étapes peuvent être actives <em>en même temps</em> (parallélisme natif, hérité des Petri).</p>
+        </div>
+    </section>
+
+    <!-- Diapo 3 : GRAFCET vs Petri — la vraie différence -->
+    <section>
+        <h3>⚖️ GRAFCET vs Petri — les vraies différences</h3>
+        <div style="text-align: left;">
+            <div class="card color1" style="font-size: 0.9em;">
+                <table>
+                    <tr>
+                        <th scope="col">Critère</th>
+                        <th scope="col">Réseau de Petri</th>
+                        <th scope="col">GRAFCET</th>
+                    </tr>
+                    <tr>
+                        <td>🎯 <strong>But</strong></td>
+                        <td>Modéliser et <em>prouver</em></td>
+                        <td><em>Programmer</em> un automate</td>
+                    </tr>
+                    <tr>
+                        <td>⏱️ <strong>Évolution</strong></td>
+                        <td>Asynchrone, un tir à la fois</td>
+                        <td><strong>Synchrone</strong> : <em>toutes</em> les transitions franchissables tirent au même top horloge.</td>
+                    </tr>
+                    <tr>
+                        <td>🪙 <strong>Marquage</strong></td>
+                        <td>0, 1, 2, …, N jetons par place</td>
+                        <td><strong>Booléen</strong> : étape active ou non (max 1 jeton).</td>
+                    </tr>
+                    <tr>
+                        <td>🧮 <strong>Réceptivité</strong></td>
+                        <td>Implicite (« il y a un jeton »)</td>
+                        <td>Formule logique <strong>sur les entrées</strong> physiques (capteurs, boutons).</td>
+                    </tr>
+                    <tr>
+                        <td>🎬 <strong>Sorties</strong></td>
+                        <td>Pas dans le modèle de base</td>
+                        <td>1ʳᵉ classe : actions associées aux étapes.</td>
+                    </tr>
+                    <tr>
+                        <td>🪆 <strong>Macro-étapes</strong></td>
+                        <td>Hors norme</td>
+                        <td>Définies (M=…) — sous-grafcets réutilisables.</td>
+                    </tr>
+                    <tr>
+                        <td>🔒 <strong>Forçage</strong></td>
+                        <td>Inexistant</td>
+                        <td>Norme : un grafcet peut <em>forcer</em> l'état d'un autre (cf. chapitre suivant).</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4" style="font-size: 0.88em;">
+                <p>💡 <strong>La règle d'évolution synchrone</strong> est <em>la</em> grande différence pédagogique. Sur un Petri, on tire <em>une</em> transition à la fois. Sur un GRAFCET, on regarde toutes les transitions, on note celles franchissables, puis on les tire <em>toutes</em> simultanément. Un automate fait <em>un</em> cycle d'API (∼10 ms) → c'est exactement ça.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Exemple chaîne de montage -->
+    <!-- Diapo 4 : Divergences / convergences ET / OU -->
+    <section>
+        <h3>🔀 Divergences et convergences — ET / OU</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                    <p style="margin-bottom: 0.3em;"><strong>🟰 ET (parallélisme)</strong> — double trait</p>
+                    <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Divergence ET puis convergence ET en GRAFCET"
+                        style="width: 100%; max-width: 220px; height: auto; display: block;">
+                        <!-- Étape 1 -->
+                        <rect x="90" y="10" width="40" height="40" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="110" y="35" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">1</text>
+                        <line x1="110" y1="50" x2="110" y2="65" stroke="#8be9fd" stroke-width="2"/>
+                        <!-- Transition + réceptivité -->
+                        <line x1="80" y1="65" x2="140" y2="65" stroke="#ffb86c" stroke-width="3"/>
+                        <text x="150" y="69" fill="#8be9fd" font-size="11" font-family="sans-serif">a</text>
+                        <!-- Double trait ET (divergence) -->
+                        <line x1="50" y1="80" x2="170" y2="80" stroke="#bd93f9" stroke-width="2"/>
+                        <line x1="50" y1="85" x2="170" y2="85" stroke="#bd93f9" stroke-width="2"/>
+                        <line x1="70" y1="85" x2="70" y2="100" stroke="#8be9fd" stroke-width="2"/>
+                        <line x1="150" y1="85" x2="150" y2="100" stroke="#8be9fd" stroke-width="2"/>
+                        <!-- Étapes parallèles -->
+                        <rect x="50" y="100" width="40" height="40" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="70" y="125" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">2</text>
+                        <rect x="130" y="100" width="40" height="40" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="150" y="125" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">3</text>
+                        <line x1="70" y1="140" x2="70" y2="155" stroke="#8be9fd" stroke-width="2"/>
+                        <line x1="150" y1="140" x2="150" y2="155" stroke="#8be9fd" stroke-width="2"/>
+                        <!-- Double trait ET (convergence) -->
+                        <line x1="50" y1="155" x2="170" y2="155" stroke="#bd93f9" stroke-width="2"/>
+                        <line x1="50" y1="160" x2="170" y2="160" stroke="#bd93f9" stroke-width="2"/>
+                        <!-- Transition commune + réceptivité -->
+                        <line x1="110" y1="160" x2="110" y2="175" stroke="#8be9fd" stroke-width="2"/>
+                        <line x1="80" y1="175" x2="140" y2="175" stroke="#ffb86c" stroke-width="3"/>
+                        <text x="150" y="179" fill="#8be9fd" font-size="11" font-family="sans-serif">b</text>
+                        <!-- Étape 4 -->
+                        <line x1="110" y1="175" x2="110" y2="190" stroke="#8be9fd" stroke-width="2"/>
+                        <rect x="90" y="190" width="40" height="25" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="110" y="207" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">4</text>
+                    </svg>
+                    <p style="font-size: 0.85em; margin: 0.3em 0 0;">2 et 3 actives <em>simultanément</em>, attente du <em>join</em>.</p>
+                </div>
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                    <p style="margin-bottom: 0.3em;"><strong>➗ OU (choix)</strong> — simple trait</p>
+                    <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Divergence OU puis convergence OU en GRAFCET"
+                        style="width: 100%; max-width: 220px; height: auto; display: block;">
+                        <rect x="90" y="10" width="40" height="40" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="110" y="35" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">1</text>
+                        <line x1="110" y1="50" x2="110" y2="70" stroke="#8be9fd" stroke-width="2"/>
+                        <!-- Simple trait OU (divergence) -->
+                        <line x1="50" y1="70" x2="170" y2="70" stroke="#bd93f9" stroke-width="2"/>
+                        <line x1="70" y1="70" x2="70" y2="85" stroke="#8be9fd" stroke-width="2"/>
+                        <line x1="150" y1="70" x2="150" y2="85" stroke="#8be9fd" stroke-width="2"/>
+                        <!-- 2 réceptivités exclusives -->
+                        <line x1="55" y1="85" x2="85" y2="85" stroke="#ffb86c" stroke-width="3"/>
+                        <text x="40" y="89" fill="#8be9fd" font-size="11" font-family="sans-serif">a·¬b</text>
+                        <line x1="135" y1="85" x2="165" y2="85" stroke="#ffb86c" stroke-width="3"/>
+                        <text x="170" y="89" fill="#8be9fd" font-size="11" font-family="sans-serif">b</text>
+                        <line x1="70" y1="85" x2="70" y2="100" stroke="#8be9fd" stroke-width="2"/>
+                        <line x1="150" y1="85" x2="150" y2="100" stroke="#8be9fd" stroke-width="2"/>
+                        <!-- Branches alternatives -->
+                        <rect x="50" y="100" width="40" height="40" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="70" y="125" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">2</text>
+                        <rect x="130" y="100" width="40" height="40" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="150" y="125" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">3</text>
+                        <line x1="70" y1="140" x2="70" y2="160" stroke="#8be9fd" stroke-width="2"/>
+                        <line x1="150" y1="140" x2="150" y2="160" stroke="#8be9fd" stroke-width="2"/>
+                        <!-- 2 réceptivités convergence -->
+                        <line x1="55" y1="160" x2="85" y2="160" stroke="#ffb86c" stroke-width="3"/>
+                        <line x1="135" y1="160" x2="165" y2="160" stroke="#ffb86c" stroke-width="3"/>
+                        <line x1="70" y1="160" x2="70" y2="175" stroke="#8be9fd" stroke-width="2"/>
+                        <line x1="150" y1="160" x2="150" y2="175" stroke="#8be9fd" stroke-width="2"/>
+                        <!-- Simple trait OU (convergence) -->
+                        <line x1="50" y1="175" x2="170" y2="175" stroke="#bd93f9" stroke-width="2"/>
+                        <line x1="110" y1="175" x2="110" y2="190" stroke="#8be9fd" stroke-width="2"/>
+                        <rect x="90" y="190" width="40" height="25" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="110" y="207" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">4</text>
+                    </svg>
+                    <p style="font-size: 0.85em; margin: 0.3em 0 0;">Une seule branche prise (réceptivités <em>exclusives</em>).</p>
+                </div>
+            </div>
+            <div class="card color4" style="font-size: 0.88em;">
+                <p>💡 <strong>Mnémo :</strong> <em>double trait = parallélisme (et)</em>, <em>simple trait = exclusion (ou)</em>. C'est l'équivalent normalisé du <em>fork/join</em> Petri et des branches conditionnelles.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 5 : Exemple complet vérin pneumatique -->
     <section>
         <h3>🔧 Exemple — un vérin pneumatique</h3>
         <div style="text-align: left;">
-            <div class="card color2">
-<pre><code class="language-text">  ▣ Étape 1 : Repos                  ← initiale
-       │
-   ──── a (bouton pressé)
-       │
-  ⬜ Étape 2 : Montée du vérin
-       → Action : VERIN_MONTE = 1
-       │
-   ──── capteur_haut
-       │
-  ⬜ Étape 3 : Maintien
-       │
-   ──── 5s (temporisation)
-       │
-  ⬜ Étape 4 : Descente
-       → Action : VERIN_MONTE = 0
-       │
-   ──── capteur_bas
-       │
-  (retour à Étape 1)</code></pre>
-            </div>
-            <div class="card color4">
-                <p>💡 Lisible <strong>même par un non-codeur</strong> : c'est l'objectif du GRAFCET. Un ingénieur mécanicien peut écrire le GRAFCET, un automaticien le programme.</p>
+            <div class="grid-container">
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center;">
+                    <svg viewBox="0 0 280 360" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="GRAFCET d'un vérin pneumatique avec 4 étapes"
+                        style="width: 100%; max-width: 250px; height: auto; display: block;">
+                        <!-- Étape 1 (initiale) -->
+                        <rect x="100" y="10"  width="50" height="50" fill="rgba(80,250,123,0.2)" stroke="#50fa7b" stroke-width="2"/>
+                        <rect x="106" y="16" width="38" height="38" fill="none" stroke="#50fa7b" stroke-width="1.5"/>
+                        <text x="125" y="40" text-anchor="middle" fill="#f8f8f2" font-size="14" font-family="sans-serif" font-weight="bold">1</text>
+                        <text x="160" y="40" fill="#f1fa8c" font-size="11" font-family="sans-serif">Repos</text>
+                        <line x1="125" y1="60" x2="125" y2="78" stroke="#8be9fd" stroke-width="2"/>
+                        <line x1="100" y1="78" x2="150" y2="78" stroke="#ffb86c" stroke-width="3"/>
+                        <text x="160" y="82" fill="#8be9fd" font-size="11" font-family="sans-serif">m (bouton)</text>
+                        <line x1="125" y1="78" x2="125" y2="95" stroke="#8be9fd" stroke-width="2"/>
+                        <!-- Étape 2 -->
+                        <rect x="100" y="95" width="50" height="50" fill="rgba(80,250,123,0.2)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="125" y="125" text-anchor="middle" fill="#f8f8f2" font-size="14" font-family="sans-serif" font-weight="bold">2</text>
+                        <rect x="155" y="110" width="120" height="22" fill="rgba(189,147,249,0.18)" stroke="#bd93f9" stroke-width="1"/>
+                        <text x="215" y="125" text-anchor="middle" fill="#f1fa8c" font-size="10" font-family="sans-serif">VERIN_MONTE</text>
+                        <line x1="125" y1="145" x2="125" y2="163" stroke="#8be9fd" stroke-width="2"/>
+                        <line x1="100" y1="163" x2="150" y2="163" stroke="#ffb86c" stroke-width="3"/>
+                        <text x="160" y="167" fill="#8be9fd" font-size="11" font-family="sans-serif">capteur_haut</text>
+                        <line x1="125" y1="163" x2="125" y2="180" stroke="#8be9fd" stroke-width="2"/>
+                        <!-- Étape 3 -->
+                        <rect x="100" y="180" width="50" height="50" fill="rgba(80,250,123,0.2)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="125" y="210" text-anchor="middle" fill="#f8f8f2" font-size="14" font-family="sans-serif" font-weight="bold">3</text>
+                        <text x="160" y="210" fill="#f1fa8c" font-size="10" font-family="sans-serif">Maintien</text>
+                        <line x1="125" y1="230" x2="125" y2="248" stroke="#8be9fd" stroke-width="2"/>
+                        <line x1="100" y1="248" x2="150" y2="248" stroke="#ffb86c" stroke-width="3"/>
+                        <text x="160" y="252" fill="#8be9fd" font-size="11" font-family="sans-serif">5s/X3</text>
+                        <line x1="125" y1="248" x2="125" y2="265" stroke="#8be9fd" stroke-width="2"/>
+                        <!-- Étape 4 -->
+                        <rect x="100" y="265" width="50" height="50" fill="rgba(80,250,123,0.2)" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="125" y="295" text-anchor="middle" fill="#f8f8f2" font-size="14" font-family="sans-serif" font-weight="bold">4</text>
+                        <rect x="155" y="280" width="120" height="22" fill="rgba(189,147,249,0.18)" stroke="#bd93f9" stroke-width="1"/>
+                        <text x="215" y="295" text-anchor="middle" fill="#f1fa8c" font-size="10" font-family="sans-serif">VERIN_DESCEND</text>
+                        <line x1="125" y1="315" x2="125" y2="333" stroke="#8be9fd" stroke-width="2"/>
+                        <line x1="100" y1="333" x2="150" y2="333" stroke="#ffb86c" stroke-width="3"/>
+                        <text x="160" y="337" fill="#8be9fd" font-size="11" font-family="sans-serif">capteur_bas</text>
+                        <!-- Boucle retour à 1 -->
+                        <path d="M 100 333 Q 30 333 30 35 Q 30 10 100 35" fill="none" stroke="#8be9fd" stroke-width="1.5" stroke-dasharray="4,3"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="card color1" style="font-size: 0.88em;">
+                        <p><strong>📖 Lecture</strong></p>
+                        <ul>
+                            <li>▣ <strong>Étape 1</strong> (initiale, double cadre) : repos.</li>
+                            <li>⚡ <strong>m</strong> : bouton marche → on monte.</li>
+                            <li>🎬 <strong>Action</strong> à côté de l'étape : sortie envoyée tant que l'étape est active.</li>
+                            <li>⏱️ <strong><code>5s/X3</code></strong> : temporisation de 5 s à partir de l'activation de l'étape 3.</li>
+                        </ul>
+                    </div>
+                    <div class="card color4" style="font-size: 0.86em;">
+                        <p>💡 Ce GRAFCET <em>est</em> du code : un automate Schneider/Siemens peut l'exécuter <strong>tel quel</strong>. Un ingénieur mécanicien le dessine, un automaticien l'implante.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
+
+    <!-- Diapo 6 : Macro-étapes -->
+    <section>
+        <h3>🪆 Macro-étapes — composer des sous-grafcets</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Une macro-étape</strong> (notation <code>M</code>) est une étape qui « cache » un <strong>sous-grafcet entier</strong>. On la dessine comme une étape, mais elle représente une procédure complexe.</p>
+                <ul>
+                    <li>📥 Une <strong>entrée</strong> (<code>E</code>) déclenche le sous-grafcet quand la macro devient active.</li>
+                    <li>📤 Une <strong>sortie</strong> (<code>S</code>) : la macro est considérée comme finie quand l'étape <em>S</em> du sous-grafcet est atteinte.</li>
+                </ul>
+            </div>
+            <div class="card color2" style="font-size: 0.9em;">
+                <p><strong>🎯 Pourquoi c'est utile</strong></p>
+                <ul>
+                    <li>📚 <strong>Réutilisabilité</strong> : la macro <em>« Cycle de soudure »</em> peut servir dans 5 grafcets différents.</li>
+                    <li>👀 <strong>Lisibilité</strong> : on lit le grafcet « haut niveau » sans se noyer dans les détails.</li>
+                    <li>🔧 <strong>Maintenance</strong> : on corrige la macro une fois, tout est mis à jour.</li>
+                </ul>
+            </div>
+            <div class="card color4" style="font-size: 0.88em;">
+                <p>💡 C'est l'équivalent GRAFCET de la <em>fonction</em> en programmation, ou du <em>composite</em> dans les Statecharts.</p>
+            </div>
+        </div>
+    </section>
+
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 11 : LE GEMMA / GEMA                              ===== -->
+<!-- ===== CHAPITRE 11 : GEMMA / GEMA + GRAFCETS HIÉRARCHIQUES        ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : Pourquoi GEMMA -->
+
+    <!-- Diapo 1 : Pourquoi GEMMA -->
     <section>
-        <h3>🧭 Le GEMMA — penser à TOUS les modes</h3>
+        <h3>🧭 Le GEMMA — penser à <em>tous</em> les modes</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 GEMMA</strong> : <em>Guide d'Étude des Modes de Marche et d'Arrêt</em>.</p>
+                <p><strong>📚 GEMMA</strong> : <em>Guide d'Étude des Modes de Marche et d'Arrêt</em> (ADEPA, France, 1981).</p>
                 <ul>
-                    <li>🛠️ Outil graphique standardisé (1981, ADEPA, France).</li>
-                    <li>🧠 Force le concepteur à lister <strong>tous</strong> les modes possibles d'une machine.</li>
-                    <li>🚨 Démarrage, arrêt normal, arrêt d'urgence, mode test, reprise après panne, dégradé...</li>
+                    <li>🛠️ Outil graphique <em>complémentaire</em> du GRAFCET.</li>
+                    <li>🧠 Force le concepteur à lister <strong>tous</strong> les modes possibles d'une machine industrielle, <em>dès la conception</em>.</li>
+                    <li>🚨 Couvre : démarrage, arrêt normal, arrêt d'urgence, mode manuel, reprise après panne, marche dégradée…</li>
                 </ul>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Pourquoi c'est crucial ?</strong> Une machine industrielle <em>doit</em> savoir où elle en est même après une coupure de courant ou une erreur. Le GEMMA force à y réfléchir <strong>dès la conception</strong>.</p>
+                <p>💡 <strong>Pourquoi c'est crucial ?</strong> Une machine industrielle <em>doit</em> savoir où elle en est même après une coupure de courant, un défaut capteur ou un appui sur le coup-de-poing. Le GEMMA <em>oblige</em> à y penser <strong>avant</strong> que ça arrive.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Familles GEMMA -->
+    <!-- Diapo 2 : Familles + sous-modes détaillés -->
     <section>
-        <h3>📋 Les familles de modes du GEMMA</h3>
+        <h3>📋 Les 3 grandes familles du GEMMA</h3>
         <div style="text-align: left;">
-            <div class="card color1">
+            <div class="card color1" style="font-size: 0.88em;">
                 <table>
                     <tr>
                         <th scope="col">Famille</th>
                         <th scope="col">Description</th>
-                        <th scope="col">Exemples</th>
+                        <th scope="col">Exemples de modes</th>
                     </tr>
                     <tr>
                         <td>🟢 <strong>F</strong> — Fonctionnement</td>
-                        <td>La machine produit normalement</td>
-                        <td>F1 production normale, F2 préparation</td>
+                        <td>La machine produit (normalement ou non)</td>
+                        <td>F1 prod. normale &nbsp;·&nbsp; F2 marche de préparation &nbsp;·&nbsp; F3 fin de cycle &nbsp;·&nbsp; F4 marche de vérification sans ordre &nbsp;·&nbsp; F5 idem avec ordre &nbsp;·&nbsp; F6 marches de test</td>
                     </tr>
                     <tr>
-                        <td>⏸️ <strong>A</strong> — Arrêts</td>
-                        <td>Arrêt prévu / sain</td>
-                        <td>A1 arrêt initial, A2 fin de cycle</td>
+                        <td>⏸️ <strong>A</strong> — Arrêts (sains)</td>
+                        <td>La machine est à l'arrêt, prévu</td>
+                        <td>A1 arrêt initial &nbsp;·&nbsp; A2 arrêt demandé en fin de cycle &nbsp;·&nbsp; A3 arrêt demandé dans un état intermédiaire &nbsp;·&nbsp; A4 préparation pour remise en route &nbsp;·&nbsp; A5 mise en/hors énergie</td>
                     </tr>
                     <tr>
                         <td>🚨 <strong>D</strong> — Défaillances</td>
                         <td>Arrêt suite à un problème</td>
-                        <td>D1 arrêt d'urgence, D3 diagnostic</td>
+                        <td>D1 arrêt d'urgence &nbsp;·&nbsp; D2 diagnostic et/ou traitement du défaut &nbsp;·&nbsp; D3 production tout de même (marche dégradée)</td>
                     </tr>
                 </table>
             </div>
-                <div class="card color2">
-                    <p><strong>📜 Évolution</strong> : le GEMMA est lui-même devenu un <strong>GEMA</strong> (<em>Graphe des États de Modes et d'Arrêts</em>) — concrètement, c'est un <em>GRAFCET de GRAFCETS</em>. Chaque mode est lui-même un GRAFCET.</p>
-                </div>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>💡 Sur le <em>tableau GEMMA</em> normalisé, les 3 familles sont disposées en 3 zones colorées et les flèches indiquent les transitions <em>légales</em> entre modes (impossible de passer d'un D directement en F2 sans repasser par A, etc.). C'est ce squelette qu'on instancie pour chaque machine.</p>
+            </div>
         </div>
     </section>
+
+    <!-- Diapo 3 : Du GEMMA aux GRAFCETs hiérarchiques (GP / GS / GC) -->
+    <section>
+        <h3>🏛️ GP / GS / GC — la hiérarchie des grafcets</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Une machine industrielle est rarement décrite par <em>un seul</em> GRAFCET</strong>. La norme (CNOMO) recommande une <strong>hiérarchie à 3 niveaux</strong> :</p>
+            </div>
+            <div class="card color2" style="font-size: 0.9em;">
+                <table>
+                    <tr>
+                        <th scope="col">Niveau</th>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Rôle</th>
+                        <th scope="col">Modes GEMMA concernés</th>
+                    </tr>
+                    <tr>
+                        <td>🛡️ <strong>1 (le + haut)</strong></td>
+                        <td><strong>G<sub>S</sub></strong> — Grafcet de <em>Sécurité</em></td>
+                        <td>Surveille les défauts critiques, déclenche l'arrêt d'urgence, peut <em>tout forcer</em>.</td>
+                        <td>D1, D2</td>
+                    </tr>
+                    <tr>
+                        <td>🎛️ <strong>2 (intermédiaire)</strong></td>
+                        <td><strong>G<sub>C</sub></strong> — Grafcet de <em>Conduite</em> (ou de modes)</td>
+                        <td>Implémente le GEMMA : pilote les passages entre marches/arrêts, force le grafcet de production.</td>
+                        <td>F2, F3, F4, A1…A5</td>
+                    </tr>
+                    <tr>
+                        <td>⚙️ <strong>3 (le + bas)</strong></td>
+                        <td><strong>G<sub>P</sub></strong> — Grafcet de <em>Production</em></td>
+                        <td>Décrit le cycle métier nominal (l'exemple du vérin du chapitre précédent).</td>
+                        <td>F1</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>💡 <strong>Règle :</strong> un grafcet de niveau supérieur peut <em>imposer</em> l'état d'un grafcet de niveau inférieur. Jamais l'inverse. C'est ce qui rend la sécurité <em>vraiment</em> sûre : G<sub>P</sub> ne peut pas désactiver G<sub>S</sub>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 4 : Le forçage — notations -->
+    <section>
+        <h3>🔒 Le <em>forçage</em> entre grafcets</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Forcer un grafcet</strong> = imposer son marquage depuis l'extérieur (un grafcet supérieur), <em>quelle que soit</em> sa transition en cours. Notation normalisée :</p>
+            </div>
+            <div class="card color2" style="font-size: 0.9em;">
+                <table>
+                    <tr>
+                        <th scope="col">Notation</th>
+                        <th scope="col">Sémantique</th>
+                        <th scope="col">Cas typique</th>
+                    </tr>
+                    <tr>
+                        <td><code>F/G<sub>P</sub> : {3,5}</code></td>
+                        <td>Force G<sub>P</sub> dans son marquage <em>« étapes 3 et 5 actives »</em>.</td>
+                        <td>Reprise en plein cycle après diagnostic.</td>
+                    </tr>
+                    <tr>
+                        <td><code>F/G<sub>P</sub> : INIT</code></td>
+                        <td>Force G<sub>P</sub> dans son <em>état initial</em>.</td>
+                        <td>Redémarrage propre à la mise sous tension.</td>
+                    </tr>
+                    <tr>
+                        <td><code>F/G<sub>P</sub> : { }</code></td>
+                        <td>Force G<sub>P</sub> <em>vide</em> (aucune étape active) → grafcet figé.</td>
+                        <td>Arrêt d'urgence : la production gèle.</td>
+                    </tr>
+                    <tr>
+                        <td><code>F/G<sub>P</sub> : *</code></td>
+                        <td>Fige G<sub>P</sub> dans son marquage <em>courant</em>.</td>
+                        <td>Pause maintenable, retour identique en sortie.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3" style="font-size: 0.9em;">
+                <p><strong>🚨 Scénario d'arrêt d'urgence — coup-de-poing pressé</strong></p>
+                <ol>
+                    <li>G<sub>S</sub> détecte l'événement <code>AU</code> (arrêt d'urgence).</li>
+                    <li>G<sub>S</sub> exécute <code>F/G<sub>C</sub> : INIT</code> ET <code>F/G<sub>P</sub> : { }</code>.</li>
+                    <li>Toutes les sorties dangereuses passent à 0, la production est figée.</li>
+                    <li>Au déverrouillage, le grafcet G<sub>C</sub> rejoue la séquence A1 → A4 (préparation) → F1 (production).</li>
+                </ol>
+            </div>
+            <div class="card color4" style="font-size: 0.88em;">
+                <p>💡 <strong>Le forçage est ce que les Petri purs n'ont pas</strong>. C'est ce qui rend le GRAFCET <em>industriel</em> et <em>sûr</em> : un mécanisme normé pour reprendre la main sur un sous-système.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 5 : Le GEMA — l'évolution -->
+    <section>
+        <h3>📜 Du GEMMA au <em>GEMA</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 GEMA</strong> : <em>Graphe des États des Modes et d'Arrêts</em>. C'est l'évolution moderne du GEMMA :</p>
+                <ul>
+                    <li>📐 Le GEMMA classique est un <em>tableau</em> figé (les 3 zones F/A/D avec leurs 14+ rectangles).</li>
+                    <li>🌳 Le GEMA, lui, est <strong>un GRAFCET de GRAFCETS</strong>. Chaque mode (F1, A4, D2…) est représenté par une étape, et les transitions sont des conditions normales.</li>
+                    <li>🛠️ Avantage : on peut <strong>simuler</strong> le GEMA, le <strong>compiler</strong> sur un automate, le <strong>versionner</strong>.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 En pratique, le <strong>GEMA</strong> est exactement le <strong>G<sub>C</sub></strong> (grafcet de conduite) de la diapo précédente : un GRAFCET dont les étapes sont les modes GEMMA, et qui pilote G<sub>P</sub> par <em>forçage</em>.</p>
+            </div>
+        </div>
+    </section>
+
 </section>
 
 <!-- ===================================================================== -->
@@ -1771,6 +2733,111 @@ executer_actions(actives)</code></pre>
             </div>
             <div class="card color4">
                 <p>💡 Utilisé partout dans les jeux modernes : <strong>Halo</strong>, <strong>The Last of Us</strong>, <strong>Alien: Isolation</strong>, et en robotique avec <strong>BehaviorTree.CPP</strong> (ROS2).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : De la FSM au BT - comparaison visuelle -->
+    <section>
+        <h3>🔁➡️🌳 De la FSM au Behavior Tree</h3>
+        <div style="text-align: left;">
+            <div class="card color1" style="font-size: 0.92em;">
+                <p><strong>📚 Recette :</strong> une <em>chaîne séquentielle</em> de N états FSM (chacun avec un arc « succès » vers le suivant et un arc « échec » vers un terminal) <strong>devient</strong> un <em>nœud Séquence</em> de N enfants en BT.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                    <p style="margin-bottom: 0.3em;"><strong>🔁 FSM — 3 états en séquence</strong></p>
+                    <svg viewBox="0 0 280 340" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="FSM : MoveToObj puis CloseGrip puis MoveHome, chacun avec arc échec vers FAILURE"
+                        style="width: 100%; max-width: 280px; height: auto; display: block;">
+                        <defs>
+                            <marker id="arr-fsm-succ" markerWidth="9" markerHeight="6"
+                                refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 9 3, 0 6" fill="#50fa7b"/>
+                            </marker>
+                            <marker id="arr-fsm-fail" markerWidth="9" markerHeight="6"
+                                refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 9 3, 0 6" fill="#ff5555"/>
+                            </marker>
+                        </defs>
+                        <!-- Point de départ -->
+                        <circle cx="100" cy="20" r="6" fill="#f8f8f2"/>
+                        <line x1="100" y1="26" x2="100" y2="40" stroke="#f8f8f2" stroke-width="2" marker-end="url(#arr-fsm-succ)"/>
+                        <!-- État 1 : MoveToObj -->
+                        <rect x="35" y="45"  width="130" height="38" rx="6" fill="rgba(189,147,249,0.18)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="100" y="68" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif" font-weight="bold">MoveToObj</text>
+                        <line x1="100" y1="83" x2="100" y2="100" stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-fsm-succ)"/>
+                        <text x="113" y="96" fill="#50fa7b" font-size="10" font-family="sans-serif" font-style="italic">success</text>
+                        <!-- Failure 1 -->
+                        <line x1="165" y1="64" x2="240" y2="64" stroke="#ff5555" stroke-width="2"/>
+                        <line x1="240" y1="64" x2="240" y2="278" stroke="#ff5555" stroke-width="2" marker-end="url(#arr-fsm-fail)"/>
+                        <text x="170" y="58" fill="#ff5555" font-size="10" font-family="sans-serif" font-style="italic">fail</text>
+                        <!-- État 2 : CloseGrip -->
+                        <rect x="35" y="105" width="130" height="38" rx="6" fill="rgba(189,147,249,0.18)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="100" y="128" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif" font-weight="bold">CloseGrip</text>
+                        <line x1="100" y1="143" x2="100" y2="160" stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-fsm-succ)"/>
+                        <text x="113" y="156" fill="#50fa7b" font-size="10" font-family="sans-serif" font-style="italic">success</text>
+                        <!-- Failure 2 -->
+                        <line x1="165" y1="124" x2="222" y2="124" stroke="#ff5555" stroke-width="2"/>
+                        <line x1="222" y1="124" x2="222" y2="278" stroke="#ff5555" stroke-width="2"/>
+                        <text x="170" y="118" fill="#ff5555" font-size="10" font-family="sans-serif" font-style="italic">fail</text>
+                        <!-- État 3 : MoveHome -->
+                        <rect x="35" y="165" width="130" height="38" rx="6" fill="rgba(189,147,249,0.18)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="100" y="188" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif" font-weight="bold">MoveHome</text>
+                        <line x1="100" y1="203" x2="100" y2="220" stroke="#50fa7b" stroke-width="2" marker-end="url(#arr-fsm-succ)"/>
+                        <text x="113" y="216" fill="#50fa7b" font-size="10" font-family="sans-serif" font-style="italic">success</text>
+                        <!-- Failure 3 -->
+                        <line x1="165" y1="184" x2="205" y2="184" stroke="#ff5555" stroke-width="2"/>
+                        <line x1="205" y1="184" x2="205" y2="278" stroke="#ff5555" stroke-width="2"/>
+                        <text x="170" y="178" fill="#ff5555" font-size="10" font-family="sans-serif" font-style="italic">fail</text>
+                        <!-- Terminaux -->
+                        <circle cx="100" cy="240" r="14" fill="#50fa7b" stroke="#50fa7b" stroke-width="2"/>
+                        <circle cx="100" cy="240" r="7"  fill="#282a36"/>
+                        <text x="100" y="270" text-anchor="middle" fill="#50fa7b" font-size="10" font-family="sans-serif" font-weight="bold">SUCCESS</text>
+                        <circle cx="218" cy="290" r="14" fill="#ff5555" stroke="#ff5555" stroke-width="2"/>
+                        <circle cx="218" cy="290" r="7"  fill="#282a36"/>
+                        <text x="218" y="318" text-anchor="middle" fill="#ff5555" font-size="10" font-family="sans-serif" font-weight="bold">FAILURE</text>
+                    </svg>
+                </div>
+                <div class="card color2" style="display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                    <p style="margin-bottom: 0.3em;"><strong>🌳 BT — un seul nœud Séquence</strong></p>
+                    <svg viewBox="0 0 280 340" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="BT : nœud Séquence racine avec 3 enfants MoveToObj CloseGrip MoveHome"
+                        style="width: 100%; max-width: 280px; height: auto; display: block;">
+                        <defs>
+                            <marker id="arr-bt" markerWidth="9" markerHeight="6"
+                                refX="8" refY="3" orient="auto">
+                                <polygon points="0 0, 9 3, 0 6" fill="#6272a4"/>
+                            </marker>
+                        </defs>
+                        <!-- Racine Sequence -->
+                        <rect x="115" y="30" width="50" height="50" fill="rgba(80,250,123,0.18)" stroke="#50fa7b" stroke-width="2.5"/>
+                        <text x="140" y="62" text-anchor="middle" fill="#f8f8f2" font-size="22" font-family="sans-serif" font-weight="bold">→</text>
+                        <text x="195" y="50" fill="#50fa7b" font-size="11" font-family="sans-serif">Sequence</text>
+                        <text x="195" y="64" fill="#50fa7b" font-size="10" font-family="sans-serif">(ET)</text>
+                        <!-- Arêtes vers enfants -->
+                        <line x1="140" y1="80"  x2="50"  y2="130" stroke="#6272a4" stroke-width="2" marker-end="url(#arr-bt)"/>
+                        <line x1="140" y1="80"  x2="140" y2="130" stroke="#6272a4" stroke-width="2" marker-end="url(#arr-bt)"/>
+                        <line x1="140" y1="80"  x2="230" y2="130" stroke="#6272a4" stroke-width="2" marker-end="url(#arr-bt)"/>
+                        <!-- 3 feuilles -->
+                        <rect x="5"  y="140" width="90" height="50" rx="6" fill="rgba(189,147,249,0.18)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="50"  y="171" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif" font-weight="bold">MoveToObj</text>
+                        <rect x="95"  y="140" width="90" height="50" rx="6" fill="rgba(189,147,249,0.18)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="140" y="171" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif" font-weight="bold">CloseGrip</text>
+                        <rect x="185" y="140" width="90" height="50" rx="6" fill="rgba(189,147,249,0.18)" stroke="#bd93f9" stroke-width="2"/>
+                        <text x="230" y="171" text-anchor="middle" fill="#f8f8f2" font-size="12" font-family="sans-serif" font-weight="bold">MoveHome</text>
+                        <!-- Annotations succès / échec retournés à la racine -->
+                        <text x="140" y="220" text-anchor="middle" fill="#50fa7b"  font-size="11" font-family="sans-serif">tous SUCCESS → SUCCESS</text>
+                        <text x="140" y="236" text-anchor="middle" fill="#ff5555" font-size="11" font-family="sans-serif">1 FAILURE → FAILURE</text>
+                        <!-- Légende des correspondances -->
+                        <text x="140" y="280" text-anchor="middle" fill="#f8f8f2" font-size="11" font-family="sans-serif" font-weight="bold">🔁 ↔ 🌳 correspondance</text>
+                        <text x="140" y="298" text-anchor="middle" fill="#8be9fd" font-size="10" font-family="sans-serif">arc « success » FSM = passage au frère suivant</text>
+                        <text x="140" y="314" text-anchor="middle" fill="#8be9fd" font-size="10" font-family="sans-serif">arc « fail » FSM = retour FAILURE</text>
+                    </svg>
+                </div>
+            </div>
+            <div class="card color4" style="font-size: 0.9em;">
+                <p>💡 <strong>Pourquoi le BT gagne dès qu'on a 5+ actions :</strong> la FSM duplique l'arc <em>« failure »</em> sur <strong>chaque</strong> état. Avec 10 étapes : 10 arcs identiques. Le BT factorise tout dans <em>la sémantique de la Séquence</em> — 0 arc redondant, ajout d'une action = ajout d'un enfant. C'est la <strong>raison historique</strong> du passage FSM → BT dans Halo 2, Alien: Isolation, ROS2…</p>
             </div>
         </div>
     </section>
