@@ -10,24 +10,21 @@
         <div style="text-align: left;">
             <div class="grid-container">
                 <div class="card color1">
-                    <p><strong>🧠 Modéliser le temps et les comportements</strong></p>
+                    <p><strong>🧠 Modéliser des comportements face à des événements</strong></p>
                     <ul>
-                        <li>🎮 Comprendre ce qu'est un <strong>état</strong> dans un programme.</li>
-                        <li>🟣 Découvrir les <strong>réseaux de Petri</strong> (l'outil le plus général).</li>
-                        <li>🔁 Maîtriser les <strong>machines à états</strong> et les <strong>Statecharts UML</strong>.</li>
-                        <li>🏭 Découvrir le <strong>GRAFCET</strong> (industrie, automatismes).</li>
+                        <li>🎮 Découvrir les <strong>machines à états</strong> e comprendre ce qu'est un <strong>état</strong> dans une application.</li>
+                        <li>🏭 Découvrir les <strong>réseaux de Petri</strong> (l'outil le plus général) et les <strong>GRAFCET</strong> (industrie).</li>
                         <li>🌳 Comprendre les <strong>Behavior Trees</strong> (jeux vidéo).</li>
-                        <li>🤖 Toucher à la <strong>planification</strong> : GOAP et PDDL.</li>
+                        <li>🤖 Toucher à la <strong>planification</strong>(robotique).</li>
                     </ul>
                 </div>
                 <div class="card color4">
-                    <p><strong>💡 À la fin du cours :</strong></p>
+                    <p><strong>💡 À la fin du cours</strong>, vous saurez choisir le bon outil selon le besoin:</p>
                     <ul>
-                        <li>✍️ Modéliser un comportement avec une FSM ou un GRAFCET.</li>
-                        <li>🐍 Coder un PNJ de jeu vidéo simple en Python.</li>
-                        <li>🌳 Lire et écrire un Behavior Tree.</li>
-                        <li>🧩 Décrire un problème de planification en <strong>PDDL</strong>.</li>
-                        <li>🤔 Choisir le bon outil selon le besoin.</li>
+                        <li>✍️ Modéliser le comportement d'une application avec une machine à états.</li>
+                        <li>🤖 Programmer un automate avec un GRAFCET.</li>
+                        <li>🌳 Lire et écrire un Behavior Tree et coder le comportement d'un PNJ dans un jeu vidéo.</li>
+                        <li>🧩 Décrire un problème de planification.</li>
                     </ul>
                 </div>
             </div>
@@ -51,20 +48,41 @@
     <section>
         <h3>🎮 Un état, c'est quoi ?</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Définition</strong> : un <strong>état</strong> est <em>une situation possible</em> dans laquelle peut se trouver un système, à un instant donné.</p>
-                <ul>
-                    <li>🏃 Mario peut être <strong>au sol</strong>, <strong>en saut</strong>, <strong>accroupi</strong>, <strong>mort</strong>...</li>
-                    <li>📱 Ton téléphone peut être <strong>verrouillé</strong>, <strong>en charge</strong>, <strong>en appel</strong>...</li>
-                    <li>🚦 Un feu tricolore est <strong>vert</strong>, <strong>orange</strong> ou <strong>rouge</strong>.</li>
-                </ul>
-            </div>
             <div class="card color2">
-                <p><strong>💡 À chaque instant : un (ou plusieurs) état actif.</strong></p>
-                <ul>
-                    <li>⚡ Des <strong>événements</strong> (touche pressée, capteur, message...) font <strong>changer d'état</strong>.</li>
-                    <li>🎬 Connaître l'état → savoir ce que le programme <em>fait</em> et ce qu'il <em>peut faire</em>.</li>
-                </ul>
+                <p><strong>💡 Quand tu joues à un jeu vidéo</strong>, le personnage peut être en train :
+                    <em>de marcher</em>, <em>de sauter</em>, <em>mort</em>, <em>d'attaquer</em>…
+                    A chaque instant, il est dans <strong>un état précis</strong>.
+                    Certains <strong>événements</strong> le font <strong>changer d'état</strong> :
+                    appuyer sur <kbd>Espace</kbd> → il <em>saute</em> ; tomber dans le vide → il <em>meurt</em>.</p>
+            </div>
+            <div class="card color4">
+                <p>🎬 <strong>Animation et état</strong> : dans un jeu, l'animation du personnage (sprite 2D, modèle 3D), les sons…
+                    sont <strong>directement liés à son état</strong> — quand il « marche » ou quand il « saute » on joue l'animation
+                    et le son correspondant. Connaître l'état, c'est savoir ce que le programme <em>affiche</em> et ce qu'il <em>peut faire ensuite</em>.</p>
+            </div>
+            <div class="card color1" style="font-size: 0.8em;">
+      
+                <table>
+                    <tr>
+                        <th scope="col">📍 État</th>
+                        <th scope="col">⚡ Événement</th>
+                        <th scope="col">➡️ Transition</th>
+                    </tr>
+                    <tr>
+                        <td>
+                            <p><strong>Définition</strong> : la <em>situation actuelle</em> du personnage à un instant donné.</p>
+                            <p><strong>Exemples</strong> : marche, saut, attaque, mort.</p>
+                        </td>
+                        <td>
+                            <p><strong>Définition</strong> : un <em>signal</em> (joueur, physique du jeu, timer…) qui peut déclencher un changement.</p>
+                            <p><strong>Exemples</strong> : touche <kbd>Espace</kbd>, atterrir au sol, tomber dans le vide, bouton attaque.</p>
+                        </td>
+                        <td>
+                            <p><strong>Définition</strong> : le <em>passage</em> d'un état à un autre, déclenché par un événement.</p>
+                            <p><strong>Exemples</strong> : marche + <kbd>Espace</kbd> → saut ; saut + vide → mort ; marche + attaque → attaque.</p>
+                        </td>
+                    </tr>
+                </table>
             </div>
         </div>
     </section>
@@ -107,12 +125,71 @@
                     </tr>
                 </table>
             </div>
+            <!--<div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Exemple</th>
+                        <th scope="col">📍 États</th>
+                        <th scope="col">⚡ Événement</th>
+                        <th scope="col">➡️ Transition</th>
+                    </tr>
+                    <tr>
+                        <td>📱 <strong>Téléphone</strong></td>
+                        <td><strong>verrouillé</strong>, <strong>en charge</strong>, <strong>en appel</strong>, <strong>batterie vide</strong>, <strong>en recharge</strong>…</td>
+                        <td>brancher le chargeur</td>
+                        <td>batterie vide + brancher → <strong>en recharge</strong></td>
+                    </tr>
+                    <tr>
+                        <td>🚦 <strong>Feu tricolore</strong></td>
+                        <td><strong>vert</strong>, <strong>orange</strong>, <strong>rouge</strong></td>
+                        <td>timer qui expire</td>
+                        <td>vert → orange → rouge → vert (boucle)</td>
+                    </tr>
+                </table>
+            </div>-->
             <div class="card color3">
-                <p><strong>❓ Pose-toi la question :</strong></p>
+                <p><strong>❓ À toi — réponds mentalement, on corrige à la diapo suivante :</strong></p>
                 <ul>
-                    <li>🤔 Combien d'états a la fenêtre Discord que tu utilises ?</li>
-                    <li>💬 Combien en a un <em>match</em> de foot (mi-temps, fin de match, prolongations...) ?</li>
+                    <li>📱 Ton téléphone est en « batterie vide ». Tu branches le chargeur. Quel est l'<strong>événement</strong> ? Quelle <strong>transition</strong> ?</li>
+                    <li>🚦 Un feu est <strong>orange</strong>. Le timer expire. Quel est le nouvel <strong>état</strong> ?</li>
+                    <li>🤔 Combien d'<strong>états</strong> a la fenêtre Discord que tu utilises ?</li>
+                    <li>⚽ Combien en a un <em>match</em> de foot (mi-temps, fin de match, prolongations…) ?</li>
                 </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Corrections -->
+    <section>
+        <h3>✅ Corrections — états, événements, transitions</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Question</th>
+                        <th scope="col">Réponse</th>
+                    </tr>
+                    <tr>
+                        <td>📱 Téléphone</td>
+                        <td><strong>Événement</strong> : brancher le chargeur. <strong>Transition</strong> : batterie vide → en recharge.</td>
+                    </tr>
+                    <tr>
+                        <td>🚦 Feu tricolore</td>
+                        <td>Nouvel <strong>état</strong> : rouge. <strong>Transition</strong> : orange + timer → rouge.</td>
+                    </tr>
+                    <tr>
+                        <td>🤔 États de Discord</td>
+                        <td>Pas de réponse unique ! Exemples : ouvert, minimisé, en appel vocal, en partage d'écran, notification reçue, hors ligne… On peut en lister <strong>des dizaines</strong> selon le détail choisi.</td>
+                    </tr>
+                    <tr>
+                        <td>⚽ États d'un match de foot</td>
+                        <td>Au minimum : avant match, 1ʳᵉ mi-temps, mi-temps, 2ᵉ mi-temps, fin réglementaire, prolongations, tirs au but, fin de match.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : le même objet peut avoir <em>beaucoup</em> d'états selon le niveau de détail qu'on choisit. L'important est de modéliser ce qui <strong>compte pour le comportement</strong> qu'on veut décrire.</p>
+                <p>⚠️ <strong>Trop d'états ?</strong> On peut <strong>regrouper</strong> (états hiérarchiques), <strong>séparer</strong> ce qui vit en parallèle (régions orthogonales), ou changer d'outil (<strong>Statecharts</strong>, <strong>Behavior Trees</strong>…) — on verra tout ça dans la suite du cours.</p>
             </div>
         </div>
     </section>
@@ -126,21 +203,75 @@
     <section>
         <h3>🕸️ Rappel : les graphes</h3>
         <div style="text-align: left;">
-            <div class="card color1">
+            <div class="card color1" style="font-size: 0.8em;">
                 <p><strong>📚 Un graphe</strong> = des <strong>sommets</strong> (nœuds) reliés par des <strong>arcs</strong> (arêtes).</p>
                 <ul>
                     <li>↔️ <strong>Non orienté</strong> : l'arête n'a pas de sens (amitié sur Insta).</li>
                     <li>➡️ <strong>Orienté</strong> : l'arc a une flèche (suivre quelqu'un sur X / Twitter).</li>
-                    <li>⚖️ <strong>Pondéré</strong> : chaque arc a un poids (km entre deux villes).</li>
+                    <li>⚖️ <strong>Pondéré</strong> : chaque arc a un poids (km, temps, coût…).</li>
+                    <li>🛤️ <strong>Chemin</strong> : suite de sommets reliés par des arcs (A → B → D).</li>
+                    <li>🔁 <strong>Cycle</strong> : chemin qui revient au point de départ (feu : vert → orange → rouge → vert).</li>
+                    <li>🚪 <strong>Source / puits</strong> : sommet sans arc entrant / sans arc sortant.</li>
                 </ul>
             </div>
-            <div class="card color2">
-                <p><strong>🗺️ Tu en utilises tous les jours sans le savoir :</strong></p>
-                <ul>
-                    <li>📍 Google Maps → graphe pondéré (routes + temps).</li>
-                    <li>🌐 Internet → graphe (pages web reliées par des liens).</li>
-                    <li>🤝 Réseaux sociaux → graphe (qui suit qui).</li>
-                </ul>
+            <div class="grid-container" style="font-size: 0.8em;">
+                <div class="card color2">
+                    <p><strong>🗺️ Tu en utilises tous les jours sans le savoir :</strong></p>
+                    <ul>
+                        <li>📍 Google Maps → graphe <strong>pondéré</strong> (routes + temps).</li>
+                        <li>🌐 Internet → graphe orienté (pages reliées par des liens).</li>
+                        <li>🤝 Réseaux sociaux → graphe (qui suit qui).</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p>💡 <strong>Pourquoi on rappelle ça ?</strong> Dans ce cours, presque tout est un graphe (ou presque) :</p>
+                    <ul>
+                        <li>🔁 <strong>FSM / GRAFCET</strong> → graphe orienté (états = sommets, transitions = arcs).</li>
+                        <li>🟣 <strong>Réseaux de Petri</strong> → graphe orienté <em>biparti</em> (deux types de noeuds).</li>
+                        <li>🤖 <strong>GOAP / PDDL</strong> → <strong>graphe d'états</strong> : on cherche un chemin du départ au but.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Arbres — rappel + lien BT -->
+    <section>
+        <h3>🌳 Rappel : les arbres</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📚 Un arbre</strong> = un graphe orienté <strong>sans cycle</strong>, avec une hiérarchie claire :</p>
+                    <ul>
+                        <li>🌱 <strong>Racine</strong> : le sommet de départ (en haut du Behavior Tree).</li>
+                        <li>🌿 <strong>Nœuds internes</strong> : ont des <strong>enfants</strong> (séquence, sélecteur…).</li>
+                        <li>🍃 <strong>Feuilles</strong> : n'ont pas d'enfant (actions, conditions).</li>
+                        <li>👆 Chaque nœud a <strong>au plus un parent</strong> (sauf la racine).</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <table>
+                        <tr>
+                            <th scope="col">Graphe général</th>
+                            <th scope="col">Arbre</th>
+                        </tr>
+                        <tr>
+                            <td>🔁 Peut avoir des <strong>cycles</strong></td>
+                            <td>🚫 <strong>Pas de cycle</strong></td>
+                        </tr>
+                        <tr>
+                            <td>🛤️ Plusieurs chemins possibles entre deux sommets</td>
+                            <td>🎯 <strong>Un seul chemin</strong> de la racine à chaque feuille</td>
+                        </tr>
+                        <tr>
+                            <td>🤖 GOAP, Petri, FSM</td>
+                            <td>🌳 <strong>Behavior Trees</strong></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : un <strong>arbre</strong> est un cas particulier de graphe — plus structuré, plus lisible. Le <strong>GOAP</strong> explore un <em>graphe</em> d'états (souvent avec cycles possibles) ; les <strong>Behavior Trees</strong> s'organisent en <em>arbre</em> qu'on parcourt de haut en bas.</p>
             </div>
         </div>
     </section>
@@ -152,17 +283,75 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📐 Représentation</strong></p>
-<pre><code class="language-text">    A ──→ B ──→ D
-    │          ▲
-    └──→ C ────┘</code></pre>
+                    <svg viewBox="0 0 450 210" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="Graphe orienté avec chemin A-B-D et cycle B-E-B"
+                        style="width: 100%; max-height: 210px; display: block; margin: 10px auto;">
+                        <defs>
+                            <marker id="arrow-graphe-mini" markerWidth="10" markerHeight="7"
+                                refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#50fa7b"/>
+                            </marker>
+                            <marker id="arrow-graphe-cycle" markerWidth="10" markerHeight="7"
+                                refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#ffb86c"/>
+                            </marker>
+                            <marker id="arrow-graphe-chemin" markerWidth="10" markerHeight="7"
+                                refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#ff79c6"/>
+                            </marker>
+                        </defs>
+                        <!-- Arcs normaux -->
+                        <line x1="90" y1="55" x2="198" y2="55" stroke="#50fa7b" stroke-width="2.5"
+                            marker-end="url(#arrow-graphe-mini)"/>
+                        <line x1="242" y1="55" x2="378" y2="55" stroke="#50fa7b" stroke-width="2.5"
+                            marker-end="url(#arrow-graphe-mini)"/>
+                        <line x1="70" y1="77" x2="70" y2="143" stroke="#50fa7b" stroke-width="2.5"
+                            marker-end="url(#arrow-graphe-mini)"/>
+                        <line x1="89" y1="154" x2="381" y2="56" stroke="#50fa7b" stroke-width="2.5"
+                            marker-end="url(#arrow-graphe-mini)"/>
+                        <!-- Cycle B → E → B -->
+                        <line x1="220" y1="77" x2="220" y2="143" stroke="#ffb86c" stroke-width="2.5"
+                            marker-end="url(#arrow-graphe-cycle)"/>
+                        <path d="M 238 142 Q 285 100 238 58" fill="none" stroke="#ffb86c"
+                            stroke-width="2.5" marker-end="url(#arrow-graphe-cycle)"/>
+                        <!-- Chemin mis en évidence : A → B → D -->
+                        <line x1="90" y1="55" x2="198" y2="55" stroke="#ff79c6" stroke-width="4"
+                            stroke-opacity="0.45" marker-end="url(#arrow-graphe-chemin)"/>
+                        <line x1="242" y1="55" x2="378" y2="55" stroke="#ff79c6" stroke-width="4"
+                            stroke-opacity="0.45" marker-end="url(#arrow-graphe-chemin)"/>
+                        <!-- Sommets -->
+                        <circle cx="70" cy="55" r="20" fill="rgba(189,147,249,0.25)"
+                            stroke="#bd93f9" stroke-width="2"/>
+                        <text x="70" y="61" text-anchor="middle" fill="#f8f8f2"
+                            font-size="18" font-family="sans-serif" font-weight="bold">A</text>
+                        <circle cx="220" cy="55" r="20" fill="rgba(189,147,249,0.25)"
+                            stroke="#bd93f9" stroke-width="2"/>
+                        <text x="220" y="61" text-anchor="middle" fill="#f8f8f2"
+                            font-size="18" font-family="sans-serif" font-weight="bold">B</text>
+                        <circle cx="400" cy="55" r="20" fill="rgba(189,147,249,0.25)"
+                            stroke="#bd93f9" stroke-width="2"/>
+                        <text x="400" y="61" text-anchor="middle" fill="#f8f8f2"
+                            font-size="18" font-family="sans-serif" font-weight="bold">D</text>
+                        <circle cx="70" cy="160" r="20" fill="rgba(189,147,249,0.25)"
+                            stroke="#bd93f9" stroke-width="2"/>
+                        <text x="70" y="166" text-anchor="middle" fill="#f8f8f2"
+                            font-size="18" font-family="sans-serif" font-weight="bold">C</text>
+                        <circle cx="220" cy="160" r="20" fill="rgba(255,184,108,0.2)"
+                            stroke="#ffb86c" stroke-width="2"/>
+                        <text x="220" y="166" text-anchor="middle" fill="#f8f8f2"
+                            font-size="18" font-family="sans-serif" font-weight="bold">E</text>
+                        <!-- Légende -->
+                        <text x="10" y="200" fill="#ff79c6" font-size="11" font-family="sans-serif">━━ chemin A→B→D</text>
+                        <text x="150" y="200" fill="#ffb86c" font-size="11" font-family="sans-serif">━━ cycle B→E→B</text>
+                    </svg>
                 </div>
                 <div class="card color2">
                     <p><strong>📊 Lecture</strong></p>
                     <ul>
-                        <li>🅰️ De A on va à B ou C.</li>
-                        <li>🅱️ De B on va à D.</li>
-                        <li>🆑 De C on va aussi à D.</li>
-                        <li>🛑 D est un puits (rien n'en sort).</li>
+                        <li>🅰️ De A on va à <strong>B</strong> ou <strong>C</strong>.</li>
+                        <li>🛤️ <strong>Chemin</strong> <span style="color:#ff79c6">A → B → D</span> : suite de 3 sommets (autre chemin possible : A → C → D).</li>
+                        <li>🔁 <strong>Cycle</strong> <span style="color:#ffb86c">B → E → B</span> : on peut boucler indéfiniment entre B et E.</li>
+                        <li>🛑 <strong>D</strong> est un <strong>puits</strong> (aucun arc sortant).</li>
                     </ul>
                 </div>
             </div>

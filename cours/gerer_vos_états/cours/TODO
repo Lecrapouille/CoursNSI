@@ -6,13 +6,30 @@ Introduir les soucis des FSM et ce que le langage Esterel resout avec syntchart.
  Deplacer Machine a etat en bas
  placer en dessous BT
 
- Dans Quand utiliser quoi ?
-Remonter "Comportement complexe avec hierarchie" en dessous de "systeme simple"
+Les éléments clés de la syntaxe PDDL
+trop chiant: ok pour un résumé, decouper avec un exemple complet
 
+Montrer un exemple simple PDDL
+Liste d'action tres generale => il faut les faire executer
+
+Reprendre la video de Scrotumdepoulpe pour la FSM de Half-life
+
+Dans Quand utiliser quoi ?
+Remonter "Comportement complexe avec hierarchie" en dessous de "systeme simple"
 
 Montrer comment on passe de FSM a BT
 GOAP: liste d'actions ==> BT (comme fait dans ROS) ou introduire asyncio de Python
 
-Montrer un exemple simple PDDL
+
 
 A faire dans les arbres parser LISP: introduire Lexer, tokern AST => parser grammaire PDDL
+
+Dans slide "Bravo!"
+Modifier: "Surtout : tu sais maintenant choisir le bon outil selon le problème" => Même si avec ce cours tu ne maitriseras pas perfaitement toutes ces notions ...
+
+Biblio:
+- https://www.jwchong.com/hl/
+- scrotum poulpe
+- GOAP: https://www.ai.rug.nl/gwenniger/Finished_Projects/GOAP-Report.pdf
+- 
+- PDDL ROS

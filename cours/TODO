@@ -1,1 +1,14 @@
+TODO
 Parler de la gestion de la mémoire: allocation, parler de comment on l'a gere en systeme embarqué
+Parler de ROS et FreeRTOS (il faudrait introduire C/C++)
+Parseur Forth/PDDL
+Dans Graphe: dire que les prerequis pour chaque cours forme un graphe
+
+
+En debut de cours: ajouter: prerequis (ie SQL depend de Panda ...)
+Pouvoir ajouter des images
+Mettre un titre rigolo pour chaque slide
+Apres slide "A retenir" ajoutons "Que faire apres ce cours ?" pour donner des pistes de projets personnels
+A la fin des slides ajouter de la bibliographie
+
+Ajouter une slide "blague" a la fin de chaque cours
