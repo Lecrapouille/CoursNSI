@@ -1,3 +1,5 @@
+doc python https://gemini.google.com/app/3debbd41172baf17?hl=fr
+
 TODO
 Parler de la gestion de la mémoire: allocation, parler de comment on l'a gere en systeme embarqué
 Parler de ROS et FreeRTOS (il faudrait introduire C/C++)
