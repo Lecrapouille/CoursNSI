@@ -268,10 +268,628 @@
 <!-- ===================================================================== -->
 <!-- ===== CHAPITRE 2 : Calculs dans Excel                                 ===== -->
 <!-- ===================================================================== -->
+<section>
+
+    <section>
+        <h3>📊 Calculs dans Excel / Calc : objectifs</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🎯 Ce chapitre</strong></p>
+                    <ul>
+                        <li>🧮 Saisir des <strong>formules</strong> dans LibreOffice Calc.</li>
+                        <li>🔍 <strong>Filtrer</strong>, <strong>trier</strong>, <strong>agréger</strong> des données.</li>
+                        <li>🔗 Faire une <strong>jointure</strong> avec <code>RECHERCHEV</code>.</li>
+                        <li>📈 Créer un <strong>graphique</strong> et <strong>exporter en CSV</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Fil rouge :</strong> le tableau d'élèves du chapitre 1.
+                        Les mêmes opérations reviendront en <strong>Python</strong>, <strong>Pandas</strong> et
+                        <strong>SQL</strong> — seule la syntaxe change.
+                    </p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Tu as déjà utilisé une formule Excel ? Laquelle ? Pour faire quoi ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🆚 Excel ou LibreOffice Calc ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Critère</th>
+                        <th scope="col">Microsoft Excel</th>
+                        <th scope="col">LibreOffice Calc</th>
+                    </tr>
+                    <tr>
+                        <td>Licence</td>
+                        <td>Payant (Microsoft 365)</td>
+                        <td>✅ <strong>Gratuit</strong>, open source</td>
+                    </tr>
+                    <tr>
+                        <td>Format natif</td>
+                        <td><code>.xlsx</code></td>
+                        <td><code>.ods</code> (lit/écrit <code>.xlsx</code>)</td>
+                    </tr>
+                    <tr>
+                        <td>Formules</td>
+                        <td colspan="2">✅ Identiques pour l'essentiel en NSI</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 En NSI on utilise <strong>LibreOffice Calc</strong> (Linux). Les formules vues ici
+                    fonctionnent aussi dans Excel.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📐 La grille : colonnes, lignes, cellules</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Un tableur = <strong>colonnes</strong> (A, B, C…), <strong>lignes</strong> (1, 2, 3…) et des
+                    <strong>cellules</strong> à leur intersection, repérées par une <strong>référence</strong>
+                    (<code>A1</code>, <code>C12</code>…).
+                </p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <table>
+                        <tr>
+                            <th scope="col"></th>
+                            <th scope="col">A</th>
+                            <th scope="col">B</th>
+                            <th scope="col">C</th>
+                            <th scope="col">D</th>
+                        </tr>
+                        <tr>
+                            <th scope="col">1</th>
+                            <td>Nom</td>
+                            <td>Prénom</td>
+                            <td>Âge</td>
+                            <td>Ville</td>
+                        </tr>
+                        <tr>
+                            <th scope="col">2</th>
+                            <td>Dupont</td>
+                            <td>Alice</td>
+                            <td>17</td>
+                            <td>Lyon</td>
+                        </tr>
+                        <tr>
+                            <th scope="col">3</th>
+                            <td>Martin</td>
+                            <td>Bob</td>
+                            <td>18</td>
+                            <td>Bordeaux</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <ul>
+                        <li>📌 Ligne 1 = <strong>en-tête</strong></li>
+                        <li>📋 Lignes 2+ = <strong>enregistrements</strong></li>
+                        <li>🎯 <code>C2</code> contient <code>17</code></li>
+                        <li>🎯 <code>D3</code> contient <code>Bordeaux</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔤 Types de données et formules</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Type</th>
+                        <th scope="col">Exemple</th>
+                        <th scope="col">Alignement</th>
+                    </tr>
+                    <tr>
+                        <td>Texte</td>
+                        <td><code>Dupont</code></td>
+                        <td>Gauche</td>
+                    </tr>
+                    <tr>
+                        <td>Nombre</td>
+                        <td><code>17</code> ou <code>3,14</code></td>
+                        <td>Droite</td>
+                    </tr>
+                    <tr>
+                        <td>Date</td>
+                        <td><code>18/06/2025</code></td>
+                        <td>Droite</td>
+                    </tr>
+                    <tr>
+                        <td>Formule</td>
+                        <td><code>=C2+1</code></td>
+                        <td>Résultat à droite</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Premières formules</strong> (toujours avec <code>=</code>) :</p>
+                    <pre><code data-trim class="language-text">=C2+C3
+=SOMME(C2:C4)
+=MOYENNE(C2:C4)</code></pre>
+                </div>
+                <div class="card color3">
+                    <p>⚠️ En français, le séparateur décimal est la <strong>virgule</strong> (<code>,</code>).
+                        <code>3.14</code> sera lu comme du <strong>texte</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📎 Références relatives et absolues</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Pour <strong>recopier</strong> une formule vers le bas, Calc adapte les références :</p>
+                <ul>
+                    <li>📍 <strong>Relative</strong> <code>C2</code> → devient <code>C3</code>, <code>C4</code>…</li>
+                    <li>🔒 <strong>Absolue</strong> <code>$C$2</code> → reste fixe partout</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">=C2/$C$6</code></pre>
+                    <p>Divise chaque valeur de la colonne C par la cellule <code>C6</code> (fixe).</p>
+                </div>
+                <div class="card color4">
+                    <p>💡 Raccourci : sélectionner une référence dans la formule, appuyer sur <strong>F4</strong>
+                        pour basculer relative ↔ absolue.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧵 Notre tableau fil rouge (notes)</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">A — Nom</th>
+                        <th scope="col">B — Prénom</th>
+                        <th scope="col">C — Âge</th>
+                        <th scope="col">D — Ville</th>
+                        <th scope="col">E — Note</th>
+                    </tr>
+                    <tr>
+                        <td>Dupont</td>
+                        <td>Alice</td>
+                        <td>17</td>
+                        <td>Lyon</td>
+                        <td>14</td>
+                    </tr>
+                    <tr>
+                        <td>Martin</td>
+                        <td>Bob</td>
+                        <td>18</td>
+                        <td>Bordeaux</td>
+                        <td>11</td>
+                    </tr>
+                    <tr>
+                        <td>Leroy</td>
+                        <td>Clara</td>
+                        <td>17</td>
+                        <td>Lyon</td>
+                        <td>16</td>
+                    </tr>
+                    <tr>
+                        <td>Petit</td>
+                        <td>David</td>
+                        <td>18</td>
+                        <td>Lyon</td>
+                        <td>9</td>
+                    </tr>
+                    <tr>
+                        <td>Roux</td>
+                        <td>Emma</td>
+                        <td>17</td>
+                        <td>Bordeaux</td>
+                        <td>13</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Toutes les opérations suivantes utilisent ce tableau (lignes 2 à 6, en-tête en ligne 1).</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔍 Filtrer des lignes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>Filtrer</strong> = n'afficher que les lignes qui respectent une condition.
+                    Équivalent Pandas : <code>df[df["ville"] == "Lyon"]</code></p>
+            </div>
+            <div class="card color2">
+                <p><strong>📋 AutoFiltre (le plus courant)</strong></p>
+                <ol>
+                    <li>Cliquer sur une cellule de l'en-tête</li>
+                    <li><strong>Données → AutoFiltre</strong></li>
+                    <li>Flèche colonne <em>Ville</em> → décocher tout → cocher <em>Lyon</em></li>
+                </ol>
+                <p>👉 Les autres lignes sont <strong>masquées</strong>, pas supprimées.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>📝 Variante : colonne calculée</strong></p>
+                <pre><code data-trim class="language-text">F2 : =SI(D2="Lyon";"Oui";"Non")</code></pre>
+                <p>Recopier vers le bas : chaque ligne indique si l'élève est de Lyon.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>↕️ Trier des lignes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Équivalent Pandas : <code>df.sort_values("note")</code></p>
+            </div>
+            <div class="card color2">
+                <ol>
+                    <li>Sélectionner la plage <strong>entière</strong> (toutes les colonnes)</li>
+                    <li><strong>Données → Trier</strong></li>
+                    <li>Choisir la colonne (<em>Note</em>), ordre croissant ou décroissant</li>
+                    <li>Ajouter un 2ᵉ critère si besoin (<em>Nom</em> en cas d'égalité)</li>
+                </ol>
+            </div>
+            <div class="card color3">
+                <p>⚠️ Si tu tries une seule colonne, les autres <strong>ne suivent pas</strong> → tableau
+                    incohérent. Raccourci : clic droit sur une cellule → <em>Trier</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧮 Agréger : SOMME, MOYENNE, MAX…</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Équivalent Pandas : <code>df["note"].mean()</code>, <code>.max()</code>…
+                    On place les formules <strong>sous ou à côté</strong> du tableau.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">=SOMME(E2:E6)       → 63
+=MOYENNE(E2:E6)     → 12,6
+=MAX(E2:E6)         → 16
+=MIN(E2:E6)         → 9
+=NB(E2:E6)          → 5</code></pre>
+                </div>
+                <div class="card color4">
+                    <p>💡 Change une note dans <code>E2:E6</code> : toutes les formules se
+                        <strong>recalculent</strong> automatiquement. C'est la force du tableur.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎯 Agrégation conditionnelle : MOYENNE.SI</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Équivalent Pandas : <code>df.groupby("ville")["note"].mean()</code></p>
+                <p>Syntaxe : <code>=MOYENNE.SI(plage_critère ; critère ; plage_valeurs)</code></p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">=MOYENNE.SI(D2:D6;"Lyon";E2:E6)</code></pre>
+                    <p>Moyenne des notes des élèves de Lyon → <strong>13</strong></p>
+                </div>
+                <div class="card color2">
+                    <table>
+                        <tr>
+                            <th scope="col">Formule</th>
+                            <th scope="col">Résultat</th>
+                        </tr>
+                        <tr>
+                            <td><code>=NB.SI(D2:D6;"Lyon")</code></td>
+                            <td>3 élèves</td>
+                        </tr>
+                        <tr>
+                            <td><code>=SOMME.SI(C2:C6;17;E2:E6)</code></td>
+                            <td>43 (notes des 17 ans)</td>
+                        </tr>
+                        <tr>
+                            <td><code>=MAX.SI.ENS(E2:E6;D2:D6;"Lyon")</code></td>
+                            <td>16 (meilleure note Lyon)</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📊 Tableau croisé dynamique (TCD)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Équivalent Pandas : <code>df.groupby("ville").agg(...)</code> — le <strong>GROUP BY</strong> du
+                    tableur.</p>
+            </div>
+            <div class="card color2">
+                <ol>
+                    <li>Cliquer dans le tableau → <strong>Insertion → Table dynamique</strong></li>
+                    <li>Glisser <em>Ville</em> dans <strong>Lignes</strong></li>
+                    <li>Glisser <em>Note</em> dans <strong>Valeurs</strong> → opération <em>Moyenne</em></li>
+                </ol>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <table>
+                        <tr>
+                            <th scope="col">Ville</th>
+                            <th scope="col">Moyenne note</th>
+                        </tr>
+                        <tr>
+                            <td>Bordeaux</td>
+                            <td>12</td>
+                        </tr>
+                        <tr>
+                            <td>Lyon</td>
+                            <td>13</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card color4">
+                    <p>💡 Le TCD se <strong>met à jour</strong> quand les données changent (clic droit →
+                        <em>Actualiser</em>).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>➕ Colonne calculée : la mention</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Équivalent Pandas : <code>df["mention"] = df["note"].apply(...)</code></p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">=SI(E2>=16;"Très bien";
+ SI(E2>=14;"Bien";
+ SI(E2>=12;"Assez bien";"Passable")))</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>Recopier vers le bas :</strong></p>
+                    <ul>
+                        <li>📋 Sélectionner <code>F2:F6</code></li>
+                        <li>⌨️ <strong>Ctrl+B</strong> (LibreOffice)</li>
+                        <li>🔲 Ou tirer la poignée de recopie (petit carré en bas à droite)</li>
+                    </ul>
+                    <p>👉 <code>E2</code> devient <code>E3</code>, <code>E4</code>… automatiquement.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔗 Jointure : RECHERCHEV</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Équivalent Pandas : <code>df.merge(villes_df, on="ville")</code></p>
+                <p>Syntaxe : <code>=RECHERCHEV(valeur ; table ; n°_col ; exact)</code></p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📋 Feuille <em>Villes</em></strong></p>
+                    <table>
+                        <tr>
+                            <th scope="col">Ville</th>
+                            <th scope="col">Code postal</th>
+                        </tr>
+                        <tr>
+                            <td>Lyon</td>
+                            <td>69000</td>
+                        </tr>
+                        <tr>
+                            <td>Bordeaux</td>
+                            <td>33000</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">=RECHERCHEV(D2;Villes.$A$2:$B$3;2;0)</code></pre>
+                    <p>Cherche la ville de l'élève, retourne la <strong>2ᵉ colonne</strong> (code postal).
+                        Le <code>0</code> = correspondance exacte.</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <code>RECHERCHEV</code> ne cherche que vers la <strong>droite</strong>. La clé doit être la
+                    <strong>1ʳᵉ colonne</strong> de la table de référence.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>❓ Valeurs manquantes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Équivalent Pandas : <code>df.isnull()</code>, <code>df.fillna()</code></p>
+                <p>Une cellule <strong>vide</strong> = valeur manquante. Les fonctions réagissent différemment :</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">=SOMME(E2:E6)     → ignore les vides
+=MOYENNE(E2:E6)   → ignore les vides
+=E2+E3            → vide traité comme 0</code></pre>
+                </div>
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">=SI(ESTVIDE(E2);"Manquante";E2)
+=NB.VIDE(E2:E6)
+=SI(ESTVIDE(E2);0;E2)</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📈 Graphiques et export CSV</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📊 Créer un graphique</strong></p>
+                    <ol>
+                        <li>Sélectionner les données (ex. Ville + Note)</li>
+                        <li><strong>Insertion → Diagramme</strong></li>
+                        <li>Barres, courbes, secteurs, nuage de points…</li>
+                    </ol>
+                    <p>👉 Le graphique est <strong>lié</strong> aux données : il se met à jour si une note change.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>📤 Exporter en CSV</strong></p>
+                    <ol>
+                        <li><strong>Fichier → Enregistrer une copie sous…</strong></li>
+                        <li>Format <strong>CSV</strong>, délimiteur <code>;</code> (français)</li>
+                    </ol>
+                    <p>👉 Le CSV = <strong>données brutes</strong> uniquement (pas de formules ni graphiques).</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Avantage tableur sur Python pur : un graphique en <strong>30 secondes</strong>. On verra le CSV
+                    en détail au chapitre suivant.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🗺️ Tableur ↔ Pandas ↔ SQL</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="font-size: 0.85em;">
+                    <tr>
+                        <th scope="col">Opération</th>
+                        <th scope="col">Calc</th>
+                        <th scope="col">Pandas</th>
+                        <th scope="col">SQL</th>
+                    </tr>
+                    <tr>
+                        <td>Filtrer</td>
+                        <td>AutoFiltre</td>
+                        <td><code>df[df["col"]==v]</code></td>
+                        <td><code>WHERE</code></td>
+                    </tr>
+                    <tr>
+                        <td>Trier</td>
+                        <td>Données → Trier</td>
+                        <td><code>sort_values()</code></td>
+                        <td><code>ORDER BY</code></td>
+                    </tr>
+                    <tr>
+                        <td>Moyenne</td>
+                        <td><code>=MOYENNE()</code></td>
+                        <td><code>.mean()</code></td>
+                        <td><code>AVG()</code></td>
+                    </tr>
+                    <tr>
+                        <td>Grouper</td>
+                        <td>TCD</td>
+                        <td><code>groupby()</code></td>
+                        <td><code>GROUP BY</code></td>
+                    </tr>
+                    <tr>
+                        <td>Jointure</td>
+                        <td><code>RECHERCHEV</code></td>
+                        <td><code>merge()</code></td>
+                        <td><code>JOIN</code></td>
+                    </tr>
+                    <tr>
+                        <td>Manquantes</td>
+                        <td><code>ESTVIDE</code></td>
+                        <td><code>isnull()</code></td>
+                        <td><code>IS NULL</code></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Même logique, trois syntaxes.</strong> Le tableur pour explorer ; Python/SQL quand ça
+                    grossit.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>⚠️ Limites du tableur</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>Le tableur atteint ses limites quand :</p>
+                <ul>
+                    <li>📈 Le fichier dépasse ~<strong>100 000 lignes</strong> (lenteur)</li>
+                    <li>👥 Plusieurs personnes modifient <strong>en même temps</strong></li>
+                    <li>🔄 Les calculs doivent être <strong>automatisés et reproductibles</strong></li>
+                    <li>🗄️ Les données viennent de <strong>sources multiples</strong> qui évoluent</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir :</strong> le tableur = excellent pour <strong>explorer et prototyper</strong>.
+                    Au-delà → Python/Pandas ou SQL.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✏️ Exercices</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🟢 Débutant</strong></p>
+                <ul>
+                    <li>💰 <strong>Budget :</strong> 8 catégories, colonne <em>Écart</em> = réel − prévu,
+                        ligne <em>Total</em> avec <code>SOMME</code>.</li>
+                    <li>📝 <strong>Notes :</strong> moyenne, max, min, nombre de notes ≥ 12 sur le tableau fil rouge.</li>
+                    <li>🔍 <strong>Tri + filtre :</strong> trier par note décroissante, AutoFiltre sur Lyon.
+                        Que remarques-tu sur les numéros de lignes ?</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>🟠 Intermédiaire</strong></p>
+                <ul>
+                    <li>🏙️ Récap par ville avec <code>NB.SI</code>, <code>MOYENNE.SI</code>, <code>MAX.SI.ENS</code>.</li>
+                    <li>📊 TCD sur des commandes boutique : CA par catégorie.</li>
+                    <li>🔗 Ajouter une colonne <em>Région</em> avec <code>RECHERCHEV</code>.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📌 À retenir — Calculs dans Excel</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>🧮 Un tableur = <strong>calculatrice avec mémoire</strong> : formules recalculées à chaque
+                        changement.</li>
+                    <li>🔍 Les 4 ops — <strong>filtrer, trier, agréger, joindre</strong> — existent aussi en Pandas
+                        et SQL.</li>
+                    <li>🎯 <code>MOYENNE.SI</code> / <code>SOMME.SI</code> = agrégation <strong>conditionnelle</strong>.
+                    </li>
+                    <li>📊 Le <strong>TCD</strong> = <code>GROUP BY</code> du tableur.</li>
+                    <li>🔗 <code>RECHERCHEV</code> = <strong>jointure</strong> simple entre deux tables.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+</section>
 
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 4 : LE FORMAT CSV                                 ===== -->
+<!-- ===== CHAPITRE 3 : LE FORMAT CSV                                 ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -472,7 +1090,7 @@ Dupont,"Habite à Lyon, France"</code></pre>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 3 : REPRÉSENTER UNE TABLE EN PYTHON               ===== -->
+<!-- ===== CHAPITRE 4 : REPRÉSENTER UNE TABLE EN PYTHON               ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -688,7 +1306,7 @@ Inès</code></pre>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 4 : MANIPULER UNE TABLE EN PYTHON PUR             ===== -->
+<!-- ===== CHAPITRE 5 : MANIPULER UNE TABLE EN PYTHON PUR             ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -894,7 +1512,7 @@ par_ville = Counter(
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 7 : PANDAS — LE DATAFRAME                         ===== -->
+<!-- ===== CHAPITRE 6 : PANDAS — LE DATAFRAME                         ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -1118,7 +1736,7 @@ max    18.00    16.100</code></pre>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 8 : SÉLECTIONNER ET FILTRER AVEC PANDAS           ===== -->
+<!-- ===== CHAPITRE 7 : SÉLECTIONNER ET FILTRER AVEC PANDAS           ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -1270,7 +1888,7 @@ df[df["nom"].isin(
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 9 : TRI, AJOUT, AGRÉGATION, GROUPBY               ===== -->
+<!-- ===== CHAPITRE 8 : TRI, AJOUT, AGRÉGATION, GROUPBY               ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -1449,7 +2067,7 @@ Name: moyenne</code></pre>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 10 : VALEURS MANQUANTES (NaN)                     ===== -->
+<!-- ===== CHAPITRE 9 : VALEURS MANQUANTES (NaN)                     ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -1521,7 +2139,7 @@ df["moyenne"] = df["moyenne"].fillna(
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 11 : JOINTURE — LE PONT VERS SQL                  ===== -->
+<!-- ===== CHAPITRE 10 : JOINTURE — LE PONT VERS SQL                  ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -1638,7 +2256,7 @@ print(df[["nom", "ville", "region"]])</code></pre>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 12 : PANDAS, PYTHON PUR ET SQL — LA SYNTHÈSE      ===== -->
+<!-- ===== CHAPITRE 11 : PANDAS, PYTHON PUR ET SQL — LA SYNTHÈSE      ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -1750,7 +2368,7 @@ print(df[["nom", "ville", "region"]])</code></pre>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 5 : LA "MAGIE" PYTHON FACE AU C/C++               ===== -->
+<!-- ===== CHAPITRE 12 : LA "MAGIE" PYTHON FACE AU C/C++               ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -2052,7 +2670,7 @@ for (auto& e : eleves_str) {
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 13 : EXERCICES + SYNTHÈSE FINALE                  ===== -->
+<!-- ===== CHAPITRE 14 : EXERCICES + SYNTHÈSE FINALE                  ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
