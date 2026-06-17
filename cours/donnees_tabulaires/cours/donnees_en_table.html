@@ -50,7 +50,7 @@
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 1 : DONNÉES TABULAIRES — INTUITION                ===== -->
+<!-- ===== CHAPITRE 2 : DONNÉES TABULAIRES — INTUITION                ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -266,7 +266,7 @@
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 2 : Calculs dans Excel                                 ===== -->
+<!-- ===== CHAPITRE 3 : CALCULS DANS EXCEL / LIBREOFFICE CALC         ===== -->
 <!-- ===================================================================== -->
 <section>
 
@@ -277,21 +277,24 @@
                 <div class="card color1">
                     <p><strong>🎯 Ce chapitre</strong></p>
                     <ul>
-                        <li>🧮 Saisir des <strong>formules</strong> dans LibreOffice Calc.</li>
-                        <li>🔍 <strong>Filtrer</strong>, <strong>trier</strong>, <strong>agréger</strong> des données.</li>
-                        <li>🔗 Faire une <strong>jointure</strong> avec <code>RECHERCHEV</code>.</li>
-                        <li>📈 Créer un <strong>graphique</strong> et <strong>exporter en CSV</strong>.</li>
+                        <li>🧮 Saisir des <strong>formules</strong> dans LibreOffice Calc (comme une calculatrice qui se souvient de tes cellules).</li>
+                        <li>🔍 <strong>Filtrer</strong>, <strong>trier</strong>, <strong>agréger</strong> des données sans écrire une ligne de code.</li>
+                        <li>🔗 Faire une <strong>jointure</strong> entre deux feuilles avec <code>RECHERCHEV</code>.</li>
+                        <li>📈 Créer un <strong>graphique</strong> et <strong>exporter en CSV</strong> pour Python.</li>
                     </ul>
                 </div>
                 <div class="card color4">
-                    <p><strong>💡 Fil rouge :</strong> le tableau d'élèves du chapitre 1.
-                        Les mêmes opérations reviendront en <strong>Python</strong>, <strong>Pandas</strong> et
-                        <strong>SQL</strong> — seule la syntaxe change.
-                    </p>
+                    <p><strong>💡 Fil rouge :</strong> le tableau d'élèves du chapitre 1. Tu vas refaire les mêmes
+                        questions (« moyenne à Lyon ? », « top 3 ? ») d'abord à la main dans Calc, puis en Python.
+                        Tu verras <em>pourquoi</em> Pandas existe.</p>
+                    <p><strong>🎮 Où tu l'utilises déjà sans le savoir :</strong> budget perso, notes de contrôle,
+                        liste de présence au club, classement d'un tournoi entre potes…</p>
                 </div>
             </div>
             <div class="card color3">
-                <p><strong>❓</strong> Tu as déjà utilisé une formule Excel ? Laquelle ? Pour faire quoi ?</p>
+                <p><strong>❓</strong> Tu as déjà utilisé une formule Excel ou Calc ? Laquelle (<code>SOMME</code>,
+                    <code>MOYENNE</code>, autre) ? Pour faire quoi ? Et si tu changes une cellule, le résultat se
+                    met-il à jour tout seul ?</p>
             </div>
         </div>
     </section>
@@ -317,14 +320,27 @@
                         <td><code>.ods</code> (lit/écrit <code>.xlsx</code>)</td>
                     </tr>
                     <tr>
-                        <td>Formules</td>
-                        <td colspan="2">✅ Identiques pour l'essentiel en NSI</td>
+                        <td>Formules en NSI</td>
+                        <td colspan="2">✅ Même logique : <code>=MOYENNE(...)</code>, <code>SI(...)</code>,
+                            <code>RECHERCHEV</code>…</td>
+                    </tr>
+                    <tr>
+                        <td>En classe NSI (Linux)</td>
+                        <td>Souvent absent</td>
+                        <td>✅ Installé par défaut</td>
                     </tr>
                 </table>
             </div>
-            <div class="card color4">
-                <p>💡 En NSI on utilise <strong>LibreOffice Calc</strong> (Linux). Les formules vues ici
-                    fonctionnent aussi dans Excel.</p>
+            <div class="grid-container">
+                <div class="card color4">
+                    <p>💡 En NSI on utilise <strong>LibreOffice Calc</strong>. Tout ce que tu vois ici marche aussi
+                        dans Excel si tu as Microsoft 365 chez toi. Seuls les menus changent.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🧠 À retenir :</strong> un tableur, c'est un <strong>fichier + formules + graphiques</strong>.
+                        Ce n'est pas un langage de programmation : tu ne peux pas boucler sur 1 million de lignes
+                        proprement, mais pour <em>comprendre</em> filtrer / grouper / joindre, c'est parfait.</p>
+                </div>
             </div>
         </div>
     </section>
@@ -333,10 +349,13 @@
         <h3>📐 La grille : colonnes, lignes, cellules</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>Un tableur = <strong>colonnes</strong> (A, B, C…), <strong>lignes</strong> (1, 2, 3…) et des
-                    <strong>cellules</strong> à leur intersection, repérées par une <strong>référence</strong>
-                    (<code>A1</code>, <code>C12</code>…).
-                </p>
+                <p>Un tableur = une <strong>grille géante</strong> : <strong>colonnes</strong> (A, B, C…),
+                    <strong>lignes</strong> (1, 2, 3…) et des <strong>cellules</strong> à leur croisement.
+                    Chaque cellule a une <strong>adresse</strong> (<code>A1</code>, <code>C12</code>…) — comme un
+                    caseier au collège : rangée + colonne = une case précise.</p>
+                <p>📍 La <strong>barre de formule</strong> (en haut) affiche le contenu de la cellule active : soit
+                    une valeur (<code>14</code>), soit une formule (<code>=MOYENNE(E2:E6)</code>). Tu peux aussi
+                    taper directement dans la cellule.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
@@ -373,206 +392,151 @@
                 </div>
                 <div class="card color2">
                     <ul>
-                        <li>📌 Ligne 1 = <strong>en-tête</strong></li>
-                        <li>📋 Lignes 2+ = <strong>enregistrements</strong></li>
-                        <li>🎯 <code>C2</code> contient <code>17</code></li>
-                        <li>🎯 <code>D3</code> contient <code>Bordeaux</code></li>
+                        <li>📌 Ligne 1 = <strong>en-tête</strong> (noms des colonnes, comme dans un CSV)</li>
+                        <li>📋 Lignes 2+ = <strong>enregistrements</strong> (une ligne = un élève)</li>
+                        <li>🎯 <code>C2</code> = âge d'Alice (<code>17</code>)</li>
+                        <li>🎯 <code>D3</code> = ville de Bob (<code>Bordeaux</code>)</li>
+                        <li>📦 Une <strong>plage</strong> <code>E2:E6</code> = « toutes les notes du tableau »</li>
                     </ul>
                 </div>
             </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Si tu cliques sur <code>C2</code>, que vois-tu dans la barre de formule ?
+                    Et si tu tapes <code>=C2+1</code> dans <code>C4</code>, que se passe-t-il quand tu changes
+                    l'âge en <code>C2</code> ?</p>
+            </div>
         </div>
     </section>
 
     <section>
-        <h3>🔤 Types de données et formules</h3>
+        <h3>🔤 Types, formules et références</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <table>
-                    <tr>
-                        <th scope="col">Type</th>
-                        <th scope="col">Exemple</th>
-                        <th scope="col">Alignement</th>
-                    </tr>
-                    <tr>
-                        <td>Texte</td>
-                        <td><code>Dupont</code></td>
-                        <td>Gauche</td>
-                    </tr>
-                    <tr>
-                        <td>Nombre</td>
-                        <td><code>17</code> ou <code>3,14</code></td>
-                        <td>Droite</td>
-                    </tr>
-                    <tr>
-                        <td>Date</td>
-                        <td><code>18/06/2025</code></td>
-                        <td>Droite</td>
-                    </tr>
-                    <tr>
-                        <td>Formule</td>
-                        <td><code>=C2+1</code></td>
-                        <td>Résultat à droite</td>
-                    </tr>
-                </table>
-            </div>
             <div class="grid-container">
-                <div class="card color2">
-                    <p><strong>📝 Premières formules</strong> (toujours avec <code>=</code>) :</p>
-                    <pre><code data-trim class="language-text">=C2+C3
-=SOMME(C2:C4)
-=MOYENNE(C2:C4)</code></pre>
-                </div>
-                <div class="card color3">
+                <div class="card color1">
+                    <p><strong>🏷️ Types détectés par Calc</strong></p>
+                    <table>
+                        <tr>
+                            <th scope="col">Type</th>
+                            <th scope="col">Exemple</th>
+                            <th scope="col">Alignement</th>
+                        </tr>
+                        <tr>
+                            <td>Texte</td>
+                            <td><code>Dupont</code></td>
+                            <td>Gauche</td>
+                        </tr>
+                        <tr>
+                            <td>Nombre</td>
+                            <td><code>17</code> ou <code>3,14</code></td>
+                            <td>Droite</td>
+                        </tr>
+                        <tr>
+                            <td>Date</td>
+                            <td><code>18/06/2025</code></td>
+                            <td>Droite</td>
+                        </tr>
+                        <tr>
+                            <td>Formule</td>
+                            <td><code>=C2+1</code></td>
+                            <td>Résultat à droite</td>
+                        </tr>
+                    </table>
                     <p>⚠️ En français, le séparateur décimal est la <strong>virgule</strong> (<code>,</code>).
-                        <code>3.14</code> sera lu comme du <strong>texte</strong>.
+                        <code>3.14</code> sera lu comme du <strong>texte</strong> (collé à gauche).
                     </p>
                 </div>
+                <div class="card color2">
+                    <p><strong>📝 Premières formules</strong> — toute formule commence par <code>=</code> :</p>
+                    <pre><code data-trim class="language-text">=C2+C3  =SOMME(C2:C4)  =MOYENNE(C2:C4)  =SI(C2>=18;"Majeur";"Mineur")  =C2/$C$6</code></pre>
+                    <p><strong>📎 Recopie vers le bas</strong> (poignée en bas à droite de la cellule) :</p>
+                    <ul>
+                        <li>📍 <strong>Relative</strong> <code>C2</code> → <code>C3</code>, <code>C4</code>… (la ligne suit)</li>
+                        <li>🔒 <strong>Absolue</strong> <code>$C$2</code> → reste fixe (ex. taux de change en <code>F1</code>)</li>
+                    </ul>
+                    <p>💡 Touche <strong>F4</strong> sur une référence dans la formule : bascule relative ↔ absolue.</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Tu veux convertir tous les prix d'un catalogue en dollars (taux en <code>F1</code>).
+                    Quelle est la formule en <code>D2</code> ? Et tu la recopies sur 1 000 lignes : que se passe-t-il
+                    si tu oublies les <code>$</code> ?</p>
             </div>
         </div>
     </section>
 
     <section>
-        <h3>📎 Références relatives et absolues</h3>
+        <h3>🧵 Tableau fil rouge + premières agrégations</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>Pour <strong>recopier</strong> une formule vers le bas, Calc adapte les références :</p>
-                <ul>
-                    <li>📍 <strong>Relative</strong> <code>C2</code> → devient <code>C3</code>, <code>C4</code>…</li>
-                    <li>🔒 <strong>Absolue</strong> <code>$C$2</code> → reste fixe partout</li>
-                </ul>
+                <p>On garde <strong>le même petit tableau</strong> pour toutes les diapos suivantes : 5 élèves,
+                    colonnes Nom / Prénom / Âge / Ville / Note. Comme ça, tu compares toujours la même question
+                    en Calc, puis en Python, puis en Pandas.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
-                    <pre><code data-trim class="language-text">=C2/$C$6</code></pre>
-                    <p>Divise chaque valeur de la colonne C par la cellule <code>C6</code> (fixe).</p>
+                    <p><strong>📋 Lignes 2 à 6 (en-tête ligne 1)</strong></p>
+                    <table style="font-size: 0.9em;">
+                        <tr>
+                            <th scope="col">A — Nom</th>
+                            <th scope="col">B — Prénom</th>
+                            <th scope="col">C — Âge</th>
+                            <th scope="col">D — Ville</th>
+                            <th scope="col">E — Note</th>
+                        </tr>
+                        <tr><td>Dupont</td><td>Alice</td><td>17</td><td>Lyon</td><td>14</td></tr>
+                        <tr><td>Martin</td><td>Bob</td><td>18</td><td>Bordeaux</td><td>11</td></tr>
+                        <tr><td>Leroy</td><td>Clara</td><td>17</td><td>Lyon</td><td>16</td></tr>
+                        <tr><td>Petit</td><td>David</td><td>18</td><td>Lyon</td><td>9</td></tr>
+                        <tr><td>Roux</td><td>Emma</td><td>17</td><td>Bordeaux</td><td>13</td></tr>
+                    </table>
                 </div>
-                <div class="card color4">
-                    <p>💡 Raccourci : sélectionner une référence dans la formule, appuyer sur <strong>F4</strong>
-                        pour basculer relative ↔ absolue.</p>
+                <div class="card color2">
+                    <p><strong>🧮 Formules sous ou à côté du tableau</strong></p>
+                    <pre><code data-trim class="language-text">=SOMME(E2:E6)  → 63   =MOYENNE(E2:E6)  → 12,6   =MAX(E2:E6)  → 16   =MIN(E2:E6)  → 9   =NB(E2:E6)  → 5</code></pre>
+                    <p>💡 Tu modifies une note → <strong>toutes</strong> les formules se recalculent. C'est ça, la
+                        « calculatrice avec mémoire ». 🐼 Plus tard : <code>df["note"].mean()</code>,
+                        <code>.max()</code>…</p>
                 </div>
             </div>
         </div>
     </section>
 
     <section>
-        <h3>🧵 Notre tableau fil rouge (notes)</h3>
+        <h3>🔍 Filtrer et trier des lignes</h3>
         <div style="text-align: left;">
-            <div class="card color2">
-                <table>
-                    <tr>
-                        <th scope="col">A — Nom</th>
-                        <th scope="col">B — Prénom</th>
-                        <th scope="col">C — Âge</th>
-                        <th scope="col">D — Ville</th>
-                        <th scope="col">E — Note</th>
-                    </tr>
-                    <tr>
-                        <td>Dupont</td>
-                        <td>Alice</td>
-                        <td>17</td>
-                        <td>Lyon</td>
-                        <td>14</td>
-                    </tr>
-                    <tr>
-                        <td>Martin</td>
-                        <td>Bob</td>
-                        <td>18</td>
-                        <td>Bordeaux</td>
-                        <td>11</td>
-                    </tr>
-                    <tr>
-                        <td>Leroy</td>
-                        <td>Clara</td>
-                        <td>17</td>
-                        <td>Lyon</td>
-                        <td>16</td>
-                    </tr>
-                    <tr>
-                        <td>Petit</td>
-                        <td>David</td>
-                        <td>18</td>
-                        <td>Lyon</td>
-                        <td>9</td>
-                    </tr>
-                    <tr>
-                        <td>Roux</td>
-                        <td>Emma</td>
-                        <td>17</td>
-                        <td>Bordeaux</td>
-                        <td>13</td>
-                    </tr>
-                </table>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🔍 Filtrer = masquer ce qui ne respecte pas la condition</strong></p>
+                    <ol>
+                        <li>Cliquer sur une cellule de l'en-tête</li>
+                        <li><strong>Données → AutoFiltre</strong></li>
+                        <li>Flèche colonne <em>Ville</em> → décocher tout → cocher <em>Lyon</em></li>
+                    </ol>
+                    <p>👉 Les autres lignes sont <strong>masquées</strong>, pas supprimées.</p>
+                    <p>📝 Variante en formule : <code>=SI(D2="Lyon";"Oui";"Non")</code> dans <code>F2</code>.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>↕️ Trier = réorganiser dans un ordre</strong></p>
+                    <ol>
+                        <li>Sélectionner la plage <strong>entière</strong> (toutes les colonnes)</li>
+                        <li><strong>Données → Trier</strong></li>
+                        <li>Choisir la colonne (<em>Note</em>), ordre croissant / décroissant</li>
+                        <li>Ajouter un 2ᵉ critère (<em>Nom</em> en cas d'égalité)</li>
+                    </ol>
+                    <p>⚠️ Si tu tries une <strong>seule colonne</strong>, les autres <strong>ne suivent pas</strong>
+                        → tableau incohérent (Alice se retrouve avec la note de Bob).</p>
+                </div>
             </div>
             <div class="card color4">
-                <p>💡 Toutes les opérations suivantes utilisent ce tableau (lignes 2 à 6, en-tête en ligne 1).</p>
-            </div>
-        </div>
-    </section>
-
-    <section>
-        <h3>🔍 Filtrer des lignes</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>Filtrer</strong> = n'afficher que les lignes qui respectent une condition.
-                    Équivalent Pandas : <code>df[df["ville"] == "Lyon"]</code></p>
-            </div>
-            <div class="card color2">
-                <p><strong>📋 AutoFiltre (le plus courant)</strong></p>
-                <ol>
-                    <li>Cliquer sur une cellule de l'en-tête</li>
-                    <li><strong>Données → AutoFiltre</strong></li>
-                    <li>Flèche colonne <em>Ville</em> → décocher tout → cocher <em>Lyon</em></li>
-                </ol>
-                <p>👉 Les autres lignes sont <strong>masquées</strong>, pas supprimées.</p>
-            </div>
-            <div class="card color3">
-                <p><strong>📝 Variante : colonne calculée</strong></p>
-                <pre><code data-trim class="language-text">F2 : =SI(D2="Lyon";"Oui";"Non")</code></pre>
-                <p>Recopier vers le bas : chaque ligne indique si l'élève est de Lyon.</p>
-            </div>
-        </div>
-    </section>
-
-    <section>
-        <h3>↕️ Trier des lignes</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p>Équivalent Pandas : <code>df.sort_values("note")</code></p>
-            </div>
-            <div class="card color2">
-                <ol>
-                    <li>Sélectionner la plage <strong>entière</strong> (toutes les colonnes)</li>
-                    <li><strong>Données → Trier</strong></li>
-                    <li>Choisir la colonne (<em>Note</em>), ordre croissant ou décroissant</li>
-                    <li>Ajouter un 2ᵉ critère si besoin (<em>Nom</em> en cas d'égalité)</li>
-                </ol>
-            </div>
-            <div class="card color3">
-                <p>⚠️ Si tu tries une seule colonne, les autres <strong>ne suivent pas</strong> → tableau
-                    incohérent. Raccourci : clic droit sur une cellule → <em>Trier</em>.</p>
-            </div>
-        </div>
-    </section>
-
-    <section>
-        <h3>🧮 Agréger : SOMME, MOYENNE, MAX…</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p>Équivalent Pandas : <code>df["note"].mean()</code>, <code>.max()</code>…
-                    On place les formules <strong>sous ou à côté</strong> du tableau.</p>
-            </div>
-            <div class="grid-container">
-                <div class="card color2">
-                    <pre><code data-trim class="language-text">=SOMME(E2:E6)       → 63
-=MOYENNE(E2:E6)     → 12,6
-=MAX(E2:E6)         → 16
-=MIN(E2:E6)         → 9
-=NB(E2:E6)          → 5</code></pre>
-                </div>
-                <div class="card color4">
-                    <p>💡 Change une note dans <code>E2:E6</code> : toutes les formules se
-                        <strong>recalculent</strong> automatiquement. C'est la force du tableur.</p>
-                </div>
+                <p>💡 <strong>Même logique, trois syntaxes :</strong></p>
+                <ul>
+                    <li>🧮 Calc : AutoFiltre + Trier (clic souris)</li>
+                    <li>🐼 Pandas : <code>df[df["ville"]=="Lyon"]</code> · <code>df.sort_values("note")</code></li>
+                    <li>🗄️ SQL : <code>WHERE ville = 'Lyon'</code> · <code>ORDER BY note DESC</code></li>
+                </ul>
+                <p>🎮 Astuce : après un filtre, regarde les <strong>numéros de lignes</strong> — ils ne sont plus
+                    2, 3, 4… mais « les lignes visibles ». Pratique pour vérifier que tu n'as rien supprimé par
+                    erreur.</p>
             </div>
         </div>
     </section>
@@ -581,13 +545,17 @@
         <h3>🎯 Agrégation conditionnelle : MOYENNE.SI</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>Équivalent Pandas : <code>df.groupby("ville")["note"].mean()</code></p>
-                <p>Syntaxe : <code>=MOYENNE.SI(plage_critère ; critère ; plage_valeurs)</code></p>
+                <p><strong>MOYENNE.SI</strong> = moyenne <em>seulement</em> sur les lignes qui matchent un critère
+                    (comme un filtre + moyenne en une formule). Équivalent Pandas :
+                    <code>df.groupby("ville")["note"].mean()</code>.</p>
+                <p>Syntaxe : <code>=MOYENNE.SI(plage_critère ; critère ; plage_valeurs)</code> — le
+                    <strong>point-virgule</strong> <code>;</code> sépare les arguments en français (pas la virgule !).</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
-                    <pre><code data-trim class="language-text">=MOYENNE.SI(D2:D6;"Lyon";E2:E6)</code></pre>
-                    <p>Moyenne des notes des élèves de Lyon → <strong>13</strong></p>
+                    <pre><code data-trim class="language-text">=MOYENNE.SI(D2:D6;"Lyon";E2:E6)  → moyenne des notes à Lyon = 13</code></pre>
+                    <p>🧠 Lecture : « dans la colonne Ville, prends les lignes où c'est Lyon, puis fais la moyenne
+                        des notes correspondantes ».</p>
                 </div>
                 <div class="card color2">
                     <table>
@@ -610,6 +578,11 @@
                     </table>
                 </div>
             </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Comment compter combien d'élèves ont une note ≥ 12 <em>sans</em> compter
+                    à la main ? (indice : <code>NB.SI</code> sur la colonne Note… mais attention, les critères
+                    numériques utilisent parfois <code>MAX.SI.ENS</code> ou une colonne calculée.)</p>
+            </div>
         </div>
     </section>
 
@@ -617,37 +590,30 @@
         <h3>📊 Tableau croisé dynamique (TCD)</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>Équivalent Pandas : <code>df.groupby("ville").agg(...)</code> — le <strong>GROUP BY</strong> du
-                    tableur.</p>
-            </div>
-            <div class="card color2">
-                <ol>
-                    <li>Cliquer dans le tableau → <strong>Insertion → Table dynamique</strong></li>
-                    <li>Glisser <em>Ville</em> dans <strong>Lignes</strong></li>
-                    <li>Glisser <em>Note</em> dans <strong>Valeurs</strong> → opération <em>Moyenne</em></li>
-                </ol>
+                <p>Le <strong>TCD</strong> = tu glisses-déposes des colonnes pour <strong>grouper</strong> et
+                    <strong>calculer</strong> sans écrire de formule. C'est le <code>GROUP BY</code> du tableur —
+                    équivalent Pandas : <code>df.groupby("ville")["note"].mean()</code>.</p>
+                <p>🎮 Analogie : tu as 500 lignes de ventes Steam → tu veux « CA par genre de jeu » : tu mets
+                    <em>Genre</em> en lignes et <em>Prix</em> en valeurs (somme). Le TCD te fabrique le résumé.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
+                    <p><strong>📋 Étapes dans Calc</strong></p>
+                    <ol>
+                        <li>Clic dans le tableau → <strong>Insertion → Table dynamique</strong></li>
+                        <li>Glisser <em>Ville</em> dans <strong>Lignes</strong></li>
+                        <li>Glisser <em>Note</em> dans <strong>Valeurs</strong> → opération <em>Moyenne</em></li>
+                    </ol>
                     <table>
-                        <tr>
-                            <th scope="col">Ville</th>
-                            <th scope="col">Moyenne note</th>
-                        </tr>
-                        <tr>
-                            <td>Bordeaux</td>
-                            <td>12</td>
-                        </tr>
-                        <tr>
-                            <td>Lyon</td>
-                            <td>13</td>
-                        </tr>
+                        <tr><th scope="col">Ville</th><th scope="col">Moyenne note</th></tr>
+                        <tr><td>Bordeaux</td><td>12</td></tr>
+                        <tr><td>Lyon</td><td>13</td></tr>
                     </table>
                 </div>
                 <div class="card color4">
-                    <p>💡 Le TCD se <strong>met à jour</strong> quand les données changent (clic droit →
-                        <em>Actualiser</em>).
-                    </p>
+                    <p>💡 Le TCD se <strong>met à jour</strong> si les données changent (clic droit →
+                        <em>Actualiser</em>). Limite : une seule « vue » à la fois ; pour croiser classe × ville,
+                        tu ajoutes une 2ᵉ dimension en colonnes — comme <code>pivot_table</code> en Pandas.</p>
                 </div>
             </div>
         </div>
@@ -657,22 +623,25 @@
         <h3>➕ Colonne calculée : la mention</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>Équivalent Pandas : <code>df["mention"] = df["note"].apply(...)</code></p>
+                <p>Une <strong>colonne calculée</strong> = une nouvelle colonne remplie par une formule, ligne par
+                    ligne. Comme ajouter une colonne <code>mention</code> en Pandas avec
+                    <code>df["mention"] = df["note"].apply(...)</code>.</p>
+                <p>🧠 Les <code>SI</code> imbriqués = des <code>if / elif</code> en Python : on teste du plus
+                    exigeant au plus permissif.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
-                    <pre><code data-trim class="language-text">=SI(E2>=16;"Très bien";
- SI(E2>=14;"Bien";
- SI(E2>=12;"Assez bien";"Passable")))</code></pre>
+                    <pre><code data-trim class="language-text">=SI(E2>=16;"Très bien";SI(E2>=14;"Bien";SI(E2>=12;"Assez bien";"Passable")))</code></pre>
+                    <p>En <code>F2</code>, puis recopie vers le bas : <code>E2</code> devient <code>E3</code>,
+                        <code>E4</code>… automatiquement.</p>
                 </div>
                 <div class="card color2">
-                    <p><strong>Recopier vers le bas :</strong></p>
+                    <p><strong>Recopier sur toute la colonne :</strong></p>
                     <ul>
                         <li>📋 Sélectionner <code>F2:F6</code></li>
-                        <li>⌨️ <strong>Ctrl+B</strong> (LibreOffice)</li>
-                        <li>🔲 Ou tirer la poignée de recopie (petit carré en bas à droite)</li>
+                        <li>⌨️ <strong>Ctrl+B</strong> (LibreOffice) ou poignée de recopie (petit carré)</li>
                     </ul>
-                    <p>👉 <code>E2</code> devient <code>E3</code>, <code>E4</code>… automatiquement.</p>
+                    <p>⚠️ Si tu oublies de recopier, seule la 1ʳᵉ ligne a une mention — classique en DS !</p>
                 </div>
             </div>
         </div>
@@ -682,37 +651,32 @@
         <h3>🔗 Jointure : RECHERCHEV</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>Équivalent Pandas : <code>df.merge(villes_df, on="ville")</code></p>
-                <p>Syntaxe : <code>=RECHERCHEV(valeur ; table ; n°_col ; exact)</code></p>
+                <p><strong>RECHERCHEV</strong> = chercher une valeur dans une <strong>2ᵉ table</strong> et ramener
+                    une info (code postal, région…). C'est une <strong>jointure</strong> à la main — équivalent
+                    Pandas : <code>df.merge(villes_df, on="ville")</code>.</p>
+                <p>Syntaxe : <code>=RECHERCHEV(valeur ; table ; n°_col ; exact)</code> — le dernier
+                    <code>0</code> = correspondance exacte obligatoire.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
-                    <p><strong>📋 Feuille <em>Villes</em></strong></p>
+                    <p><strong>📋 Feuille <em>Villes</em></strong> (table de référence)</p>
                     <table>
-                        <tr>
-                            <th scope="col">Ville</th>
-                            <th scope="col">Code postal</th>
-                        </tr>
-                        <tr>
-                            <td>Lyon</td>
-                            <td>69000</td>
-                        </tr>
-                        <tr>
-                            <td>Bordeaux</td>
-                            <td>33000</td>
-                        </tr>
+                        <tr><th scope="col">Ville</th><th scope="col">Code postal</th></tr>
+                        <tr><td>Lyon</td><td>69000</td></tr>
+                        <tr><td>Bordeaux</td><td>33000</td></tr>
                     </table>
+                    <p>⚠️ La colonne recherchée (<em>Ville</em>) doit être la <strong>1ʳᵉ</strong> de la table,
+                        et RECHERCHEV ne regarde que <strong>à droite</strong>.</p>
                 </div>
                 <div class="card color2">
                     <pre><code data-trim class="language-text">=RECHERCHEV(D2;Villes.$A$2:$B$3;2;0)</code></pre>
-                    <p>Cherche la ville de l'élève, retourne la <strong>2ᵉ colonne</strong> (code postal).
-                        Le <code>0</code> = correspondance exacte.</p>
+                    <p>🧠 Étape par étape : (1) prend la ville de l'élève en <code>D2</code>, (2) cherche dans
+                        <code>Villes</code>, (3) retourne la <strong>2ᵉ colonne</strong> (code postal).</p>
                 </div>
             </div>
             <div class="card color3">
-                <p>⚠️ <code>RECHERCHEV</code> ne cherche que vers la <strong>droite</strong>. La clé doit être la
-                    <strong>1ʳᵉ colonne</strong> de la table de référence.
-                </p>
+                <p><strong>❓</strong> Un élève habite une ville absente de la feuille <em>Villes</em> : que
+                    affiche RECHERCHEV ? Comment le repérer avant d'envoyer le fichier au prof ?</p>
             </div>
         </div>
     </section>
@@ -721,20 +685,26 @@
         <h3>❓ Valeurs manquantes</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>Équivalent Pandas : <code>df.isnull()</code>, <code>df.fillna()</code></p>
-                <p>Une cellule <strong>vide</strong> = valeur manquante. Les fonctions réagissent différemment :</p>
+                <p>En vrai, une cellule peut être <strong>vide</strong> (élève absent le jour du contrôle, ville
+                    oubliée…). Ce n'est pas <code>0</code> : c'est « on ne sait pas ». Pandas appelle ça
+                    <code>NaN</code> ; Calc aussi, mais chaque fonction réagit différemment.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
-                    <pre><code data-trim class="language-text">=SOMME(E2:E6)     → ignore les vides
-=MOYENNE(E2:E6)   → ignore les vides
-=E2+E3            → vide traité comme 0</code></pre>
+                    <p><strong>Comportement par défaut</strong></p>
+                    <pre><code data-trim class="language-text">=SOMME(E2:E6)  → ignore les vides   =MOYENNE(E2:E6)  → ignore les vides   =E2+E3  → vide compté comme 0</code></pre>
                 </div>
                 <div class="card color2">
-                    <pre><code data-trim class="language-text">=SI(ESTVIDE(E2);"Manquante";E2)
-=NB.VIDE(E2:E6)
-=SI(ESTVIDE(E2);0;E2)</code></pre>
+                    <p><strong>Formules pour repérer / corriger</strong></p>
+                    <pre><code data-trim class="language-text">=SI(ESTVIDE(E2);"Manquante";E2)  =NB.VIDE(E2:E6)  =SI(ESTVIDE(E2);0;E2)</code></pre>
+                    <p>💡 Avant de faire une moyenne « officielle », décide : tu <em>ignores</em> les vides, tu
+                        mets <code>0</code>, ou tu mets la moyenne de la classe ? Ce choix change le résultat.</p>
                 </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Trois notes sur cinq : <code>14</code>, vide, <code>16</code>. La moyenne
+                    affichée par Calc te semble-t-elle « juste » ? Pourquoi c'est pareil en Pandas avec
+                    <code>dropna()</code> vs <code>fillna(0)</code> ?</p>
             </div>
         </div>
     </section>
@@ -751,19 +721,25 @@
                         <li>Barres, courbes, secteurs, nuage de points…</li>
                     </ol>
                     <p>👉 Le graphique est <strong>lié</strong> aux données : il se met à jour si une note change.</p>
+                    <p>🎯 <strong>Choisir le bon type :</strong> barres pour comparer, courbes pour suivre dans le
+                        temps, secteurs pour des proportions (max 5–6 parts), nuage pour chercher une corrélation.</p>
                 </div>
                 <div class="card color2">
                     <p><strong>📤 Exporter en CSV</strong></p>
                     <ol>
                         <li><strong>Fichier → Enregistrer une copie sous…</strong></li>
                         <li>Format <strong>CSV</strong>, délimiteur <code>;</code> (français)</li>
+                        <li>Encodage <strong>UTF-8</strong> pour garder les accents</li>
                     </ol>
-                    <p>👉 Le CSV = <strong>données brutes</strong> uniquement (pas de formules ni graphiques).</p>
+                    <p>👉 Le CSV = <strong>données brutes</strong> uniquement (pas de formules, pas de graphique,
+                        pas de couleurs). Seule la 1ʳᵉ feuille est exportée.</p>
                 </div>
             </div>
             <div class="card color4">
-                <p>💡 Avantage tableur sur Python pur : un graphique en <strong>30 secondes</strong>. On verra le CSV
-                    en détail au chapitre suivant.</p>
+                <p>💡 <strong>Avantage tableur sur Python pur :</strong> un graphique en
+                    <strong>30 secondes</strong>, sans installer de bibliothèque. Côté pro, c'est exactement ce que
+                    fait un analyste pour un POC rapide avant de passer à Pandas + matplotlib pour automatiser.
+                </p>
             </div>
         </div>
     </section>
@@ -889,7 +865,7 @@
 
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 3 : LE FORMAT CSV                                 ===== -->
+<!-- ===== CHAPITRE 4 : LE FORMAT CSV                                 ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -957,10 +933,14 @@
             <div class="card color3">
                 <p><strong>⚠️ Piège classique :</strong> Excel français écrit <code>14,2</code> pour la moyenne ET
                     <code>14,2;Alice</code> entre cellules. Si on prend <code>,</code> comme délimiteur → tout
-                    casse.
-                </p>
+                    casse.</p>
+                <p><strong>📂 Cas réel :</strong> télécharge n'importe quel jeu de
+                    <a href="https://www.data.gouv.fr">data.gouv.fr</a> (résultats d'élections, équipements
+                    sportifs, base SIRENE…). 9 fois sur 10, le séparateur est <code>;</code> et l'encodage est
+                    <code>UTF-8</code> ou <code>CP1252</code>. Premier réflexe : ouvrir avec un éditeur de texte
+                    (VS Code) pour <em>voir</em> avant d'importer.</p>
                 <p><strong>❓</strong> Si tu reçois un CSV bizarre, quelle est la <strong>première</strong> chose à
-                    vérifier ?</p>
+                    vérifier ? Et la deuxième ?</p>
             </div>
         </div>
     </section>
@@ -976,15 +956,22 @@
             <div class="grid-container">
                 <div class="card color3">
                     <p><strong>❌ Sans protection (bug)</strong></p>
-                    <pre><code data-trim class="language-text">nom,commentaire
-Dupont,Habite à Lyon, France</code></pre>
-                    <p>👉 Python pense qu'il y a <strong>3 colonnes</strong> au lieu de 2.</p>
+                    <pre><code data-trim class="language-text">ville,departement
+Aix-en-Provence,Bouches-du-Rhône
+Saint-Étienne,Loire</code></pre>
+                    <p>OK ici. Mais si on ajoute :</p>
+                    <pre><code data-trim class="language-text">ville,libelle
+Lyon,"Capitale gastronomique, France"
+                  ↑ virgule</code></pre>
+                    <p>👉 Sans guillemets, Python lit <strong>3 colonnes</strong> au lieu de 2.</p>
                 </div>
                 <div class="card color2">
                     <p><strong>✅ Avec guillemets (OK)</strong></p>
-                    <pre><code data-trim class="language-text">nom,commentaire
-Dupont,"Habite à Lyon, France"</code></pre>
-                    <p>👉 La virgule est <strong>encapsulée</strong>, 2 colonnes bien lues. ✅</p>
+                    <pre><code data-trim class="language-text">ville,libelle
+Lyon,"Capitale gastronomique, France"
+Paris,"Capitale ""officielle"" de la France"</code></pre>
+                    <p>👉 La virgule est <strong>encapsulée</strong>. Et pour mettre un guillemet <em>dans</em> un
+                        champ entre guillemets, on le double : <code>""</code>.</p>
                 </div>
             </div>
             <div class="card color4">
@@ -1090,15 +1077,47 @@ Dupont,"Habite à Lyon, France"</code></pre>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 4 : REPRÉSENTER UNE TABLE EN PYTHON               ===== -->
+<!-- ===== CHAPITRE 5 : REPRÉSENTER UNE TABLE EN PYTHON               ===== -->
 <!-- ===================================================================== -->
 <section>
+    <section>
+        <h3>🗂️ Même table, 4 façons de la coder</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Avant Pandas, il faut choisir <strong>comment ranger les lignes en mémoire</strong>. Une table
+                    CSV de 5 élèves, en Python, c'est toujours : une <strong>liste</strong> d'enregistrements — mais
+                    chaque enregistrement peut être un <code>tuple</code>, un <code>dict</code>, un
+                    <code>namedtuple</code> ou un <strong>objet</strong> (<code>class</code>).</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🎯 Ce qu'on compare</strong></p>
+                    <ul>
+                        <li>📖 <strong>Lisibilité</strong> : <code>e["ville"]</code> vs <code>e[3]</code></li>
+                        <li>✏️ <strong>Modifiable ?</strong> (corriger une note après coup)</li>
+                        <li>🧩 <strong>Comportement</strong> : méthodes <code>est_majeur()</code> plus tard ?</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p>💡 En NSI 1ère, le <strong>dict</strong> dans une liste gagne 90 % du temps. Les autres
+                        structures servent à comprendre ce que Pandas et les BDD font « sous le capot ».</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Tu charges <code>eleves.csv</code> : une ligne du fichier, en Python, ça
+                    ressemble le plus à quoi — une ligne Excel, un dict, ou autre chose ?</p>
+            </div>
+        </div>
+    </section>
     <section>
         <h3>🐍 Approche 1 : liste de <code>tuple</code></h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>Un <strong>tuple</strong> = une séquence <strong>immuable</strong> (= non modifiable) d'éléments.
-                    Idéal pour un enregistrement <em>figé</em>.</p>
+                <p>Un <strong>tuple</strong> = une séquence <strong>immuable</strong> (tu ne peux pas remplacer
+                    <code>17</code> par <code>18</code> dedans). Idéal pour une ligne « figée » — comme une photo
+                    d'un export CSV au moment où tu l'as lu.</p>
+                <p>📦 <code>table = [ligne1, ligne2, …]</code> = la table entière, exactement comme un CSV en
+                    mémoire.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
@@ -1106,22 +1125,22 @@ Dupont,"Habite à Lyon, France"</code></pre>
                     <pre><code data-trim class="language-python">alice = ("Martin", "Alice", 17, "Lyon")
 yanis = ("Nguyen", "Yanis", 16, "Bordeaux")
 ines  = ("Bernard", "Inès", 17, "Lyon")
-
 table = [alice, yanis, ines]
-
-print(table[0][2])
-print(table[2][1])</code></pre>
+print(table[0][2])   # 17 = 3e champ de la 1re ligne
+print(table[2][1])   # "Inès"</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
                     <pre><code data-trim class="language-python">17
 Inès</code></pre>
+                    <p>🎯 <code>table[i][j]</code> = ligne <code>i</code>, colonne <code>j</code> — comme une
+                        grille, mais tu dois <em>memoriser</em> que la colonne 2, c'est l'âge.</p>
                 </div>
             </div>
             <div class="card color3">
-                <p><strong>⚠️ Limite :</strong> on accède aux champs par <strong>indice</strong> (<code>[2]</code>).
-                    Tu
-                    dois te souvenir que la 3ème colonne, c'est l'âge. Bonjour les bugs.</p>
+                <p><strong>⚠️ Limite :</strong> accès par <strong>indice</strong> (<code>[2]</code>). Tu changes
+                    l'ordre des colonnes dans le CSV → tous tes <code>[2]</code> pointent au mauvais endroit.
+                    Bonjour les bugs silencieux.</p>
             </div>
         </div>
     </section>
@@ -1130,34 +1149,32 @@ Inès</code></pre>
         <h3>📚 Approche 2 : liste de <code>dict</code> (préférée en NSI)</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>Un <strong>dictionnaire</strong> associe des <strong>clés nommées</strong> à des valeurs. On
-                    accède
-                    par nom, c'est lisible.</p>
+                <p>Un <strong>dictionnaire</strong> = paires <strong>clé → valeur</strong>. Chaque ligne du CSV
+                    devient un dict : les <em>noms de colonnes</em> du fichier deviennent les clés. C'est ce que
+                    fait <code>csv.DictReader</code> automatiquement.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
                     <pre><code data-trim class="language-python">eleves = [
-    {"nom": "Martin",  "prenom": "Alice",
-     "age": 17, "ville": "Lyon"},
-    {"nom": "Nguyen",  "prenom": "Yanis",
-     "age": 16, "ville": "Bordeaux"},
-    {"nom": "Bernard", "prenom": "Inès",
-     "age": 17, "ville": "Lyon"},
+    {"nom": "Martin", "prenom": "Alice", "age": 17, "ville": "Lyon"},
+    {"nom": "Nguyen", "prenom": "Yanis", "age": 16, "ville": "Bordeaux"},
+    {"nom": "Bernard", "prenom": "Inès", "age": 17, "ville": "Lyon"},
 ]
-
-print(eleves[0]["age"])
-print(eleves[2]["ville"])</code></pre>
+print(eleves[0]["age"])    # 17 — « âge de l'élève 0 »
+print(eleves[2]["ville"])  # "Lyon"</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
                     <pre><code data-trim class="language-python">17
 Lyon</code></pre>
+                    <p>✅ Tu peux modifier : <code>eleves[0]["age"] = 18</code> — utile après lecture CSV quand
+                        tu convertis les types.</p>
                 </div>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Le code se lit comme du français :</strong> <em>« âge de l'élève zéro »</em>. C'est la
-                    représentation que tu utiliseras le plus souvent en 1ère NSI. 🏆</p>
+                <p>💡 Le code se lit comme du français : <em>« ville de l'élève 2 »</em>. Représentation la plus
+                    courante en 1ère NSI — et le pont direct vers les lignes d'un <code>DataFrame</code> Pandas. 🏆</p>
             </div>
         </div>
     </section>
@@ -1166,36 +1183,33 @@ Lyon</code></pre>
         <h3>🏷️ Approche 3 : <code>namedtuple</code></h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>Un <strong>namedtuple</strong> = un <code>tuple</code> avec des <strong>champs nommés</strong>.
-                    Tu accèdes par attribut (<code>.age</code>) <em>ou</em> par indice — et il reste
-                    <strong>immuable</strong>.</p>
+                <p>Un <strong>namedtuple</strong> = un <code>tuple</code> avec des <strong>noms de champs</strong>.
+                    Tu accèdes par <code>.age</code> <em>ou</em> par indice <code>[2]</code>, mais tu ne peux pas
+                    réassigner <code>.age = 18</code> — la ligne reste figée.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
                     <pre><code data-trim class="language-python">from collections import namedtuple
-
 Eleve = namedtuple("Eleve",
-    ["nom", "prenom", "age", "ville"])
-
-eleves = [
-    Eleve("Martin", "Alice", 17, "Lyon"),
-    Eleve("Nguyen", "Yanis", 16, "Bordeaux"),
-    Eleve("Bernard", "Inès", 17, "Lyon"),
-]
-
-print(eleves[0].age)
-print(eleves[2].ville)</code></pre>
+                   ["nom", "prenom", "age", "ville"])
+eleves = [Eleve("Martin", "Alice", 17, "Lyon"),
+          Eleve("Nguyen", "Yanis", 16, "Bordeaux"),
+          Eleve("Bernard", "Inès", 17, "Lyon")]
+print(eleves[0].age)    # 17
+print(eleves[2].ville)  # "Lyon"</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
                     <pre><code data-trim class="language-python">17
 Lyon</code></pre>
+                    <p>🎯 Utile quand tu veux de la lisibilité <em>sans</em> la lourdeur d'une classe — ex. lignes
+                        retournées par une API qui ne doivent pas être modifiées.</p>
                 </div>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Le compromis :</strong> lisibilité du <code>dict</code> + immuabilité du
-                    <code>tuple</code>. Parfait quand la structure ne change pas après création.</p>
+                <p>💡 <strong>Compromis :</strong> lisibilité du <code>dict</code> + immuabilité du
+                    <code>tuple</code>. Pour trier avec <code>attrgetter("age")</code> plus tard, c'est parfait.</p>
             </div>
         </div>
     </section>
@@ -1204,16 +1218,15 @@ Lyon</code></pre>
         <h3>🧩 Approche 4 : une <code>classe</code></h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>Une <strong>classe</strong> définit un <strong>type d'objet</strong> : chaque ligne devient une
-                    instance avec des <strong>attributs</strong> (et éventuellement des <strong>méthodes</strong>).
-                </p>
+                <p>Une <strong>classe</strong> = tu inventes ton propre type <code>Eleve</code>. Chaque ligne
+                    devient un <strong>objet</strong> avec des attributs (<code>.nom</code>, <code>.age</code>) et,
+                    si tu veux, des <strong>méthodes</strong> (<code>est_majeur()</code>, <code>mention()</code>…).</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
                     <pre><code data-trim class="language-python">class Eleve:
-    def __init__(self, nom, prenom,
-                 age, ville):
+    def __init__(self, nom, prenom, age, ville):
         self.nom = nom
         self.prenom = prenom
         self.age = age
@@ -1232,11 +1245,14 @@ print(eleves[2].prenom)</code></pre>
                     <p><strong>🖥️ Console</strong></p>
                     <pre><code data-trim class="language-python">17
 Inès</code></pre>
+                    <p>🧩 Quand tu ajoutes une méthode, tu ranges le <em>comportement</em> avec les données — pratique
+                        pour un projet POO Terminale.</p>
                 </div>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Bonus Python 3.7+ :</strong> <code>dataclass</code> génère le
-                    <code>__init__</code> pour toi — même idée, moins de code répétitif.</p>
+                <p>💡 <strong>Python 3.7+ :</strong> <code>@dataclass</code> génère le <code>__init__</code> pour
+                    toi — même idée, moins de lignes. Choisis la classe quand la ligne a une <em>logique métier</em>,
+                    pas juste du stockage.</p>
             </div>
         </div>
     </section>
@@ -1298,15 +1314,20 @@ Inès</code></pre>
                 </table>
             </div>
             <div class="card color3">
-                <p><strong>❓</strong> Coordonnées <code>(x, y)</code> figées → quel type ? Panier qui grandit →
-                    quel type ? Et si tu veux une méthode <code>est_majeur()</code> sur chaque élève ?</p>
+                <p><strong>❓ Guide rapide :</strong></p>
+                <ul>
+                    <li>📍 Coordonnées GPS figées → <code>tuple</code></li>
+                    <li>📋 Table CSV en NSI → <code>list</code> de <code>dict</code></li>
+                    <li>🔒 Ligne non modifiable + noms → <code>namedtuple</code></li>
+                    <li>🧩 Méthode <code>est_majeur()</code> → <code>class</code> / <code>dataclass</code></li>
+                </ul>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 5 : MANIPULER UNE TABLE EN PYTHON PUR             ===== -->
+<!-- ===== CHAPITRE 6 : MANIPULER UNE TABLE EN PYTHON PUR             ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -1320,26 +1341,18 @@ Inès</code></pre>
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
                     <pre><code data-trim class="language-python">import csv
-
 def lire_csv(chemin):
     table = []
     with open(chemin, encoding="utf-8") as f:
-        lecteur = csv.DictReader(f)
-        for ligne in lecteur:
+        for ligne in csv.DictReader(f):
             table.append(dict(ligne))
     return table
-
 eleves = lire_csv("eleves.csv")
 print(eleves[0])</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
-                    <pre><code data-trim class="language-python">{'id': '101',
- 'nom': 'Martin',
- 'prenom': 'Alice',
- 'classe': '1ere',
- 'ville': 'Lyon',
- 'moyenne': '14.2'}</code></pre>
+                    <pre><code data-trim class="language-python">{'id': '101', 'nom': 'Martin', 'prenom': 'Alice', 'classe': '1ere', 'ville': 'Lyon', 'moyenne': '14.2'}</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -1363,8 +1376,8 @@ print(eleves[0])</code></pre>
     e["moyenne"] = float(e["moyenne"])
     e["id"] = int(e["id"])
 
-print(eleves[0]["moyenne"] + 1)
-print(type(eleves[0]["moyenne"]))</code></pre>
+print(eleves[0]["moyenne"] + 1)    # 15.2
+print(type(eleves[0]["moyenne"]))  # &lt;class 'float'&gt;</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
@@ -1384,24 +1397,18 @@ print(type(eleves[0]["moyenne"]))</code></pre>
         <h3>🔍 Filtrer : ne garder que ce qu'on veut</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>Filtrer</strong> = sélectionner les lignes qui respectent une condition. C'est le
-                    <code>WHERE</code> de SQL en Python. 🚧
-                </p>
+                <p><strong>Filtrer</strong> = ne garder que les lignes qui passent un test — le
+                    <code>WHERE</code> de SQL, ou l'AutoFiltre de Calc. Ici : une <em>compréhension de liste</em>
+                    = <code>for</code> + <code>if</code> en une expression.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code (compréhension de liste)</strong></p>
                     <pre><code data-trim class="language-python"># Élèves de Lyon
-lyonnais = [
-    e for e in eleves
-    if e["ville"] == "Lyon"
-]
+lyonnais = [e for e in eleves if e["ville"] == "Lyon"]
 
 # Élèves avec la moyenne
-admis = [
-    e for e in eleves
-    if e["moyenne"] >= 10
-]</code></pre>
+admis = [e for e in eleves if e["moyenne"] >= 10]</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Résultat</strong></p>
@@ -1419,70 +1426,86 @@ len(admis)     # 4</code></pre>
     <section>
         <h3>📊 Trier avec <code>sorted</code> et <code>key</code></h3>
         <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>Trier</strong> = réordonner la liste. <code>sorted(liste)</code> renvoie une
+                    <strong>nouvelle liste</strong> triée ; la liste d'origine ne bouge pas. Le paramètre
+                    <code>key=</code> dit <em>« sur quoi comparer »</em> : ici la moyenne, la ville, etc.</p>
+                <p>🧠 Sans <code>key</code>, Python trie les dicts… impossible (erreur). Il faut lui donner un
+                    nombre ou une chaîne par ligne.</p>
+            </div>
             <div class="grid-container">
                 <div class="card color2">
-                    <p><strong>📝 Tri simple</strong></p>
+                    <p><strong>📝 Tri simple et décroissant</strong></p>
                     <pre><code data-trim class="language-python"># Tri par moyenne croissante
-tries = sorted(
-    eleves,
-    key=lambda e: e["moyenne"]
-)
+tries = sorted(eleves, key=lambda e: e["moyenne"])
 
-# Décroissant
-top = sorted(
-    eleves,
-    key=lambda e: e["moyenne"],
-    reverse=True
-)</code></pre>
+# Rop du classement (décroissant)
+top = sorted(eleves, key=lambda e: e["moyenne"], reverse=True) </code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 Tri multi-critères</strong></p>
-                    <pre><code data-trim class="language-python"># Par ville, puis nom
-tries = sorted(
-    eleves,
-    key=lambda e: (
-        e["ville"], e["nom"]
-    )
-)</code></pre>
+                    <pre><code data-trim class="language-python">tries = sorted(eleves, key=lambda e: (e["ville"], e["nom"]))  # Par ville, puis nom</code></pre>
+                    <p>💡 Le tuple <code>(ville, nom)</code> = d'abord par ville, puis par nom si égalité — comme
+                        « Trier » avec 2 colonnes dans Calc.</p>
                 </div>
             </div>
             <div class="card color3">
-                <p><strong>❓</strong> Pourquoi <code>sorted()</code> et pas <code>eleves.sort()</code> ? (indice :
-                    effet
-                    de bord)</p>
+                <p><strong>❓</strong> Pourquoi <code>sorted()</code> et pas <code>eleves.sort()</code> ?
+                    (indice : effet de bord — l'un crée une copie, l'autre modifie la liste sur place.)</p>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>⚡ <code>itemgetter</code> et <code>attrgetter</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Les <code>lambda</code> marchent, mais en pro on utilise souvent <code>itemgetter</code> /
+                    <code>attrgetter</code> du module <code>operator</code> : plus court, un poil plus rapide, et
+                    ça lit la clé directement.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Sur des <code>dict</code> (Ch 5)</strong></p>
+                    <pre><code data-trim class="language-python">from operator import itemgetter
+sorted(eleves, key=itemgetter("moyenne"))
+sorted(eleves, key=itemgetter("ville", "moyenne"))</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Sur <code>namedtuple</code> / <code>class</code></strong></p>
+                    <pre><code data-trim class="language-python">from operator import attrgetter
+sorted(eleves_nt, key=attrgetter("age"))
+sorted(eleves_nt, key=attrgetter("ville", "age"))</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <code>itemgetter("moyenne")</code> ≈ <code>lambda e: e["moyenne"]</code> mais sans réécrire
+                    la fonction à chaque fois. Même logique que <code>sort_values("moyenne")</code> en Pandas.</p>
             </div>
         </div>
     </section>
     <section>
         <h3>🧮 Agréger : moyenne, comptages, max</h3>
         <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>Agréger</strong> = résumer plein de lignes en quelques chiffres (moyenne, max, combien par
+                    ville…). Même idée que <code>=MOYENNE(E2:E6)</code> ou <code>MOYENNE.SI</code> en Calc.</p>
+            </div>
             <div class="grid-container">
                 <div class="card color2">
-                    <p><strong>📝 Calculs globaux</strong></p>
+                    <p><strong>📝 Stats globales</strong></p>
                     <pre><code data-trim class="language-python">moyennes = [e["moyenne"] for e in eleves]
-
-m_globale = sum(moyennes) / len(moyennes)
-meilleure = max(moyennes)
-pire      = min(moyennes)
-
+m_globale, meilleure, pire = sum(moyennes) / len(moyennes), max(moyennes), min(moyennes)
 print(f"Moyenne globale : {m_globale:.2f}")</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 Compter par ville</strong></p>
                     <pre><code data-trim class="language-python">from collections import Counter
-
-par_ville = Counter(
-    e["ville"] for e in eleves
-)
-# Counter({'Lyon': 3,
-#          'Bordeaux': 1,
-#          'Marseille': 1})</code></pre>
+par_ville = Counter(e["ville"] for e in eleves)  # Counter({'Lyon': 3, 'Bordeaux': 1, ...})</code></pre>
                 </div>
             </div>
             <div class="card color4">
-                <p>💡 <strong>10 lignes pour 3 stats…</strong> avec Pandas, on va le faire en <strong>3
-                        lignes</strong>.
-                    Tu vas voir, c'est magique. 🎩</p>
+                <p>💡 <strong>10 lignes pour 3 stats…</strong> avec Pandas : <code>df["moyenne"].mean()</code>,
+                    <code>df["ville"].value_counts()</code> — tu verras au chapitre suivant. 🎩</p>
             </div>
         </div>
     </section>
@@ -1512,7 +1535,7 @@ par_ville = Counter(
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 6 : PANDAS — LE DATAFRAME                         ===== -->
+<!-- ===== CHAPITRE 7 : PANDAS — LE DATAFRAME                         ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -1538,8 +1561,12 @@ par_ville = Counter(
             <div class="card color4">
                 <p>🚀 <strong>Pourquoi c'est rapide ?</strong> Pandas s'appuie sur <strong>NumPy</strong>, lui-même
                     écrit en <strong>C</strong>. Tu écris du Python, mais ça tourne en C sous le capot. Le meilleur
-                    des
-                    deux mondes. 🌍</p>
+                    des deux mondes. 🌍</p>
+                <p>💼 <strong>Côté pro :</strong> tout data analyst / data scientist passe ses journées dans
+                    Pandas + Jupyter pour <em>l'EDA</em> (Exploratory Data Analysis : explorer un jeu de données
+                    avant tout traitement). Les notebooks publiés sur
+                    <a href="https://www.kaggle.com">Kaggle</a> commencent presque toujours par
+                    <code>import pandas as pd</code>.</p>
             </div>
         </div>
     </section>
@@ -1580,72 +1607,51 @@ print(df)</code></pre>
         </div>
     </section>
     <section>
-        <h3>🐍 Lire un Excel en Python ? Pandas le fait !</h3>
+        <h3>📂 Lire et écrire CSV / Excel en 1 ligne</h3>
         <div style="text-align: left;">
             <div class="grid-container">
                 <div class="card color2">
-                    <p><strong>📂 Lire le CSV</strong></p>
+                    <p><strong>📥 Lire (CSV ou Excel)</strong></p>
                     <pre><code data-trim class="language-python">import pandas as pd
 
-df = pd.read_csv("eleves.csv")</code></pre>
-                </div>
-                <div class="card color2">
-                    <p><strong>📊 Lire l'Excel</strong></p>
-                    <pre><code data-trim class="language-python">import pandas as pd
+df = pd.read_csv("eleves.csv")
 
-df = pd.read_excel(
-    "eleves.xlsx",
-    sheet_name="Premiere"
-)</code></pre>
-                </div>
-            </div>
-            <div class="card color3">
-                <p>⚠️ <strong>Petit prix à payer :</strong> pour Excel, il faut installer une dépendance
-                    (<code>pip install openpyxl</code>). Le format est plus complexe que du texte.</p>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>Conseil pro :</strong> ton patron t'envoie un <code>.xlsx</code> ? Tu l'ouvres avec
-                    Pandas, tu sauvegardes en CSV avec <code>df.to_csv()</code>, et tu travailles tranquille. 🍵</p>
-            </div>
-        </div>
-    </section>
-    <section>
-        <h3>📂 Lire et écrire un CSV en 1 ligne</h3>
-        <div style="text-align: left;">
-            <div class="grid-container">
-                <div class="card color2">
-                    <p><strong>📥 Lire</strong></p>
-                    <pre><code data-trim class="language-python">df = pd.read_csv("eleves.csv")
-
-# Avec options utiles
+# Options utiles
 df = pd.read_csv(
     "eleves.csv",
     sep=";",
     encoding="utf-8",
     nrows=100,
+)
+
+# Excel : même esprit
+df = pd.read_excel(
+    "eleves.xlsx",
+    sheet_name="Premiere"
 )</code></pre>
                 </div>
                 <div class="card color2">
-                    <p><strong>📤 Écrire</strong></p>
+                    <p><strong>📤 Écrire (CSV ou Excel)</strong></p>
                     <pre><code data-trim class="language-python">df.to_csv(
     "eleves_modifies.csv",
     index=False,
     sep=";",
 )
 
-# Excel ? Aussi simple
 df.to_excel(
     "eleves.xlsx",
     index=False,
 )</code></pre>
+                    <p>⚠️ Pour Excel, installer la dépendance :
+                        <code>pip install openpyxl</code> (format zip + XML, plus lourd que du texte).</p>
                 </div>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Bonus magique :</strong> Pandas <em>devine tout seul</em> les types :
-                    <code>"17"</code>
-                    devient <code>int</code>, <code>"14.2"</code> devient <code>float</code>. Plus besoin de boucler
-                    avec <code>int()</code> ! 🪄
-                </p>
+                <p>💡 <strong>Bonus magique :</strong> Pandas <em>devine tout seul</em> les types
+                    (<code>"17"</code> → <code>int</code>, <code>"14.2"</code> → <code>float</code>). Plus besoin de
+                    boucler avec <code>int()</code> comme en Python pur ! 🪄</p>
+                <p>💼 <strong>Conseil pro :</strong> ton patron t'envoie un <code>.xlsx</code> de 50 onglets ? Tu
+                    l'ouvres avec Pandas, tu sauves la feuille utile en CSV, tu travailles tranquille. 🍵</p>
             </div>
         </div>
     </section>
@@ -1653,90 +1659,48 @@ df.to_excel(
         <h3>🔭 Explorer un DataFrame inconnu</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p>1ère chose à faire avec un fichier inconnu : voir à quoi il ressemble. Pandas a 5 méthodes
-                    incontournables.</p>
+                <p>1ʳᵉ chose à faire avec un fichier inconnu : voir à quoi il ressemble. Pandas a
+                    <strong>7 méthodes incontournables</strong>.</p>
             </div>
-            <div class="card color2">
-                <table>
-                    <tr>
-                        <th scope="col">Méthode</th>
-                        <th scope="col">Ce que ça fait</th>
-                        <th scope="col">Exemple de sortie</th>
-                    </tr>
-                    <tr>
-                        <td><code>df.shape</code></td>
-                        <td>Dimensions (lignes, colonnes)</td>
-                        <td><code>(5, 6)</code></td>
-                    </tr>
-                    <tr>
-                        <td><code>df.head(3)</code></td>
-                        <td>3 premières lignes</td>
-                        <td>Aperçu rapide</td>
-                    </tr>
-                    <tr>
-                        <td><code>df.tail(3)</code></td>
-                        <td>3 dernières lignes</td>
-                        <td>Voir la fin</td>
-                    </tr>
-                    <tr>
-                        <td><code>df.columns</code></td>
-                        <td>Liste des noms de colonnes</td>
-                        <td><code>['nom', 'age', …]</code></td>
-                    </tr>
-                    <tr>
-                        <td><code>df.dtypes</code></td>
-                        <td>Type de chaque colonne</td>
-                        <td><code>age: int64</code></td>
-                    </tr>
-                    <tr>
-                        <td><code>df.info()</code></td>
-                        <td>Résumé complet (NaN, mémoire)</td>
-                        <td>Tout-en-un</td>
-                    </tr>
-                    <tr>
-                        <td><code>df.describe()</code></td>
-                        <td>Stats des colonnes numériques</td>
-                        <td>min, max, moyenne…</td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-    </section>
-    <section>
-        <h3>🔬 <code>describe()</code> : stats automatiques</h3>
-        <div style="text-align: left;">
             <div class="grid-container">
                 <div class="card color2">
-                    <p><strong>📝 Code</strong></p>
-                    <pre><code data-trim class="language-python">df = pd.read_csv("eleves.csv")
-print(df.describe())</code></pre>
+                    <table style="font-size: 0.85em;">
+                        <tr>
+                            <th scope="col">Méthode</th>
+                            <th scope="col">Ce que ça fait</th>
+                        </tr>
+                        <tr><td><code>df.shape</code></td><td>Dimensions <code>(lignes, colonnes)</code></td></tr>
+                        <tr><td><code>df.head(3)</code></td><td>3 premières lignes</td></tr>
+                        <tr><td><code>df.tail(3)</code></td><td>3 dernières lignes</td></tr>
+                        <tr><td><code>df.columns</code></td><td>Liste des noms de colonnes</td></tr>
+                        <tr><td><code>df.dtypes</code></td><td>Type de chaque colonne</td></tr>
+                        <tr><td><code>df.info()</code></td><td>Résumé complet (NaN, mémoire)</td></tr>
+                        <tr><td><code>df.describe()</code></td><td>Stats des colonnes numériques</td></tr>
+                    </table>
                 </div>
                 <div class="card color2">
-                    <p><strong>🖥️ Console</strong></p>
+                    <p><strong>🔬 <code>describe()</code> en action</strong></p>
                     <pre><code data-trim class="language-text"> age   moyenne
 count   5.00     5.000
 mean   16.80    13.440
 std     0.84     2.487
 min    16.00     9.700
 max    18.00    16.100</code></pre>
+                    <p>💡 <strong>1 ligne</strong> et tu as : nombre, moyenne, écart-type, min, max, quartiles.
+                        Pour un prof qui corrige 200 copies, c'est la <em>vie qui change</em>. 🌅</p>
                 </div>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>1 ligne</strong> et tu as : nombre, moyenne, écart-type, min, max, quartiles. Pour un
-                    prof
-                    de NSI qui doit corriger 200 copies, c'est la <em>vie qui change</em>. 🌅</p>
             </div>
             <div class="card color3">
                 <p><strong>❓</strong> Pourquoi <code>describe()</code> ne calcule pas la moyenne de la colonne
-                    <code>nom</code> ?
-                </p>
+                    <code>nom</code> ? Et que renvoie <code>df.info()</code> que <code>df.describe()</code> ne donne
+                    pas ?</p>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 7 : SÉLECTIONNER ET FILTRER AVEC PANDAS           ===== -->
+<!-- ===== CHAPITRE 8 : SÉLECTIONNER ET FILTRER AVEC PANDAS           ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -1888,7 +1852,7 @@ df[df["nom"].isin(
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 8 : TRI, AJOUT, AGRÉGATION, GROUPBY               ===== -->
+<!-- ===== CHAPITRE 9 : TRI, AJOUT, AGRÉGATION, GROUPBY               ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -2059,15 +2023,109 @@ Name: moyenne</code></pre>
             </div>
             <div class="card color4">
                 <p>🚀 <strong>Une question = une ligne :</strong> <em>« quelle ville a la meilleure moyenne ?
-                        »</em>.
-                    Avec une boucle, c'était 8 lignes minimum.</p>
+                        »</em>. Avec une boucle, c'était 8 lignes minimum.</p>
+                <p>🎧 <strong>Cas réels où on fait du <code>groupby</code> tous les jours :</strong></p>
+                <ul>
+                    <li>🎵 <em>Spotify Wrapped</em> : top artiste / top genre par utilisateur et par mois
+                        (<code>groupby(["user", "mois"])</code>).</li>
+                    <li>📱 Engagement Instagram : moyenne des likes par hashtag
+                        (<code>groupby("hashtag")["likes"].mean()</code>).</li>
+                    <li>🛒 E-commerce : chiffre d'affaires par catégorie de produit
+                        (<code>groupby("categorie")["prix"].sum()</code>).</li>
+                </ul>
             </div>
+        </div>
+    </section>
+    <section>
+        <h3>📊 Tableau croisé dynamique : <code>pivot_table</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>Rappel :</strong> le TCD du tableur (Insertion → Table dynamique) permet de croiser
+                    <em>deux dimensions</em> en un seul tableau. Pandas a son équivalent : <code>pivot_table</code>.
+                    C'est un <code>groupby</code> avec une dimension supplémentaire en <strong>colonnes</strong>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Moyenne par classe ET par ville</strong></p>
+                    <pre><code data-trim class="language-python">df.pivot_table(
+    values="moyenne",
+    index="classe",   # → lignes
+    columns="ville",  # → colonnes
+    aggfunc="mean",
+)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Sortie</strong></p>
+                    <pre><code data-trim class="language-text">ville    Bordeaux  Lyon  Marseille
+classe
+1ere         11.8  12.0        NaN
+Tle           NaN  15.4       16.1</code></pre>
+                    <p>👉 <code>NaN</code> = aucun élève dans cette case (1ʳᵉ à Marseille, etc.).</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Quand préférer <code>pivot_table</code> à <code>groupby</code> ?</strong> Dès que tu
+                    veux voir deux variables croisées en grille (lignes × colonnes), comme dans un TCD.
+                    <code>aggfunc</code> accepte aussi <code>"sum"</code>, <code>"count"</code>,
+                    <code>"max"</code>, ou une fonction maison.</p>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>📈 Visualiser en 1 ligne avec <code>df.plot()</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Pandas branche directement <strong>matplotlib</strong> : chaque <code>DataFrame</code> et chaque
+                    <code>Series</code> a une méthode <code>.plot()</code>. <strong>Un graphique en 1 ligne</strong>,
+                    sans rien configurer.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Quelques exemples</strong></p>
+                    <pre><code data-trim class="language-python">import matplotlib.pyplot as plt
+
+# Histogramme des moyennes
+df["moyenne"].hist(bins=10)
+plt.show()
+
+# Barres : moyenne par ville
+df.groupby("ville")["moyenne"] \
+  .mean().plot(kind="bar")
+plt.show()
+
+# Courbe : évolution des ventes
+ventes.plot(x="date", y="total")
+plt.show()</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🎨 Types de graphiques (<code>kind=</code>)</strong></p>
+                    <table style="font-size: 0.9em;">
+                        <tr><th scope="col">Valeur</th><th scope="col">Usage</th></tr>
+                        <tr><td><code>"line"</code></td><td>Évolution dans le temps (défaut)</td></tr>
+                        <tr><td><code>"bar"</code></td><td>Comparer des catégories</td></tr>
+                        <tr><td><code>"hist"</code></td><td>Distribution d'une colonne</td></tr>
+                        <tr><td><code>"box"</code></td><td>Médiane, quartiles, outliers</td></tr>
+                        <tr><td><code>"scatter"</code></td><td>Corrélation entre 2 colonnes</td></tr>
+                        <tr><td><code>"pie"</code></td><td>Proportions (max 5–6 parts)</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Workflow data analyst :</strong> charger CSV → <code>describe()</code> →
+                    <code>groupby</code> → <code>plot()</code>. En 4 lignes tu as une vue d'ensemble du dataset.
+                    Pour les graphiques publiables, on passe ensuite à <strong>seaborn</strong> ou
+                    <strong>plotly</strong> (interactif).</p>
+            </div>
+            <aside class="notes" aria-label="Notes pour le professeur">
+                Si Jupyter est dispo, ajouter <code>%matplotlib inline</code> en début de notebook ; sinon
+                <code>plt.show()</code> ouvre une fenêtre.
+            </aside>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 9 : VALEURS MANQUANTES (NaN)                     ===== -->
+<!-- ===== CHAPITRE 10 : VALEURS MANQUANTES (NaN)                    ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -2139,7 +2197,7 @@ df["moyenne"] = df["moyenne"].fillna(
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 10 : JOINTURE — LE PONT VERS SQL                  ===== -->
+<!-- ===== CHAPITRE 11 : JOINTURE — LE PONT VERS SQL                  ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -2247,16 +2305,26 @@ print(df[["nom", "ville", "region"]])</code></pre>
                 </table>
             </div>
             <div class="card color3">
+                <p><strong>🎯 Cas concrets sur notre fil rouge :</strong></p>
+                <ul>
+                    <li>🟢 <code>inner</code> : « la moyenne des élèves <em>dont</em> on connaît la région ». Les
+                        élèves de Marseille (absente de <code>villes.csv</code>) sont écartés.</li>
+                    <li>🔵 <code>left</code> : « tous mes élèves, avec leur région si dispo ». L'élève marseillais
+                        apparaît avec <code>NaN</code> en région — utile pour repérer ce qu'il manque.</li>
+                    <li>🟠 <code>right</code> : « toutes mes villes du référentiel, avec leurs élèves ». Une ville
+                        sans élève apparaît seule.</li>
+                    <li>🟣 <code>outer</code> : « tout, des deux côtés ». La requête qui détecte tous les trous,
+                        des deux fichiers à la fois.</li>
+                </ul>
                 <p><strong>❓</strong> Tu veux savoir quels élèves <strong>n'ont pas</strong> de ville renseignée.
-                    Quel
-                    type de jointure utilises-tu ?</p>
+                    Quel type de jointure utilises-tu, et comment repères-tu les manquants après le merge ?</p>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 11 : PANDAS, PYTHON PUR ET SQL — LA SYNTHÈSE      ===== -->
+<!-- ===== CHAPITRE 12 : PANDAS, PYTHON PUR ET SQL — LA SYNTHÈSE      ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -2368,95 +2436,67 @@ print(df[["nom", "ville", "region"]])</code></pre>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 12 : LA "MAGIE" PYTHON FACE AU C/C++               ===== -->
+<!-- ===== CHAPITRE 13 : LA « MAGIE » PYTHON FACE AU C/C++            ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
-        <h3>🥶 En C/C++ : tableaux <strong>monomaniaques</strong></h3>
+        <h3>🥶 C/C++ : rigueur et vitesse</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p>En C/C++, un tableau (<code>array</code>, <code>vector</code>) ne peut contenir <strong>qu'UN
-                        seul
-                        type</strong> de valeurs. C'est gravé dans le marbre à la compilation.</p>
-            </div>
             <div class="grid-container">
                 <div class="card color2">
-                    <p><strong>✅ Légal en C++</strong></p>
-                    <pre><code data-trim class="language-cpp">// Tableau d'entiers : OK
-int notes[3] = {14, 17, 12};
+                    <p><strong>✅ Légal en C++</strong> — un type par tableau</p>
+                    <pre><code data-trim class="language-cpp">int notes[3] = {14, 17, 12};
 
-// Tableau de strings : OK
 std::string villes[2] = {
     "Lyon", "Paris"
 };</code></pre>
-                </div>
-                <div class="card color3">
-                    <p><strong>❌ ILLÉGAL en C++</strong></p>
+                    <p><strong>❌ Illégal en C++</strong> — mélange interdit</p>
                     <pre><code data-trim class="language-cpp">// 🚨 Erreur de compilation
 auto melange[3] = {
-    "Alice",   // string
-    17,        // int
-    14.2       // double
+    "Alice", 17, 14.2
 };
 // → "narrowing conversion"</code></pre>
                 </div>
-            </div>
-            <div class="card color4">
-                <p>🥬 <strong>Métaphore du panier</strong> : en C++, c'est comme un <em>cageot de tomates</em>. Tu
-                    ne
-                    peux PAS y mettre des pommes de terre à côté. Si tu essaies, le compilateur te claque la porte
-                    au
-                    nez. 🚪</p>
-            </div>
-        </div>
-    </section>
-    <section>
-        <h3>🤔 Mais pourquoi le C++ est si rigide ?</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <table>
-                    <tr>
-                        <th scope="col">Raison</th>
-                        <th scope="col">Conséquence pratique</th>
-                    </tr>
-                    <tr>
-                        <td>📏 <strong>Taille fixe en mémoire</strong></td>
-                        <td>Un <code>int</code> = 4 octets, une <code>string</code> = ? Le compilateur doit savoir.
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>⚡ <strong>Vitesse</strong></td>
-                        <td>Pas besoin de vérifier le type à chaque accès → ultra rapide.</td>
-                    </tr>
-                    <tr>
-                        <td>🛡️ <strong>Sécurité</strong></td>
-                        <td>Erreur attrapée à la <em>compilation</em>, pas à l'exécution chez le client.</td>
-                    </tr>
-                    <tr>
-                        <td>🧠 <strong>Adresse calculée</strong></td>
-                        <td><code>tab[3]</code> = adresse_de_base + <code>3 × 4</code> octets. Magique mais rigide.
-                        </td>
-                    </tr>
-                </table>
+                <div class="card color1">
+                    <p><strong>🤔 Pourquoi cette rigidité ?</strong></p>
+                    <table style="font-size: 0.85em;">
+                        <tr>
+                            <th scope="col">Raison</th>
+                            <th scope="col">Conséquence</th>
+                        </tr>
+                        <tr>
+                            <td>📏 Taille mémoire fixe</td>
+                            <td><code>int</code> = 4 octets toujours</td>
+                        </tr>
+                        <tr>
+                            <td>⚡ Vitesse</td>
+                            <td>Pas de vérif type à l'accès</td>
+                        </tr>
+                        <tr>
+                            <td>🛡️ Sécurité</td>
+                            <td>Bug attrapé à la <em>compilation</em></td>
+                        </tr>
+                        <tr>
+                            <td>🧠 Adresse calculée</td>
+                            <td><code>tab[3]</code> = base + 3 × 4 octets</td>
+                        </tr>
+                    </table>
+                </div>
             </div>
             <div class="card color3">
-                <p><strong>❓ À ton avis :</strong> sur quel type d'appareil cette rigueur est-elle
-                    <em>indispensable</em> ? (indice : pas dans ton navigateur web…)
-                </p>
+                <p>🥬 <strong>Métaphore du cageot :</strong> C++ = un <em>cageot de tomates</em> étiqueté. Tu n'y
+                    mets PAS de pommes de terre, sinon le contremaître (le compilateur) te claque la porte.
+                    <strong>❓</strong> Sur quel type d'appareil cette rigueur est-elle <em>indispensable</em> ?
+                    (indice : pas dans ton navigateur web…)</p>
             </div>
         </div>
     </section>
     <section>
-        <h3>🪄 En Python : <strong>liberté totale</strong></h3>
+        <h3>🪄 Python : objets et étiquettes</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p>En Python, une liste (et un dict !) peut contenir <strong>tout ce que tu veux</strong>, mélangé
-                    sans
-                    drame.</p>
-            </div>
             <div class="grid-container">
                 <div class="card color2">
-                    <p><strong>📝 Code</strong></p>
+                    <p><strong>📝 Mélange sans drame</strong></p>
                     <pre><code data-trim class="language-python">salade = [
     "Alice",     # str
     17,          # int
@@ -2466,62 +2506,42 @@ auto melange[3] = {
     {"x": 42},   # dict dans une list !
 ]
 print(salade)</code></pre>
-                </div>
-                <div class="card color2">
-                    <p><strong>🖥️ Console</strong></p>
-                    <pre><code data-trim class="language-python">['Alice', 17, 14.2, True,
- [1, 2, 3], {'x': 42}]</code></pre>
                     <p>✅ <strong>Aucune erreur.</strong> Python s'en fiche.</p>
                 </div>
+                <div class="card color1">
+                    <p><strong>🎩 Le tour de magie</strong></p>
+                    <p>Chaque valeur est un <strong>objet</strong> qui porte son type. La liste stocke des
+                        <em>pointeurs</em> vers ces objets.</p>
+                    <table style="font-size: 0.85em;">
+                        <tr>
+                            <th scope="col"></th>
+                            <th scope="col">C++</th>
+                            <th scope="col">Python</th>
+                        </tr>
+                        <tr>
+                            <td>Stockage</td>
+                            <td>Valeurs brutes</td>
+                            <td>Pointeurs</td>
+                        </tr>
+                        <tr>
+                            <td>Type connu</td>
+                            <td>À la compilation</td>
+                            <td>À l'exécution</td>
+                        </tr>
+                        <tr>
+                            <td>Vitesse</td>
+                            <td>🚀 Très rapide</td>
+                            <td>🐌 ~10× plus lent</td>
+                        </tr>
+                    </table>
+                </div>
             </div>
             <div class="card color4">
-                <p>🥬🥔🍅 <strong>Métaphore du panier (suite) :</strong> en Python, c'est un <em>cabas</em>. Tomates
-                    +
-                    pommes de terre + ton pull + tes clés = tout passe. La caissière ne fronce même pas un sourcil.
-                    🤷‍♂️</p>
-            </div>
-        </div>
-    </section>
-    <section>
-        <h3>🎩 Comment Python réussit ce tour de magie ?</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p>Python triche un peu : chaque valeur est en réalité un <strong>objet</strong> avec une étiquette
-                    de
-                    type, et la liste stocke des <em>références</em> (pointeurs) vers ces objets.</p>
-                <table>
-                    <tr>
-                        <th scope="col"></th>
-                        <th scope="col">C++</th>
-                        <th scope="col">Python</th>
-                    </tr>
-                    <tr>
-                        <td>Stockage</td>
-                        <td>Valeurs <strong>brutes</strong> côte à côte</td>
-                        <td><strong>Pointeurs</strong> vers des objets ailleurs</td>
-                    </tr>
-                    <tr>
-                        <td>Type connu quand ?</td>
-                        <td>À la <strong>compilation</strong></td>
-                        <td>À l'<strong>exécution</strong> (chaque objet sait ce qu'il est)</td>
-                    </tr>
-                    <tr>
-                        <td>Vitesse</td>
-                        <td>🚀 Très rapide</td>
-                        <td>🐌 ~10× plus lent</td>
-                    </tr>
-                    <tr>
-                        <td>Souplesse</td>
-                        <td>⚙️ Rigide</td>
-                        <td>🪄 Élastique</td>
-                    </tr>
-                </table>
-            </div>
-            <div class="card color4">
+                <p>🥬🥔🍅 <strong>Métaphore du cabas :</strong> Python = un <em>cabas</em>. Tomates + pommes de
+                    terre + pull + clés = tout passe.</p>
                 <p>💡 <strong>Le deal :</strong> Python échange un peu de vitesse contre <em>énormément</em> de
-                    souplesse. Pour des CSV de 10 000 lignes, c'est un excellent choix.</p>
-                <p>🚀 Et si on veut la vitesse ? On utilise <strong>Pandas</strong> (qui sous le capot est en C !).
-                </p>
+                    souplesse. Pour des CSV de 10 000 lignes, parfait. Et si on veut la vitesse ?
+                    <strong>Pandas</strong> (qui sous le capot est en C !). 🚀</p>
             </div>
         </div>
     </section>
@@ -2534,55 +2554,32 @@ print(salade)</code></pre>
     {"nom": "Alice", "age": "17"},   # ⚠️ "17" = str
     {"nom": "Yanis", "age": "16"},
 ]
-
 for e in eleves:
     e["age"] = int(e["age"])   # 🪄 conversion
 
-print(eleves[0]["age"] + 1)   # 18 (int + int = OK)</code></pre>
-            </div>
-            <div class="card color1">
-                <p><strong>🤯 Pour un fan de C++, ça pique :</strong></p>
-                <ul>
-                    <li>📝 La case du dictionnaire contenait une <code>str</code> (<code>"17"</code>).</li>
-                    <li>🪄 On y met maintenant un <code>int</code> (<code>17</code>) et… <strong>aucun
-                            crash</strong>.
-                    </li>
-                    <li>🤔 En C++, ça serait <em>refusé à la compilation</em> (« on ne range pas un entier dans une
-                        boîte à chaîne ! »).</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-    <section>
-        <h3>🔬 Décortiquons la « magie »</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p>Le secret : <strong>la variable Python n'a pas de type</strong>. Seule la <strong>valeur</strong>
-                    en
-                    a un. Une variable, c'est juste une <em>étiquette</em> collée sur un objet.</p>
+print(eleves[0]["age"] + 1)   # 18  (int + int = OK)</code></pre>
+                <p>🤯 La case du dico contenait une <code>str</code>. On y met un <code>int</code>… et aucun
+                    crash. En C++, ce serait <em>refusé à la compilation</em>.</p>
             </div>
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>1️⃣ Avant <code>int()</code></strong></p>
-                    <pre><code data-trim class="language-python"># En mémoire :
-e["age"]  ──►  "17"  (objet str)
+                    <pre><code data-trim class="language-python">e["age"]  ──►  "17"  (objet str)
                 ↑
         type(e["age"]) == str</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>2️⃣ Après <code>int(e["age"])</code></strong></p>
-                    <pre><code data-trim class="language-python"># En mémoire :
-e["age"]  ──►  17    (objet int, NOUVEAU)
+                    <pre><code data-trim class="language-python">e["age"]  ──►  17    (NOUVEL objet int)
                 ↑
         type(e["age"]) == int</code></pre>
                 </div>
             </div>
             <div class="card color4">
                 <p>💡 <strong>Conclusion :</strong> on n'a pas <em>« changé »</em> la <code>str</code> en
-                    <code>int</code>. On a <strong>jeté</strong> l'objet <code>"17"</code> et collé l'étiquette
-                    <code>e["age"]</code> sur un <strong>nouvel</strong> objet <code>17</code>. Python s'occupe du
-                    nettoyage tout seul (garbage collection 🗑️).
-                </p>
+                    <code>int</code>. On a <strong>jeté</strong> <code>"17"</code> et collé l'étiquette
+                    <code>e["age"]</code> sur un <strong>nouvel</strong> objet <code>17</code>. Python passe
+                    derrière toi avec le garbage collector. 🗑️</p>
             </div>
         </div>
     </section>
@@ -2676,21 +2673,30 @@ for (auto& e : eleves_str) {
     <section>
         <h3>✏️ Exo 1 — Python pur</h3>
         <div style="text-align: left;">
-            <div class="card color3">
-                <p><strong>📝 À toi de jouer (15 min, en binôme)</strong></p>
-                <ol>
-                    <li>1️⃣ Lis <code>eleves.csv</code> avec <code>csv.DictReader</code> → liste de dicts.</li>
-                    <li>2️⃣ Convertis la colonne <code>moyenne</code> en <code>float</code>.</li>
-                    <li>3️⃣ Filtre les élèves de Lyon.</li>
-                    <li>4️⃣ Calcule leur moyenne d'âge.</li>
-                    <li>5️⃣ Affiche le résultat avec un f-string : <code>"Lyon : moyenne d'âge = X.XX ans"</code>.
-                    </li>
-                </ol>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>📝 À toi (15 min, binôme)</strong></p>
+                    <ol>
+                        <li>Lis <code>eleves.csv</code> avec <code>csv.DictReader</code></li>
+                        <li>Convertis <code>moyenne</code> et <code>age</code> en nombres</li>
+                        <li>Filtre les élèves de Lyon</li>
+                        <li>Calcule leur moyenne d'âge</li>
+                        <li>Affiche : <code>"Lyon : moyenne d'âge = X.XX ans"</code></li>
+                    </ol>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Piste de correction (compacte)</strong></p>
+                    <pre><code data-trim class="language-python">import csv
+eleves = list(csv.DictReader(open("eleves.csv", encoding="utf-8")))
+for e in eleves: e["moyenne"], e["age"] = float(e["moyenne"]), int(e["age"])
+lyon = [e for e in eleves if e["ville"] == "Lyon"]
+m_age = sum(e["age"] for e in lyon) / len(lyon)
+print(f"Lyon : moyenne d'âge = {m_age:.2f} ans")</code></pre>
+                </div>
             </div>
             <div class="card color1">
-                <p><strong>🎯 Objectif :</strong> sentir le <em>poids</em> du Python pur avant de découvrir le
-                    confort
-                    de Pandas.</p>
+                <p><strong>🎯 Objectif :</strong> sentir le <em>poids</em> du Python pur (lire, convertir, filtrer,
+                    calculer) avant le confort de Pandas.</p>
             </div>
         </div>
     </section>
