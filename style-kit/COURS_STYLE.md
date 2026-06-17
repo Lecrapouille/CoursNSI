@@ -14,10 +14,11 @@ Guide pour rédiger des **fragments HTML** Reveal.js destinés au lycée (NSI, 1
 |---------|--------|
 | Framework | Reveal.js |
 | Thème | `dracula.css` |
+| Coloration code | `css/highlight-dracula.css` + plugin Highlight |
 | CSS custom | `css/cours.css` (classes `.card`, `.colorN`, `.grid-container`) |
 | Résolution | 1920×1080, `margin: 0.04` |
 | Maths | KaTeX : `\(…\)` inline, `\[…\]` display |
-| Code | `<pre><code class="language-python">` (ou `bash`, etc.) |
+| Code | `<pre><code data-trim class="language-python">` (plugin highlight Reveal.js) |
 | Notes prof | `<aside class="notes">` (optionnel) |
 
 ## 3. Structure Reveal
@@ -74,7 +75,14 @@ Thème **Dracula** + fonds semi-transparents dans `cours.css`.
 | Flex 2–3 col. | `display:flex` + `flex:1` sur cartes | Exercice multi-colonnes (max 3) |
 | Tableau | `<table>` dans `.card` | Analyse positionnelle, exemples |
 | Formule | `<p>\[...\]</p>` ou `.formula-container` | Lois, définitions |
-| Code | `<pre><code class="language-...">` | Python, shell, etc. |
+| Code | `<pre><code data-trim class="language-...">` | Python, shell, etc. ; `data-trim` retire l'indentation HTML parasite |
+
+### Blocs de code (Reveal.js highlight)
+
+- Toujours **`data-trim`** sur `<code>` : le plugin highlight enlève l'indentation commune (indentation HTML du fichier source).
+- Coloration : `class="language-python"` (ou `bash`, `sql`, `text`, etc.).
+- Caractères `<` / `>` dans le code : `data-noescape` en plus de `data-trim`, ou entités HTML (`&lt;`, `&gt;`).
+- Le code à l'intérieur de `<code>` ne doit porter **que l'indentation Python** (pas l'indentation des balises HTML parentes).
 
 Voir les fichiers dans `templates/` pour chaque pattern.
 

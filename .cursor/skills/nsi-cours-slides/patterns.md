@@ -70,7 +70,7 @@ Préférer un tableau plutôt qu'une liste de 6+ puces.
     </div>
     <div class="card color2">
         <p><strong>🐍 En Python</strong></p>
-        <pre><code class="language-python">def exemple():
+        <pre><code data-trim class="language-python">def exemple():
     return "court et clair"</code></pre>
     </div>
 </div>
@@ -101,7 +101,7 @@ Préférer un tableau plutôt qu'une liste de 6+ puces.
 ```html
 <div class="card color2">
     <p><strong>✅ Correction</strong></p>
-    <pre><code class="language-python"># solution commentée</code></pre>
+    <pre><code data-trim class="language-python"># solution commentée</code></pre>
 </div>
 <div class="card color4">
     <p>💡 <strong>Piège fréquent :</strong> …</p>
@@ -114,11 +114,11 @@ Préférer un tableau plutôt qu'une liste de 6+ puces.
 <div class="grid-container">
     <div class="card color2">
         <p><strong>📝 Code</strong></p>
-        <pre><code class="language-python">print("hello")</code></pre>
+        <pre><code data-trim class="language-python">print("hello")</code></pre>
     </div>
     <div class="card color2">
         <p><strong>🖥️ Console</strong></p>
-        <pre><code class="language-python">hello</code></pre>
+        <pre><code data-trim class="language-python">hello</code></pre>
     </div>
 </div>
 ```

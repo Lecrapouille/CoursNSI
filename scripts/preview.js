@@ -51,6 +51,7 @@ const header = `<!DOCTYPE html>
     <title>Prévisualisation — ${baseName}</title>
     <link rel="stylesheet" href="../reveal.js/dist/reveal.css">
     <link rel="stylesheet" href="../reveal.js/dist/theme/dracula.css">
+    <link rel="stylesheet" href="../css/highlight-dracula.css">
     <link rel="stylesheet" href="../reveal.js/plugin/math/katex.min.css">
     <link rel="stylesheet" href="../css/cours.css">
 </head>
@@ -75,7 +76,7 @@ ${markdownPlugin}    import RevealNotes from "../reveal.js/plugin/notes/notes.es
         maxScale: 2.0,
         plugins: [${markdownInit}RevealNotes, RevealMath.KaTeX, RevealHighlight],
         hash: true,
-        highlight: { theme: 'atom-one-dark', highlightOnLoad: true }
+        highlight: { highlightOnLoad: true }
     });
 </script>
 </body>

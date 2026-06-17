@@ -49,7 +49,7 @@ description: >-
 | `color3` | Méthode, exercices, questions |
 | `color4` | Synthèse, astuces, « à retenir » |
 
-Layouts : `.grid-container` (2 col.), `<table>` dans `.card`, `<pre><code class="language-python">`.
+Layouts : `.grid-container` (2 col.), `<table>` dans `.card`, `<pre><code data-trim class="language-python">`.
 
 ## Pédagogie NSI (Seconde → Terminale)
 

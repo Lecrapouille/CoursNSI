@@ -294,10 +294,10 @@
             </div>
             <div class="card color2">
                 <p><strong>📂 Exemple : <code>eleves.csv</code> ouvert dans Notepad</strong></p>
-                <pre><code class="language-text">id,nom,prenom,classe,moyenne
-        101,Martin,Alice,1ere,14.2
-        102,Nguyen,Yanis,1ere,11.8
-        103,Bernard,Inès,Tle,15.4</code></pre>
+                <pre><code data-trim class="language-text">id,nom,prenom,classe,moyenne
+101,Martin,Alice,1ere,14.2
+102,Nguyen,Yanis,1ere,11.8
+103,Bernard,Inès,Tle,15.4</code></pre>
                 <p>👉 4 colonnes, 3 enregistrements + 1 en-tête. Lisible par <strong>Python, Excel, R, ton frigo
                         connecté</strong>… 🥶</p>
             </div>
@@ -358,14 +358,14 @@
             <div class="grid-container">
                 <div class="card color3">
                     <p><strong>❌ Sans protection (bug)</strong></p>
-                    <pre><code class="language-text">nom,commentaire
-        Dupont,Habite à Lyon, France</code></pre>
+                    <pre><code data-trim class="language-text">nom,commentaire
+Dupont,Habite à Lyon, France</code></pre>
                     <p>👉 Python pense qu'il y a <strong>3 colonnes</strong> au lieu de 2.</p>
                 </div>
                 <div class="card color2">
                     <p><strong>✅ Avec guillemets (OK)</strong></p>
-                    <pre><code class="language-text">nom,commentaire
-        Dupont,"Habite à Lyon, France"</code></pre>
+                    <pre><code data-trim class="language-text">nom,commentaire
+Dupont,"Habite à Lyon, France"</code></pre>
                     <p>👉 La virgule est <strong>encapsulée</strong>, 2 colonnes bien lues. ✅</p>
                 </div>
             </div>
@@ -485,19 +485,19 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
-                    <pre><code class="language-python">alice = ("Martin", "Alice", 17, "Lyon")
-        yanis = ("Nguyen", "Yanis", 16, "Bordeaux")
-        ines  = ("Bernard", "Inès", 17, "Lyon")
+                    <pre><code data-trim class="language-python">alice = ("Martin", "Alice", 17, "Lyon")
+yanis = ("Nguyen", "Yanis", 16, "Bordeaux")
+ines  = ("Bernard", "Inès", 17, "Lyon")
 
-        table = [alice, yanis, ines]
+table = [alice, yanis, ines]
 
-        print(table[0][2])
-        print(table[2][1])</code></pre>
+print(table[0][2])
+print(table[2][1])</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
-                    <pre><code class="language-python">17
-        Inès</code></pre>
+                    <pre><code data-trim class="language-python">17
+Inès</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -519,22 +519,22 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
-                    <pre><code class="language-python">eleves = [
-            {"nom": "Martin",  "prenom": "Alice",
-             "age": 17, "ville": "Lyon"},
-            {"nom": "Nguyen",  "prenom": "Yanis",
-             "age": 16, "ville": "Bordeaux"},
-            {"nom": "Bernard", "prenom": "Inès",
-             "age": 17, "ville": "Lyon"},
-        ]
+                    <pre><code data-trim class="language-python">eleves = [
+    {"nom": "Martin",  "prenom": "Alice",
+     "age": 17, "ville": "Lyon"},
+    {"nom": "Nguyen",  "prenom": "Yanis",
+     "age": 16, "ville": "Bordeaux"},
+    {"nom": "Bernard", "prenom": "Inès",
+     "age": 17, "ville": "Lyon"},
+]
 
-        print(eleves[0]["age"])
-        print(eleves[2]["ville"])</code></pre>
+print(eleves[0]["age"])
+print(eleves[2]["ville"])</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
-                    <pre><code class="language-python">17
-        Lyon</code></pre>
+                    <pre><code data-trim class="language-python">17
+Lyon</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -555,24 +555,24 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
-                    <pre><code class="language-python">from collections import namedtuple
+                    <pre><code data-trim class="language-python">from collections import namedtuple
 
-        Eleve = namedtuple("Eleve",
-            ["nom", "prenom", "age", "ville"])
+Eleve = namedtuple("Eleve",
+    ["nom", "prenom", "age", "ville"])
 
-        eleves = [
-            Eleve("Martin", "Alice", 17, "Lyon"),
-            Eleve("Nguyen", "Yanis", 16, "Bordeaux"),
-            Eleve("Bernard", "Inès", 17, "Lyon"),
-        ]
+eleves = [
+    Eleve("Martin", "Alice", 17, "Lyon"),
+    Eleve("Nguyen", "Yanis", 16, "Bordeaux"),
+    Eleve("Bernard", "Inès", 17, "Lyon"),
+]
 
-        print(eleves[0].age)
-        print(eleves[2].ville)</code></pre>
+print(eleves[0].age)
+print(eleves[2].ville)</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
-                    <pre><code class="language-python">17
-        Lyon</code></pre>
+                    <pre><code data-trim class="language-python">17
+Lyon</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -593,27 +593,27 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
-                    <pre><code class="language-python">class Eleve:
-            def __init__(self, nom, prenom,
-                         age, ville):
-                self.nom = nom
-                self.prenom = prenom
-                self.age = age
-                self.ville = ville
+                    <pre><code data-trim class="language-python">class Eleve:
+    def __init__(self, nom, prenom,
+                 age, ville):
+        self.nom = nom
+        self.prenom = prenom
+        self.age = age
+        self.ville = ville
 
-        eleves = [
-            Eleve("Martin", "Alice", 17, "Lyon"),
-            Eleve("Nguyen", "Yanis", 16, "Bordeaux"),
-            Eleve("Bernard", "Inès", 17, "Lyon"),
-        ]
+eleves = [
+    Eleve("Martin", "Alice", 17, "Lyon"),
+    Eleve("Nguyen", "Yanis", 16, "Bordeaux"),
+    Eleve("Bernard", "Inès", 17, "Lyon"),
+]
 
-        print(eleves[0].age)
-        print(eleves[2].prenom)</code></pre>
+print(eleves[0].age)
+print(eleves[2].prenom)</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
-                    <pre><code class="language-python">17
-        Inès</code></pre>
+                    <pre><code data-trim class="language-python">17
+Inès</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -701,27 +701,27 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
-                    <pre><code class="language-python">import csv
+                    <pre><code data-trim class="language-python">import csv
 
-        def lire_csv(chemin):
-            table = []
-            with open(chemin, encoding="utf-8") as f:
-                lecteur = csv.DictReader(f)
-                for ligne in lecteur:
-                    table.append(dict(ligne))
-            return table
+def lire_csv(chemin):
+    table = []
+    with open(chemin, encoding="utf-8") as f:
+        lecteur = csv.DictReader(f)
+        for ligne in lecteur:
+            table.append(dict(ligne))
+    return table
 
-        eleves = lire_csv("eleves.csv")
-        print(eleves[0])</code></pre>
+eleves = lire_csv("eleves.csv")
+print(eleves[0])</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
-                    <pre><code class="language-python">{'id': '101',
-         'nom': 'Martin',
-         'prenom': 'Alice',
-         'classe': '1ere',
-         'ville': 'Lyon',
-         'moyenne': '14.2'}</code></pre>
+                    <pre><code data-trim class="language-python">{'id': '101',
+ 'nom': 'Martin',
+ 'prenom': 'Alice',
+ 'classe': '1ere',
+ 'ville': 'Lyon',
+ 'moyenne': '14.2'}</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -741,17 +741,17 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
-                    <pre><code class="language-python">for e in eleves:
-            e["moyenne"] = float(e["moyenne"])
-            e["id"] = int(e["id"])
+                    <pre><code data-trim class="language-python">for e in eleves:
+    e["moyenne"] = float(e["moyenne"])
+    e["id"] = int(e["id"])
 
-        print(eleves[0]["moyenne"] + 1)
-        print(type(eleves[0]["moyenne"]))</code></pre>
+print(eleves[0]["moyenne"] + 1)
+print(type(eleves[0]["moyenne"]))</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
-                    <pre><code class="language-python">15.2
-        &lt;class 'float'&gt;</code></pre>
+                    <pre><code data-trim class="language-python">15.2
+&lt;class 'float'&gt;</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -773,22 +773,22 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code (compréhension de liste)</strong></p>
-                    <pre><code class="language-python"># Élèves de Lyon
-        lyonnais = [
-            e for e in eleves
-            if e["ville"] == "Lyon"
-        ]
+                    <pre><code data-trim class="language-python"># Élèves de Lyon
+lyonnais = [
+    e for e in eleves
+    if e["ville"] == "Lyon"
+]
 
-        # Élèves avec la moyenne
-        admis = [
-            e for e in eleves
-            if e["moyenne"] >= 10
-        ]</code></pre>
+# Élèves avec la moyenne
+admis = [
+    e for e in eleves
+    if e["moyenne"] >= 10
+]</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Résultat</strong></p>
-                    <pre><code class="language-python">len(lyonnais)  # 3
-        len(admis)     # 4</code></pre>
+                    <pre><code data-trim class="language-python">len(lyonnais)  # 3
+len(admis)     # 4</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -804,28 +804,28 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Tri simple</strong></p>
-                    <pre><code class="language-python"># Tri par moyenne croissante
-        tries = sorted(
-            eleves,
-            key=lambda e: e["moyenne"]
-        )
+                    <pre><code data-trim class="language-python"># Tri par moyenne croissante
+tries = sorted(
+    eleves,
+    key=lambda e: e["moyenne"]
+)
 
-        # Décroissant
-        top = sorted(
-            eleves,
-            key=lambda e: e["moyenne"],
-            reverse=True
-        )</code></pre>
+# Décroissant
+top = sorted(
+    eleves,
+    key=lambda e: e["moyenne"],
+    reverse=True
+)</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 Tri multi-critères</strong></p>
-                    <pre><code class="language-python"># Par ville, puis nom
-        tries = sorted(
-            eleves,
-            key=lambda e: (
-                e["ville"], e["nom"]
-            )
-        )</code></pre>
+                    <pre><code data-trim class="language-python"># Par ville, puis nom
+tries = sorted(
+    eleves,
+    key=lambda e: (
+        e["ville"], e["nom"]
+    )
+)</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -841,24 +841,24 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Calculs globaux</strong></p>
-                    <pre><code class="language-python">moyennes = [e["moyenne"] for e in eleves]
+                    <pre><code data-trim class="language-python">moyennes = [e["moyenne"] for e in eleves]
 
-        m_globale = sum(moyennes) / len(moyennes)
-        meilleure = max(moyennes)
-        pire      = min(moyennes)
+m_globale = sum(moyennes) / len(moyennes)
+meilleure = max(moyennes)
+pire      = min(moyennes)
 
-        print(f"Moyenne globale : {m_globale:.2f}")</code></pre>
+print(f"Moyenne globale : {m_globale:.2f}")</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 Compter par ville</strong></p>
-                    <pre><code class="language-python">from collections import Counter
+                    <pre><code data-trim class="language-python">from collections import Counter
 
-        par_ville = Counter(
-            e["ville"] for e in eleves
-        )
-        # Counter({'Lyon': 3,
-        #          'Bordeaux': 1,
-        #          'Marseille': 1})</code></pre>
+par_ville = Counter(
+    e["ville"] for e in eleves
+)
+# Counter({'Lyon': 3,
+#          'Bordeaux': 1,
+#          'Marseille': 1})</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -912,8 +912,8 @@
             </div>
             <div class="card color2">
                 <p><strong>📦 Installation et import (convention universelle)</strong></p>
-                <pre><code class="language-bash">pip install pandas</code></pre>
-                <pre><code class="language-python">import pandas as pd</code></pre>
+                <pre><code data-trim class="language-bash">pip install pandas</code></pre>
+                <pre><code data-trim class="language-python">import pandas as pd</code></pre>
                 <p>👉 Dans <strong>tout le monde de la data</strong>, Pandas s'importe sous l'alias <code>pd</code>.
                     C'est une convention sacrée. 🙏</p>
             </div>
@@ -931,22 +931,22 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Depuis une liste de dicts</strong></p>
-                    <pre><code class="language-python">import pandas as pd
+                    <pre><code data-trim class="language-python">import pandas as pd
 
-        data = [
-            {"nom": "Alice",  "age": 17, "ville": "Lyon"},
-            {"nom": "Yanis",  "age": 16, "ville": "Bordeaux"},
-            {"nom": "Inès",   "age": 17, "ville": "Lyon"},
-        ]
-        df = pd.DataFrame(data)
-        print(df)</code></pre>
+data = [
+    {"nom": "Alice",  "age": 17, "ville": "Lyon"},
+    {"nom": "Yanis",  "age": 16, "ville": "Bordeaux"},
+    {"nom": "Inès",   "age": 17, "ville": "Lyon"},
+]
+df = pd.DataFrame(data)
+print(df)</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
-                    <pre><code class="language-text">     nom  age     ville
-        0  Alice   17      Lyon
-        1  Yanis   16  Bordeaux
-        2   Inès   17      Lyon</code></pre>
+                    <pre><code data-trim class="language-text">     nom  age     ville
+0  Alice   17      Lyon
+1  Yanis   16  Bordeaux
+2   Inès   17      Lyon</code></pre>
                 </div>
             </div>
             <div class="card color1">
@@ -967,18 +967,18 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📂 Lire le CSV</strong></p>
-                    <pre><code class="language-python">import pandas as pd
+                    <pre><code data-trim class="language-python">import pandas as pd
 
-        df = pd.read_csv("eleves.csv")</code></pre>
+df = pd.read_csv("eleves.csv")</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📊 Lire l'Excel</strong></p>
-                    <pre><code class="language-python">import pandas as pd
+                    <pre><code data-trim class="language-python">import pandas as pd
 
-        df = pd.read_excel(
-            "eleves.xlsx",
-            sheet_name="Premiere"
-        )</code></pre>
+df = pd.read_excel(
+    "eleves.xlsx",
+    sheet_name="Premiere"
+)</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -997,29 +997,29 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📥 Lire</strong></p>
-                    <pre><code class="language-python">df = pd.read_csv("eleves.csv")
+                    <pre><code data-trim class="language-python">df = pd.read_csv("eleves.csv")
 
-        # Avec options utiles
-        df = pd.read_csv(
-            "eleves.csv",
-            sep=";",
-            encoding="utf-8",
-            nrows=100,
-        )</code></pre>
+# Avec options utiles
+df = pd.read_csv(
+    "eleves.csv",
+    sep=";",
+    encoding="utf-8",
+    nrows=100,
+)</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📤 Écrire</strong></p>
-                    <pre><code class="language-python">df.to_csv(
-            "eleves_modifies.csv",
-            index=False,
-            sep=";",
-        )
+                    <pre><code data-trim class="language-python">df.to_csv(
+    "eleves_modifies.csv",
+    index=False,
+    sep=";",
+)
 
-        # Excel ? Aussi simple
-        df.to_excel(
-            "eleves.xlsx",
-            index=False,
-        )</code></pre>
+# Excel ? Aussi simple
+df.to_excel(
+    "eleves.xlsx",
+    index=False,
+)</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -1090,17 +1090,17 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
-                    <pre><code class="language-python">df = pd.read_csv("eleves.csv")
-        print(df.describe())</code></pre>
+                    <pre><code data-trim class="language-python">df = pd.read_csv("eleves.csv")
+print(df.describe())</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
-                    <pre><code class="language-text">         age   moyenne
-        count   5.00     5.000
-        mean   16.80    13.440
-        std     0.84     2.487
-        min    16.00     9.700
-        max    18.00    16.100</code></pre>
+                    <pre><code data-trim class="language-text"> age   moyenne
+count   5.00     5.000
+mean   16.80    13.440
+std     0.84     2.487
+min    16.00     9.700
+max    18.00    16.100</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -1132,22 +1132,21 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Une colonne → <code>Series</code></strong></p>
-                    <pre><code class="language-python">df["nom"]
-        # 0     Alice
-        # 1     Yanis
-        # 2     Inès
+                    <pre><code data-trim class="language-python">df["nom"]
+# 0     Alice
+# 1     Yanis
+# 2     Inès
 
-        # Syntaxe alternative (point)
-        df.nom
-        </code></pre>
+# Syntaxe alternative (point)
+df.nom</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 Plusieurs → <code>DataFrame</code></strong></p>
-                    <pre><code class="language-python">df[["nom", "ville"]]
-        #       nom     ville
-        # 0   Alice      Lyon
-        # 1   Yanis  Bordeaux
-        # 2    Inès      Lyon</code></pre>
+                    <pre><code data-trim class="language-python">df[["nom", "ville"]]
+#       nom     ville
+# 0   Alice      Lyon
+# 1   Yanis  Bordeaux
+# 2    Inès      Lyon</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -1174,15 +1173,15 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 <code>loc</code> (étiquette)</strong></p>
-                    <pre><code class="language-python">df.loc[0]              # ligne d'index 0
-        df.loc[0, "nom"]       # cellule
-        df.loc[0:2, "nom":"age"]  # plage</code></pre>
+                    <pre><code data-trim class="language-python">df.loc[0]              # ligne d'index 0
+df.loc[0, "nom"]       # cellule
+df.loc[0:2, "nom":"age"]  # plage</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 <code>iloc</code> (position)</strong></p>
-                    <pre><code class="language-python">df.iloc[0]          # 1ère ligne
-        df.iloc[1:3, 0:2]   # lignes 1-2,
-                            # colonnes 0-1</code></pre>
+                    <pre><code data-trim class="language-python">df.iloc[0]          # 1ère ligne
+df.iloc[1:3, 0:2]   # lignes 1-2,
+                    # colonnes 0-1</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -1204,29 +1203,29 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
-                    <pre><code class="language-python"># Élèves de Lyon
-        df[df["ville"] == "Lyon"]
+                    <pre><code data-trim class="language-python"># Élèves de Lyon
+df[df["ville"] == "Lyon"]
 
-        # Moyenne >= 14
-        df[df["moyenne"] >= 14]
+# Moyenne >= 14
+df[df["moyenne"] >= 14]
 
-        # Combinaison : & (et), | (ou), ~ (non)
-        df[
-            (df["ville"] == "Lyon") &
-            (df["moyenne"] >= 14)
-        ]</code></pre>
+# Combinaison : & (et), | (ou), ~ (non)
+df[
+    (df["ville"] == "Lyon") &
+    (df["moyenne"] >= 14)
+]</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🪄 Décomposition</strong></p>
-                    <pre><code class="language-python">masque = df["moyenne"] >= 14
-        # 0     True
-        # 1    False
-        # 2     True
-        # 3    False
-        # 4     True
+                    <pre><code data-trim class="language-python">masque = df["moyenne"] >= 14
+# 0     True
+# 1    False
+# 2     True
+# 3    False
+# 4     True
 
-        df[masque]
-        # garde 3 lignes</code></pre>
+df[masque]
+# garde 3 lignes</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -1243,21 +1242,21 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 <code>query()</code> : style SQL</strong></p>
-                    <pre><code class="language-python">df.query("moyenne >= 14")
+                    <pre><code data-trim class="language-python">df.query("moyenne >= 14")
 
-        df.query(
-            "moyenne >= 14 and ville == 'Lyon'"
-        )</code></pre>
+df.query(
+    "moyenne >= 14 and ville == 'Lyon'"
+)</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 <code>isin()</code> : valeur dans une liste</strong></p>
-                    <pre><code class="language-python">df[df["ville"].isin(
-            ["Lyon", "Marseille"]
-        )]
+                    <pre><code data-trim class="language-python">df[df["ville"].isin(
+    ["Lyon", "Marseille"]
+)]
 
-        df[df["nom"].isin(
-            ["Alice", "Inès"]
-        )]</code></pre>
+df[df["nom"].isin(
+    ["Alice", "Inès"]
+)]</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -1280,21 +1279,21 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Tri simple</strong></p>
-                    <pre><code class="language-python"># Croissant
-        df.sort_values("moyenne")
+                    <pre><code data-trim class="language-python"># Croissant
+df.sort_values("moyenne")
 
-        # Décroissant : top 3
-        df.sort_values(
-            "moyenne",
-            ascending=False
-        ).head(3)</code></pre>
+# Décroissant : top 3
+df.sort_values(
+    "moyenne",
+    ascending=False
+).head(3)</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 Tri multi-critères</strong></p>
-                    <pre><code class="language-python">df.sort_values(
-            ["ville", "moyenne"],
-            ascending=[True, False]
-        )</code></pre>
+                    <pre><code data-trim class="language-python">df.sort_values(
+    ["ville", "moyenne"],
+    ascending=[True, False]
+)</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -1309,24 +1308,24 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Colonnes calculées</strong></p>
-                    <pre><code class="language-python"># Bool : majeur ou non
-        df["majeur"] = df["age"] >= 18
+                    <pre><code data-trim class="language-python"># Bool : majeur ou non
+df["majeur"] = df["age"] >= 18
 
-        # Nouvelle moyenne pondérée
-        df["bonus"] = df["moyenne"] + 1
+# Nouvelle moyenne pondérée
+df["bonus"] = df["moyenne"] + 1
 
-        # Mise en MAJ d'une colonne
-        df["ville"] = df["ville"].str.upper()</code></pre>
+# Mise en MAJ d'une colonne
+df["ville"] = df["ville"].str.upper()</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 Renommer / supprimer</strong></p>
-                    <pre><code class="language-python"># Renommer
-        df = df.rename(
-            columns={"moyenne": "note"}
-        )
+                    <pre><code data-trim class="language-python"># Renommer
+df = df.rename(
+    columns={"moyenne": "note"}
+)
 
-        # Supprimer
-        df = df.drop(columns=["bonus"])</code></pre>
+# Supprimer
+df = df.drop(columns=["bonus"])</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -1348,24 +1347,24 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Avec <code>lambda</code></strong></p>
-                    <pre><code class="language-python">df["mention"] = df["moyenne"].apply(
-            lambda x: "TB" if x >= 16
-                      else "B" if x >= 14
-                      else "AB" if x >= 12
-                      else "Passable"
-        )</code></pre>
+                    <pre><code data-trim class="language-python">df["mention"] = df["moyenne"].apply(
+    lambda x: "TB" if x >= 16
+              else "B" if x >= 14
+              else "AB" if x >= 12
+              else "Passable"
+)</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 Avec une fonction nommée</strong></p>
-                    <pre><code class="language-python">def categoriser(note):
-            if note >= 16: return "TB"
-            if note >= 14: return "B"
-            if note >= 12: return "AB"
-            return "Passable"
+                    <pre><code data-trim class="language-python">def categoriser(note):
+    if note >= 16: return "TB"
+    if note >= 14: return "B"
+    if note >= 12: return "AB"
+    return "Passable"
 
-        df["mention"] = df["moyenne"].apply(
-            categoriser
-        )</code></pre>
+df["mention"] = df["moyenne"].apply(
+    categoriser
+)</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -1380,23 +1379,23 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Sur une colonne</strong></p>
-                    <pre><code class="language-python">df["moyenne"].mean()    # moyenne
-        df["moyenne"].median()  # médiane
-        df["moyenne"].max()     # max
-        df["moyenne"].min()     # min
-        df["moyenne"].std()     # écart-type
-        df["moyenne"].count()   # nb non-null</code></pre>
+                    <pre><code data-trim class="language-python">df["moyenne"].mean()    # moyenne
+df["moyenne"].median()  # médiane
+df["moyenne"].max()     # max
+df["moyenne"].min()     # min
+df["moyenne"].std()     # écart-type
+df["moyenne"].count()   # nb non-null</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 Compter les occurrences</strong></p>
-                    <pre><code class="language-python">df["ville"].value_counts()
-        # Lyon         3
-        # Bordeaux     1
-        # Marseille    1
+                    <pre><code data-trim class="language-python">df["ville"].value_counts()
+# Lyon         3
+# Bordeaux     1
+# Marseille    1
 
-        df["classe"].value_counts()
-        # 1ere    3
-        # Tle     2</code></pre>
+df["classe"].value_counts()
+# 1ere    3
+# Tle     2</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -1419,25 +1418,25 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
-                    <pre><code class="language-python"># Moyenne par ville
-        df.groupby("ville")["moyenne"].mean()
+                    <pre><code data-trim class="language-python"># Moyenne par ville
+df.groupby("ville")["moyenne"].mean()
 
-        # Combien d'élèves par classe
-        df.groupby("classe").size()
+# Combien d'élèves par classe
+df.groupby("classe").size()
 
-        # Plusieurs stats à la fois
-        df.groupby("ville").agg({
-            "moyenne": ["mean", "max"],
-            "age":     ["min", "max"],
-        })</code></pre>
+# Plusieurs stats à la fois
+df.groupby("ville").agg({
+    "moyenne": ["mean", "max"],
+    "age":     ["min", "max"],
+})</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Sortie</strong></p>
-                    <pre><code class="language-text">ville
-        Bordeaux     11.80
-        Lyon         13.10
-        Marseille    16.10
-        Name: moyenne</code></pre>
+                    <pre><code data-trim class="language-text">ville
+Bordeaux     11.80
+Lyon         13.10
+Marseille    16.10
+Name: moyenne</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -1464,11 +1463,11 @@
             </div>
             <div class="card color2">
                 <p><strong>📂 Exemple : <code>eleves_sales.csv</code></strong></p>
-                <pre><code class="language-text">id,nom,ville,moyenne
-        101,Alice,Lyon,14.2
-        102,Yanis,,11.8
-        103,Inès,Lyon,
-        104,Paul,Lyon,9.7</code></pre>
+                <pre><code data-trim class="language-text">id,nom,ville,moyenne
+101,Alice,Lyon,14.2
+102,Yanis,,11.8
+103,Inès,Lyon,
+104,Paul,Lyon,9.7</code></pre>
                 <p>👉 Yanis n'a pas de ville, Inès n'a pas de moyenne. Sans précaution, <code>mean()</code> peut
                     <strong>se casser la figure</strong>.
                 </p>
@@ -1486,28 +1485,28 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>🔍 Détecter</strong></p>
-                    <pre><code class="language-python">df.isna().sum()
-        # id          0
-        # nom         0
-        # ville       1
-        # moyenne     1
+                    <pre><code data-trim class="language-python">df.isna().sum()
+# id          0
+# nom         0
+# ville       1
+# moyenne     1
 
-        df.isna().any(axis=1)
-        # True si la ligne a au moins
-        # 1 NaN</code></pre>
+df.isna().any(axis=1)
+# True si la ligne a au moins
+# 1 NaN</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🩹 Réparer</strong></p>
-                    <pre><code class="language-python"># Supprimer les lignes incomplètes
-        df_propre = df.dropna()
+                    <pre><code data-trim class="language-python"># Supprimer les lignes incomplètes
+df_propre = df.dropna()
 
-        # Remplacer par 0
-        df.fillna(0)
+# Remplacer par 0
+df.fillna(0)
 
-        # Remplacer par la moyenne
-        df["moyenne"] = df["moyenne"].fillna(
-            df["moyenne"].mean()
-        )</code></pre>
+# Remplacer par la moyenne
+df["moyenne"] = df["moyenne"].fillna(
+    df["moyenne"].mean()
+)</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -1536,17 +1535,17 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📂 <code>eleves.csv</code></strong></p>
-                    <pre><code class="language-text">id,nom,ville,moyenne
-        101,Alice,Lyon,14.2
-        102,Yanis,Bordeaux,11.8
-        103,Inès,Lyon,15.4</code></pre>
+                    <pre><code data-trim class="language-text">id,nom,ville,moyenne
+101,Alice,Lyon,14.2
+102,Yanis,Bordeaux,11.8
+103,Inès,Lyon,15.4</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📂 <code>villes.csv</code></strong></p>
-                    <pre><code class="language-text">ville,code_postal,region
-        Lyon,69000,ARA
-        Bordeaux,33000,Nvelle-Aqu.
-        Marseille,13000,PACA</code></pre>
+                    <pre><code data-trim class="language-text">ville,code_postal,region
+Lyon,69000,ARA
+Bordeaux,33000,Nvelle-Aqu.
+Marseille,13000,PACA</code></pre>
                 </div>
             </div>
             <div class="card color3">
@@ -1563,20 +1562,20 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code Pandas</strong></p>
-                    <pre><code class="language-python">eleves = pd.read_csv("eleves.csv")
-        villes = pd.read_csv("villes.csv")
+                    <pre><code data-trim class="language-python">eleves = pd.read_csv("eleves.csv")
+villes = pd.read_csv("villes.csv")
 
-        # Jointure sur la colonne "ville"
-        df = eleves.merge(villes, on="ville")
+# Jointure sur la colonne "ville"
+df = eleves.merge(villes, on="ville")
 
-        print(df[["nom", "ville", "region"]])</code></pre>
+print(df[["nom", "ville", "region"]])</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Sortie</strong></p>
-                    <pre><code class="language-text">     nom     ville       region
-        0  Alice      Lyon          ARA
-        1  Yanis  Bordeaux  Nvelle-Aqu.
-        2   Inès      Lyon          ARA</code></pre>
+                    <pre><code data-trim class="language-text">     nom     ville       region
+0  Alice      Lyon          ARA
+1  Yanis  Bordeaux  Nvelle-Aqu.
+2   Inès      Lyon          ARA</code></pre>
                 </div>
             </div>
             <div class="card color1">
@@ -1765,23 +1764,23 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>✅ Légal en C++</strong></p>
-                    <pre><code class="language-cpp">// Tableau d'entiers : OK
-        int notes[3] = {14, 17, 12};
+                    <pre><code data-trim class="language-cpp">// Tableau d'entiers : OK
+int notes[3] = {14, 17, 12};
 
-        // Tableau de strings : OK
-        std::string villes[2] = {
-            "Lyon", "Paris"
-        };</code></pre>
+// Tableau de strings : OK
+std::string villes[2] = {
+    "Lyon", "Paris"
+};</code></pre>
                 </div>
                 <div class="card color3">
                     <p><strong>❌ ILLÉGAL en C++</strong></p>
-                    <pre><code class="language-cpp">// 🚨 Erreur de compilation
-        auto melange[3] = {
-            "Alice",   // string
-            17,        // int
-            14.2       // double
-        };
-        // → "narrowing conversion"</code></pre>
+                    <pre><code data-trim class="language-cpp">// 🚨 Erreur de compilation
+auto melange[3] = {
+    "Alice",   // string
+    17,        // int
+    14.2       // double
+};
+// → "narrowing conversion"</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -1840,20 +1839,20 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
-                    <pre><code class="language-python">salade = [
-            "Alice",     # str
-            17,          # int
-            14.2,        # float
-            True,        # bool
-            [1, 2, 3],   # list dans une list !
-            {"x": 42},   # dict dans une list !
-        ]
-        print(salade)</code></pre>
+                    <pre><code data-trim class="language-python">salade = [
+    "Alice",     # str
+    17,          # int
+    14.2,        # float
+    True,        # bool
+    [1, 2, 3],   # list dans une list !
+    {"x": 42},   # dict dans une list !
+]
+print(salade)</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>🖥️ Console</strong></p>
-                    <pre><code class="language-python">['Alice', 17, 14.2, True,
-         [1, 2, 3], {'x': 42}]</code></pre>
+                    <pre><code data-trim class="language-python">['Alice', 17, 14.2, True,
+ [1, 2, 3], {'x': 42}]</code></pre>
                     <p>✅ <strong>Aucune erreur.</strong> Python s'en fiche.</p>
                 </div>
             </div>
@@ -1913,15 +1912,15 @@
         <div style="text-align: left;">
             <div class="card color3">
                 <p><strong>🎬 Scène culte :</strong> on lit un CSV, et tout arrive en <code>str</code>.</p>
-                <pre><code class="language-python">eleves = [
-            {"nom": "Alice", "age": "17"},   # ⚠️ "17" = str
-            {"nom": "Yanis", "age": "16"},
-        ]
+                <pre><code data-trim class="language-python">eleves = [
+    {"nom": "Alice", "age": "17"},   # ⚠️ "17" = str
+    {"nom": "Yanis", "age": "16"},
+]
 
-        for e in eleves:
-            e["age"] = int(e["age"])   # 🪄 conversion
+for e in eleves:
+    e["age"] = int(e["age"])   # 🪄 conversion
 
-        print(eleves[0]["age"] + 1)   # 18 (int + int = OK)</code></pre>
+print(eleves[0]["age"] + 1)   # 18 (int + int = OK)</code></pre>
             </div>
             <div class="card color1">
                 <p><strong>🤯 Pour un fan de C++, ça pique :</strong></p>
@@ -1947,17 +1946,17 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>1️⃣ Avant <code>int()</code></strong></p>
-                    <pre><code class="language-python"># En mémoire :
-        e["age"]  ──►  "17"  (objet str)
-                        ↑
-                type(e["age"]) == str</code></pre>
+                    <pre><code data-trim class="language-python"># En mémoire :
+e["age"]  ──►  "17"  (objet str)
+                ↑
+        type(e["age"]) == str</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>2️⃣ Après <code>int(e["age"])</code></strong></p>
-                    <pre><code class="language-python"># En mémoire :
-        e["age"]  ──►  17    (objet int, NOUVEAU)
-                        ↑
-                type(e["age"]) == int</code></pre>
+                    <pre><code data-trim class="language-python"># En mémoire :
+e["age"]  ──►  17    (objet int, NOUVEAU)
+                ↑
+        type(e["age"]) == int</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -1975,22 +1974,22 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>🐍 Python (1 ligne)</strong></p>
-                    <pre><code class="language-python">for e in eleves:
-            e["age"] = int(e["age"])</code></pre>
+                    <pre><code data-trim class="language-python">for e in eleves:
+    e["age"] = int(e["age"])</code></pre>
                 </div>
                 <div class="card color3">
                     <p><strong>💻 C++ (beaucoup plus)</strong></p>
-                    <pre><code class="language-cpp">// On ne PEUT PAS écraser
-        // le type d'un champ.
-        // Il faut DEUX structures :
-        struct EleveStr  { string age; };
-        struct EleveInt  { int age; };
+                    <pre><code data-trim class="language-cpp">// On ne PEUT PAS écraser
+// le type d'un champ.
+// Il faut DEUX structures :
+struct EleveStr  { string age; };
+struct EleveInt  { int age; };
 
-        for (auto& e : eleves_str) {
-            eleves_int.push_back(
-                { stoi(e.age) }
-            );
-        }</code></pre>
+for (auto& e : eleves_str) {
+    eleves_int.push_back(
+        { stoi(e.age) }
+    );
+}</code></pre>
                 </div>
             </div>
             <div class="card color4">
@@ -2101,23 +2100,23 @@
         <h3>✅ Correction Exo 2</h3>
         <div style="text-align: left;">
             <div class="card color2">
-                <pre><code class="language-python">import pandas as pd
+                <pre><code data-trim class="language-python">import pandas as pd
 
-        df = pd.read_csv("eleves.csv")
+df = pd.read_csv("eleves.csv")
 
-        # 1. Top 3
-        top3 = df.sort_values("moyenne", ascending=False).head(3)
+# 1. Top 3
+top3 = df.sort_values("moyenne", ascending=False).head(3)
 
-        # 2. Moyenne par classe
-        m_classe = df.groupby("classe")["moyenne"].mean()
+# 2. Moyenne par classe
+m_classe = df.groupby("classe")["moyenne"].mean()
 
-        # 3. Effectif par ville
-        par_ville = df["ville"].value_counts()
+# 3. Effectif par ville
+par_ville = df["ville"].value_counts()
 
-        # 4. Mention
-        df["mention"] = df["moyenne"].apply(
-            lambda x: "TB" if x >= 16 else "B" if x >= 14 else "AB" if x >= 12 else "Passable"
-        )</code></pre>
+# 4. Mention
+df["mention"] = df["moyenne"].apply(
+    lambda x: "TB" if x >= 16 else "B" if x >= 14 else "AB" if x >= 12 else "Passable"
+)</code></pre>
             </div>
             <div class="card color4">
                 <p>💡 <strong>4 questions, 4 lignes utiles.</strong> Tu mesures le gain. 🚀</p>
@@ -2138,10 +2137,10 @@
             </div>
             <div class="card color2">
                 <p><strong>💡 Syntaxe SQL attendue (à anticiper)</strong></p>
-                <pre><code class="language-sql">SELECT v.region, AVG(e.moyenne)
-        FROM eleves e
-        JOIN villes v ON e.ville = v.ville
-        GROUP BY v.region;</code></pre>
+                <pre><code data-trim class="language-sql">SELECT v.region, AVG(e.moyenne)
+FROM eleves e
+JOIN villes v ON e.ville = v.ville
+GROUP BY v.region;</code></pre>
             </div>
             <div class="card color4">
                 <p>🎁 <strong>Bonne nouvelle :</strong> tu n'as <em>pas encore vu</em> SQL en cours, mais tu

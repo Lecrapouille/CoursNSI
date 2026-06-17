@@ -1,0 +1,78 @@
+/*
+ * Coloration syntaxique — palette Dracula, accents bleus/cyans
+ * Harmonisé avec reveal.js/dist/theme/dracula.css
+ */
+
+.hljs {
+    display: block;
+    overflow-x: auto;
+    padding: 0.5em;
+    background: #282A36;
+    color: #F8F8F2;
+}
+
+.hljs-comment,
+.hljs-quote {
+    color: #6272A4;
+    font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-type {
+    color: #BD93F9;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute,
+.hljs-meta .hljs-string {
+    color: #8BE9FD;
+}
+
+.hljs-number,
+.hljs-literal {
+    color: #FFB86C;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-function .hljs-title,
+.hljs-title.function_ {
+    color: #8BE9FD;
+}
+
+.hljs-built_in,
+.hljs-class .hljs-title {
+    color: #62d6e8;
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-params {
+    color: #F8F8F2;
+}
+
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link,
+.hljs-meta {
+    color: #62d6e8;
+}
+
+.hljs-deletion,
+.hljs-subst {
+    color: #FF5555;
+}
+
+.hljs-emphasis {
+    font-style: italic;
+}
+
+.hljs-strong {
+    font-weight: bold;
+}

@@ -33,7 +33,7 @@ Le fragment seul ne contient **pas** l’enveloppe HTML. Le build doit ajouter :
 
 - Reveal.js + thème **dracula.css**
 - `./css/cours.css`
-- Plugins : **Notes**, **KaTeX**, **Highlight** (`atom-one-dark`)
+- Plugins : **Notes**, **KaTeX**, **Highlight** (`css/highlight-dracula.css`)
 - Viewport : 1920×1080, `margin: 0.04`
 
 ## Exporter vers un autre dépôt
