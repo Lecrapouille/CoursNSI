@@ -5,13 +5,17 @@
     <section>
         <h3>🤖 Machine Learning : les k plus proches voisins</h3>
         <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🔗 Fil rouge :</strong> classer des <strong>fleurs Iris</strong> à partir de mesures
+                    pétales/sépales.</p>
+                <p>💡 <strong>Aucune règle écrite</strong> ne marche bien. Mais on a <strong>plein d'exemples</strong>.
+                    C'est exactement ce qu'aime le ML.</p>
+            </div>
             <div class="grid-container">
                 <div class="card color1">
                     <p><strong>🎯 Au programme</strong></p>
                     <ul>
                         <li>🧠 Le <strong>Machine Learning</strong> : apprendre par l'exemple</li>
-                        <li>📐 Vocabulaire : <em>dataset</em>, attributs, classes</li>
-                        <li>🧮 <strong>Distance euclidienne</strong> entre deux points</li>
                         <li>🧭 L'algorithme <strong>k-NN</strong> étape par étape</li>
                         <li>📊 Évaluer un classifieur (précision, matrice de confusion)</li>
                     </ul>
@@ -26,25 +30,12 @@
                 </div>
             </div>
             <div class="card color3">
-                <p><strong>🔗 Fil rouge :</strong> classer des <strong>fleurs Iris</strong> à partir de mesures pétales/sépales.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : question d'ouverture -->
-    <section>
-        <h3>❓ Pour démarrer : comment tu décides ?</h3>
-        <div style="text-align: left;">
-            <div class="card color3">
                 <p><strong>🤔 Pose-toi la question :</strong></p>
                 <ul>
                     <li>🎮 Sur quel critère Spotify te recommande une chanson ?</li>
                     <li>📧 Comment ton client mail décide qu'un message est un spam ?</li>
                     <li>🐱 Comment ton cerveau reconnaît un chat sur une photo ?</li>
                 </ul>
-            </div>
-            <div class="card color2">
-                <p>💡 <strong>Aucune règle écrite</strong> ne marche bien. Mais on a <strong>plein d'exemples</strong>. C'est exactement ce qu'aime le ML.</p>
             </div>
         </div>
     </section>
@@ -58,20 +49,110 @@
         <h3>🧠 Apprentissage automatique : l'idée centrale</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📌 Machine Learning (ML)</strong> : au lieu de programmer des <strong>règles</strong>, on donne des <strong>exemples</strong> à la machine pour qu'elle <em>apprenne</em> elle-même.</p>
+                <p><strong>📌 Machine Learning (ML)</strong> : au lieu de programmer des <strong>règles</strong>, on
+                    donne des <strong>exemples</strong> à la machine pour qu'elle <em>apprenne</em> elle-même.</p>
             </div>
-            <div class="card color2">
-                <table>
-                    <tr><th scope="col">Approche classique</th><th scope="col">Machine Learning</th></tr>
-                    <tr>
-                        <td>Humain → <strong>Règles + données</strong> → résultats</td>
-                        <td>Humain → <strong>Données + résultats</strong> → règles</td>
-                    </tr>
-                    <tr>
-                        <td><code>if temp &gt; 38: fievre</code></td>
-                        <td>10 000 dossiers médicaux → la machine trouve les patterns</td>
-                    </tr>
-                </table>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>💻 Développement classique</strong></p>
+                    <p>L'industrie repose sur le <strong>codage</strong> : des fonctions <strong>f()</strong> tournent sur
+                        <strong>CPU</strong>, prennent une entrée <strong>x</strong> et prédisent une sortie
+                        <strong>y</strong>.</p>
+                    <svg viewBox="0 0 340 105" overflow="visible" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="CPU : entrées x et f(x), sortie y, codage"
+                        style="width: 100%; max-width: 320px; height: auto; display: block; margin: 0.5em auto 0;">
+                        <defs>
+                            <marker id="arr-cpu-x" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#8be9fd"/>
+                            </marker>
+                            <marker id="arr-cpu-f" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#bd93f9"/>
+                            </marker>
+                            <marker id="arr-cpu-y" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#50fa7b"/>
+                            </marker>
+                        </defs>
+                        <text x="4" y="35" text-anchor="start" dominant-baseline="middle" fill="#f8f8f2"
+                            font-size="14" font-family="sans-serif" font-weight="bold">x</text>
+                        <line x1="22" y1="35" x2="88" y2="35" stroke="#8be9fd" stroke-width="2"
+                            marker-end="url(#arr-cpu-x)"/>
+                        <text x="4" y="65" text-anchor="start" dominant-baseline="middle" fill="#bd93f9"
+                            font-size="12" font-family="sans-serif" font-weight="bold">f(x)</text>
+                        <line x1="38" y1="65" x2="88" y2="65" stroke="#bd93f9" stroke-width="2"
+                            marker-end="url(#arr-cpu-f)"/>
+                        <rect x="95" y="22" width="130" height="50" rx="4"
+                            fill="rgba(189,147,249,0.22)" stroke="#bd93f9" stroke-width="2.5"/>
+                        <text x="160" y="40" text-anchor="middle" dominant-baseline="middle" fill="#bd93f9"
+                            font-size="13" font-family="sans-serif" font-weight="bold">CPU</text>
+                        <text x="160" y="58" text-anchor="middle" dominant-baseline="middle" fill="#f8f8f2"
+                            font-size="11" font-family="sans-serif">codage</text>
+                        <line x1="225" y1="47" x2="292" y2="47" stroke="#50fa7b" stroke-width="2"
+                            marker-end="url(#arr-cpu-y)"/>
+                        <text x="298" y="47" text-anchor="start" dominant-baseline="middle" fill="#50fa7b"
+                            font-size="14" font-family="sans-serif" font-weight="bold">y</text>
+                    </svg>
+                </div>
+                <div class="card color2">
+                    <p><strong>🚀 Machine Learning</strong></p>
+                    <p>L'industrie est <strong>bousculée</strong> : ce n'est plus du codage mais de
+                        l'<strong>apprentissage</strong>. Un <strong>GPU</strong> étudie d'énormes quantités de
+                        données <strong>(x, y)</strong> pour <strong>apprendre</strong> la fonction <strong>f(x)</strong> qui les prédit.</p>
+                    <svg viewBox="0 0 340 105" overflow="visible" xmlns="http://www.w3.org/2000/svg" role="img"
+                        aria-label="GPU : entrées X et Y, sortie f(x) apprise, apprentissage"
+                        style="width: 100%; max-width: 320px; height: auto; display: block; margin: 0.5em auto 0;">
+                        <defs>
+                            <marker id="arr-gpu-x" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#8be9fd"/>
+                            </marker>
+                            <marker id="arr-gpu-y" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#ffb86c"/>
+                            </marker>
+                            <marker id="arr-gpu-out" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                                <polygon points="0 0, 8 3, 0 6" fill="#ff79c6"/>
+                            </marker>
+                        </defs>
+                        <text x="4" y="35" text-anchor="start" dominant-baseline="middle" fill="#f8f8f2"
+                            font-size="14" font-family="sans-serif" font-weight="bold">X</text>
+                        <line x1="22" y1="35" x2="88" y2="35" stroke="#8be9fd" stroke-width="2"
+                            marker-end="url(#arr-gpu-x)"/>
+                        <text x="4" y="65" text-anchor="start" dominant-baseline="middle" fill="#ffb86c"
+                            font-size="14" font-family="sans-serif" font-weight="bold">Y</text>
+                        <line x1="22" y1="65" x2="88" y2="65" stroke="#ffb86c" stroke-width="2"
+                            marker-end="url(#arr-gpu-y)"/>
+                        <rect x="95" y="22" width="130" height="50" rx="4"
+                            fill="rgba(80,250,123,0.22)" stroke="#50fa7b" stroke-width="2.5"/>
+                        <text x="160" y="40" text-anchor="middle" dominant-baseline="middle" fill="#50fa7b"
+                            font-size="13" font-family="sans-serif" font-weight="bold">GPU</text>
+                        <text x="160" y="58" text-anchor="middle" dominant-baseline="middle" fill="#f8f8f2"
+                            font-size="11" font-family="sans-serif">apprentissage</text>
+                        <line x1="225" y1="47" x2="292" y2="47" stroke="#ff79c6" stroke-width="2"
+                            marker-end="url(#arr-gpu-out)"/>
+                        <text x="298" y="47" text-anchor="start" dominant-baseline="middle" fill="#ff79c6"
+                            font-size="13" font-family="sans-serif" font-weight="bold">f(x)</text>
+                    </svg>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <table>
+                        <tr>
+                            <td>Humain → <strong>Règles + données</strong> → résultats</td>
+                        </tr>
+                        <tr>
+                            <td><code>if temp &gt; 38: fievre</code></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <table>
+                        <tr>
+                            <td>Humain → <strong>Données + résultats</strong> → règles</td>
+                        </tr>
+                        <tr>
+                            <td>10 000 dossiers médicaux → la machine trouve les patterns</td>
+                        </tr>
+                    </table>
+                </div>
             </div>
         </div>
     </section>
@@ -105,7 +186,8 @@
                 </table>
             </div>
             <div class="card color4">
-                <p>📌 Aujourd'hui : <strong>supervisé</strong>, et plus précisément la <strong>classification</strong>.</p>
+                <p>📌 Aujourd'hui : <strong>supervisé</strong>, et plus précisément la <strong>classification</strong>.
+                </p>
             </div>
         </div>
     </section>
@@ -133,7 +215,8 @@
                 </div>
             </div>
             <div class="card color4">
-                <p>💡 <strong>k-NN sait faire les deux.</strong> On reste sur la <strong>classification</strong> ici.</p>
+                <p>💡 <strong>k-NN sait faire les deux.</strong> On reste sur la <strong>classification</strong> ici.
+                </p>
             </div>
         </div>
     </section>
@@ -158,10 +241,30 @@
             <div class="card color2">
                 <p><strong>🍎 Exemple : classer des fruits</strong></p>
                 <table>
-                    <tr><th>Poids (g)</th><th>Couleur</th><th>Diam. (cm)</th><th>🏷️ Fruit</th></tr>
-                    <tr><td>182</td><td>rouge</td><td>8.0</td><td>pomme</td></tr>
-                    <tr><td>132</td><td>jaune</td><td>6.0</td><td>citron</td></tr>
-                    <tr><td>195</td><td>orange</td><td>8.5</td><td>orange</td></tr>
+                    <tr>
+                        <th>Poids (g)</th>
+                        <th>Couleur</th>
+                        <th>Diam. (cm)</th>
+                        <th>🏷️ Fruit</th>
+                    </tr>
+                    <tr>
+                        <td>182</td>
+                        <td>rouge</td>
+                        <td>8.0</td>
+                        <td>pomme</td>
+                    </tr>
+                    <tr>
+                        <td>132</td>
+                        <td>jaune</td>
+                        <td>6.0</td>
+                        <td>citron</td>
+                    </tr>
+                    <tr>
+                        <td>195</td>
+                        <td>orange</td>
+                        <td>8.5</td>
+                        <td>orange</td>
+                    </tr>
                 </table>
             </div>
         </div>
@@ -179,7 +282,8 @@
                 </ul>
             </div>
             <div class="card color3">
-                <p>⚠️ <strong>Règle d'or</strong> : ne <em>jamais</em> utiliser le test set pour l'entraînement. Sinon on <strong>triche</strong> et on ne sait pas si le modèle généralise.</p>
+                <p>⚠️ <strong>Règle d'or</strong> : ne <em>jamais</em> utiliser le test set pour l'entraînement. Sinon
+                    on <strong>triche</strong> et on ne sait pas si le modèle généralise.</p>
             </div>
             <div class="card color2">
                 <p><strong>🎮 Métaphore : les contrôles</strong></p>
@@ -197,7 +301,7 @@
         <div style="text-align: left;">
             <div class="card color2">
                 <p><strong>💻 Implémentation simple</strong></p>
-<pre><code data-trim class="language-python">import random
+                <pre><code data-trim class="language-python">import random
 
 def diviser(dataset, prop_train=0.8):
     data = dataset[:]
@@ -244,7 +348,7 @@ print("Test  :", test)   # ex : [4, 8]</code></pre>
         <div style="text-align: left;">
             <div class="card color2">
                 <p><strong>🗺️ Plan 2D avec 2 classes</strong> (● rouge, ■ bleu) :</p>
-<pre><code data-trim class="language-text">y
+                <pre><code data-trim class="language-text">y
 │
 5 │   ●   ●
 4 │     ■   ■
@@ -255,7 +359,8 @@ print("Test  :", test)   # ex : [4, 8]</code></pre>
     1 2 3 4 5</code></pre>
             </div>
             <div class="card color4">
-                <p>💡 Pour <code>?</code> avec <strong>k=3</strong> : les 3 plus proches sont <strong>2 bleus + 1 rouge</strong> → on prédit <strong>bleu</strong> ■.</p>
+                <p>💡 Pour <code>?</code> avec <strong>k=3</strong> : les 3 plus proches sont <strong>2 bleus + 1
+                        rouge</strong> → on prédit <strong>bleu</strong> ■.</p>
             </div>
         </div>
     </section>
@@ -274,7 +379,8 @@ print("Test  :", test)   # ex : [4, 8]</code></pre>
                 </ol>
             </div>
             <div class="card color4">
-                <p>💡 Pas d'« entraînement » à proprement parler : k-NN <strong>retient tout le dataset</strong>. On appelle ça un algorithme <em>lazy</em>.</p>
+                <p>💡 Pas d'« entraînement » à proprement parler : k-NN <strong>retient tout le dataset</strong>. On
+                    appelle ça un algorithme <em>lazy</em>.</p>
             </div>
         </div>
     </section>
@@ -294,7 +400,7 @@ print("Test  :", test)   # ex : [4, 8]</code></pre>
             </div>
             <div class="card color2">
                 <p><strong>🐍 En Python</strong></p>
-<pre><code data-trim class="language-python">import math
+                <pre><code data-trim class="language-python">import math
 
 def distance(a, b):
     return math.sqrt(sum((y - x) ** 2
@@ -311,8 +417,9 @@ print(distance([1, 2], [4, 6]))   # 5.0</code></pre>
         <h3>⚠️ Le piège de l'échelle</h3>
         <div style="text-align: left;">
             <div class="card color3">
-                <p><strong>🚨 Problème</strong> : si les attributs n'ont pas la même <em>plage</em>, le plus grand <strong>écrase</strong> les autres.</p>
-<pre><code data-trim class="language-python"># taille en cm (150-200) vs salaire en € (1500-5000)
+                <p><strong>🚨 Problème</strong> : si les attributs n'ont pas la même <em>plage</em>, le plus grand
+                    <strong>écrase</strong> les autres.</p>
+                <pre><code data-trim class="language-python"># taille en cm (150-200) vs salaire en € (1500-5000)
 alice = [170, 2000]
 bob   = [185, 2010]
 carol = [171, 3500]
@@ -336,7 +443,7 @@ print(distance(alice, carol))  # ≈ 1500</code></pre>
                 <p>\[x' = \frac{x - x_{\min}}{x_{\max} - x_{\min}}\]</p>
             </div>
             <div class="card color2">
-<pre><code data-trim class="language-python">def normaliser(data):
+                <pre><code data-trim class="language-python">def normaliser(data):
     n_attr = len(data[0])
     mins = [min(r[i] for r in data) for i in range(n_attr)]
     maxs = [max(r[i] for r in data) for i in range(n_attr)]
@@ -360,7 +467,7 @@ print(normaliser(data))
         <div style="text-align: left;">
             <div class="card color2">
                 <p><strong>💻 Une fonction qui fait tout</strong></p>
-<pre><code data-trim class="language-python">from collections import Counter
+                <pre><code data-trim class="language-python">from collections import Counter
 import math
 
 def distance(a, b):
@@ -387,7 +494,7 @@ def knn(nouvelle_obs, train, k):
                 <p><strong>📌 Iris</strong> : 150 fleurs, 3 espèces, 4 mesures (sépales et pétales en cm).</p>
             </div>
             <div class="card color2">
-<pre><code data-trim class="language-python">iris_train = [
+                <pre><code data-trim class="language-python">iris_train = [
     ([5.1, 3.5, 1.4, 0.2], "setosa"),
     ([4.9, 3.0, 1.4, 0.2], "setosa"),
     ([7.0, 3.2, 4.7, 1.4], "versicolor"),
@@ -409,7 +516,7 @@ print(knn(nouvelle, iris_train, k=3))
         <div style="text-align: left;">
             <div class="card color2">
                 <p><strong>🚦 Features : [mots_suspects, %_majuscules, nb_liens, contient_argent]</strong></p>
-<pre><code data-trim class="language-python">emails = [
+                <pre><code data-trim class="language-python">emails = [
     ([15, 0.8, 5, 1], "spam"),
     ([12, 0.7, 3, 1], "spam"),
     ([20, 0.85, 8, 1], "spam"),
@@ -437,7 +544,10 @@ print(knn(nouveau, emails, k=3))  # → "spam"</code></pre>
         <div style="text-align: left;">
             <div class="card color1">
                 <table>
-                    <tr><th scope="col">k trop petit</th><th scope="col">k trop grand</th></tr>
+                    <tr>
+                        <th scope="col">k trop petit</th>
+                        <th scope="col">k trop grand</th>
+                    </tr>
                     <tr>
                         <td>🔍 Très sensible aux <strong>outliers</strong></td>
                         <td>🌫️ Trop <strong>lisse</strong>, perd les détails</td>
@@ -453,7 +563,8 @@ print(knn(nouveau, emails, k=3))  # → "spam"</code></pre>
                 </table>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Bonnes pratiques</strong> : k <strong>impair</strong> (évite les égalités), souvent entre <strong>3 et 10</strong>, à valider sur le test.</p>
+                <p>💡 <strong>Bonnes pratiques</strong> : k <strong>impair</strong> (évite les égalités), souvent entre
+                    <strong>3 et 10</strong>, à valider sur le test.</p>
             </div>
         </div>
     </section>
@@ -463,7 +574,7 @@ print(knn(nouveau, emails, k=3))  # → "spam"</code></pre>
         <h3>📉 Impact de k sur un point aberrant</h3>
         <div style="text-align: left;">
             <div class="card color2">
-<pre><code data-trim class="language-python">train = [
+                <pre><code data-trim class="language-python">train = [
     ([1.0, 1.0], "A"), ([1.5, 1.2], "A"),
     ([2.0, 1.8], "A"), ([4.0, 4.0], "B"),
     ([4.5, 3.8], "B"), ([5.0, 4.5], "B"),
@@ -475,7 +586,7 @@ for k in [1, 3, 5, 7]:
             </div>
             <div class="card color2">
                 <p><strong>🖥️ Console</strong></p>
-<pre><code data-trim class="language-text">k=1 → A   ← se fait avoir par l'outlier !
+                <pre><code data-trim class="language-text">k=1 → A   ← se fait avoir par l'outlier !
 k=3 → B
 k=5 → B
 k=7 → B   ← plus robuste</code></pre>
@@ -488,7 +599,7 @@ k=7 → B   ← plus robuste</code></pre>
         <h3>🔎 Trouver automatiquement le meilleur k</h3>
         <div style="text-align: left;">
             <div class="card color2">
-<pre><code data-trim class="language-python">def meilleur_k(train, test, k_max=15):
+                <pre><code data-trim class="language-python">def meilleur_k(train, test, k_max=15):
     meilleur, top = 1, 0
     for k in range(1, k_max + 1, 2):  # impairs
         bons = sum(1 for attr, cls in test
@@ -517,7 +628,7 @@ print(f"Meilleur k = {k_opt} (précision {prec:.0%})")</code></pre>
                 <p>\[\text{accuracy} = \frac{\text{prédictions correctes}}{\text{prédictions totales}}\]</p>
             </div>
             <div class="card color2">
-<pre><code data-trim class="language-python">def evaluer(train, test, k):
+                <pre><code data-trim class="language-python">def evaluer(train, test, k):
     bons = sum(1 for attr, cls in test
                if knn(attr, train, k) == cls)
     return bons / len(test)
@@ -543,10 +654,30 @@ print(f"Précision : {evaluer(iris_train, iris_test, 3):.0%}")
             <div class="card color2">
                 <p><strong>📋 Exemple Iris</strong></p>
                 <table>
-                    <tr><th></th><th>setosa</th><th>versic.</th><th>virgin.</th></tr>
-                    <tr><td><strong>setosa</strong></td><td>2 ✅</td><td>0</td><td>0</td></tr>
-                    <tr><td><strong>versic.</strong></td><td>0</td><td>2 ✅</td><td>0</td></tr>
-                    <tr><td><strong>virgin.</strong></td><td>0</td><td>1 ⚠️</td><td>0</td></tr>
+                    <tr>
+                        <th></th>
+                        <th>setosa</th>
+                        <th>versic.</th>
+                        <th>virgin.</th>
+                    </tr>
+                    <tr>
+                        <td><strong>setosa</strong></td>
+                        <td>2 ✅</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>versic.</strong></td>
+                        <td>0</td>
+                        <td>2 ✅</td>
+                        <td>0</td>
+                    </tr>
+                    <tr>
+                        <td><strong>virgin.</strong></td>
+                        <td>0</td>
+                        <td>1 ⚠️</td>
+                        <td>0</td>
+                    </tr>
                 </table>
                 <p>⚠️ 1 virginica confondu avec versicolor.</p>
             </div>
@@ -588,7 +719,7 @@ print(f"Précision : {evaluer(iris_train, iris_test, 3):.0%}")
                 <p>Installation : <code>pip install scikit-learn</code></p>
             </div>
             <div class="card color2">
-<pre><code data-trim class="language-python">from sklearn.neighbors import KNeighborsClassifier
+                <pre><code data-trim class="language-python">from sklearn.neighbors import KNeighborsClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.datasets import load_iris
 
@@ -614,12 +745,30 @@ print(f"Précision : {modele.score(X_test, y_test):.0%}")</code></pre>
         <div style="text-align: left;">
             <div class="card color3">
                 <table>
-                    <tr><th scope="col">Problème</th><th scope="col">Explication</th></tr>
-                    <tr><td>🐢 <strong>Lent en prédiction</strong></td><td>O(n·d) par point : on calcule tout</td></tr>
-                    <tr><td>💾 <strong>Gourmand en mémoire</strong></td><td>Le dataset entier reste stocké</td></tr>
-                    <tr><td>📏 <strong>Curse of dimensionality</strong></td><td>En haute dim., tout est « loin »</td></tr>
-                    <tr><td>🎯 <strong>Sensible aux outliers</strong></td><td>1 point mal étiqueté peut tout casser</td></tr>
-                    <tr><td>⚖️ <strong>Normalisation obligatoire</strong></td><td>Sinon une feature écrase les autres</td></tr>
+                    <tr>
+                        <th scope="col">Problème</th>
+                        <th scope="col">Explication</th>
+                    </tr>
+                    <tr>
+                        <td>🐢 <strong>Lent en prédiction</strong></td>
+                        <td>O(n·d) par point : on calcule tout</td>
+                    </tr>
+                    <tr>
+                        <td>💾 <strong>Gourmand en mémoire</strong></td>
+                        <td>Le dataset entier reste stocké</td>
+                    </tr>
+                    <tr>
+                        <td>📏 <strong>Curse of dimensionality</strong></td>
+                        <td>En haute dim., tout est « loin »</td>
+                    </tr>
+                    <tr>
+                        <td>🎯 <strong>Sensible aux outliers</strong></td>
+                        <td>1 point mal étiqueté peut tout casser</td>
+                    </tr>
+                    <tr>
+                        <td>⚖️ <strong>Normalisation obligatoire</strong></td>
+                        <td>Sinon une feature écrase les autres</td>
+                    </tr>
                 </table>
             </div>
         </div>
@@ -631,7 +780,7 @@ print(f"Précision : {modele.score(X_test, y_test):.0%}")</code></pre>
         <div style="text-align: left;">
             <div class="card color3">
                 <p><strong>⚠️ Si les données sont biaisées, l'algo l'est aussi.</strong></p>
-<pre><code data-trim class="language-python">recrutement = [
+                <pre><code data-trim class="language-python">recrutement = [
     # [exp, diplome, genre]  → embauche
     ([5, 1, 1], "oui"),   # homme diplômé
     ([3, 1, 1], "oui"),
@@ -644,7 +793,8 @@ print(knn(candidate, recrutement, k=3))
 # → "non"  (l'algo a appris le sexisme du passé)</code></pre>
             </div>
             <div class="card color4">
-                <p>💡 <strong>À retenir</strong> : un algo n'est pas neutre. Il <strong>reproduit</strong> les biais des données historiques.</p>
+                <p>💡 <strong>À retenir</strong> : un algo n'est pas neutre. Il <strong>reproduit</strong> les biais des
+                    données historiques.</p>
             </div>
         </div>
     </section>
@@ -655,14 +805,16 @@ print(knn(candidate, recrutement, k=3))
         <div style="text-align: left;">
             <div class="card color3">
                 <ul>
-                    <li>🔍 <strong>Transparence</strong> : peut-on <em>expliquer</em> une décision ? (k-NN est plutôt bien : « ces voisins sont... »)</li>
+                    <li>🔍 <strong>Transparence</strong> : peut-on <em>expliquer</em> une décision ? (k-NN est plutôt
+                        bien : « ces voisins sont... »)</li>
                     <li>⚖️ <strong>Équité</strong> : tous les groupes sont-ils traités pareil ?</li>
                     <li>🧑‍⚖️ <strong>Responsabilité</strong> : qui est responsable en cas d'erreur grave ?</li>
                     <li>🔒 <strong>Vie privée</strong> : k-NN garde <em>tout</em> le dataset → risque de fuite.</li>
                 </ul>
             </div>
             <div class="card color2">
-                <p>❓ <strong>Pose-toi la question :</strong> accepterais-tu un k-NN qui décide si tu obtiens un prêt ? Et pour un diagnostic médical ?</p>
+                <p>❓ <strong>Pose-toi la question :</strong> accepterais-tu un k-NN qui décide si tu obtiens un prêt ?
+                    Et pour un diagnostic médical ?</p>
             </div>
         </div>
     </section>
@@ -702,12 +854,42 @@ print(knn(candidate, recrutement, k=3))
             <div class="card color3">
                 <p><strong>📊 Dataset (surface, pièces, jardin → prix)</strong></p>
                 <table>
-                    <tr><th>Surface</th><th>Pièces</th><th>Jardin</th><th>Prix</th></tr>
-                    <tr><td>50</td><td>2</td><td>0</td><td>bas</td></tr>
-                    <tr><td>80</td><td>3</td><td>0</td><td>moyen</td></tr>
-                    <tr><td>120</td><td>4</td><td>1</td><td>élevé</td></tr>
-                    <tr><td>60</td><td>3</td><td>0</td><td>moyen</td></tr>
-                    <tr><td>150</td><td>5</td><td>1</td><td>élevé</td></tr>
+                    <tr>
+                        <th>Surface</th>
+                        <th>Pièces</th>
+                        <th>Jardin</th>
+                        <th>Prix</th>
+                    </tr>
+                    <tr>
+                        <td>50</td>
+                        <td>2</td>
+                        <td>0</td>
+                        <td>bas</td>
+                    </tr>
+                    <tr>
+                        <td>80</td>
+                        <td>3</td>
+                        <td>0</td>
+                        <td>moyen</td>
+                    </tr>
+                    <tr>
+                        <td>120</td>
+                        <td>4</td>
+                        <td>1</td>
+                        <td>élevé</td>
+                    </tr>
+                    <tr>
+                        <td>60</td>
+                        <td>3</td>
+                        <td>0</td>
+                        <td>moyen</td>
+                    </tr>
+                    <tr>
+                        <td>150</td>
+                        <td>5</td>
+                        <td>1</td>
+                        <td>élevé</td>
+                    </tr>
                 </table>
                 <p>📐 Pour <code>[100, 3, 1]</code>, k=3 ? <em>Attention à normaliser !</em></p>
             </div>
@@ -719,8 +901,9 @@ print(knn(candidate, recrutement, k=3))
         <h3>✏️ Exercice 3 — k-NN en régression</h3>
         <div style="text-align: left;">
             <div class="card color3">
-                <p><strong>💡 Adapter k-NN pour prédire une valeur numérique</strong> : au lieu de voter, on fait la <em>moyenne</em> des k voisins.</p>
-<pre><code data-trim class="language-python">def knn_reg(obs, train, k):
+                <p><strong>💡 Adapter k-NN pour prédire une valeur numérique</strong> : au lieu de voter, on fait la
+                    <em>moyenne</em> des k voisins.</p>
+                <pre><code data-trim class="language-python">def knn_reg(obs, train, k):
     dists = [(distance(obs, attr), val)
              for attr, val in train]
     dists.sort(key=lambda x: x[0])
@@ -754,7 +937,8 @@ travail_notes = [([2], 8), ([5], 12), ([8], 15),
                 </ul>
             </div>
             <div class="card color2">
-                <p>🔗 <strong>Prochain cours :</strong> et si on construisait un <em>cerveau artificiel</em> qui apprend ses propres poids ? → <strong>Le perceptron</strong>.</p>
+                <p>🔗 <strong>Prochain cours :</strong> et si on construisait un <em>cerveau artificiel</em> qui apprend
+                    ses propres poids ? → <strong>Le perceptron</strong>.</p>
             </div>
         </div>
     </section>
