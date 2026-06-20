@@ -1,0 +1,787 @@
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 0 : Accueil et objectifs                       -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>👁️ Réseaux convolutifs (CNN) — la vision par ordinateur</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🎯 Au programme</strong></p>
+                    <ul>
+                        <li>🖼️ Pourquoi les <strong>images</strong> cassent les MLP classiques</li>
+                        <li>🔍 L'opération de <strong>convolution</strong></li>
+                        <li>🏗️ Architecture : Conv → ReLU → MaxPooling → Dense</li>
+                        <li>🐍 CNN complet sur <strong>MNIST</strong> avec Keras</li>
+                        <li>🤔 Pourquoi le deep learning est <strong>empirique</strong></li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin tu sauras</strong></p>
+                    <ul>
+                        <li>✅ Calculer une convolution à la main</li>
+                        <li>✅ Lire l'architecture d'un CNN</li>
+                        <li>✅ Entraîner un modèle ~99% sur MNIST</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>🔗 Fil rouge :</strong> reconnaître des <strong>chiffres manuscrits</strong> (MNIST) en ~225 000 paramètres.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : prérequis et question -->
+    <section>
+        <h3>❓ Pour commencer : pourquoi pas un MLP ?</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🤔 Pose-toi la question :</strong></p>
+                <ul>
+                    <li>📷 Combien de pixels dans une photo HD (1920×1080) ? 🤯</li>
+                    <li>🧠 Combien de poids pour un MLP qui voit ça ?</li>
+                    <li>🎯 Faut-il regarder <em>tous</em> les pixels en même temps, ou plutôt par <strong>zones locales</strong> ?</li>
+                </ul>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 Prérequis</strong> : perceptron, MLP, listes/tableaux 2D Python (Numpy idéalement), notion de matrice.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 1 : Le problème des images                     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🖼️ Une image, c'est un tableau de nombres</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 En niveaux de gris :</strong> tableau 2D, chaque case = un pixel ∈ [0, 255].</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">import numpy as np
+
+image = np.array([
+    [0,   0,   0,   0  ],
+    [0,   255, 255, 0  ],
+    [0,   255, 255, 0  ],
+    [0,   0,   0,   0  ],
+])
+print(image.shape)  # (4, 4)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Une image MNIST = 28×28 = <strong>784 pixels</strong>. Une photo HD couleur = <strong>6 220 800</strong> nombres (× 3 canaux RGB).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : MLP vs image -->
+    <section>
+        <h3>💥 Pourquoi un MLP est inadapté</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📊 Comptons les poids</strong></p>
+                <ul>
+                    <li>📸 MNIST aplati : 784 entrées</li>
+                    <li>🧠 1ʳᵉ couche dense : 128 neurones</li>
+                    <li>⚖️ 784 × 128 = <strong>100 352 poids</strong> — rien que pour cette couche !</li>
+                    <li>🌋 En HD : <strong>plusieurs milliards</strong> de paramètres</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>🚫 Pire : un MLP ignore la structure spatiale</strong></p>
+                <ul>
+                    <li>📍 Il ne sait pas que pixel (0,0) et (0,1) sont <strong>voisins</strong>.</li>
+                    <li>🔁 Si on décale l'image de 3 pixels, il ne reconnaît plus rien.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 3 propriétés -->
+    <section>
+        <h3>💡 Les CNN exploitent 3 propriétés des images</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Propriété</th>
+                        <th scope="col">Signification</th>
+                        <th scope="col">Solution CNN</th>
+                    </tr>
+                    <tr>
+                        <td>🔍 <strong>Localité</strong></td>
+                        <td>Un pixel est lié à ses voisins proches</td>
+                        <td>Filtres <strong>locaux</strong> (3×3)</td>
+                    </tr>
+                    <tr>
+                        <td>🔁 <strong>Translation</strong></td>
+                        <td>Un « 2 » reste un « 2 » décalé</td>
+                        <td><strong>Partage des poids</strong> (même filtre partout)</td>
+                    </tr>
+                    <tr>
+                        <td>🏗️ <strong>Hiérarchie</strong></td>
+                        <td>Bords → formes → objets</td>
+                        <td>Couches <strong>successives</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 2 : La convolution                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🔍 La convolution : glisser un filtre</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Filtre (ou <em>kernel</em>)</strong> = petite matrice de poids (ex. 3×3) qu'on fait <strong>glisser</strong> sur l'image.</p>
+                <ul>
+                    <li>📍 À chaque position, on calcule un <strong>produit scalaire</strong> filtre × zone.</li>
+                    <li>🗺️ On obtient une <strong>carte d'activation</strong> (feature map).</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Métaphore : tampon-encreur</strong></p>
+                <ul>
+                    <li>📚 Tu déplaces un tampon sur chaque case de la grille</li>
+                    <li>📝 À chaque endroit, tu notes le score d'<em>activation</em></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : code convolution -->
+    <section>
+        <h3>🐍 Calcul d'une convolution en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">import numpy as np
+
+def convoluer(image, filtre):
+    h_img, w_img = image.shape
+    h_f, w_f = filtre.shape
+    h_out, w_out = h_img - h_f + 1, w_img - w_f + 1
+    carte = np.zeros((h_out, w_out))
+    for i in range(h_out):
+        for j in range(w_out):
+            fenetre = image[i:i+h_f, j:j+w_f]
+            carte[i, j] = np.sum(fenetre * filtre)
+    return carte</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 La sortie est plus petite que l'image (on ne dépasse pas les bords).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exemple détection contour -->
+    <section>
+        <h3>🧪 Exemple : détecter un contour vertical</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">image = np.array([
+    [10, 10, 10, 80, 80],
+    [10, 10, 10, 80, 80],
+    [10, 10, 10, 80, 80],
+    [10, 10, 10, 80, 80],
+    [10, 10, 10, 80, 80],
+], dtype=float)
+
+filtre_vertical = np.array([
+    [-1, 0, 1],
+    [-1, 0, 1],
+    [-1, 0, 1],
+])
+print(convoluer(image, filtre_vertical))</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>🖥️ Console</strong></p>
+<pre><code data-trim class="language-text">[[  0. 210.   0.]
+ [  0. 210.   0.]
+ [  0. 210.   0.]]</code></pre>
+                <p>💡 Activation forte là où il y a une <strong>frontière sombre/clair</strong> verticale.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : filtres classiques -->
+    <section>
+        <h3>🎨 Quelques filtres classiques</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python"># Contours horizontaux
+horizontal = np.array([[-1, -1, -1],
+                       [ 0,  0,  0],
+                       [ 1,  1,  1]])
+
+# Flou (moyenne)
+flou = np.ones((3, 3)) / 9
+
+# Détection de points (Laplacien)
+laplacien = np.array([[ 0, -1,  0],
+                      [-1,  4, -1],
+                      [ 0, -1,  0]])</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Grande différence avec Photoshop</strong> : dans un CNN, on n'écrit <em>pas</em> ces filtres. Le réseau les <strong>apprend</strong> tout seul par rétropropagation !</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : hiérarchie -->
+    <section>
+        <h3>🏗️ Hiérarchie de représentations</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Plus on monte dans les couches, plus l'abstraction est haute</strong></p>
+                <table>
+                    <tr><th>Couche</th><th>Détecte</th></tr>
+                    <tr><td>1</td><td>📏 Bords (horizontal, vertical, diagonal)</td></tr>
+                    <tr><td>2</td><td>🔺 Coins, courbes, jonctions</td></tr>
+                    <tr><td>3</td><td>⭕ Formes (cercles, rectangles, boucles)</td></tr>
+                    <tr><td>Profonde</td><td>🐱 Objets entiers (visage, chiffre, voiture)</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Pixels → Bords → Formes → Parties → Objets. <strong>Le réseau découvre cette hiérarchie tout seul.</strong></p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 3 : MaxPooling et ReLU                         -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🗜️ MaxPooling : réduire la résolution</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 MaxPooling</strong> : on garde le <strong>maximum</strong> dans des fenêtres (souvent 2×2) → on divise la taille par 2.</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">def max_pool(carte, taille=2):
+    h, w = carte.shape
+    h_out, w_out = h // taille, w // taille
+    res = np.zeros((h_out, w_out))
+    for i in range(h_out):
+        for j in range(w_out):
+            f = carte[i*taille:(i+1)*taille,
+                      j*taille:(j+1)*taille]
+            res[i, j] = np.max(f)
+    return res</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exemple maxpool -->
+    <section>
+        <h3>🧪 MaxPooling en action</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📋 Avant</strong></p>
+<pre><code data-trim class="language-text">[[1, 3, 2, 4],
+ [5, 6, 7, 8],
+ [3, 2, 1, 0],
+ [1, 2, 3, 4]]</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Après MaxPool 2×2</strong></p>
+<pre><code data-trim class="language-text">[[6, 8],
+ [3, 4]]</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 On garde l'<strong>information saillante</strong> et on rend le réseau <strong>invariant aux petits décalages</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ReLU -->
+    <section>
+        <h3>⚡ ReLU : la fonction d'activation</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 ReLU</strong> (<em>Rectified Linear Unit</em>) : \[\text{ReLU}(x) = \max(0, x)\]</p>
+                <ul>
+                    <li>🟢 Si x ≥ 0 → on garde x</li>
+                    <li>🔴 Si x &lt; 0 → on met 0</li>
+                </ul>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">def relu(x):
+    return np.maximum(0, x)
+
+print(relu(np.array([-3, -1, 0, 1, 4, 7])))
+# → [0, 0, 0, 1, 4, 7]</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 ReLU est <strong>simple mais très efficace</strong>. C'est l'une des innovations clés du deep learning moderne (AlexNet, 2012).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 4 : Architecture d'un CNN                      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🏗️ Architecture type d'un CNN</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Un CNN enchaîne deux parties :</strong></p>
+<pre><code data-trim class="language-text">Image
+  ▼
+[Conv2D → ReLU → MaxPool]   ← extraction de features
+[Conv2D → ReLU → MaxPool]   ← (répété plusieurs fois)
+  ▼
+Flatten (aplatir en 1D)
+  ▼
+[Dense + ReLU]
+[Dropout]                    ← régularisation
+[Dense + Softmax]            ← probabilités par classe
+  ▼
+Classe prédite</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 La partie convolutive <strong>voit</strong>, la partie dense <strong>décide</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : empirique -->
+    <section>
+        <h3>🍳 Le choix d'architecture est <em>empirique</em></h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>⚠️ Aucune formule magique n'existe</strong> pour répondre à :</p>
+                <ul>
+                    <li>📐 Combien de couches ?</li>
+                    <li>🎚️ Combien de filtres par couche ?</li>
+                    <li>🪟 Taille des filtres (3×3 ou 5×5) ?</li>
+                    <li>🎲 Taux de dropout ?</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🛠️ En pratique, on tâtonne</strong> :</p>
+                <ul>
+                    <li>🧪 <strong>Grid search</strong> : tester toutes les combinaisons</li>
+                    <li>🎰 <strong>Random search</strong> : tirer au hasard, souvent plus efficace</li>
+                    <li>📚 <strong>Heuristiques</strong> : règles accumulées par la communauté</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : analogie cuisine -->
+    <section>
+        <h3>👨‍🍳 Algo classique vs deep learning</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Question</th>
+                        <th>Algo classique</th>
+                        <th>Deep learning</th>
+                    </tr>
+                    <tr>
+                        <td>Mon algo est-il correct ?</td>
+                        <td>📐 On le <strong>prouve</strong></td>
+                        <td>📊 On <strong>mesure</strong> sur des données</td>
+                    </tr>
+                    <tr>
+                        <td>Est-ce le meilleur modèle ?</td>
+                        <td>—</td>
+                        <td>❓ On ne peut pas le savoir</td>
+                    </tr>
+                    <tr>
+                        <td>Pourquoi ça marche ?</td>
+                        <td>🧠 Explicable</td>
+                        <td>🌫️ Souvent inconnu</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Construire un CNN ressemble à de la <strong>cuisine</strong> : une recette qui a marché ailleurs, qu'on adapte, qu'on goûte (= évalue), qu'on ajuste.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 5 : Application MNIST avec Keras               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🔢 MNIST : le « Hello World » du deep learning</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 MNIST</strong></p>
+                <ul>
+                    <li>📝 70 000 chiffres manuscrits (0–9)</li>
+                    <li>🖼️ Images 28×28 pixels, niveaux de gris</li>
+                    <li>🎯 Classification à <strong>10 classes</strong></li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>📦 Installation</strong></p>
+<pre><code data-trim class="language-bash">pip install tensorflow
+# version légère sans GPU :
+pip install tensorflow-cpu</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : chargement -->
+    <section>
+        <h3>📥 1 — Charger et préparer les données</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">import numpy as np
+from tensorflow import keras
+
+(X_train, y_train), (X_test, y_test) = \
+    keras.datasets.mnist.load_data()
+
+# Normalisation pixels : 0-255 → 0.0-1.0
+X_train = X_train.astype("float32") / 255.0
+X_test  = X_test.astype("float32")  / 255.0
+
+# Ajouter la dimension "canal"
+X_train = X_train[..., np.newaxis]   # (60000, 28, 28, 1)
+X_test  = X_test[..., np.newaxis]    # (10000, 28, 28, 1)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 La dimension <em>canal</em> = 1 ici (gris). Pour une image couleur, ce serait 3 (RGB).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : architecture du modèle -->
+    <section>
+        <h3>🧱 2 — Construire le CNN</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">from tensorflow.keras import layers
+
+modele = keras.Sequential([
+    layers.Conv2D(32, (3, 3), activation="relu",
+                  input_shape=(28, 28, 1)),
+    layers.MaxPooling2D((2, 2)),
+    layers.Conv2D(64, (3, 3), activation="relu"),
+    layers.MaxPooling2D((2, 2)),
+    layers.Flatten(),
+    layers.Dense(128, activation="relu"),
+    layers.Dropout(0.5),
+    layers.Dense(10, activation="softmax"),
+])
+modele.summary()</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Softmax</strong> en sortie = transforme 10 scores en 10 <em>probabilités</em> qui font 1 au total.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : nombre de paramètres -->
+    <section>
+        <h3>📊 Comparaison nombre de paramètres</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr><th>Architecture</th><th>Paramètres</th></tr>
+                    <tr><td>MLP : 784 entrées → 128 neurones (1 couche)</td><td>100 352 (juste 1ʳᵉ couche)</td></tr>
+                    <tr><td><strong>CNN complet ci-dessus</strong></td><td><strong>225 034</strong></td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Magie</strong> : le CNN entier est à peine plus grand qu'une seule couche dense, et il atteindra ~99% sur MNIST !</p>
+                <p>👉 C'est le <strong>partage des poids</strong> qui rend ça possible : 1 même filtre 3×3 est réutilisé partout sur l'image.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : compilation + entraînement -->
+    <section>
+        <h3>🏋️ 3 — Compiler et entraîner</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">modele.compile(
+    optimizer="adam",
+    loss="sparse_categorical_crossentropy",
+    metrics=["accuracy"],
+)
+
+historique = modele.fit(
+    X_train, y_train,
+    batch_size=128,
+    epochs=5,
+    validation_split=0.1,
+)</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>🖥️ Console (typique)</strong></p>
+<pre><code data-trim class="language-text">Epoch 1/5  accuracy: 0.9418  val_accuracy: 0.9850
+Epoch 2/5  accuracy: 0.9826  val_accuracy: 0.9903
+Epoch 5/5  accuracy: 0.9896  val_accuracy: 0.9930</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : évaluation -->
+    <section>
+        <h3>📊 4 — Évaluer et prédire</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">perte, prec = modele.evaluate(X_test, y_test, verbose=0)
+print(f"Précision test : {prec:.2%}")
+# → ~99% sur 10 000 images jamais vues
+
+predictions = modele.predict(X_test[:5])
+for i in range(5):
+    classe = np.argmax(predictions[i])
+    proba  = np.max(predictions[i])
+    vraie  = y_test[i]
+    print(f"Image {i} : prédit={classe} ({proba:.0%}) "
+          f"| vrai={vraie}")</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Avec 5 époques et un PC sans GPU, on dépasse souvent <strong>99%</strong> sur MNIST.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : sauvegarde -->
+    <section>
+        <h3>💾 5 — Sauvegarder et réutiliser</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">modele.save("mnist_cnn.keras")
+
+# Plus tard :
+modele2 = keras.models.load_model("mnist_cnn.keras")
+
+def predire_chiffre(image_28x28):
+    img = image_28x28.astype("float32") / 255.0
+    img = img.reshape(1, 28, 28, 1)
+    probas = modele2.predict(img, verbose=0)[0]
+    return np.argmax(probas), probas</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 On peut intégrer ce modèle dans une <strong>web app</strong>, un <strong>jeu</strong>, ou un <strong>service mobile</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 6 : Ce que le réseau apprend                   -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🔬 Que voient les filtres appris ?</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">filtres, biais = modele.layers[0].get_weights()
+print(filtres.shape)   # (3, 3, 1, 32) → 32 filtres 3×3
+
+print("\nFiltre n°0 :")
+print(filtres[:, :, 0, 0].round(2))
+# [[-0.06  0.12 -0.08]
+#  [-0.27  0.54 -0.31]
+#  [-0.05  0.14 -0.07]]
+# → ressemble à un détecteur de lignes verticales</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Sans qu'on lui ait dit, le CNN <strong>redécouvre tout seul</strong> les filtres de détection de bords inventés dans les années 70 !</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : test à la main -->
+    <section>
+        <h3>✏️ Tester avec un chiffre dessiné à la main</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">def creer_chiffre_3():
+    img = np.zeros((28, 28))
+    img[5,  8:20] = 255   # barre haut
+    img[14, 8:20] = 255   # barre milieu
+    img[22, 8:20] = 255   # barre bas
+    img[5:14,  19] = 255  # branche haute
+    img[14:23, 19] = 255  # branche basse
+    return img
+
+img_3 = creer_chiffre_3()
+chiffre, _ = predire_chiffre(img_3)
+print("Chiffre prédit :", chiffre)</code></pre>
+            </div>
+            <div class="card color3">
+                <p>❓ Que se passe-t-il si tu décales le « 3 » de 5 pixels vers la droite ? Et si tu l'inclines ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 7 : Comparaison et perspectives                -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>⚔️ k-NN vs Perceptron/MLP vs CNN</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th></th><th>k-NN</th><th>MLP</th><th>CNN</th>
+                    </tr>
+                    <tr><td>Type de données</td><td>Quelconque</td><td>Vecteurs</td><td>Images, séries</td></tr>
+                    <tr><td>Entraînement</td><td>Aucun</td><td>Rapide</td><td>Long (GPU 👍)</td></tr>
+                    <tr><td>Paramètres</td><td>0</td><td>Peu</td><td>Beaucoup</td></tr>
+                    <tr><td>Images</td><td>🐌 Naïf</td><td>❌ Perd la structure</td><td>✅ Parfait</td></tr>
+                    <tr><td>Interprétabilité</td><td>👍 Bonne</td><td>⚖️ Moyenne</td><td>🌫️ Faible</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : au-delà MNIST -->
+    <section>
+        <h3>🌍 Au-delà de MNIST</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr><th>Application</th><th>Dataset</th><th>Architecture</th><th>Précision</th></tr>
+                    <tr><td>🔢 Chiffres</td><td>MNIST</td><td>CNN simple</td><td>~99%</td></tr>
+                    <tr><td>🚗 Objets courants</td><td>CIFAR-10</td><td>CNN + augmentation</td><td>~95%</td></tr>
+                    <tr><td>🐶 1000 catégories</td><td>ImageNet</td><td>ResNet, VGG</td><td>~96%</td></tr>
+                    <tr><td>🧑 Visages</td><td>LFW</td><td>FaceNet</td><td>~99.6%</td></tr>
+                    <tr><td>🎯 Détection objets</td><td>COCO</td><td>YOLO, R-CNN</td><td>—</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Le <strong>même principe</strong> qu'on a vu sur MNIST se retrouve dans ces architectures, en plus grand et plus profond.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : limites et éthique -->
+    <section>
+        <h3>⚠️ Limites et précautions</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🐛 Problèmes connus</strong></p>
+                <ul>
+                    <li>🎭 <strong>Attaques adverses</strong> : un bruit invisible trompe le CNN</li>
+                    <li>🌍 <strong>Hors distribution</strong> : il échoue sur ce qu'il n'a jamais vu</li>
+                    <li>🔍 <strong>Opacité</strong> : difficile d'expliquer une décision</li>
+                    <li>⚖️ <strong>Biais</strong> : reconnaissance faciale moins précise pour certains groupes</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 Un CNN à 99% sur MNIST n'est <strong>pas</strong> un CNN à 99% sur la vraie vie. Il faut <strong>tester sur des données réelles</strong> et représentatives.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 8 : Exercices                                  -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>✏️ Exercice 1 — Convolution à la main</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📐 Calcule la convolution :</strong></p>
+<pre><code data-trim class="language-text">Image :  [[1, 2, 3],         Filtre : [[1, 0],
+          [4, 5, 6],                   [0, -1]]
+          [7, 8, 9]]</code></pre>
+                <p>📐 Quelle taille fait la sortie ? Donne les 4 valeurs.</p>
+                <p>⏱️ 5 min en binôme.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>✅ Réponse : 2×2</strong></p>
+                <ul>
+                    <li>📍 (0,0) : 1·1 + 2·0 + 4·0 + 5·(−1) = <strong>−4</strong></li>
+                    <li>📍 (0,1) : 2·1 + 3·0 + 5·0 + 6·(−1) = <strong>−4</strong></li>
+                    <li>📍 (1,0) : 4·1 + 5·0 + 7·0 + 8·(−1) = <strong>−4</strong></li>
+                    <li>📍 (1,1) : 5·1 + 6·0 + 8·0 + 9·(−1) = <strong>−4</strong></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exo MaxPool -->
+    <section>
+        <h3>✏️ Exercice 2 — MaxPooling</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📐 Applique MaxPool 2×2 sur :</strong></p>
+<pre><code data-trim class="language-text">[[0, 1, 2, 3],
+ [4, 5, 6, 7],
+ [8, 9, 0, 1],
+ [2, 3, 4, 5]]</code></pre>
+                <p>Que vaut le résultat ? Quelle est sa taille ?</p>
+            </div>
+            <div class="card color2">
+                <p><strong>✅ Réponse</strong></p>
+<pre><code data-trim class="language-text">[[5, 7],
+ [9, 5]]</code></pre>
+                <p>Taille : <strong>2×2</strong>. Hauteur et largeur divisées par 2.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : projet -->
+    <section>
+        <h3>✏️ Exercice 3 — Projet : reconnaître ton chiffre</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Mission</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>📥 Entraîner le CNN MNIST du cours.</li>
+                    <li>💾 Sauvegarder le modèle.</li>
+                    <li>🎨 Dessiner ton chiffre dans Paint (28×28 px, fond noir, trait blanc).</li>
+                    <li>🔍 Charger l'image en Python, la prédire.</li>
+                    <li>📊 Si ça rate, essaie d'inverser les couleurs ou de recentrer.</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 Bonus : tester sur <strong>CIFAR-10</strong> (32×32, couleur, 10 classes du monde réel). La précision chutera, c'est normal !</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 9 : Synthèse                                   -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📌 À retenir — CNN en 6 idées</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>🔍 <strong>Convolution</strong> : un filtre glisse sur l'image, calcule un produit scalaire local.</li>
+                    <li>🤝 <strong>Partage des poids</strong> : même filtre partout → <em>peu</em> de paramètres.</li>
+                    <li>🗜️ <strong>MaxPooling</strong> : réduit la taille, invariance aux décalages.</li>
+                    <li>⚡ <strong>ReLU</strong> : activation simple max(0, x), dominante depuis 2012.</li>
+                    <li>🏗️ <strong>Hiérarchie</strong> : pixels → bords → formes → objets, appris automatiquement.</li>
+                    <li>🍳 Choix d'architecture = <strong>empirique</strong>, pas mathématique.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>🎯 <strong>Et la suite ?</strong> Transformers pour le texte et la vision (ViT), modèles génératifs (Stable Diffusion), et la grande aventure des LLM continue.</p>
+            </div>
+        </div>
+    </section>
+</section>

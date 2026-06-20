@@ -1,0 +1,761 @@
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 0 : Accueil et objectifs                       -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🤖 Machine Learning : les k plus proches voisins</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🎯 Au programme</strong></p>
+                    <ul>
+                        <li>🧠 Le <strong>Machine Learning</strong> : apprendre par l'exemple</li>
+                        <li>📐 Vocabulaire : <em>dataset</em>, attributs, classes</li>
+                        <li>🧮 <strong>Distance euclidienne</strong> entre deux points</li>
+                        <li>🧭 L'algorithme <strong>k-NN</strong> étape par étape</li>
+                        <li>📊 Évaluer un classifieur (précision, matrice de confusion)</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin tu sauras</strong></p>
+                    <ul>
+                        <li>✅ Coder un k-NN <em>from scratch</em> en Python</li>
+                        <li>✅ Choisir la bonne valeur de <strong>k</strong></li>
+                        <li>✅ Détecter les <strong>biais</strong> dans les données</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>🔗 Fil rouge :</strong> classer des <strong>fleurs Iris</strong> à partir de mesures pétales/sépales.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : question d'ouverture -->
+    <section>
+        <h3>❓ Pour démarrer : comment tu décides ?</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🤔 Pose-toi la question :</strong></p>
+                <ul>
+                    <li>🎮 Sur quel critère Spotify te recommande une chanson ?</li>
+                    <li>📧 Comment ton client mail décide qu'un message est un spam ?</li>
+                    <li>🐱 Comment ton cerveau reconnaît un chat sur une photo ?</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>💡 <strong>Aucune règle écrite</strong> ne marche bien. Mais on a <strong>plein d'exemples</strong>. C'est exactement ce qu'aime le ML.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 1 : Qu'est-ce que le Machine Learning ?       -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🧠 Apprentissage automatique : l'idée centrale</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Machine Learning (ML)</strong> : au lieu de programmer des <strong>règles</strong>, on donne des <strong>exemples</strong> à la machine pour qu'elle <em>apprenne</em> elle-même.</p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr><th scope="col">Approche classique</th><th scope="col">Machine Learning</th></tr>
+                    <tr>
+                        <td>Humain → <strong>Règles + données</strong> → résultats</td>
+                        <td>Humain → <strong>Données + résultats</strong> → règles</td>
+                    </tr>
+                    <tr>
+                        <td><code>if temp &gt; 38: fievre</code></td>
+                        <td>10 000 dossiers médicaux → la machine trouve les patterns</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : les 3 familles -->
+    <section>
+        <h3>🌳 Trois grandes familles de ML</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Famille</th>
+                        <th scope="col">On connaît la réponse ?</th>
+                        <th scope="col">Exemple</th>
+                    </tr>
+                    <tr>
+                        <td>👨‍🏫 <strong>Supervisé</strong></td>
+                        <td>✅ Oui (dataset étiqueté)</td>
+                        <td>Filtre anti-spam, k-NN</td>
+                    </tr>
+                    <tr>
+                        <td>🕵️ <strong>Non supervisé</strong></td>
+                        <td>❌ Non (on cherche des groupes)</td>
+                        <td>Clustering clients e-commerce</td>
+                    </tr>
+                    <tr>
+                        <td>🎮 <strong>Par renforcement</strong></td>
+                        <td>⏳ Récompenses différées</td>
+                        <td>AlphaGo, jeux vidéo, robots</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>📌 Aujourd'hui : <strong>supervisé</strong>, et plus précisément la <strong>classification</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : classification vs régression -->
+    <section>
+        <h3>🏷️ Classification vs régression</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🏷️ Classification</strong> = prédire une <em>catégorie</em></p>
+                    <ul>
+                        <li>📧 spam / ham</li>
+                        <li>🌸 setosa / versicolor / virginica</li>
+                        <li>🐶🐱 chien / chat / oiseau</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>📈 Régression</strong> = prédire une <em>valeur numérique</em></p>
+                    <ul>
+                        <li>🏠 prix d'une maison</li>
+                        <li>🌡️ température demain</li>
+                        <li>⏱️ temps de trajet</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>k-NN sait faire les deux.</strong> On reste sur la <strong>classification</strong> ici.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 2 : Vocabulaire du dataset                     -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📊 Le vocabulaire du dataset</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Définitions</strong></p>
+                <ul>
+                    <li>🧾 <strong>Dataset</strong> : un tableau de données.</li>
+                    <li>📏 <strong>Individu / instance</strong> : une ligne du tableau.</li>
+                    <li>🔧 <strong>Attribut / feature</strong> : une colonne (mesure ou caractéristique).</li>
+                    <li>🏷️ <strong>Classe / label</strong> : la colonne qu'on veut <em>prédire</em>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🍎 Exemple : classer des fruits</strong></p>
+                <table>
+                    <tr><th>Poids (g)</th><th>Couleur</th><th>Diam. (cm)</th><th>🏷️ Fruit</th></tr>
+                    <tr><td>182</td><td>rouge</td><td>8.0</td><td>pomme</td></tr>
+                    <tr><td>132</td><td>jaune</td><td>6.0</td><td>citron</td></tr>
+                    <tr><td>195</td><td>orange</td><td>8.5</td><td>orange</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : train/test -->
+    <section>
+        <h3>✂️ Train / Test : pourquoi séparer ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Pour évaluer honnêtement</strong>, on coupe le dataset en deux :</p>
+                <ul>
+                    <li>🏋️ <strong>Train (≈80%)</strong> : le modèle apprend dessus.</li>
+                    <li>🧪 <strong>Test (≈20%)</strong> : on évalue sur des données <em>jamais vues</em>.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Règle d'or</strong> : ne <em>jamais</em> utiliser le test set pour l'entraînement. Sinon on <strong>triche</strong> et on ne sait pas si le modèle généralise.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Métaphore : les contrôles</strong></p>
+                <ul>
+                    <li>📚 Train = les exercices d'entraînement à la maison</li>
+                    <li>📝 Test = le contrôle surprise → mesure réelle</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : code séparation -->
+    <section>
+        <h3>🐍 Séparer en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>💻 Implémentation simple</strong></p>
+<pre><code data-trim class="language-python">import random
+
+def diviser(dataset, prop_train=0.8):
+    data = dataset[:]
+    random.shuffle(data)
+    n = int(len(data) * prop_train)
+    return data[:n], data[n:]
+
+train, test = diviser(list(range(10)))
+print("Train :", train)  # ex : [3,7,1,0,5,2,9,6]
+print("Test  :", test)   # ex : [4, 8]</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 3 : L'algorithme k-NN                          -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🧭 k-NN : « Dis-moi qui sont tes voisins... »</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Principe</strong></p>
+                <ul>
+                    <li>📚 On a des données <strong>étiquetées</strong>.</li>
+                    <li>❓ Pour un nouveau point inconnu : on cherche ses <strong>k plus proches voisins</strong>.</li>
+                    <li>🗳️ On lui donne la classe <strong>majoritaire</strong> chez ces voisins.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Métaphore réseau social</strong></p>
+                <ul>
+                    <li>📱 Tes 5 meilleurs amis aiment tous le même groupe</li>
+                    <li>🎵 Spotify devine que tu vas <strong>aussi</strong> aimer ce groupe</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : visualisation 2D -->
+    <section>
+        <h3>📐 Illustration : un point à classer</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🗺️ Plan 2D avec 2 classes</strong> (● rouge, ■ bleu) :</p>
+<pre><code data-trim class="language-text">y
+│
+5 │   ●   ●
+4 │     ■   ■
+3 │   ●   ?   ■
+2 │       ■
+1 │   ●
+  └──────────── x
+    1 2 3 4 5</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Pour <code>?</code> avec <strong>k=3</strong> : les 3 plus proches sont <strong>2 bleus + 1 rouge</strong> → on prédit <strong>bleu</strong> ■.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : algo étape par étape -->
+    <section>
+        <h3>📋 L'algorithme en 4 étapes</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📐 Pseudo-code k-NN</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>📏 <strong>Calculer la distance</strong> entre le nouveau point et chaque exemple du train.</li>
+                    <li>🔢 <strong>Trier</strong> les exemples par distance croissante.</li>
+                    <li>✂️ Garder les <strong>k</strong> premiers (les plus proches).</li>
+                    <li>🗳️ <strong>Voter</strong> : la classe majoritaire gagne.</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 Pas d'« entraînement » à proprement parler : k-NN <strong>retient tout le dataset</strong>. On appelle ça un algorithme <em>lazy</em>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 4 : La distance                                -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📏 La distance euclidienne</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Distance « à vol d'oiseau »</strong> = Pythagore généralisé.</p>
+                <p>En 2D : \[d(A, B) = \sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}\]</p>
+                <p>En n dimensions : \[d(A, B) = \sqrt{\sum_{i=1}^{n} (b_i - a_i)^2}\]</p>
+            </div>
+            <div class="card color2">
+                <p><strong>🐍 En Python</strong></p>
+<pre><code data-trim class="language-python">import math
+
+def distance(a, b):
+    return math.sqrt(sum((y - x) ** 2
+                         for x, y in zip(a, b)))
+
+print(distance([0, 0], [3, 4]))   # 5.0  (3-4-5)
+print(distance([1, 2], [4, 6]))   # 5.0</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : le piège de l'échelle -->
+    <section>
+        <h3>⚠️ Le piège de l'échelle</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🚨 Problème</strong> : si les attributs n'ont pas la même <em>plage</em>, le plus grand <strong>écrase</strong> les autres.</p>
+<pre><code data-trim class="language-python"># taille en cm (150-200) vs salaire en € (1500-5000)
+alice = [170, 2000]
+bob   = [185, 2010]
+carol = [171, 3500]
+
+# La distance est dominée par le salaire !
+print(distance(alice, bob))    # ≈ 18
+print(distance(alice, carol))  # ≈ 1500</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Conclusion</strong> : il faut <strong>normaliser</strong> les données avant k-NN.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : normalisation -->
+    <section>
+        <h3>🧹 Normalisation min-max</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Idée</strong> : ramener chaque colonne dans <code>[0, 1]</code>.</p>
+                <p>\[x' = \frac{x - x_{\min}}{x_{\max} - x_{\min}}\]</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">def normaliser(data):
+    n_attr = len(data[0])
+    mins = [min(r[i] for r in data) for i in range(n_attr)]
+    maxs = [max(r[i] for r in data) for i in range(n_attr)]
+    return [[(r[i] - mins[i]) / (maxs[i] - mins[i])
+             for i in range(n_attr)] for r in data]
+
+data = [[170, 2000], [185, 2010], [171, 3500]]
+print(normaliser(data))
+# [[0.0, 0.0], [1.0, 0.0067], [0.067, 1.0]]</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 5 : Implémentation Python                      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🐍 k-NN en Python — version complète</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>💻 Une fonction qui fait tout</strong></p>
+<pre><code data-trim class="language-python">from collections import Counter
+import math
+
+def distance(a, b):
+    return math.sqrt(sum((y - x) ** 2
+                         for x, y in zip(a, b)))
+
+def knn(nouvelle_obs, train, k):
+    # 1. Distances
+    dists = [(distance(nouvelle_obs, attr), cls)
+             for attr, cls in train]
+    # 2. Tri 3. Top-k 4. Vote
+    dists.sort(key=lambda x: x[0])
+    votes = [cls for _, cls in dists[:k]]
+    return Counter(votes).most_common(1)[0][0]</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exemple Iris -->
+    <section>
+        <h3>🌸 Application : le dataset Iris</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Iris</strong> : 150 fleurs, 3 espèces, 4 mesures (sépales et pétales en cm).</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">iris_train = [
+    ([5.1, 3.5, 1.4, 0.2], "setosa"),
+    ([4.9, 3.0, 1.4, 0.2], "setosa"),
+    ([7.0, 3.2, 4.7, 1.4], "versicolor"),
+    ([6.4, 3.2, 4.5, 1.5], "versicolor"),
+    ([6.3, 3.3, 6.0, 2.5], "virginica"),
+    ([5.8, 2.7, 5.1, 1.9], "virginica"),
+]
+
+nouvelle = [5.0, 3.4, 1.5, 0.2]
+print(knn(nouvelle, iris_train, k=3))
+# → "setosa"</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Spam exemple -->
+    <section>
+        <h3>📧 Application : détection de spam</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🚦 Features : [mots_suspects, %_majuscules, nb_liens, contient_argent]</strong></p>
+<pre><code data-trim class="language-python">emails = [
+    ([15, 0.8, 5, 1], "spam"),
+    ([12, 0.7, 3, 1], "spam"),
+    ([20, 0.85, 8, 1], "spam"),
+    ([2, 0.10, 1, 0], "ham"),
+    ([0, 0.05, 0, 0], "ham"),
+    ([3, 0.15, 2, 0], "ham"),
+]
+
+nouveau = [16, 0.75, 6, 1]
+print(knn(nouveau, emails, k=3))  # → "spam"</code></pre>
+            </div>
+            <div class="card color3">
+                <p>❓ Comment le client mail apprend-il <em>après</em> que tu cliques sur « Ceci est un spam » ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 6 : Choisir k                                  -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🎚️ Choisir la bonne valeur de k</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th scope="col">k trop petit</th><th scope="col">k trop grand</th></tr>
+                    <tr>
+                        <td>🔍 Très sensible aux <strong>outliers</strong></td>
+                        <td>🌫️ Trop <strong>lisse</strong>, perd les détails</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Surapprentissage</strong> (overfitting)</td>
+                        <td><strong>Sous-apprentissage</strong> (underfitting)</td>
+                    </tr>
+                    <tr>
+                        <td>Frontière chaotique</td>
+                        <td>Frontière trop simple</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Bonnes pratiques</strong> : k <strong>impair</strong> (évite les égalités), souvent entre <strong>3 et 10</strong>, à valider sur le test.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : impact concret -->
+    <section>
+        <h3>📉 Impact de k sur un point aberrant</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">train = [
+    ([1.0, 1.0], "A"), ([1.5, 1.2], "A"),
+    ([2.0, 1.8], "A"), ([4.0, 4.0], "B"),
+    ([4.5, 3.8], "B"), ([5.0, 4.5], "B"),
+    ([4.1, 4.1], "A"),   # ← outlier dans la zone B !
+]
+nouveau = [3.8, 3.9]
+for k in [1, 3, 5, 7]:
+    print(f"k={k} → {knn(nouveau, train, k)}")</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>🖥️ Console</strong></p>
+<pre><code data-trim class="language-text">k=1 → A   ← se fait avoir par l'outlier !
+k=3 → B
+k=5 → B
+k=7 → B   ← plus robuste</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : trouver le meilleur k -->
+    <section>
+        <h3>🔎 Trouver automatiquement le meilleur k</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">def meilleur_k(train, test, k_max=15):
+    meilleur, top = 1, 0
+    for k in range(1, k_max + 1, 2):  # impairs
+        bons = sum(1 for attr, cls in test
+                   if knn(attr, train, k) == cls)
+        precision = bons / len(test)
+        if precision > top:
+            top, meilleur = precision, k
+    return meilleur, top
+
+k_opt, prec = meilleur_k(iris_train, iris_test)
+print(f"Meilleur k = {k_opt} (précision {prec:.0%})")</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 7 : Évaluation                                 -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📊 Mesurer la qualité d'un classifieur</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Précision (accuracy)</strong></p>
+                <p>\[\text{accuracy} = \frac{\text{prédictions correctes}}{\text{prédictions totales}}\]</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">def evaluer(train, test, k):
+    bons = sum(1 for attr, cls in test
+               if knn(attr, train, k) == cls)
+    return bons / len(test)
+
+print(f"Précision : {evaluer(iris_train, iris_test, 3):.0%}")
+# → ex. 100%</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : matrice de confusion -->
+    <section>
+        <h3>🔲 Matrice de confusion</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Idée</strong> : visualiser <em>quelles classes</em> sont confondues.</p>
+                <ul>
+                    <li>🟦 Lignes = vraie classe</li>
+                    <li>🟨 Colonnes = classe prédite</li>
+                    <li>✅ Diagonale = bonnes prédictions</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>📋 Exemple Iris</strong></p>
+                <table>
+                    <tr><th></th><th>setosa</th><th>versic.</th><th>virgin.</th></tr>
+                    <tr><td><strong>setosa</strong></td><td>2 ✅</td><td>0</td><td>0</td></tr>
+                    <tr><td><strong>versic.</strong></td><td>0</td><td>2 ✅</td><td>0</td></tr>
+                    <tr><td><strong>virgin.</strong></td><td>0</td><td>1 ⚠️</td><td>0</td></tr>
+                </table>
+                <p>⚠️ 1 virginica confondu avec versicolor.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : classes déséquilibrées -->
+    <section>
+        <h3>⚖️ Attention aux classes déséquilibrées</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🚨 Cas piégeux</strong> : 95 spams et 5 hams.</p>
+                <ul>
+                    <li>🎲 Un classifieur qui dit <em>« tout est spam »</em> → 95% de précision...</li>
+                    <li>...mais <strong>il rate tous les vrais mails</strong> !</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Métriques plus fines</strong></p>
+                <ul>
+                    <li>🎯 <strong>Précision</strong> : parmi mes « spam », combien sont vrais ?</li>
+                    <li>🪝 <strong>Rappel</strong> : parmi les vrais spams, combien j'ai attrapés ?</li>
+                    <li>⚖️ <strong>F1-score</strong> : moyenne harmonique des deux</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 8 : scikit-learn                               -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🛠️ En pro : la bibliothèque scikit-learn</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 scikit-learn</strong> : la bibliothèque Python <em>standard</em> du Machine Learning.</p>
+                <p>Installation : <code>pip install scikit-learn</code></p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">from sklearn.neighbors import KNeighborsClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.2, random_state=42
+)
+
+modele = KNeighborsClassifier(n_neighbors=5)
+modele.fit(X_train, y_train)
+print(f"Précision : {modele.score(X_test, y_test):.0%}")</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 9 : Biais et éthique                           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>⚠️ Limites algorithmiques de k-NN</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <table>
+                    <tr><th scope="col">Problème</th><th scope="col">Explication</th></tr>
+                    <tr><td>🐢 <strong>Lent en prédiction</strong></td><td>O(n·d) par point : on calcule tout</td></tr>
+                    <tr><td>💾 <strong>Gourmand en mémoire</strong></td><td>Le dataset entier reste stocké</td></tr>
+                    <tr><td>📏 <strong>Curse of dimensionality</strong></td><td>En haute dim., tout est « loin »</td></tr>
+                    <tr><td>🎯 <strong>Sensible aux outliers</strong></td><td>1 point mal étiqueté peut tout casser</td></tr>
+                    <tr><td>⚖️ <strong>Normalisation obligatoire</strong></td><td>Sinon une feature écrase les autres</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : biais des données -->
+    <section>
+        <h3>🚨 Biais : « garbage in, garbage out »</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>⚠️ Si les données sont biaisées, l'algo l'est aussi.</strong></p>
+<pre><code data-trim class="language-python">recrutement = [
+    # [exp, diplome, genre]  → embauche
+    ([5, 1, 1], "oui"),   # homme diplômé
+    ([3, 1, 1], "oui"),
+    ([8, 1, 1], "oui"),
+    ([5, 1, 0], "non"),   # femme diplômée, refusée
+    ([7, 1, 0], "non"),   # biais historique !
+]
+candidate = [6, 1, 0]   # femme, diplômée, 6 ans
+print(knn(candidate, recrutement, k=3))
+# → "non"  (l'algo a appris le sexisme du passé)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : un algo n'est pas neutre. Il <strong>reproduit</strong> les biais des données historiques.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : questions éthiques -->
+    <section>
+        <h3>⚖️ Questions éthiques à se poser</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ul>
+                    <li>🔍 <strong>Transparence</strong> : peut-on <em>expliquer</em> une décision ? (k-NN est plutôt bien : « ces voisins sont... »)</li>
+                    <li>⚖️ <strong>Équité</strong> : tous les groupes sont-ils traités pareil ?</li>
+                    <li>🧑‍⚖️ <strong>Responsabilité</strong> : qui est responsable en cas d'erreur grave ?</li>
+                    <li>🔒 <strong>Vie privée</strong> : k-NN garde <em>tout</em> le dataset → risque de fuite.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>❓ <strong>Pose-toi la question :</strong> accepterais-tu un k-NN qui décide si tu obtiens un prêt ? Et pour un diagnostic médical ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 10 : Exercices                                -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>✏️ Exercice 1 — Distance à la main</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📝 Calcule la distance euclidienne</strong></p>
+                <ul>
+                    <li>a) A(3, 4) et B(0, 0)</li>
+                    <li>b) A(1, 1, 1) et B(4, 5, 1)</li>
+                    <li>c) A(2, 7) et B(−1, 3)</li>
+                </ul>
+                <p>⏱️ 5 min en binôme, vérification au tableau.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>✅ Réponses</strong></p>
+                <ul>
+                    <li>a) \(\sqrt{9+16}\) = <strong>5</strong></li>
+                    <li>b) \(\sqrt{9+16+0}\) = <strong>5</strong></li>
+                    <li>c) \(\sqrt{9+16}\) = <strong>5</strong></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exercice maison -->
+    <section>
+        <h3>✏️ Exercice 2 — Classer une maison</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📊 Dataset (surface, pièces, jardin → prix)</strong></p>
+                <table>
+                    <tr><th>Surface</th><th>Pièces</th><th>Jardin</th><th>Prix</th></tr>
+                    <tr><td>50</td><td>2</td><td>0</td><td>bas</td></tr>
+                    <tr><td>80</td><td>3</td><td>0</td><td>moyen</td></tr>
+                    <tr><td>120</td><td>4</td><td>1</td><td>élevé</td></tr>
+                    <tr><td>60</td><td>3</td><td>0</td><td>moyen</td></tr>
+                    <tr><td>150</td><td>5</td><td>1</td><td>élevé</td></tr>
+                </table>
+                <p>📐 Pour <code>[100, 3, 1]</code>, k=3 ? <em>Attention à normaliser !</em></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exercice régression -->
+    <section>
+        <h3>✏️ Exercice 3 — k-NN en régression</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>💡 Adapter k-NN pour prédire une valeur numérique</strong> : au lieu de voter, on fait la <em>moyenne</em> des k voisins.</p>
+<pre><code data-trim class="language-python">def knn_reg(obs, train, k):
+    dists = [(distance(obs, attr), val)
+             for attr, val in train]
+    dists.sort(key=lambda x: x[0])
+    # À COMPLÉTER : moyenne des k valeurs
+    pass
+
+travail_notes = [([2], 8), ([5], 12), ([8], 15),
+                 ([1], 5), ([10], 18), ([3], 9)]
+# Prédire pour 6h de travail :
+# → résultat attendu ≈ 13-14</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 11 : Synthèse                                  -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📌 À retenir — k-NN en 6 idées</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>🧭 <strong>Principe</strong> : un point ressemble à ses <em>k voisins</em>.</li>
+                    <li>📏 <strong>Distance</strong> euclidienne : Pythagore en n dimensions.</li>
+                    <li>⚖️ <strong>Normaliser</strong> sinon une feature écrase les autres.</li>
+                    <li>🎚️ Choisir <strong>k impair</strong>, entre 3 et 10, validé sur le test.</li>
+                    <li>📊 Évaluer avec <strong>accuracy</strong> + <strong>matrice de confusion</strong>.</li>
+                    <li>⚠️ <strong>Biais des données</strong> = biais de l'algo. Vigilance éthique.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>🔗 <strong>Prochain cours :</strong> et si on construisait un <em>cerveau artificiel</em> qui apprend ses propres poids ? → <strong>Le perceptron</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>

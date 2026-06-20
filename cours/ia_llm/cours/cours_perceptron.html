@@ -1,0 +1,654 @@
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 0 : Accueil et objectifs                       -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🧠 Le perceptron — premier neurone artificiel</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🎯 Au programme</strong></p>
+                    <ul>
+                        <li>🧬 Du neurone biologique au <strong>neurone artificiel</strong></li>
+                        <li>📐 Le perceptron comme <strong>séparateur linéaire</strong></li>
+                        <li>🎓 La <strong>règle d'apprentissage</strong> de Rosenblatt</li>
+                        <li>🐍 Implémentation Python étape par étape</li>
+                        <li>🚫 La limite : <strong>XOR</strong> est impossible</li>
+                        <li>🕸️ Solution : combiner des perceptrons → <strong>MLP</strong></li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin tu sauras</strong></p>
+                    <ul>
+                        <li>✅ Coder un perceptron qui apprend AND, OR</li>
+                        <li>✅ Démontrer que XOR n'est pas linéairement séparable</li>
+                        <li>✅ Construire un mini-MLP qui résout XOR</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>🔗 Fil rouge :</strong> faire apprendre à un neurone les fonctions logiques <strong>AND</strong>, <strong>OR</strong>, puis <strong>XOR</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : prérequis et question -->
+    <section>
+        <h3>❓ Pour lancer la séance</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🤔 Pose-toi la question :</strong></p>
+                <ul>
+                    <li>🧠 Combien de neurones dans ton cerveau ? <em>(~86 milliards)</em></li>
+                    <li>🤖 Comment imiter ça avec du code Python ?</li>
+                    <li>🎯 Est-ce qu'<em>un seul</em> neurone peut être intelligent ?</li>
+                </ul>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 Prérequis</strong> : listes, boucles, fonctions Python, notion de distance (cf. cours k-NN), basique de droites (\(y = ax + b\)).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 1 : Du neurone biologique au perceptron        -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🧬 Inspiration biologique</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Le perceptron</strong> (Rosenblatt, 1957) imite le neurone biologique.</p>
+                <table>
+                    <tr><th>Neurone biologique</th><th>Perceptron</th></tr>
+                    <tr><td>Dendrites (entrées)</td><td>x₁, x₂, ..., xₙ</td></tr>
+                    <tr><td>Synapses (force)</td><td>w₁, w₂, ..., wₙ (poids)</td></tr>
+                    <tr><td>Corps cellulaire</td><td>Σ wᵢ·xᵢ + b</td></tr>
+                    <tr><td>Axone (sortie)</td><td>f(z) ∈ {0, 1}</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Histoire</strong> : Rosenblatt prétend en 1957 avoir « l'embryon d'un ordinateur qui apprend ». Le NY Times en fait sa Une.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : structure -->
+    <section>
+        <h3>🔧 Structure d'un perceptron</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Le perceptron prend n entrées numériques et sort 0 ou 1.</strong></p>
+<pre><code data-trim class="language-text">    x₁ ─(w₁)─┐
+    x₂ ─(w₂)─┼──► z = Σ wᵢxᵢ + b ──► 1 si z ≥ 0
+    x₃ ─(w₃)─┤                       0 sinon
+            biais b</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>📋 Vocabulaire</strong></p>
+                <ul>
+                    <li>🎚️ <strong>Poids wᵢ</strong> : importance de l'entrée xᵢ (appris)</li>
+                    <li>📏 <strong>Biais b</strong> : décalage du seuil (appris)</li>
+                    <li>➕ <strong>Somme pondérée z</strong> : Σ wᵢ·xᵢ + b</li>
+                    <li>⚡ <strong>Activation</strong> : 1 si z ≥ 0, sinon 0 (échelon)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : code prédiction -->
+    <section>
+        <h3>🐍 Prédire avec un perceptron</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code data-trim class="language-python">def predire(entrees, poids, biais):
+    z = sum(w * x
+            for w, x in zip(poids, entrees))
+    z += biais
+    return 1 if z >= 0 else 0
+
+entrees = [1, 0]
+poids   = [0.5, -0.3]
+biais   = -0.1
+# z = 0.5*1 + (-0.3)*0 + (-0.1) = 0.4
+print(predire(entrees, poids, biais))</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Console</strong></p>
+<pre><code data-trim class="language-text">1   (car z = 0.4 ≥ 0)</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 2 : Séparateur linéaire                        -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📐 Un perceptron, c'est une droite</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Équation</strong> : \(w_1 x_1 + w_2 x_2 + b = 0\) définit une <strong>droite</strong> dans le plan.</p>
+                <ul>
+                    <li>🟢 D'un côté : z &gt; 0 → sortie <strong>1</strong></li>
+                    <li>🔴 De l'autre : z &lt; 0 → sortie <strong>0</strong></li>
+                    <li>🚧 Sur la droite : <strong>frontière de décision</strong></li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 Le perceptron <strong>coupe le plan en deux</strong>. C'est un <strong>séparateur linéaire</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : AND visuel -->
+    <section>
+        <h3>✅ Cas AND : séparable par une droite</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🗺️ Les 4 points de la table AND</strong></p>
+<pre><code data-trim class="language-text">x₂
+│
+1 │   ●           ★ (1,1) = 1
+  │         /
+  │        /   ← droite séparatrice
+0 │   ●   /     ●
+  └──────────────── x₁
+      0           1</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Une droite suffit : on peut isoler le seul point ★ qui vaut 1.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : AND à la main -->
+    <section>
+        <h3>🛠️ AND « à la main » : poids choisis</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>📐 Avec w₁ = 1, w₂ = 1, b = −1.5</strong></p>
+                <table>
+                    <tr><th>x₁</th><th>x₂</th><th>z = x₁ + x₂ − 1.5</th><th>sortie</th></tr>
+                    <tr><td>0</td><td>0</td><td>−1.5</td><td>0 ✓</td></tr>
+                    <tr><td>1</td><td>0</td><td>−0.5</td><td>0 ✓</td></tr>
+                    <tr><td>0</td><td>1</td><td>−0.5</td><td>0 ✓</td></tr>
+                    <tr><td>1</td><td>1</td><td>+0.5</td><td>1 ✓</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Mais</strong> : et si on n'a pas envie de les trouver à la main ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 3 : Apprentissage                              -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🎓 Apprendre, c'est ajuster les poids</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Algorithme général</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🎲 Initialiser tous les poids à 0 (ou aléatoires).</li>
+                    <li>🔁 Pour chaque exemple : calculer la prédiction.</li>
+                    <li>📏 Calculer l'<strong>erreur</strong> (attendu − prédit).</li>
+                    <li>🎚️ <strong>Corriger</strong> les poids.</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>📐 La règle du perceptron (Rosenblatt)</strong></p>
+                <p>\[w_i \leftarrow w_i + \eta \cdot \text{erreur} \cdot x_i\]</p>
+                <p>\[b \leftarrow b + \eta \cdot \text{erreur}\]</p>
+                <p>η (eta) = <strong>taux d'apprentissage</strong>, petit (ex. 0.1)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : intuition -->
+    <section>
+        <h3>💡 Pourquoi cette règle marche</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Trois cas pour l'erreur</strong></p>
+                <table>
+                    <tr><th>Cas</th><th>Erreur</th><th>Action</th></tr>
+                    <tr><td>✅ Bonne prédiction</td><td>0</td><td>Rien ne bouge</td></tr>
+                    <tr><td>📈 Prédit 0, attendu 1</td><td>+1</td><td>Augmenter wᵢ (pour atteindre z ≥ 0)</td></tr>
+                    <tr><td>📉 Prédit 1, attendu 0</td><td>−1</td><td>Diminuer wᵢ</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Si <strong>xᵢ = 0</strong>, l'entrée n'a pas contribué : son poids ne bouge pas (η·err·0 = 0). <strong>Logique !</strong></p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 4 : Implémentation Python                      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🐍 Étape 1 — Création + prédiction</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">def creer_perceptron(n):
+    return {'poids': [0.0] * n, 'biais': 0.0}
+
+def predire(p, entrees):
+    z = sum(w * x for w, x in zip(p['poids'], entrees))
+    z += p['biais']
+    return 1 if z >= 0 else 0
+
+p = creer_perceptron(2)
+print(p)              # {'poids': [0.0, 0.0], 'biais': 0.0}
+print(predire(p, [0, 0]))   # 1 (z = 0 ≥ 0)
+print(predire(p, [1, 1]))   # 1</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : étape mise à jour -->
+    <section>
+        <h3>🐍 Étape 2 — Mise à jour des poids</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">def mettre_a_jour(p, entrees, attendu, eta=0.1):
+    predit = predire(p, entrees)
+    erreur = attendu - predit   # ∈ {-1, 0, 1}
+
+    if erreur != 0:
+        for i in range(len(p['poids'])):
+            p['poids'][i] += eta * erreur * entrees[i]
+        p['biais'] += eta * erreur
+
+    return erreur</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Convention</strong> : on stocke le perceptron dans un <em>dictionnaire</em> pour le passer facilement. Une classe POO serait équivalente.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : étape entraînement -->
+    <section>
+        <h3>🐍 Étape 3 — Boucle d'entraînement</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">def entrainer(p, dataset, n_epochs=100, eta=0.1):
+    for epoch in range(n_epochs):
+        nb_err = 0
+        for entrees, attendu in dataset:
+            if mettre_a_jour(p, entrees, attendu, eta):
+                nb_err += 1
+        if nb_err == 0:
+            print(f"Convergence à l'époque {epoch+1}")
+            return
+    print("Pas de convergence en", n_epochs, "époques")</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Une <strong>époque</strong> = un passage sur tout le dataset. On peut s'arrêter dès qu'il n'y a plus d'erreur.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 5 : AND, OR                                    -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>✅ Apprendre AND</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">dataset_and = [
+    ([0, 0], 0), ([1, 0], 0),
+    ([0, 1], 0), ([1, 1], 1),
+]
+
+p_and = creer_perceptron(2)
+entrainer(p_and, dataset_and, n_epochs=20)
+
+for entrees, attendu in dataset_and:
+    print(f"AND{tuple(entrees)} = "
+          f"{predire(p_and, entrees)} (attendu {attendu})")</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>🖥️ Console (typique)</strong></p>
+<pre><code data-trim class="language-text">Convergence à l'époque 9
+AND(0, 0) = 0 (attendu 0)
+AND(1, 0) = 0 (attendu 0)
+AND(0, 1) = 0 (attendu 0)
+AND(1, 1) = 1 (attendu 1)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : OR -->
+    <section>
+        <h3>✅ Apprendre OR</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">dataset_or = [
+    ([0, 0], 0), ([1, 0], 1),
+    ([0, 1], 1), ([1, 1], 1),
+]
+
+p_or = creer_perceptron(2)
+entrainer(p_or, dataset_or, n_epochs=20)
+
+for entrees, _ in dataset_or:
+    print(f"OR{tuple(entrees)} = {predire(p_or, entrees)}")</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 OR converge en ~4 époques. Comme AND, il est <strong>linéairement séparable</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 6 : XOR, la limite                             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>❌ XOR : le grand échec</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">dataset_xor = [
+    ([0, 0], 0), ([1, 0], 1),
+    ([0, 1], 1), ([1, 1], 0),
+]
+
+p_xor = creer_perceptron(2)
+entrainer(p_xor, dataset_xor, n_epochs=100)
+# → "Pas de convergence en 100 époques"</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ Le perceptron <strong>oscille indéfiniment</strong> : il n'arrive jamais à 0 erreur.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : visualisation XOR -->
+    <section>
+        <h3>📐 Pourquoi XOR est impossible</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🗺️ Les 4 points de XOR</strong></p>
+<pre><code data-trim class="language-text">x₂
+│
+1 │  ★(0,1)=1      ●(1,1)=0
+  │
+  │     ??? Aucune droite ne sépare
+  │     les ★ des ● !
+0 │  ●(0,0)=0      ★(1,0)=1
+  └──────────────── x₁
+      0              1</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Les ★ (sortie 1) sont aux <strong>diagonales opposées</strong>. Quelle que soit la droite, on rate forcément un coin.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : preuve algébrique -->
+    <section>
+        <h3>🧮 Preuve mathématique (Minsky &amp; Papert, 1969)</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>📐 Il faudrait trouver w₁, w₂, b tels que :</strong></p>
+                <ul>
+                    <li>(0, 0) → 0 &nbsp;&nbsp; <strong>b &lt; 0</strong></li>
+                    <li>(1, 0) → 1 &nbsp;&nbsp; <strong>w₁ + b ≥ 0</strong></li>
+                    <li>(0, 1) → 1 &nbsp;&nbsp; <strong>w₂ + b ≥ 0</strong></li>
+                    <li>(1, 1) → 0 &nbsp;&nbsp; <strong>w₁ + w₂ + b &lt; 0</strong></li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 En additionnant les lignes 2 et 3 : <strong>w₁ + w₂ + 2b ≥ 0</strong>. Mais la ligne 4 + b &lt; 0 donne <strong>w₁ + w₂ + 2b &lt; 0</strong>. <strong>Contradiction</strong> !</p>
+                <p>🥶 C'est ce résultat qui déclenche le <strong>1ᵉʳ hiver du connexionnisme</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 7 : MLP — combiner des perceptrons             -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🕸️ Solution : combiner plusieurs perceptrons</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Astuce algébrique</strong></p>
+                <p>\[\text{XOR}(A, B) = \text{OR}(A, B) \;\text{AND}\; \text{NAND}(A, B)\]</p>
+                <p>Avec <strong>NAND = NOT(A AND B)</strong> = 1 sauf si les deux valent 1.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>🧱 Architecture du réseau (2 couches)</strong></p>
+<pre><code data-trim class="language-text">       ┌── P1 : OR ──┐
+x₁ ───┤              ├── P3 : AND ── XOR
+x₂ ───┤              │
+       └── P2 : NAND ┘</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : entraîner P1 et P2 -->
+    <section>
+        <h3>🐍 Étape 1 — Entraîner P1 (OR) et P2 (NAND)</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">data_or = [([0,0],0), ([1,0],1),
+           ([0,1],1), ([1,1],1)]
+p1 = creer_perceptron(2)
+entrainer(p1, data_or, n_epochs=50)
+
+data_nand = [([0,0],1), ([1,0],1),
+             ([0,1],1), ([1,1],0)]
+p2 = creer_perceptron(2)
+entrainer(p2, data_nand, n_epochs=50)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Ces deux fonctions sont <strong>linéairement séparables</strong> : pas de souci, chaque perceptron converge.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : générer données P3 -->
+    <section>
+        <h3>🐍 Étape 2 — Construire les données de P3</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">entrees = [[0,0], [1,0], [0,1], [1,1]]
+sorties_xor = [0, 1, 1, 0]
+
+dataset_p3 = []
+for e, attendu in zip(entrees, sorties_xor):
+    s1 = predire(p1, e)   # OR
+    s2 = predire(p2, e)   # NAND
+    dataset_p3.append(([s1, s2], attendu))
+    print(f"x={e}  →  (s1={s1}, s2={s2}) → XOR={attendu}")</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>🖥️ Console</strong></p>
+<pre><code data-trim class="language-text">x=[0,0] → (s1=0, s2=1) → XOR=0
+x=[1,0] → (s1=1, s2=1) → XOR=1
+x=[0,1] → (s1=1, s2=1) → XOR=1
+x=[1,1] → (s1=1, s2=0) → XOR=0</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : séparable -->
+    <section>
+        <h3>🪄 Magie : (s₁, s₂) est séparable !</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <p><strong>💡 Dans l'espace (s₁, s₂) :</strong></p>
+                <ul>
+                    <li>📍 (0, 1) → 0</li>
+                    <li>📍 (1, 1) → 1</li>
+                    <li>📍 (1, 0) → 0</li>
+                </ul>
+                <p>Une simple porte <strong>AND</strong> suffit ! La couche cachée a <em>transformé l'espace</em>.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>🐍 Entraîner P3 (AND sur s₁, s₂)</strong></p>
+<pre><code data-trim class="language-python">p3 = creer_perceptron(2)
+entrainer(p3, dataset_p3, n_epochs=50)
+
+def xor_reseau(entrees):
+    s1 = predire(p1, entrees)
+    s2 = predire(p2, entrees)
+    return predire(p3, [s1, s2])
+
+for e in entrees:
+    print(f"XOR{tuple(e)} = {xor_reseau(e)}")
+# → 0, 1, 1, 0 — ça marche !</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : idée fondamentale -->
+    <section>
+        <h3>💡 L'idée fondamentale du deep learning</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Chaque couche cachée transforme l'espace</strong> jusqu'à ce que les données deviennent <em>linéairement séparables</em>.</p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr><th>Notre réseau XOR</th><th>Réseau profond moderne</th></tr>
+                    <tr><td>3 perceptrons</td><td>Des millions de neurones</td></tr>
+                    <tr><td>2 couches</td><td>Des dizaines de couches</td></tr>
+                    <tr><td>Apprentissage perceptron par perceptron</td><td>Rétropropagation (1986) automatique</td></tr>
+                    <tr><td>Activation 0/1</td><td>ReLU, sigmoid, tanh...</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 8 : k-NN vs Perceptron                         -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>⚔️ k-NN vs Perceptron</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Critère</th><th>k-NN</th><th>Perceptron</th></tr>
+                    <tr><td>Frontière</td><td>Quelconque</td><td>Linéaire seulement</td></tr>
+                    <tr><td>Entraînement</td><td>Aucun (lazy)</td><td>Ajustement des poids</td></tr>
+                    <tr><td>Prédiction</td><td>n distances</td><td>1 somme + 1 seuil</td></tr>
+                    <tr><td>Stockage</td><td>Tout le dataset</td><td>Juste les poids</td></tr>
+                    <tr><td>XOR</td><td>✅ avec k = 1</td><td>❌ impossible</td></tr>
+                    <tr><td>Grands datasets</td><td>🐢 lent</td><td>🚀 rapide</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>k-NN gagne sur XOR</strong> mais perd dès qu'il y a beaucoup de données. Le perceptron est <em>le contraire</em>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 9 : Exercices                                  -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>✏️ Exercice 1 — NAND à la main</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📐 Donne w₁, w₂, b pour que le perceptron calcule NAND.</strong></p>
+                <table>
+                    <tr><th>x₁</th><th>x₂</th><th>NAND(x₁, x₂)</th></tr>
+                    <tr><td>0</td><td>0</td><td>1</td></tr>
+                    <tr><td>1</td><td>0</td><td>1</td></tr>
+                    <tr><td>0</td><td>1</td><td>1</td></tr>
+                    <tr><td>1</td><td>1</td><td>0</td></tr>
+                </table>
+                <p>⏱️ 5 min binôme.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>✅ Une solution</strong> : w₁ = −1, w₂ = −1, b = 1.5.</p>
+                <p>Vérification : z(1,1) = −0.5 &lt; 0 → 0 ✓ ; z(0,0) = 1.5 ≥ 0 → 1 ✓.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : NOR -->
+    <section>
+        <h3>✏️ Exercice 2 — Apprendre NOR avec Python</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📝 NOR = NOT(A OR B)</strong></p>
+<pre><code data-trim class="language-python">dataset_nor = [
+    ([0, 0], 1),
+    ([1, 0], 0),
+    ([0, 1], 0),
+    ([1, 1], 0),
+]
+# Entraîner un perceptron et vérifier qu'il converge.
+# Combien d'époques ?</code></pre>
+                <p>💡 Question bonus : que vaut <em>la droite séparatrice</em> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exercice 3 -->
+    <section>
+        <h3>✏️ Exercice 3 — Un MLP qui détecte la « majorité »</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📋 Objectif</strong> : sortie 1 ssi au moins 2 des 3 entrées valent 1.</p>
+                <ul>
+                    <li>(0,0,0) → 0 &nbsp;&nbsp; (1,1,0) → 1</li>
+                    <li>(1,0,0) → 0 &nbsp;&nbsp; (1,0,1) → 1</li>
+                    <li>(0,1,0) → 0 &nbsp;&nbsp; (0,1,1) → 1</li>
+                    <li>(0,0,1) → 0 &nbsp;&nbsp; (1,1,1) → 1</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>❓ Cette fonction est-elle <em>linéairement séparable</em> en 3D ? Tu peux la coder avec un <em>seul</em> perceptron ?</p>
+                <p>💡 Indice : essaie w = [1, 1, 1], b = −1.5.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 10 : Synthèse                                  -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📌 À retenir — Perceptron en 5 idées</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>🧠 <strong>1 perceptron</strong> = somme pondérée + seuil.</li>
+                    <li>🎓 Apprentissage = ajuster <strong>poids</strong> et <strong>biais</strong> sur les erreurs.</li>
+                    <li>📐 Un perceptron = une <strong>droite séparatrice</strong> (séparateur linéaire).</li>
+                    <li>❌ XOR n'est <strong>pas linéairement séparable</strong> → impossible avec 1 neurone.</li>
+                    <li>🕸️ Combiner des perceptrons (<strong>MLP</strong>) brise cette limite : chaque couche cachée <em>transforme l'espace</em>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>🔗 <strong>Prochain cours :</strong> et si on appliquait ce principe aux <strong>images</strong> ? Bienvenue dans le monde des <strong>CNN</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>

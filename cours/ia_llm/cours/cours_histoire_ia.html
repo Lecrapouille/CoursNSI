@@ -1,0 +1,679 @@
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 0 : Accueil et objectifs                       -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🕰️ Histoire de l'IA — Symbolique vs Connexionniste</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🎯 Au programme</strong></p>
+                    <ul>
+                        <li>🧠 Deux <strong>visions</strong> rivales de l'intelligence</li>
+                        <li>📐 L'IA <strong>symbolique</strong> : raisonner avec des règles</li>
+                        <li>🌐 L'IA <strong>connexionniste</strong> : apprendre des données</li>
+                        <li>❄️ Les <strong>hivers</strong> de l'IA</li>
+                        <li>🚀 Le <strong>renouveau</strong> du deep learning</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin tu sauras</strong></p>
+                    <ul>
+                        <li>✅ Situer Prolog, perceptron, CNN, ChatGPT dans le temps</li>
+                        <li>✅ Expliquer pourquoi l'IA a connu deux <strong>hivers</strong></li>
+                        <li>✅ Comprendre les forces et limites de chaque approche</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pour ouvrir la discussion :</strong></p>
+                <ul>
+                    <li>🤔 Comment ton cerveau reconnaît-il un chat sur une photo ?</li>
+                    <li>🤔 Pourrais-tu écrire la <em>règle</em> qui te le permet ?</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : fil rouge culturel -->
+    <section>
+        <h3>📜 Fil rouge : « Comment penser comme un humain ? »</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>Depuis les années 1950, les chercheurs en IA se sont divisés en <strong>deux camps</strong> :</p>
+                <ul>
+                    <li>📐 Les <strong>symbolistes</strong> : penser, c'est <em>manipuler des symboles selon des règles</em>.</li>
+                    <li>🌐 Les <strong>connexionnistes</strong> : l'intelligence <em>émerge</em> de millions de neurones connectés.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 Cette opposition explique <strong>pourquoi l'IA d'aujourd'hui ressemble à ça</strong> — et pas à ce qu'on imaginait en 1960.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 1 : Les deux grandes visions                  -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>⚔️ Deux visions opposées de l'intelligence</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">📐 Approche SYMBOLIQUE</th>
+                        <th scope="col">🌐 Approche CONNEXIONNISTE</th>
+                    </tr>
+                    <tr>
+                        <td>L'intelligence = <strong>manipuler des symboles</strong> selon des règles</td>
+                        <td>L'intelligence = <strong>émergence</strong> de millions de connexions</td>
+                    </tr>
+                    <tr>
+                        <td>« Le cerveau est une machine à raisonner »</td>
+                        <td>« L'intelligence naît des liens entre neurones »</td>
+                    </tr>
+                    <tr>
+                        <td>Prolog, arbres de décision, systèmes experts</td>
+                        <td>Perceptron, réseaux de neurones, deep learning</td>
+                    </tr>
+                    <tr>
+                        <td>✅ Logique, vérifiable &nbsp; ❌ Fragile</td>
+                        <td>✅ Apprend des données &nbsp; ❌ Boîte noire</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : métaphore ado -->
+    <section>
+        <h3>🎮 Métaphore : recette ou intuition ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📐 Style symbolique = recette de cuisine</strong></p>
+                    <ul>
+                        <li>📜 Étapes <strong>écrites</strong>, étapes <strong>strictes</strong></li>
+                        <li>👨‍🍳 Si tu suis, tu réussis la même chose</li>
+                        <li>❌ Une étape oubliée → tout casse</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🌐 Style connexionniste = un sportif expérimenté</strong></p>
+                    <ul>
+                        <li>🏀 Il <strong>sent</strong> où passer le ballon</li>
+                        <li>🎯 Il a appris en s'entraînant <strong>des milliers d'heures</strong></li>
+                        <li>❓ Demande-lui <em>pourquoi</em> ce choix : difficile à expliquer</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>🤔 Question :</strong> reconnaître un visage, c'est plutôt une <em>recette</em> ou de l'<em>intuition entraînée</em> ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 2 : L'IA symbolique                           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📐 IA symbolique : raisonner avec des règles</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée fondatrice</strong> (Leibniz, XVIIᵉ s.) : penser = <em>calculer des raisonnements</em>.</p>
+                <ul>
+                    <li>📜 <strong>George Boole</strong> (1854) : la logique devient une <em>algèbre</em>.</li>
+                    <li>🖥️ <strong>Alan Turing</strong> (1936) : une machine universelle simule tout raisonnement formel.</li>
+                    <li>🎓 <strong>Conférence de Dartmouth</strong> (1956) : naissance officielle de l'« Intelligence Artificielle ».</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Première vedette : LISP</strong> (McCarthy, 1958)</p>
+                <ul>
+                    <li>🧠 Langage roi de l'IA symbolique pendant 30 ans</li>
+                    <li>📞 Toujours utilisé en vérification de programmes, en NLP académique</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : système expert -->
+    <section>
+        <h3>🩺 Système expert : SI ... ALORS ...</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Définition</strong> — Un <strong>système expert</strong> encode la connaissance d'un domaine avec :</p>
+                <ul>
+                    <li>📋 Une <strong>base de faits</strong> (ce qu'on observe)</li>
+                    <li>📐 Des <strong>règles</strong> SI...ALORS...</li>
+                    <li>⚙️ Un <strong>moteur d'inférence</strong> qui combine les deux</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🧪 Exemple : diagnostic médical</strong></p>
+<pre><code data-trim class="language-python">faits = {"fievre", "toux", "difficulte_respi"}
+
+regle_grippe = {"fievre", "toux", "difficulte_respi"}
+
+if regle_grippe.issubset(faits):
+    print("Diagnostic probable : grippe")
+# → "Diagnostic probable : grippe"</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exemples historiques -->
+    <section>
+        <h3>🏛️ Systèmes experts historiques</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Système</th>
+                        <th scope="col">Année</th>
+                        <th scope="col">Domaine</th>
+                        <th scope="col">Impact</th>
+                    </tr>
+                    <tr>
+                        <td><strong>DENDRAL</strong></td>
+                        <td>1965</td>
+                        <td>Chimie</td>
+                        <td>Identifie des molécules</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MYCIN</strong></td>
+                        <td>1976</td>
+                        <td>Médecine</td>
+                        <td>Aussi bon qu'un médecin sur son domaine</td>
+                    </tr>
+                    <tr>
+                        <td><strong>XCON</strong></td>
+                        <td>1980</td>
+                        <td>Configuration PC</td>
+                        <td>40 M$ d'économies / an chez DEC</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Âge d'or symbolique</strong> : 1970–1985. Marché IA = 400 M$ en 1984.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : forces et limites -->
+    <section>
+        <h3>⚖️ Forces et limites de l'IA symbolique</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>✅ Points forts</strong></p>
+                    <ul>
+                        <li>🔍 Raisonnement <strong>explicable</strong> pas à pas</li>
+                        <li>🎯 Excellent sur <strong>domaines bornés</strong> (échecs, chimie)</li>
+                        <li>💾 Pas besoin de masses de données</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>❌ Limites</strong></p>
+                    <ul>
+                        <li>👥 <em>Knowledge bottleneck</em> : il faut un expert pour chaque règle</li>
+                        <li>💥 <strong>Fragile</strong> : une exception non prévue = échec</li>
+                        <li>🌫️ Pas de <strong>sens commun</strong> (« l'eau mouille »)</li>
+                        <li>🚫 N'<strong>apprend pas</strong> : il faut reprogrammer</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Le problème du cadre</strong> (McCarthy & Hayes, 1969) : comment dire à la machine ce qui <em>ne change pas</em> quand une action a lieu ? Pas vraiment résolu encore aujourd'hui.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 3 : Prolog                                    -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🦉 Prolog : programmer la logique</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Prolog</strong> (<em>PROgramming in LOGic</em>, 1972 — Colmerauer à Marseille)</p>
+                <ul>
+                    <li>📝 On déclare des <strong>faits</strong> et des <strong>règles</strong>.</li>
+                    <li>⚙️ Le moteur <strong>cherche tout seul</strong> si une conclusion est vraie.</li>
+                    <li>🎯 On dit <em>ce qui est vrai</em>, pas <em>comment calculer</em>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Métaphore : un détective</strong></p>
+                <ul>
+                    <li>🕵️ Tu donnes des indices (faits) et la loi (règles)</li>
+                    <li>🧠 Il déduit tout seul le coupable</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : syntaxe -->
+    <section>
+        <h3>📝 Syntaxe de base en Prolog</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📋 Faits + règles</strong></p>
+<pre><code data-trim class="language-prolog">% Faits
+humain(socrate).
+parent(tom, bob).
+parent(bob, ann).
+
+% Règle : tout humain est mortel
+mortel(X) :- humain(X).
+
+% Règle récursive : ancetre
+ancetre(X, Y) :- parent(X, Y).
+ancetre(X, Y) :- parent(X, Z),
+                 ancetre(Z, Y).</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>❓ Requêtes</strong></p>
+<pre><code data-trim class="language-prolog">?- mortel(socrate).
+% → true
+
+?- ancetre(tom, ann).
+% → true (tom→bob→ann)
+
+?- ancetre(tom, X).
+% → X = bob ; X = ann</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : simulation Python -->
+    <section>
+        <h3>🐍 Mini-Prolog en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>💡 Un moteur d'inférence simplifié</strong></p>
+<pre><code data-trim class="language-python">faits = {("humain", "socrate"), ("humain", "platon")}
+
+def mortel(personne):
+    return ("humain", personne) in faits
+
+print(mortel("socrate"))  # True
+print(mortel("zeus"))     # False</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Idée clé</strong> : Prolog généralise ça à toutes les <strong>variables</strong> et toutes les <strong>règles</strong>, avec une recherche automatique.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : pourquoi a-t-il échoué à dominer ? -->
+    <section>
+        <h3>📉 Pourquoi Prolog n'a pas dominé</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>✅ Fascinant</strong></p>
+                    <ul>
+                        <li>🤖 Résolution <strong>automatique</strong> de problèmes</li>
+                        <li>🗣️ Encore utilisé en NLP, vérification formelle, robotique</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>❌ Difficile à passer à l'échelle</strong></p>
+                    <ul>
+                        <li>💥 Recherche <strong>combinatoire</strong> qui explose</li>
+                        <li>✍️ Règles à écrire <strong>à la main</strong></li>
+                        <li>👁️ Très mauvais sur les images et les sons</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>1987</strong> : effondrement du marché des systèmes experts. C'est le début du <strong>premier hiver de l'IA</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 4 : Le connexionnisme et le perceptron        -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🧠 Le connexionnisme : apprendre par l'exemple</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 L'inspiration : le cerveau</strong></p>
+                <ul>
+                    <li>🧬 <strong>McCulloch &amp; Pitts</strong> (1943) : 1ᵉʳ modèle formel de neurone artificiel.</li>
+                    <li>💡 Idée : pas de règle explicite, mais des <strong>millions de connexions</strong>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🌟 1957 — Le perceptron de Rosenblatt</strong></p>
+                <ul>
+                    <li>🥇 Premier algorithme qui <strong>converge</strong> (si les données sont linéairement séparables).</li>
+                    <li>📰 <em>New York Times</em> : « <strong>L'embryon d'un ordinateur qui apprend</strong> ».</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Minsky -->
+    <section>
+        <h3>💀 1969 — Le coup fatal de Minsky &amp; Papert</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📕 Le livre <em>Perceptrons</em> (MIT Press, 1969)</strong></p>
+                <ul>
+                    <li>🧮 Démontre <strong>mathématiquement</strong> que le perceptron <strong>ne peut pas faire XOR</strong>.</li>
+                    <li>📉 Conclusion (trop hâtive) : les réseaux de neurones = voie sans issue.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 Conséquence : <strong>financements coupés</strong> pendant plus de 10 ans → premier hiver du connexionnisme.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>📖 Spoiler du cours « Perceptron »</strong> : avec <strong>plusieurs couches</strong>, on peut résoudre XOR. Mais en 1969, on ne savait pas comment les entraîner !</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : rétropropagation -->
+    <section>
+        <h3>🔄 1986 — La rétropropagation</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Rumelhart, Hinton &amp; Williams</strong> popularisent la <strong>backpropagation</strong> :</p>
+                <ul>
+                    <li>📐 On calcule l'erreur en sortie</li>
+                    <li>🔙 On la <strong>propage vers l'arrière</strong> couche par couche</li>
+                    <li>⚖️ Chaque poids est ajusté selon sa <strong>contribution à l'erreur</strong></li>
+                </ul>
+                <p>\[w_i \leftarrow w_i - \eta \cdot \frac{\partial L}{\partial w_i}\]</p>
+            </div>
+            <div class="card color4">
+                <p>💡 On peut enfin entraîner des <strong>MLP</strong> (Multi-Layer Perceptron). Mais... pas encore assez de données ni de puissance.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 5 : Les hivers et la chronologie              -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>❄️ Les hivers de l'IA</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Le scénario qui se répète</strong></p>
+                <ol style="margin-left: 1.2em;">
+                    <li>🎉 Percée technique remarquable</li>
+                    <li>📢 Promesses extravagantes</li>
+                    <li>⏳ Les financeurs attendent des résultats</li>
+                    <li>💥 Les limites techniques émergent</li>
+                    <li>💸 Désillusion → coupes → <strong>hiver</strong></li>
+                    <li>🔬 Recherche discrète en université</li>
+                    <li>🌱 Nouvelle percée → on recommence</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>🥶 Deux grands hivers</strong></p>
+                <ul>
+                    <li>1️⃣ <strong>1974–1980</strong> : la traduction automatique déçoit, calcul trop faible.</li>
+                    <li>2️⃣ <strong>1987–1993</strong> : systèmes experts trop coûteux, machines LISP balayées par les PC.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : chronologie résumée -->
+    <section>
+        <h3>📅 Frise chronologique (extraits)</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr><th>Année</th><th>Événement</th><th>Camp</th></tr>
+                    <tr><td>1943</td><td>McCulloch &amp; Pitts : neurone formel</td><td>🌐 Connex.</td></tr>
+                    <tr><td>1956</td><td>Dartmouth : naissance de l'IA</td><td>📐 Symb.</td></tr>
+                    <tr><td>1957</td><td>Perceptron (Rosenblatt)</td><td>🌐 Connex.</td></tr>
+                    <tr><td>1972</td><td>Prolog (Colmerauer)</td><td>📐 Symb.</td></tr>
+                    <tr><td>1976</td><td>MYCIN</td><td>📐 Symb.</td></tr>
+                    <tr><td>1986</td><td>Rétropropagation</td><td>🌐 Connex.</td></tr>
+                    <tr><td>1997</td><td>Deep Blue bat Kasparov</td><td>📐 Symb.</td></tr>
+                    <tr><td>2012</td><td>AlexNet domine ImageNet</td><td>🌐 Connex.</td></tr>
+                    <tr><td>2017</td><td>Transformers</td><td>🌐 Connex.</td></tr>
+                    <tr><td>2022</td><td>ChatGPT grand public</td><td>🌐 Connex.</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Le débat philosophique -->
+    <section>
+        <h3>🧠 Qu'est-ce que <em>penser</em> ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📐 Côté symbolique</strong> (Newell, Simon, Fodor)</p>
+                    <ul>
+                        <li>📝 La pensée est <strong>formelle</strong></li>
+                        <li>🧩 On opère sur des <strong>représentations structurées</strong></li>
+                        <li>« Cognition = computation »</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p><strong>🌐 Côté connexionniste</strong> (Hinton, McClelland)</p>
+                    <ul>
+                        <li>🌱 La pensée <strong>émerge</strong> de millions de connexions</li>
+                        <li>🚫 Pas de règles explicites cachées dans le cerveau</li>
+                        <li>« Le tout > la somme des parties »</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Pour la classe</strong> : quand tu reconnais une chanson en 2 secondes, c'est un raisonnement <em>symbolique</em> ou une <em>émergence</em> de patterns appris ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 6 : Le renouveau (2006–aujourd'hui)           -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>🚀 2006 — Le retour du deep learning</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Hinton publie dans <em>Science</em></strong> en 2006 :</p>
+                <ul>
+                    <li>🧱 On peut enfin entraîner des réseaux <strong>profonds</strong> (beaucoup de couches).</li>
+                    <li>🪄 Rebranding : « réseaux de neurones » → « <strong>deep learning</strong> ».</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎯 Trois ingrédients réunis pour la première fois</strong></p>
+                <ul>
+                    <li>💾 Des <strong>masses de données</strong> (Internet)</li>
+                    <li>🎮 Des <strong>GPU</strong> issus du jeu vidéo</li>
+                    <li>🧠 De <strong>meilleurs algorithmes</strong> (ReLU, Dropout...)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : AlexNet -->
+    <section>
+        <h3>🏆 2012 — AlexNet, le séisme ImageNet</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr><th>Concours ImageNet 2012</th><th>Erreur</th></tr>
+                    <tr><td>2ᵉ : méthodes classiques (SVM, HOG...)</td><td>26.2 %</td></tr>
+                    <tr><td>1ʳᵉ : <strong>AlexNet</strong> (CNN, Krizhevsky/Hinton)</td><td><strong>15.3 %</strong></td></tr>
+                    <tr><td>→ <strong>Écart de 11 points</strong></td><td>🤯</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Rupture historique</strong> : entraîné sur deux GPU GTX 580 (cartes <em>gaming</em>), pendant 6 jours, sur 1,2 million d'images.</p>
+            </div>
+            <div class="card color1">
+                <p>📖 <strong>Lien cours « CNN »</strong> : on étudiera précisément ce type d'architecture sur MNIST.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : étapes 2013 -> aujourd'hui -->
+    <section>
+        <h3>📈 De 2013 à aujourd'hui</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr><th>Année</th><th>Événement</th><th>Pourquoi c'est important</th></tr>
+                    <tr><td>2013</td><td>Word2Vec</td><td>Mots = vecteurs sémantiques</td></tr>
+                    <tr><td>2014</td><td>GAN (Goodfellow)</td><td>Générer des images réalistes</td></tr>
+                    <tr><td>2016</td><td>AlphaGo bat Lee Sedol</td><td>Le Go résolu (hybride)</td></tr>
+                    <tr><td>2017</td><td>Transformers</td><td>Révolution du NLP</td></tr>
+                    <tr><td>2020</td><td>GPT-3 (175 G paramètres)</td><td>Génération de texte bluffante</td></tr>
+                    <tr><td>2022</td><td>ChatGPT, Stable Diffusion</td><td>IA grand public</td></tr>
+                    <tr><td>2024+</td><td>Modèles multimodaux</td><td>Texte + image + son</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Trois parrains -->
+    <section>
+        <h3>🏅 Les trois « parrains » du deep learning</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🏆 Prix Turing 2018</strong> (≈ Nobel d'informatique)</p>
+                <ul>
+                    <li>🧠 <strong>Geoffrey Hinton</strong> (Toronto/Google) — backpropagation, deep belief networks</li>
+                    <li>👁️ <strong>Yann LeCun</strong> (NYU/Meta) — CNN, LeNet, MNIST</li>
+                    <li>🗣️ <strong>Yoshua Bengio</strong> (Montréal) — RNN, attention, GANs</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💬 <em>« Nous avons cru aux réseaux de neurones quand personne n'y croyait. Nous avons eu raison d'attendre. »</em> — Y. Bengio, 2018</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 7 : Neurosymbolique et limites actuelles      -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>⚠️ Les limites actuelles du deep learning</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🐛 Problèmes ouverts</strong></p>
+                <ul>
+                    <li>🎭 <strong>Attaques adverses</strong> : un bruit invisible trompe le CNN</li>
+                    <li>🌍 <strong>Hors distribution</strong> : ça plante sur ce qui n'a pas été vu</li>
+                    <li>🧮 <strong>Raisonnement</strong> faible : les LLM se trompent sur des syllogismes simples</li>
+                    <li>🔍 <strong>Opacité</strong> : on explique mal <em>pourquoi</em> tel résultat</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Exemple : un syllogisme</strong></p>
+<pre><code data-trim class="language-python">question = "Tous les blurks sont des flurps. "
+question += "Joe est un blurk. Joe est-il un flurp ?"
+
+# Prolog : OUI (trivial)
+# LLM    : peut se tromper si les mots sont inhabituels</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : vers le neurosymbolique -->
+    <section>
+        <h3>🤝 La synthèse : neurosymbolique</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Neurosymbolique</strong> = perception <em>connexionniste</em> + raisonnement <em>symbolique</em>.</p>
+                <ul>
+                    <li>👁️ Le CNN <strong>voit</strong> les objets sur l'image.</li>
+                    <li>🧠 Un moteur logique <strong>raisonne</strong> dessus.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Exemple emblématique : AlphaGo</strong></p>
+                <ul>
+                    <li>👀 CNN pour <em>évaluer</em> les positions du goban</li>
+                    <li>🌳 Monte Carlo Tree Search pour <em>raisonner</em> sur les coups</li>
+                    <li>🏆 Bat Lee Sedol 4–1 en 2016</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>LLM + outils</strong> (Python, calculatrice, moteur de règles) suit la même logique : déléguer le calcul exact à un module symbolique.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exercice de positionnement -->
+    <section>
+        <h3>✏️ À toi : classer ces tâches</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>Pour chaque tâche, plutôt symbolique, connexionniste, ou hybride ?</strong></p>
+                <ul>
+                    <li>📷 Reconnaître ton chat sur une photo</li>
+                    <li>🎯 Vérifier qu'un programme respecte sa spec</li>
+                    <li>🚗 Conduire une voiture autonome</li>
+                    <li>♟️ Jouer aux échecs au niveau champion du monde</li>
+                    <li>💬 Tenir une conversation cohérente</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>✅ Pistes de correction</strong></p>
+                <ul>
+                    <li>📷 chat → <em>connexionniste</em> (CNN)</li>
+                    <li>🎯 spec → <em>symbolique</em> (logique formelle)</li>
+                    <li>🚗 voiture → <em>hybride</em> (perception + règles)</li>
+                    <li>♟️ échecs → <em>hybride</em> (réseau + recherche)</li>
+                    <li>💬 conversation → <em>connexionniste</em>, mais des outils en plus pour les faits exacts</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- Chapitre 8 : Synthèse                                  -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<section>
+    <section>
+        <h3>📌 À retenir</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <p><strong>🧠 Deux familles, une histoire commune</strong></p>
+                <ul>
+                    <li>📐 <strong>Symbolique</strong> : règles explicites, raisonnement vérifiable. Idéal pour le formel.</li>
+                    <li>🌐 <strong>Connexionniste</strong> : apprentissage à partir d'exemples. Idéal pour la perception.</li>
+                    <li>❄️ Deux <strong>hivers</strong> ont sanctionné les <em>promesses excessives</em>, pas la recherche.</li>
+                    <li>🚀 Depuis 2012, le <strong>deep learning</strong> domine grâce à : données + GPU + algos.</li>
+                    <li>🤝 L'avenir = <strong>neurosymbolique</strong> (combiner les deux).</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>📖 <strong>Dans nos cours NSI</strong> tu rencontreras :</p>
+                <ul>
+                    <li>🌐 <strong>k-NN</strong>, <strong>perceptron</strong>, <strong>CNN</strong> → côté connexionniste.</li>
+                    <li>📐 <strong>Prolog</strong>, <strong>SQL</strong>, <strong>arbres de décision</strong> → côté symbolique.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
