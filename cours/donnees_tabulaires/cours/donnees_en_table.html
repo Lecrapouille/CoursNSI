@@ -110,9 +110,10 @@
             <div class="card color2">
                 <p><strong>📜 Avant l'ordinateur :</strong> comptables et profs utilisaient des <strong>feuilles papier
                         quadrillées</strong> — un tableau manuscrit.</p>
-                <p><strong>💻 1985 — Excel :</strong> sur <strong>Windows</strong> (et Mac), Microsoft numérise cette
-                    grille : tu saisis, tu calcules (<code>=MOYENNE(...)</code>), tu tries, tu filtres… <strong>sans
-                        programmer</strong>. C'est devenu l'outil n°1 des bureaux.</p>
+                <p><strong>💻 1985 — Excel :</strong> d'abord sur <strong>Macintosh</strong>, puis sur
+                    <strong>Windows</strong> en 1987. Microsoft numérise cette grille : tu saisis, tu calcules
+                    (<code>=MOYENNE(...)</code>), tu tries, tu filtres… <strong>sans programmer</strong>. C'est
+                    devenu l'outil n°1 des bureaux.</p>
                 <p><strong>🐧 2010 — LibreOffice :</strong> sur <strong>Linux</strong> — même idée qu'Excel mais
                     gratuit, compatible et open source.</p>
             </div>
@@ -352,7 +353,7 @@
                 <p>Un tableur = une <strong>grille géante</strong> : <strong>colonnes</strong> (A, B, C…),
                     <strong>lignes</strong> (1, 2, 3…) et des <strong>cellules</strong> à leur croisement.
                     Chaque cellule a une <strong>adresse</strong> (<code>A1</code>, <code>C12</code>…) — comme un
-                    caseier au collège : rangée + colonne = une case précise.</p>
+                    casier au collège : rangée + colonne = une case précise.</p>
                 <p>📍 La <strong>barre de formule</strong> (en haut) affiche le contenu de la cellule active : soit
                     une valeur (<code>14</code>), soit une formule (<code>=MOYENNE(E2:E6)</code>). Tu peux aussi
                     taper directement dans la cellule.</p>
@@ -446,8 +447,12 @@
                     </p>
                 </div>
                 <div class="card color2">
-                    <p><strong>📝 Premières formules</strong> — toute formule commence par <code>=</code> :</p>
-                    <pre><code data-trim class="language-text">=C2+C3  =SOMME(C2:C4)  =MOYENNE(C2:C4)  =SI(C2>=18;"Majeur";"Mineur")  =C2/$C$6</code></pre>
+                    <p><strong>📝 Premières formules</strong> : toute formule commence par <code>=</code></p>
+                    <pre><code data-trim class="language-text">=C2+C3
+=SOMME(C2:C4)
+=MOYENNE(C2:C4)
+=SI(C2>=18;"Majeur";"Mineur")
+=C2/$C$6</code></pre>
                     <p><strong>📎 Recopie vers le bas</strong> (poignée en bas à droite de la cellule) :</p>
                     <ul>
                         <li>📍 <strong>Relative</strong> <code>C2</code> → <code>C3</code>, <code>C4</code>… (la ligne suit)</li>
@@ -492,7 +497,14 @@
                 </div>
                 <div class="card color2">
                     <p><strong>🧮 Formules sous ou à côté du tableau</strong></p>
-                    <pre><code data-trim class="language-text">=SOMME(E2:E6)  → 63   =MOYENNE(E2:E6)  → 12,6   =MAX(E2:E6)  → 16   =MIN(E2:E6)  → 9   =NB(E2:E6)  → 5</code></pre>
+                    <pre><code data-trim class="language-text">
+=SOMME(E2:E6)      → 63
+=MOYENNE(E2:E6)    → 12,6
+=MAX(E2:E6)        → 16
+=MIN(E2:E6)        → 9
+=NB(E2:E6)         → 5
+</code></pre>
+              
                     <p>💡 Tu modifies une note → <strong>toutes</strong> les formules se recalculent. C'est ça, la
                         « calculatrice avec mémoire ». 🐼 Plus tard : <code>df["note"].mean()</code>,
                         <code>.max()</code>…</p>
@@ -692,7 +704,9 @@
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>Comportement par défaut</strong></p>
-                    <pre><code data-trim class="language-text">=SOMME(E2:E6)  → ignore les vides   =MOYENNE(E2:E6)  → ignore les vides   =E2+E3  → vide compté comme 0</code></pre>
+                    <pre><code data-trim class="language-text">=SOMME(E2:E6)    → ignore les vides
+=MOYENNE(E2:E6)  → ignore les vides
+=E2+E3           → vide compté comme 0</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>Formules pour repérer / corriger</strong></p>
@@ -934,11 +948,11 @@
                 <p><strong>⚠️ Piège classique :</strong> Excel français écrit <code>14,2</code> pour la moyenne ET
                     <code>14,2;Alice</code> entre cellules. Si on prend <code>,</code> comme délimiteur → tout
                     casse.</p>
-                <p><strong>📂 Cas réel :</strong> télécharge n'importe quel jeu de
-                    <a href="https://www.data.gouv.fr">data.gouv.fr</a> (résultats d'élections, équipements
-                    sportifs, base SIRENE…). 9 fois sur 10, le séparateur est <code>;</code> et l'encodage est
-                    <code>UTF-8</code> ou <code>CP1252</code>. Premier réflexe : ouvrir avec un éditeur de texte
-                    (VS Code) pour <em>voir</em> avant d'importer.</p>
+                <p><strong>📂 Cas réel :</strong> sur <a href="https://www.data.gouv.fr">data.gouv.fr</a>,
+                    l'encodage est aujourd'hui presque toujours <code>UTF-8</code>. Le
+                    <code>CP1252</code> apparaît surtout dans de vieux exports Windows / Excel. Premier réflexe :
+                    ouvrir avec un éditeur de texte (VS Code) pour <em>voir</em> le séparateur et vérifier
+                    l'encodage avant d'importer.</p>
                 <p><strong>❓</strong> Si tu reçois un CSV bizarre, quelle est la <strong>première</strong> chose à
                     vérifier ? Et la deuxième ?</p>
             </div>
@@ -1156,7 +1170,8 @@ Inès</code></pre>
             <div class="grid-container">
                 <div class="card color2">
                     <p><strong>📝 Code</strong></p>
-                    <pre><code data-trim class="language-python">eleves = [
+                    <pre><code data-trim class="language-python"># Liste de dict
+eleves = [
     {"nom": "Martin", "prenom": "Alice", "age": 17, "ville": "Lyon"},
     {"nom": "Nguyen", "prenom": "Yanis", "age": 16, "ville": "Bordeaux"},
     {"nom": "Bernard", "prenom": "Inès", "age": 17, "ville": "Lyon"},
@@ -1312,6 +1327,9 @@ Inès</code></pre>
                         <td>Classe sans boilerplate (3.7+)</td>
                     </tr>
                 </table>
+                <p>⚠️ <code>dict</code> garde l'ordre d'insertion depuis Python 3.7, mais cet ordre dépend de la
+                    façon dont tu construis le dictionnaire. Avec <code>csv.DictReader</code>, on suit l'ordre de
+                    l'en-tête du CSV ; si tu recrées les clés à la main, l'ordre peut changer.</p>
             </div>
             <div class="card color3">
                 <p><strong>❓ Guide rapide :</strong></p>
@@ -1321,6 +1339,250 @@ Inès</code></pre>
                     <li>🔒 Ligne non modifiable + noms → <code>namedtuple</code></li>
                     <li>🧩 Méthode <code>est_majeur()</code> → <code>class</code> / <code>dataclass</code></li>
                 </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== INTERMÈDE : LA « MAGIE » PYTHON FACE AU C/C++              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🥶 C/C++ : rigueur et vitesse</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>✅ Légal en C++</strong> — un type par tableau</p>
+                    <pre><code data-trim class="language-cpp">int notes[3] = {14, 17, 12};
+
+std::string villes[2] = {
+    "Lyon", "Paris"
+};</code></pre>
+                    <p><strong>❌ Pas de tableau hétérogène en C++</strong> — il faut un autre conteneur</p>
+                    <pre><code data-trim class="language-cpp">// Pas de tableau hétérogène en C++
+auto melange[3] = { "Alice", 17, 14.2 }; // serait illégal.
+// On doit utiliser std::tuple ou std::variant :
+std::tuple&lt;std::string, int, double&gt; ligne = {
+    "Alice", 17, 14.2
+};</code></pre>
+                </div>
+                <div class="card color1">
+                    <p><strong>🤔 Pourquoi cette rigidité ?</strong></p>
+                    <table style="font-size: 0.85em;">
+                        <tr>
+                            <th scope="col">Raison</th>
+                            <th scope="col">Conséquence</th>
+                        </tr>
+                        <tr>
+                            <td>📏 Taille mémoire fixe</td>
+                            <td><code>int</code> = 4 octets toujours</td>
+                        </tr>
+                        <tr>
+                            <td>⚡ Vitesse</td>
+                            <td>Pas de vérif type à l'accès</td>
+                        </tr>
+                        <tr>
+                            <td>🛡️ Sécurité</td>
+                            <td>Bug attrapé à la <em>compilation</em></td>
+                        </tr>
+                        <tr>
+                            <td>🧠 Adresse calculée</td>
+                            <td><code>tab[3]</code> = base + 3 × 4 octets</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>🥬 <strong>Métaphore du cageot :</strong> C++ = un <em>cageot de tomates</em> étiqueté. Tu n'y
+                    mets PAS de pommes de terre, sinon le contremaître (le compilateur) te claque la porte.
+                    <strong>❓</strong> Sur quel type d'appareil cette rigidité est-elle <em>indispensable</em> ?
+                    (indice : pas dans ton navigateur web…)</p>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>🪄 Python : objets et étiquettes</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Mélange sans drame</strong></p>
+                    <pre><code data-trim class="language-python">salade = [
+    "Alice",     # str
+    17,          # int
+    14.2,        # float
+    True,        # bool
+    [1, 2, 3],   # list dans une list !
+    {"x": 42},   # dict dans une list !
+]
+print(salade)</code></pre>
+                    <p>✅ <strong>Aucune erreur.</strong> Python est <strong>typé dynamiquement</strong> : le type
+                        est porté par chaque objet et vérifié à l'<strong>exécution</strong>. Une variable peut
+                        changer de type en cours de route. En C++, c'est l'inverse : langage <strong>typé
+                        statiquement</strong>, chaque variable a un type fixé <em>à la compilation</em> — le
+                        compilateur refuse le mélange avant même de lancer le programme.</p>
+                </div>
+                <div class="card color1">
+                    <p><strong>🎩 Le tour de magie</strong></p>
+                    <p>Chaque valeur est un <strong>objet</strong> qui porte son type. La liste stocke des
+                        <em>pointeurs</em> vers ces objets.</p>
+                    <table style="font-size: 0.85em;">
+                        <tr>
+                            <th scope="col"></th>
+                            <th scope="col">C++</th>
+                            <th scope="col">Python</th>
+                        </tr>
+                        <tr>
+                            <td>Stockage</td>
+                            <td>Valeurs brutes</td>
+                            <td>Pointeurs</td>
+                        </tr>
+                        <tr>
+                            <td>Type connu</td>
+                            <td>À la compilation</td>
+                            <td>À l'exécution</td>
+                        </tr>
+                        <tr>
+                            <td>Vitesse</td>
+                            <td>🚀 Très rapide</td>
+                            <td>🐌 Significativement plus lent selon la tâche</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>🥬🥔🍅 <strong>Métaphore du cabas :</strong> Python = un <em>cabas</em>. Tomates + pommes de
+                    terre + pull + clés = tout passe.</p>
+                <p>💡 <strong>Le deal :</strong> Python échange un peu de vitesse contre <em>énormément</em> de
+                    souplesse. Pour des CSV de 10 000 lignes, parfait. Et si on veut la vitesse ?
+                    <strong>Pandas</strong> (qui sous le capot s'appuie souvent sur du C / NumPy). Le vrai ordre de
+                    grandeur, on le mesure avec <code>%timeit</code>. 🚀</p>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>✨ Le mystère du <code>e["age"] = int(e["age"])</code></h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎬 Scène culte :</strong> on lit un CSV, et tout arrive en <code>str</code>.</p>
+                <pre><code data-trim class="language-python">eleves = [
+    {"nom": "Alice", "age": "17"},   # ⚠️ "17" = str
+    {"nom": "Yanis", "age": "16"},
+]
+for e in eleves:
+    e["age"] = int(e["age"])   # 🪄 conversion
+
+print(eleves[0]["age"] + 1)   # 18  (int + int = OK)</code></pre>
+                <p>🤯 La case du dico contenait une <code>str</code>. On y met un <code>int</code>… et aucun
+                    crash. <strong>Pourquoi une nouvelle mémoire ?</strong> En Python, un objet ne change
+                    <em>jamais</em> de type : <code>"17"</code> reste une <code>str</code> jusqu'à la fin. Quand tu
+                    écris <code>int(e["age"])</code>, Python <strong>alloue un nouvel objet</strong>
+                    <code>int</code> en mémoire, puis <code>e["age"] = …</code> déplace l'étiquette vers ce nouvel
+                    objet. L'ancienne <code>str</code> n'est pas « convertie sur place » — elle est juste abandonnée
+                    (le garbage collector la récupère plus tard). En C++, une variable a un type et une taille fixés
+                    <em>à la compilation</em> : remplacer une <code>string</code> par un <code>int</code> dans la
+                    même case serait refusé.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>1️⃣ Avant <code>int()</code></strong></p>
+                    <pre><code data-trim class="language-python">e["age"]  ──►  "17"  (objet str)
+                ↑
+        type(e["age"]) == str</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>2️⃣ Après <code>int(e["age"])</code></strong></p>
+                    <pre><code data-trim class="language-python">e["age"]  ──►  17    (NOUVEL objet int)
+                ↑
+        type(e["age"]) == int</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Conclusion :</strong> on n'a pas <em>« modifié »</em> la <code>str</code> en place. On a
+                    <strong>créé</strong> un nouvel objet <code>17</code> en mémoire et redirigé l'étiquette
+                    <code>e["age"]</code> vers lui. L'ancien <code>"17"</code> flotte encore un instant en RAM tant
+                    qu'aucune référence ne le pointe — puis le garbage collector le libère. 🗑️</p>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>🆚 Le même geste en C++ : galère !</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Python (1 ligne)</strong></p>
+                    <pre><code data-trim class="language-python">for e in eleves:
+    e["age"] = int(e["age"])</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>💻 C++ (beaucoup plus)</strong></p>
+                    <pre><code data-trim class="language-cpp">// On ne PEUT PAS écraser
+// le type d'un champ.
+// Il faut DEUX structures :
+struct EleveStr  { string age; };
+struct EleveInt  { int age; };
+
+for (auto& e : eleves_str) {
+    eleves_int.push_back(
+        { stoi(e.age) }
+    );
+}</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir :</strong> Python te laisse <em>« remplacer une tomate par une pomme de
+                        terre
+                        »</em> dans le panier sans rien dire. C'est ce qui rend le traitement de données
+                    <strong>ultra-rapide à coder</strong>… mais aussi piégeux si on n'est pas attentif (bug
+                    silencieux
+                    possible).
+                </p>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>📌 À retenir : Python souple, C++ strict</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <table>
+                    <tr>
+                        <th scope="col">Question</th>
+                        <th scope="col">C / C++</th>
+                        <th scope="col">Python</th>
+                    </tr>
+                    <tr>
+                        <td>Mélanger types dans un tableau ?</td>
+                        <td>❌ Refusé</td>
+                        <td>✅ Aucune limite</td>
+                    </tr>
+                    <tr>
+                        <td>Changer le type d'une variable ?</td>
+                        <td>❌ Impossible</td>
+                        <td>✅ Avec <code>=</code> on change tout</td>
+                    </tr>
+                    <tr>
+                        <td>Erreur de type détectée…</td>
+                        <td>À la <strong>compilation</strong> 🛡️</td>
+                        <td>À l'<strong>exécution</strong> 💥</td>
+                    </tr>
+                    <tr>
+                        <td>Vitesse brute</td>
+                        <td>🚀 Top niveau</td>
+                        <td>🐌 Plus lent (sauf via Pandas/NumPy)</td>
+                    </tr>
+                    <tr>
+                        <td>Idéal pour…</td>
+                        <td>OS, jeux, embarqué</td>
+                        <td>Data, scripts, web, IA</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question pour la classe :</strong> tu écris du code pour la console de la Tesla qui
+                    doit
+                    calculer la trajectoire en 1 ms. Python ou C++ ? Et pour analyser les ventes d'un magasin sur 1
+                    an ?
+                </p>
             </div>
         </div>
     </section>
@@ -1358,6 +1620,13 @@ print(eleves[0])</code></pre>
             <div class="card color3">
                 <p>⚠️ <strong>Tout est <code>str</code> !</strong> Même <code>14.2</code> est une chaîne. Il faut
                     convertir avant de calculer.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pourquoi <code>dict(ligne)</code> ?</strong> Sur les vieux Python scolaires
+                    (<code>3.6</code>), <code>DictReader</code> renvoie un <code>OrderedDict</code>. Le convertir en
+                    <code>dict</code> donne une structure plus simple et homogène pour le reste du cours.</p>
+                <p>⚠️ Garde aussi le réflexe <code>encoding="utf-8"</code> : sur Windows, oublier l'encodage peut
+                    relire les accents en <code>cp1252</code> et casser discrètement les noms français.</p>
             </div>
         </div>
     </section>
@@ -1439,7 +1708,7 @@ len(admis)     # 4</code></pre>
                     <pre><code data-trim class="language-python"># Tri par moyenne croissante
 tries = sorted(eleves, key=lambda e: e["moyenne"])
 
-# Rop du classement (décroissant)
+# Top du classement (décroissant)
 top = sorted(eleves, key=lambda e: e["moyenne"], reverse=True) </code></pre>
                 </div>
                 <div class="card color2">
@@ -1647,9 +1916,10 @@ df.to_excel(
                 </div>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Bonus magique :</strong> Pandas <em>devine tout seul</em> les types
-                    (<code>"17"</code> → <code>int</code>, <code>"14.2"</code> → <code>float</code>). Plus besoin de
-                    boucler avec <code>int()</code> comme en Python pur ! 🪄</p>
+                <p>💡 <strong>Bonus pratique :</strong> Pandas <em>infère souvent</em> les types
+                    (<code>"17"</code> → <code>int</code>, <code>"14.2"</code> → <code>float</code>), mais ce n'est
+                    pas magique ni infaillible. Une colonne mélangée peut rester en <code>object</code> :
+                    vérifie toujours avec <code>df.dtypes</code>.</p>
                 <p>💼 <strong>Conseil pro :</strong> ton patron t'envoie un <code>.xlsx</code> de 50 onglets ? Tu
                     l'ouvres avec Pandas, tu sauves la feuille utile en CSV, tu travailles tranquille. 🍵</p>
             </div>
@@ -1680,12 +1950,15 @@ df.to_excel(
                 </div>
                 <div class="card color2">
                     <p><strong>🔬 <code>describe()</code> en action</strong></p>
-                    <pre><code data-trim class="language-text"> age   moyenne
-count   5.00     5.000
-mean   16.80    13.440
-std     0.84     2.487
-min    16.00     9.700
-max    18.00    16.100</code></pre>
+                    <pre><code data-trim class="language-text">            age    moyenne
+count  5.000000   5.000000
+mean  16.800000  13.440000
+std    0.836660   2.487569
+min   16.000000   9.700000
+25%   16.000000  11.800000
+50%   17.000000  14.200000
+75%   17.000000  15.400000
+max   18.000000  16.100000</code></pre>
                     <p>💡 <strong>1 ligne</strong> et tu as : nombre, moyenne, écart-type, min, max, quartiles.
                         Pour un prof qui corrige 200 copies, c'est la <em>vie qui change</em>. 🌅</p>
                 </div>
@@ -1756,8 +2029,8 @@ df.nom</code></pre>
                 <div class="card color2">
                     <p><strong>📝 <code>loc</code> (étiquette)</strong></p>
                     <pre><code data-trim class="language-python">df.loc[0]              # ligne d'index 0
-df.loc[0, "nom"]       # cellule
-df.loc[0:2, "nom":"age"]  # plage</code></pre>
+df.loc[0, "nom"]          # cellule
+df.loc[0:2, "nom":"age"]  # plage inclusive : 0, 1, 2 et "nom"..."age"</code></pre>
                 </div>
                 <div class="card color2">
                     <p><strong>📝 <code>iloc</code> (position)</strong></p>
@@ -1767,6 +2040,8 @@ df.iloc[1:3, 0:2]   # lignes 1-2,
                 </div>
             </div>
             <div class="card color3">
+                <p>⚠️ Avec <code>loc</code>, un slice inclut les <strong>deux bornes</strong>. Ce n'est pas comme
+                    <code>iloc</code> ou les slices Python classiques, qui excluent la borne haute.</p>
                 <p><strong>❓</strong> Si l'index du DataFrame est <code>["a", "b", "c"]</code>, que renvoie
                     <code>df.loc["b"]</code> ? Et <code>df.iloc[1]</code> ?
                 </p>
@@ -1881,6 +2156,8 @@ df.sort_values(
             <div class="card color4">
                 <p>💡 <strong>1 ligne</strong> pour répondre à <em>« qui sont les 3 meilleurs élèves ? »</em> ! En
                     Python pur, on aurait écrit 5 lignes. 🚀</p>
+                <p>⚠️ Comme souvent en Pandas, <code>sort_values()</code> renvoie un <strong>nouveau</strong>
+                    DataFrame. Si tu n'affectes pas le résultat, <code>df</code> ne change pas.</p>
             </div>
         </div>
     </section>
@@ -1911,6 +2188,10 @@ df = df.drop(columns=["bonus"])</code></pre>
                 </div>
             </div>
             <div class="card color3">
+                <p>💡 Même logique pour <code>rename()</code>, <code>drop()</code> et beaucoup d'autres méthodes :
+                    on récupère le résultat avec <code>df = ...</code>. Tu verras parfois
+                    <code>inplace=True</code>, mais l'important au début est surtout de comprendre que Pandas
+                    travaille souvent par <strong>copie retournée</strong>.</p>
                 <p><strong>❓ Pour la classe :</strong> en Python pur, comment ajouterais-tu la colonne
                     <code>majeur</code> à une liste de dicts ? Combien de lignes ?
                 </p>
@@ -2177,7 +2458,7 @@ df.isna().any(axis=1)
 df_propre = df.dropna()
 
 # Remplacer par 0
-df.fillna(0)
+df = df.fillna(0)
 
 # Remplacer par la moyenne
 df["moyenne"] = df["moyenne"].fillna(
@@ -2242,6 +2523,7 @@ Marseille,13000,PACA</code></pre>
 villes = pd.read_csv("villes.csv")
 
 # Jointure sur la colonne "ville"
+# Par défaut : how="inner"
 df = eleves.merge(villes, on="ville")
 
 print(df[["nom", "ville", "region"]])</code></pre>
@@ -2257,6 +2539,9 @@ print(df[["nom", "ville", "region"]])</code></pre>
             <div class="card color1">
                 <p>🪄 Pandas a <strong>cherché chaque ville d'<code>eleves</code> dans <code>villes</code></strong>,
                     puis collé les colonnes correspondantes. Sans une seule boucle visible.</p>
+                <p>⚠️ Attention : sans préciser <code>how=</code>, <code>merge()</code> fait une jointure
+                    <code>inner</code>. Si une ville manque dans le référentiel, la ligne peut
+                    <strong>disparaître silencieusement</strong>.</p>
             </div>
             <div class="card color4">
                 <p>💡 <strong>Spoiler SQL :</strong> en SQL, ça s'écrit
@@ -2435,239 +2720,7 @@ print(df[["nom", "ville", "region"]])</code></pre>
     </section>
 </section>
 
-<!-- ===================================================================== -->
-<!-- ===== CHAPITRE 13 : LA « MAGIE » PYTHON FACE AU C/C++            ===== -->
-<!-- ===================================================================== -->
-<section>
-    <section>
-        <h3>🥶 C/C++ : rigueur et vitesse</h3>
-        <div style="text-align: left;">
-            <div class="grid-container">
-                <div class="card color2">
-                    <p><strong>✅ Légal en C++</strong> — un type par tableau</p>
-                    <pre><code data-trim class="language-cpp">int notes[3] = {14, 17, 12};
-
-std::string villes[2] = {
-    "Lyon", "Paris"
-};</code></pre>
-                    <p><strong>❌ Illégal en C++</strong> — mélange interdit</p>
-                    <pre><code data-trim class="language-cpp">// 🚨 Erreur de compilation
-auto melange[3] = {
-    "Alice", 17, 14.2
-};
-// → "narrowing conversion"</code></pre>
-                </div>
-                <div class="card color1">
-                    <p><strong>🤔 Pourquoi cette rigidité ?</strong></p>
-                    <table style="font-size: 0.85em;">
-                        <tr>
-                            <th scope="col">Raison</th>
-                            <th scope="col">Conséquence</th>
-                        </tr>
-                        <tr>
-                            <td>📏 Taille mémoire fixe</td>
-                            <td><code>int</code> = 4 octets toujours</td>
-                        </tr>
-                        <tr>
-                            <td>⚡ Vitesse</td>
-                            <td>Pas de vérif type à l'accès</td>
-                        </tr>
-                        <tr>
-                            <td>🛡️ Sécurité</td>
-                            <td>Bug attrapé à la <em>compilation</em></td>
-                        </tr>
-                        <tr>
-                            <td>🧠 Adresse calculée</td>
-                            <td><code>tab[3]</code> = base + 3 × 4 octets</td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div class="card color3">
-                <p>🥬 <strong>Métaphore du cageot :</strong> C++ = un <em>cageot de tomates</em> étiqueté. Tu n'y
-                    mets PAS de pommes de terre, sinon le contremaître (le compilateur) te claque la porte.
-                    <strong>❓</strong> Sur quel type d'appareil cette rigueur est-elle <em>indispensable</em> ?
-                    (indice : pas dans ton navigateur web…)</p>
-            </div>
-        </div>
-    </section>
-    <section>
-        <h3>🪄 Python : objets et étiquettes</h3>
-        <div style="text-align: left;">
-            <div class="grid-container">
-                <div class="card color2">
-                    <p><strong>📝 Mélange sans drame</strong></p>
-                    <pre><code data-trim class="language-python">salade = [
-    "Alice",     # str
-    17,          # int
-    14.2,        # float
-    True,        # bool
-    [1, 2, 3],   # list dans une list !
-    {"x": 42},   # dict dans une list !
-]
-print(salade)</code></pre>
-                    <p>✅ <strong>Aucune erreur.</strong> Python s'en fiche.</p>
-                </div>
-                <div class="card color1">
-                    <p><strong>🎩 Le tour de magie</strong></p>
-                    <p>Chaque valeur est un <strong>objet</strong> qui porte son type. La liste stocke des
-                        <em>pointeurs</em> vers ces objets.</p>
-                    <table style="font-size: 0.85em;">
-                        <tr>
-                            <th scope="col"></th>
-                            <th scope="col">C++</th>
-                            <th scope="col">Python</th>
-                        </tr>
-                        <tr>
-                            <td>Stockage</td>
-                            <td>Valeurs brutes</td>
-                            <td>Pointeurs</td>
-                        </tr>
-                        <tr>
-                            <td>Type connu</td>
-                            <td>À la compilation</td>
-                            <td>À l'exécution</td>
-                        </tr>
-                        <tr>
-                            <td>Vitesse</td>
-                            <td>🚀 Très rapide</td>
-                            <td>🐌 ~10× plus lent</td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div class="card color4">
-                <p>🥬🥔🍅 <strong>Métaphore du cabas :</strong> Python = un <em>cabas</em>. Tomates + pommes de
-                    terre + pull + clés = tout passe.</p>
-                <p>💡 <strong>Le deal :</strong> Python échange un peu de vitesse contre <em>énormément</em> de
-                    souplesse. Pour des CSV de 10 000 lignes, parfait. Et si on veut la vitesse ?
-                    <strong>Pandas</strong> (qui sous le capot est en C !). 🚀</p>
-            </div>
-        </div>
-    </section>
-    <section>
-        <h3>✨ Le mystère du <code>e["age"] = int(e["age"])</code></h3>
-        <div style="text-align: left;">
-            <div class="card color3">
-                <p><strong>🎬 Scène culte :</strong> on lit un CSV, et tout arrive en <code>str</code>.</p>
-                <pre><code data-trim class="language-python">eleves = [
-    {"nom": "Alice", "age": "17"},   # ⚠️ "17" = str
-    {"nom": "Yanis", "age": "16"},
-]
-for e in eleves:
-    e["age"] = int(e["age"])   # 🪄 conversion
-
-print(eleves[0]["age"] + 1)   # 18  (int + int = OK)</code></pre>
-                <p>🤯 La case du dico contenait une <code>str</code>. On y met un <code>int</code>… et aucun
-                    crash. En C++, ce serait <em>refusé à la compilation</em>.</p>
-            </div>
-            <div class="grid-container">
-                <div class="card color2">
-                    <p><strong>1️⃣ Avant <code>int()</code></strong></p>
-                    <pre><code data-trim class="language-python">e["age"]  ──►  "17"  (objet str)
-                ↑
-        type(e["age"]) == str</code></pre>
-                </div>
-                <div class="card color2">
-                    <p><strong>2️⃣ Après <code>int(e["age"])</code></strong></p>
-                    <pre><code data-trim class="language-python">e["age"]  ──►  17    (NOUVEL objet int)
-                ↑
-        type(e["age"]) == int</code></pre>
-                </div>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>Conclusion :</strong> on n'a pas <em>« changé »</em> la <code>str</code> en
-                    <code>int</code>. On a <strong>jeté</strong> <code>"17"</code> et collé l'étiquette
-                    <code>e["age"]</code> sur un <strong>nouvel</strong> objet <code>17</code>. Python passe
-                    derrière toi avec le garbage collector. 🗑️</p>
-            </div>
-        </div>
-    </section>
-    <section>
-        <h3>🆚 Le même geste en C++ : galère !</h3>
-        <div style="text-align: left;">
-            <div class="grid-container">
-                <div class="card color2">
-                    <p><strong>🐍 Python (1 ligne)</strong></p>
-                    <pre><code data-trim class="language-python">for e in eleves:
-    e["age"] = int(e["age"])</code></pre>
-                </div>
-                <div class="card color3">
-                    <p><strong>💻 C++ (beaucoup plus)</strong></p>
-                    <pre><code data-trim class="language-cpp">// On ne PEUT PAS écraser
-// le type d'un champ.
-// Il faut DEUX structures :
-struct EleveStr  { string age; };
-struct EleveInt  { int age; };
-
-for (auto& e : eleves_str) {
-    eleves_int.push_back(
-        { stoi(e.age) }
-    );
-}</code></pre>
-                </div>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>À retenir :</strong> Python te laisse <em>« remplacer une tomate par une pomme de
-                        terre
-                        »</em> dans le panier sans rien dire. C'est ce qui rend le traitement de données
-                    <strong>ultra-rapide à coder</strong>… mais aussi piégeux si on n'est pas attentif (bug
-                    silencieux
-                    possible).
-                </p>
-            </div>
-        </div>
-    </section>
-    <section>
-        <h3>📌 À retenir : Python souple, C++ strict</h3>
-        <div style="text-align: left;">
-            <div class="card color4">
-                <table>
-                    <tr>
-                        <th scope="col">Question</th>
-                        <th scope="col">C / C++</th>
-                        <th scope="col">Python</th>
-                    </tr>
-                    <tr>
-                        <td>Mélanger types dans un tableau ?</td>
-                        <td>❌ Refusé</td>
-                        <td>✅ Aucune limite</td>
-                    </tr>
-                    <tr>
-                        <td>Changer le type d'une variable ?</td>
-                        <td>❌ Impossible</td>
-                        <td>✅ Avec <code>=</code> on change tout</td>
-                    </tr>
-                    <tr>
-                        <td>Erreur de type détectée…</td>
-                        <td>À la <strong>compilation</strong> 🛡️</td>
-                        <td>À l'<strong>exécution</strong> 💥</td>
-                    </tr>
-                    <tr>
-                        <td>Vitesse brute</td>
-                        <td>🚀 Top niveau</td>
-                        <td>🐌 Plus lent (sauf via Pandas/NumPy)</td>
-                    </tr>
-                    <tr>
-                        <td>Idéal pour…</td>
-                        <td>OS, jeux, embarqué</td>
-                        <td>Data, scripts, web, IA</td>
-                    </tr>
-                </table>
-            </div>
-            <div class="card color3">
-                <p><strong>❓ Question pour la classe :</strong> tu écris du code pour la console de la Tesla qui
-                    doit
-                    calculer la trajectoire en 1 ms. Python ou C++ ? Et pour analyser les ventes d'un magasin sur 1
-                    an ?
-                </p>
-            </div>
-        </div>
-    </section>
-</section>
-
-<!-- ===================================================================== -->
-<!-- ===== CHAPITRE 14 : EXERCICES + SYNTHÈSE FINALE                  ===== -->
+<!-- ===== CHAPITRE 13 : EXERCICES + SYNTHÈSE FINALE                  ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
@@ -2687,7 +2740,9 @@ for (auto& e : eleves_str) {
                 <div class="card color2">
                     <p><strong>✅ Piste de correction (compacte)</strong></p>
                     <pre><code data-trim class="language-python">import csv
-eleves = list(csv.DictReader(open("eleves.csv", encoding="utf-8")))
+with open("eleves.csv", encoding="utf-8") as f:
+    eleves = list(csv.DictReader(f))
+
 for e in eleves: e["moyenne"], e["age"] = float(e["moyenne"]), int(e["age"])
 lyon = [e for e in eleves if e["ville"] == "Lyon"]
 m_age = sum(e["age"] for e in lyon) / len(lyon)
