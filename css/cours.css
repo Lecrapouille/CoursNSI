@@ -7,7 +7,11 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 20px;
-    margin: 20px 0;
+    margin: 10px 0;
+}
+
+.grid-container > .card {
+    margin-top: 0;
 }
 
 /*
@@ -58,6 +62,18 @@
 
 .card ul li {
     margin-bottom: 8px;
+}
+
+.card table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.card table td,
+.card table th {
+    border: 1px solid rgba(98, 114, 164, 0.55);
+    padding: 6px 8px;
+    vertical-align: top;
 }
 
 /* Style pour les listes en dehors des cards */
