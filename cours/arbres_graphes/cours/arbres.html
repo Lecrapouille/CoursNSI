@@ -1,0 +1,3034 @@
+<!-- Cours Arbres — NSI Terminale (et fin de 1ère) -->
+<!-- Fil rouge : un arbre généalogique + un système de fichiers + l'AST de (3 + 4) * 5 -->
+<!-- Précède le cours sur les graphes (un arbre = un graphe acyclique connexe enraciné). -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS ET FIL ROUGE                        ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🌳 Les arbres : la structure « hiérarchique »</strong></p>
+                    <ul>
+                        <li>🧬 <strong>Reconnaître</strong> un arbre dans la vraie vie (fichiers, DOM, généalogie…).
+                        </li>
+                        <li>📚 Maîtriser le <strong>vocabulaire</strong> : racine, nœud, feuille, parent, profondeur,
+                            hauteur.</li>
+                        <li>🐍 <strong>Représenter</strong> un arbre en Python (classe, dict, tuple).</li>
+                        <li>🐫 Découvrir la version <strong>OCaml</strong> avec un type récursif d'une beauté
+                            redoutable.</li>
+                        <li>🚶 <strong>Parcourir</strong> un arbre : préfixe, infixe, postfixe, en largeur (BFS).</li>
+                        <li>🧮 Construire un <strong>AST</strong> pour évaluer <code>(3 + 4) * 5</code>.</li>
+                        <li>🔍 Coder un <strong>arbre binaire de recherche</strong> et comprendre pourquoi c'est
+                            <code>O(log n)</code>.</li>
+                        <li>🌲 Découvrir les <strong>arbres généraux</strong>, les <strong>tas</strong>,
+                            les <strong>rouge-noir</strong> et les <strong>B-trees</strong> — là où les vrais systèmes
+                            stockent leurs données.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin du cours :</strong></p>
+                    <ul>
+                        <li>✍️ <strong>Dessiner</strong> un arbre à partir d'une expression et inversement.</li>
+                        <li>🔁 Écrire les <strong>3 parcours DFS</strong> en 3 lignes chacun, en Python comme en OCaml.
+                        </li>
+                        <li>🎛️ Évaluer une expression arithmétique <strong>sans le module <code>eval</code></strong>.
+                        </li>
+                        <li>🛸 Comprendre pourquoi <strong>Lisp</strong> et <strong>Forth</strong> existent — et où tu
+                            les croises (Emacs, PostScript, calculatrices HP).</li>
+                        <li>✅ Comprendre <strong>tas</strong>, <strong>rouge-noir</strong> et <strong>B-tree</strong>
+                            — pourquoi les vrais systèmes ne se contentent pas d'un ABR naïf.</li>
+                        <li>📦 Utiliser <strong>networkx</strong> pour visualiser un arbre en 5 lignes.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Questions à garder en tête tout le cours :</strong></p>
+                <ul>
+                    <li>🤔 Pourquoi range-t-on les fichiers en <strong>dossiers/sous-dossiers</strong> plutôt qu'en une
+                        grande liste à plat ?</li>
+                    <li>🤔 Pourquoi la calculatrice de ton lycée comprend <code>3+4*5</code> mais pas l'oral « trois
+                        plus quatre fois cinq » ?</li>
+                    <li>🤔 Comment Spotify retrouve <em>une chanson parmi 100 millions</em> en moins d'un battement de
+                        cils ?</li>
+                    <li>🤔 Pourquoi un <strong>HTML mal fermé</strong> casse toute la page d'un coup ?</li>
+                </ul>
+            </div>
+        </div>
+        <aside class="notes" aria-label="Notes pour le professeur">
+            Annoncer le triple fil rouge : (1) arbre généalogique → vocabulaire, (2) système de fichiers →
+            représentation,
+            (3) expression <code>(3+4)*5</code> → AST et parcours. On y revient à chaque chapitre.
+        </aside>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : POURQUOI DES ARBRES ? INTUITION               ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🌍 Des arbres partout… même quand tu ne les vois pas</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Quand l'information est <strong>hiérarchique</strong> (un élément <em>contient</em> d'autres
+                    éléments, qui en contiennent d'autres…), on la range naturellement dans un <strong>arbre</strong>.
+                    Tu en manipules chaque jour <em>sans le savoir</em>.</p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Où ?</th>
+                        <th scope="col">L'arbre caché</th>
+                        <th scope="col">Ce que tu fais avec</th>
+                    </tr>
+                    <tr>
+                        <td>📁 <strong>Explorateur de fichiers</strong></td>
+                        <td>Dossier racine → sous-dossiers → fichiers</td>
+                        <td>Tu cliques pour <em>descendre</em>, tu remontes avec « ⬆️ »</td>
+                    </tr>
+                    <tr>
+                        <td>🌐 <strong>Page HTML (DOM)</strong></td>
+                        <td><code>&lt;html&gt;</code> → <code>&lt;body&gt;</code> → <code>&lt;div&gt;</code> →
+                            <code>&lt;p&gt;</code></td>
+                        <td>JavaScript navigue avec <code>parent</code>, <code>children</code></td>
+                    </tr>
+                    <tr>
+                        <td>👨‍👩‍👧 <strong>Arbre généalogique</strong></td>
+                        <td>Toi → tes parents → tes grands-parents…</td>
+                        <td>Tu trouves un cousin = ancêtre commun</td>
+                    </tr>
+                    <tr>
+                        <td>🍔 <strong>Menu d'application</strong></td>
+                        <td>Réglages → Confidentialité → Données → Localisation</td>
+                        <td>Tu cliques pour <em>développer</em> une branche</td>
+                    </tr>
+                    <tr>
+                        <td>🏆 <strong>Tournoi à élimination</strong></td>
+                        <td>Finale → 1/2 → 1/4 → 1/8…</td>
+                        <td>Chaque match est un <em>nœud</em>, les joueurs sont les <em>feuilles</em></td>
+                    </tr>
+                    <tr>
+                        <td>📐 <strong>Expression maths</strong></td>
+                        <td><code>(3+4)*5</code> : la <em>racine</em> est <code>×</code>, ses fils sont <code>+</code>
+                            et <code>5</code></td>
+                        <td>Ta calculatrice évalue en remontant l'arbre</td>
+                    </tr>
+                    <tr>
+                        <td>🤖 <strong>Décisions d'IA</strong></td>
+                        <td>« Si l'image est rouge → fleur ; si bleue → ciel »</td>
+                        <td>Random Forest = forêt d'arbres de décision</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pose-toi la question :</strong> dans toutes ces situations, qu'est-ce qui est
+                    <em>commun</em> ?
+                    Indices : il y a toujours un <strong>« haut »</strong>, des <strong>« branches »</strong>,
+                    et chaque élément a <strong>au maximum un seul</strong> élément au-dessus de lui.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📋 Pourquoi pas une simple liste ? Le besoin de hiérarchie</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🤔 Le problème</strong> avec une liste plate :</p>
+                    <pre><code data-trim class="language-python">fichiers = [
+    "cours.pdf",
+    "photo.jpg",
+    "exo1.py",
+    "exo2.py",
+    "notes.txt",
+    "vacances.jpg",
+]</code></pre>
+                    <p>Si tu as <strong>5 000 fichiers</strong>, la liste est ingérable :
+                        impossible de regrouper « tout ce qui concerne le lycée », « toutes les photos »…</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>💡 La solution</strong> : on <em>regroupe</em> en dossiers, qui se regroupent eux-mêmes.
+                    </p>
+                    <pre><code data-trim class="language-text">Documents/
+├── lycée/
+│   ├── NSI/
+│   │   ├── exo1.py
+│   │   └── exo2.py
+│   └── maths/
+│       └── cours.pdf
+└── photos/
+    ├── vacances.jpg
+    └── chat.jpg</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Avec la version « arbre », pour trouver <code>exo1.py</code> tu cliques
+                    sur combien de dossiers ? Et combien de comparaisons fait l'ordinateur pour vérifier que ce fichier
+                    existe ? <em>(Indice : la profondeur de l'arbre.)</em></p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌳 « Arbre » en informatique vs en biologie</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Les informaticiens dessinent les arbres <strong>la racine en haut</strong>… exactement à l'envers
+                    des chênes du parc. On peut s'en faire une raison en pensant à une <strong>cascade</strong>
+                    ou à un <strong>arbre généalogique</strong> : l'ancêtre est en haut, les descendants en dessous.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🌳 Arbre en biologie</strong></p>
+                    <ul>
+                        <li>🌱 <strong>Racines</strong> en bas (dans le sol)</li>
+                        <li>🪵 Tronc qui monte</li>
+                        <li>🌿 Branches qui se divisent</li>
+                        <li>🍃 Feuilles tout en haut</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>💻 Arbre en informatique</strong></p>
+                    <ul>
+                        <li>🔝 <strong>Racine</strong> en haut</li>
+                        <li>🪜 Niveaux qui descendent</li>
+                        <li>🌿 Branches (= arêtes) vers les enfants</li>
+                        <li>🍃 <strong>Feuilles</strong> tout en bas (= nœuds sans enfant)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Astuce mémo</strong> : pense à <strong>l'organigramme</strong> du lycée — le proviseur en
+                    haut, les profs en dessous, les classes encore en dessous. C'est exactement un arbre.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : VOCABULAIRE — ANATOMIE D'UN ARBRE             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📚 Anatomie d'un arbre — vocabulaire de base</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📌 Définitions à connaître par cœur :</strong></p>
+                    <ul>
+                        <li>🟢 <strong>Nœud</strong> : un « point » de l'arbre (rond, case, etc.).</li>
+                        <li>🔝 <strong>Racine</strong> : le nœud du sommet (<em>unique</em>).</li>
+                        <li>🍃 <strong>Feuille</strong> : un nœud <em>sans enfant</em>.</li>
+                        <li>➡️ <strong>Arête</strong> : un trait qui relie un parent à son enfant.</li>
+                        <li>👪 <strong>Parent / Enfant</strong> : relation « juste au-dessus / juste en dessous ».</li>
+                        <li>👫 <strong>Frères (siblings)</strong> : nœuds qui ont <em>le même parent</em>.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🌳 L'arbre exemple (fil rouge) :</strong></p>
+                    <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg"
+                        style="width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto;">
+                        <line x1="160" y1="35" x2="80" y2="90" stroke="#bd93f9" stroke-width="2" />
+                        <line x1="160" y1="35" x2="240" y2="90" stroke="#bd93f9" stroke-width="2" />
+                        <line x1="80" y1="105" x2="40" y2="160" stroke="#bd93f9" stroke-width="2" />
+                        <line x1="80" y1="105" x2="120" y2="160" stroke="#bd93f9" stroke-width="2" />
+                        <line x1="240" y1="105" x2="240" y2="160" stroke="#bd93f9" stroke-width="2" />
+                        <circle cx="160" cy="25" r="18" fill="rgba(255,121,198,0.3)" stroke="#ff79c6"
+                            stroke-width="2" />
+                        <text x="160" y="30" text-anchor="middle" fill="#f8f8f2" font-size="14"
+                            font-weight="bold">A</text>
+                        <circle cx="80" cy="95" r="16" fill="rgba(189,147,249,0.3)" stroke="#bd93f9" stroke-width="2" />
+                        <text x="80" y="100" text-anchor="middle" fill="#f8f8f2" font-size="13"
+                            font-weight="bold">B</text>
+                        <circle cx="240" cy="95" r="16" fill="rgba(189,147,249,0.3)" stroke="#bd93f9"
+                            stroke-width="2" />
+                        <text x="240" y="100" text-anchor="middle" fill="#f8f8f2" font-size="13"
+                            font-weight="bold">C</text>
+                        <circle cx="40" cy="170" r="14" fill="rgba(80,250,123,0.3)" stroke="#50fa7b" stroke-width="2" />
+                        <text x="40" y="175" text-anchor="middle" fill="#f8f8f2" font-size="12"
+                            font-weight="bold">D</text>
+                        <circle cx="120" cy="170" r="14" fill="rgba(80,250,123,0.3)" stroke="#50fa7b"
+                            stroke-width="2" />
+                        <text x="120" y="175" text-anchor="middle" fill="#f8f8f2" font-size="12"
+                            font-weight="bold">E</text>
+                        <circle cx="240" cy="170" r="14" fill="rgba(80,250,123,0.3)" stroke="#50fa7b"
+                            stroke-width="2" />
+                        <text x="240" y="175" text-anchor="middle" fill="#f8f8f2" font-size="12"
+                            font-weight="bold">F</text>
+                    </svg>
+                    <ul style="margin-top: 0.4em;">
+                        <li>🔝 <strong>A</strong> = racine (rose)</li>
+                        <li>🟣 <strong>B, C</strong> = nœuds internes (violets)</li>
+                        <li>🍃 <strong>D, E, F</strong> = feuilles (vertes)</li>
+                        <li>👫 <strong>B et C</strong> sont frères ; <strong>D et E</strong> aussi.</li>
+                        <li>👴 <strong>A</strong> est l'ancêtre de <strong>B, C, D, E, F</strong>.</li>
+                        <li>🧒 <strong>B, C, D, E, F</strong> sont les descendants de <strong>A</strong>.</li>
+                        <li>🌳 <strong>B, C</strong> sont les enfants de <strong>A</strong>.</li>
+                        <li>🌳 <strong>D, E, F</strong> sont les enfants de <strong>B, C</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📏 Profondeur, hauteur, taille, degré</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Notion</th>
+                        <th scope="col">Définition</th>
+                        <th scope="col">Sur l'arbre A → B,C → D,E,F</th>
+                    </tr>
+                    <tr>
+                        <td>📐 <strong>Profondeur</strong> d'un nœud</td>
+                        <td>Nombre d'arêtes <em>entre la racine et lui</em>.
+                            La racine est à la profondeur <strong>0</strong>.</td>
+                        <td>A → 0 ; B → 1 ; D → 2</td>
+                    </tr>
+                    <tr>
+                        <td>🗻 <strong>Hauteur</strong> d'un nœud</td>
+                        <td>La <strong>plus longue</strong> distance entre ce nœud et l'une de ses feuilles.</td>
+                        <td>A → 2 ; B → 1 ; D → 0</td>
+                    </tr>
+                    <tr>
+                        <td>🏔️ <strong>Hauteur de l'arbre</strong></td>
+                        <td>= hauteur de sa racine. (Convention : un arbre vide a une hauteur de <code>-1</code>
+                            ou <code>0</code> selon les livres — on précise toujours.)</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td>📦 <strong>Taille</strong> de l'arbre</td>
+                        <td>Nombre total de nœuds.</td>
+                        <td>6 (A, B, C, D, E, F)</td>
+                    </tr>
+                    <tr>
+                        <td>🔢 <strong>Degré</strong> d'un nœud</td>
+                        <td>Nombre de ses enfants directs.</td>
+                        <td>A → 2 ; B → 2 ; C → 1 ; D → 0</td>
+                    </tr>
+                    <tr>
+                        <td>🌳 <strong>Arité</strong> de l'arbre</td>
+                        <td>Le degré <em>maximum</em> autorisé pour un nœud
+                            (binaire = 2, ternaire = 3, <em>n</em>-aire = n).</td>
+                        <td>≥ 2 (binaire suffit ici)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Piège fréquent</strong> : « profondeur » et « hauteur » ne sont pas synonymes !
+                    La profondeur se compte <strong>en descendant depuis la racine</strong>, la hauteur
+                    <strong>en remontant depuis les feuilles</strong>. Un nœud peut être profond <em>et</em> haut
+                    (s'il a une longue branche en dessous), ou peu profond <em>et</em> bas (s'il est près d'une
+                    feuille).
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌿 Ancêtre, descendant, sous-arbre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📚 Trois mots clés :</strong></p>
+                    <ul>
+                        <li>👴 <strong>Ancêtre</strong> de <em>x</em> : tout nœud sur le chemin entre <em>x</em>
+                            et la racine (parent, grand-parent, etc.). La racine est ancêtre de tout le monde.</li>
+                        <li>🧒 <strong>Descendant</strong> de <em>x</em> : tout nœud dans le sous-arbre de <em>x</em>
+                            (enfant, petit-enfant…).</li>
+                        <li>🌱 <strong>Sous-arbre enraciné en <em>x</em></strong> : <em>x</em> + tous ses descendants.
+                            <strong>Un sous-arbre est lui-même un arbre</strong> — c'est ce qui rend la récursivité si
+                            naturelle !
+                        </li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>👪 Analogie famille royale :</strong></p>
+                    <ul>
+                        <li>👑 Louis XIV est <strong>ancêtre</strong> de Louis XVI.</li>
+                        <li>👶 Louis XVI est <strong>descendant</strong> de Louis XIV.</li>
+                        <li>🌳 Le « <strong>sous-arbre</strong> de Louis XV » = Louis XV + tous ses descendants
+                            (et seulement eux — pas ses frères, pas ses parents).</li>
+                    </ul>
+                    <p>💡 Cette propriété <em>« un sous-arbre est un arbre »</em> est le secret des
+                        algorithmes récursifs sur les arbres : <strong>résoudre le problème sur l'arbre,
+                            c'est le résoudre sur chacun de ses sous-arbres puis combiner</strong>.</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Mini-exo (oral)</strong> sur l'arbre A → B, C ; B → D, E ; C → F :</p>
+                <ul>
+                    <li>📍 Qui sont les <strong>ancêtres</strong> de E ?</li>
+                    <li>🌳 Quel est le <strong>sous-arbre enraciné en B</strong> ?</li>
+                    <li>👴 D est-il un descendant de C ? Pourquoi ?</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✍️ Exercice — décortique cet arbre généalogique</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📝 Énoncé.</strong> Voici un arbre généalogique simplifié des rois de France :</p>
+                <pre><code data-trim class="language-text">                Louis XIV (1638-1715)
+                    │
+                Louis (dauphin)
+                  /        \
+            Louis (duc)   Philippe V d'Espagne
+              /
+        Louis XV
+          /  |  \
+      Louis  Adélaïde  Victoire
+        |
+    Louis XVI</code></pre>
+                <p>Pour chacune des questions, écris ta réponse sur ta feuille, on corrigera ensemble.</p>
+                <ol>
+                    <li>🔝 Quelle est la <strong>racine</strong> ?</li>
+                    <li>🍃 Cite <strong>toutes les feuilles</strong>.</li>
+                    <li>📐 Quelle est la <strong>profondeur</strong> de Louis XVI ?</li>
+                    <li>🗻 Quelle est la <strong>hauteur</strong> de l'arbre ?</li>
+                    <li>🔢 Quel est le <strong>degré</strong> de Louis XV ?</li>
+                    <li>👴 Cite trois <strong>ancêtres</strong> de Louis XVI.</li>
+                    <li>🌳 Dessine le <strong>sous-arbre</strong> enraciné en Louis (duc).</li>
+                </ol>
+                <p>⏱️ <strong>5 minutes</strong> en binôme.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✅ Correction — l'exercice généalogique</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🧮 Réponses</strong></p>
+                    <ol>
+                        <li>🔝 <strong>Racine</strong> : Louis XIV.</li>
+                        <li>🍃 <strong>Feuilles</strong> : Philippe V, Adélaïde, Victoire, Louis XVI.</li>
+                        <li>📐 <strong>Profondeur de Louis XVI</strong> : 4 (Louis XIV → Louis dauphin → Louis duc →
+                            Louis XV → Louis XVI).</li>
+                        <li>🗻 <strong>Hauteur de l'arbre</strong> : 4 (plus long chemin racine → feuille = Louis XVI).
+                        </li>
+                        <li>🔢 <strong>Degré de Louis XV</strong> : 3 (Louis, Adélaïde, Victoire).</li>
+                        <li>👴 <strong>Ancêtres de Louis XVI</strong> : Louis XV, Louis (duc), Louis (dauphin), Louis
+                            XIV.</li>
+                        <li>🌳 <strong>Sous-arbre de Louis (duc)</strong> : Louis (duc), Louis XV, Louis, Adélaïde,
+                            Victoire, Louis XVI.</li>
+                    </ol>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À retenir</strong></p>
+                    <ul>
+                        <li>📐 <strong>Profondeur d'un nœud</strong> = se compte <em>par le haut</em>, racine = 0.</li>
+                        <li>🗻 <strong>Hauteur d'un arbre</strong> = la plus longue branche.</li>
+                        <li>🌱 Le <strong>sous-arbre</strong> d'un nœud inclut ce nœud <em>et</em> tous ses descendants
+                            — pas ses frères.</li>
+                        <li>📦 <strong>Taille</strong> = nombre total de nœuds (à ne pas confondre avec la hauteur).
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pour creuser :</strong> dans cet arbre, qui est l'<strong>ancêtre commun le plus
+                        proche</strong>
+                    (ACP) entre Louis XVI et Philippe V ? À quoi sert cette notion dans la vraie vie
+                    (Git, GPS, biologie évolutive…) ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : FAMILLES D'ARBRES                             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🌳 N-aire, binaire, ordonné, étiqueté…</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>On distingue plusieurs <strong>familles d'arbres</strong> selon les contraintes qu'on impose
+                    aux nœuds. C'est important : <em>plus on contraint la structure, plus on gagne en efficacité</em>
+                    sur certaines opérations.</p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Famille</th>
+                        <th scope="col">Contrainte</th>
+                        <th scope="col">Exemple concret</th>
+                    </tr>
+                    <tr>
+                        <td>🔢 <strong>n-aire</strong></td>
+                        <td>Chaque nœud a <em>au plus</em> <strong>n</strong> enfants.</td>
+                        <td>Système de fichiers (n quelconque)</td>
+                    </tr>
+                    <tr>
+                        <td>2️⃣ <strong>Binaire</strong></td>
+                        <td>Chaque nœud a <em>au plus</em> <strong>2</strong> enfants (gauche / droit).</td>
+                        <td>Arbre d'expression, ABR, tas</td>
+                    </tr>
+                    <tr>
+                        <td>📏 <strong>Ordonné</strong></td>
+                        <td>L'ordre des enfants <em>compte</em> (gauche ≠ droit).</td>
+                        <td>HTML : <code>&lt;ul&gt;&lt;li&gt;1&lt;/li&gt;&lt;li&gt;2&lt;/li&gt;</code></td>
+                    </tr>
+                    <tr>
+                        <td>🏷️ <strong>Étiqueté</strong></td>
+                        <td>Chaque nœud porte une <em>valeur</em> (nombre, mot…).</td>
+                        <td>Tous les arbres « utiles » du cours</td>
+                    </tr>
+                    <tr>
+                        <td>⚖️ <strong>Équilibré</strong></td>
+                        <td>Pour tout nœud, les hauteurs gauche/droite diffèrent d'<em>au plus 1</em>.</td>
+                        <td>AVL, Rouge-Noir (en C++ <code>std::map</code>)</td>
+                    </tr>
+                    <tr>
+                        <td>🌲 <strong>Complet / parfait</strong></td>
+                        <td>Tous les niveaux <em>pleins</em> (sauf éventuellement le dernier, rempli à gauche).</td>
+                        <td>Tas binaire (<code>heapq</code> en Python)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Le dossier <code>~/Documents</code> sur ton PC, c'est un arbre <em>n-aire</em>,
+                    <em>étiqueté</em> et <em>ordonné</em> ? Pourquoi l'explorateur affiche-t-il les fichiers
+                    triés par nom alors que le système de fichiers, lui, ne les stocke pas vraiment dans cet ordre ?
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>2️⃣ L'arbre binaire — le cas roi du cours NSI</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📌 Arbre binaire</strong> : un arbre où chaque nœud possède :</p>
+                    <ul>
+                        <li>⬅️ un <strong>fils gauche</strong> (ou rien)</li>
+                        <li>➡️ un <strong>fils droit</strong> (ou rien)</li>
+                    </ul>
+                    <p>👉 Les fils <em>gauche</em> et <em>droit</em> sont <strong>distincts</strong> :
+                        un seul enfant à droite ≠ un seul enfant à gauche.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🎯 Pourquoi on l'aime tant ?</strong></p>
+                    <ul>
+                        <li>🧠 Simple à <strong>raisonner</strong> récursivement (un cas gauche, un cas droit).</li>
+                        <li>🚀 Suffit pour <strong>tout coder</strong> : un nœud n-aire ↔ un nœud binaire « premier
+                            enfant / frère suivant ».</li>
+                        <li>🔍 Base des structures rapides : <strong>ABR</strong>, <strong>tas</strong>, <strong>arbres
+                                rouge-noir</strong>.</li>
+                        <li>📚 <strong>Au programme</strong> NSI Terminale : on attend que tu saches le manipuler.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Le truc à retenir</strong> : dans la suite du cours, dès qu'on dit « arbre » sans
+                    préciser,
+                    sous-entend <strong>arbre binaire</strong> — le cas le plus étudié au lycée.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📐 Propriétés des arbres binaires</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Propriété</th>
+                        <th scope="col">Formule</th>
+                        <th scope="col">Intuition</th>
+                    </tr>
+                    <tr>
+                        <td>📦 Nombre <em>max</em> de nœuds à la profondeur <em>p</em></td>
+                        <td>\(2^p\)</td>
+                        <td>À chaque niveau on double : 1, 2, 4, 8, 16…</td>
+                    </tr>
+                    <tr>
+                        <td>📦 Nombre <em>max</em> de nœuds dans un arbre de hauteur <em>h</em></td>
+                        <td>\(2^{h+1} - 1\)</td>
+                        <td>Somme géométrique des niveaux 0 à <em>h</em>.</td>
+                    </tr>
+                    <tr>
+                        <td>🏔️ Hauteur <em>min</em> d'un arbre à <em>n</em> nœuds</td>
+                        <td>\(\lfloor \log_2(n) \rfloor\)</td>
+                        <td>Cas parfaitement équilibré.</td>
+                    </tr>
+                    <tr>
+                        <td>📏 Hauteur <em>max</em> d'un arbre à <em>n</em> nœuds</td>
+                        <td>\(n - 1\)</td>
+                        <td>Arbre « peigne » : un seul fils par niveau.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Le saut quantique du log</strong> : un arbre binaire <em>équilibré</em> avec
+                    <strong>1 milliard</strong> de nœuds a une hauteur de seulement… <strong>30</strong> !
+                    (\(2^{30} \approx 10^9\)). C'est le <em>vrai</em> super-pouvoir des arbres
+                    et la raison pour laquelle Spotify retrouve une chanson en 30 comparaisons max.
+                </p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Piège</strong> : un arbre binaire <em>déséquilibré</em> à 1 milliard de nœuds peut avoir
+                    une hauteur de <strong>1 milliard</strong>. Tout le bénéfice est perdu — c'est pour ça qu'on a
+                    inventé
+                    les arbres <em>auto-équilibrés</em> (AVL, rouge-noir).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : REPRÉSENTER UN ARBRE EN CODE                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🐍 Représenter un arbre : 4 façons de le coder</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Pour stocker l'arbre <code>A → B, C ; B → D, E ; C → F</code> en mémoire, il existe
+                    <strong>plusieurs représentations</strong>. Aucune n'est « la bonne » : ça dépend du contexte.
+                </p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Représentation</th>
+                        <th scope="col">Avantage</th>
+                        <th scope="col">Inconvénient</th>
+                    </tr>
+                    <tr>
+                        <td>🧱 <strong>Tuple imbriqué</strong></td>
+                        <td>Hyper-compact, parfait pour des tests</td>
+                        <td>Illisible dès 10 nœuds</td>
+                    </tr>
+                    <tr>
+                        <td>📚 <strong>Classe Python</strong></td>
+                        <td><strong>Standard NSI</strong>, méthodes propres</td>
+                        <td>Plus verbeux à écrire</td>
+                    </tr>
+                    <tr>
+                        <td>🗂️ <strong>Dict</strong></td>
+                        <td>Sérialisable en JSON, lisible</td>
+                        <td>Pas de typage, fautes de frappe</td>
+                    </tr>
+                    <tr>
+                        <td>🐫 <strong>Type récursif OCaml</strong></td>
+                        <td>Garantie du compilateur, pattern matching</td>
+                        <td>Hors programme NSI, mais éclairant</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Lequel de ces 4 choix utilises-tu si ton arbre fait <em>10 millions de nœuds</em>
+                    et doit être <em>envoyé</em> à une appli web en JSON ? Et si tu veux <em>seulement</em> tester
+                    rapidement un algo en 3 lignes ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧱 Représentation 1 : tuple imbriqué (rapide et brut)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Idée : un arbre = un triplet <code>(valeur, gauche, droite)</code>.
+                    Un arbre vide = <code>None</code>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Python</strong></p>
+                    <pre><code data-trim class="language-python"># Arbre :     A
+#            / \
+#           B   C
+#          / \   \
+#         D   E   F
+arbre = (
+    "A",
+    ("B", ("D", None, None),
+          ("E", None, None)),
+    ("C", None,
+          ("F", None, None)),
+)
+
+# Accès :
+racine        = arbre[0]      # "A"
+fils_gauche   = arbre[1]      # ("B", ...)
+fils_droit    = arbre[2]      # ("C", ...)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>💡 Quand l'utiliser ?</strong></p>
+                    <ul>
+                        <li>🧪 Tests rapides en console</li>
+                        <li>📚 Énoncés d'exercice (compact à lire)</li>
+                        <li>🎓 Compatible OCaml mentalement</li>
+                    </ul>
+                    <p><strong>⚠️ À éviter</strong> pour un vrai projet : pas de méthodes, pas de noms parlants,
+                        on s'y perd dès qu'il y a 20 nœuds.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📚 Représentation 2 : classe Python (le standard NSI)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 La classe <code>Noeud</code></strong></p>
+                    <pre><code data-trim class="language-python">class Noeud:
+    def __init__(self, valeur,
+                 gauche=None,
+                 droite=None):
+        self.valeur = valeur
+        self.gauche = gauche
+        self.droite = droite
+
+    def est_feuille(self):
+        return (self.gauche is None
+                and self.droite is None)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🌳 Construire notre arbre</strong></p>
+                    <pre><code data-trim class="language-python">d = Noeud("D")
+e = Noeud("E")
+f = Noeud("F")
+b = Noeud("B", d, e)
+c = Noeud("C", droite=f)
+arbre = Noeud("A", b, c)
+
+print(arbre.valeur)            # A
+print(arbre.gauche.valeur)     # B
+print(d.est_feuille())         # True</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Convention NSI</strong> : un nœud <em>« vide »</em> = la valeur Python <code>None</code>.
+                    Un arbre <em>vide</em> = simplement <code>None</code> (et non un <code>Noeud</code> sans valeur).
+                    Cette convention simplifie tous les algos récursifs : le cas de base est
+                    <code>if arbre is None: …</code>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🗂️ Représentation 3 : dictionnaire (web-friendly)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Très pratique quand l'arbre transite par le web (sérialisé en <strong>JSON</strong>) :
+                    un dict, c'est <em>déjà</em> du JSON.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Code</strong></p>
+                    <pre><code data-trim class="language-python">arbre = {
+    "valeur": "A",
+    "gauche": {
+        "valeur": "B",
+        "gauche": {"valeur": "D"},
+        "droite": {"valeur": "E"},
+    },
+    "droite": {
+        "valeur": "C",
+        "droite": {"valeur": "F"},
+    },
+}
+
+import json
+print(json.dumps(arbre))</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🌐 Cas réels où on rencontre ce format :</strong></p>
+                    <ul>
+                        <li>📄 <strong>JSX / React</strong> : l'UI est un arbre de composants.</li>
+                        <li>🗺️ <strong>Plans de menus</strong> dans une appli mobile.</li>
+                        <li>🧪 <strong>Résultat d'un parser</strong> (un AST sérialisé).</li>
+                        <li>🔄 <strong>API REST</strong> qui renvoie une hiérarchie (commentaires Reddit imbriqués…).
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Astuce</strong> : pour explorer un dict-arbre en debug, utilise
+                    <code>print(json.dumps(arbre, indent=2))</code>. Tu obtiens un affichage indenté
+                    qui ressemble exactement à un arbre dessiné.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐫 Représentation 4 : OCaml — la définition la plus jolie du monde</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>En <strong>OCaml</strong>, un arbre se définit par un <strong>type algébrique</strong>
+                    qui colle <em>mot pour mot</em> à la définition mathématique :</p>
+                <p>« Un arbre est <em>soit</em> vide, <em>soit</em> un nœud avec une valeur, un sous-arbre gauche et un
+                    sous-arbre droit. »</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐫 Définition du type</strong></p>
+                    <pre><code data-trim class="language-ocaml">type 'a arbre =
+  | Vide
+  | Noeud of 'a * 'a arbre * 'a arbre</code></pre>
+                    <p>👉 <code>'a</code> = « n'importe quel type ». L'arbre fonctionne pour des
+                        <code>int</code>, des <code>string</code>, des <code>float</code>… sans qu'on réécrive le code.
+                    </p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🌳 Construire notre arbre</strong></p>
+                    <pre><code data-trim class="language-ocaml">let arbre =
+  Noeud ("A",
+    Noeud ("B",
+      Noeud ("D", Vide, Vide),
+      Noeud ("E", Vide, Vide)),
+    Noeud ("C",
+      Vide,
+      Noeud ("F", Vide, Vide)))</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pourquoi c'est génial ?</strong> Le compilateur OCaml refuse de tourner si tu oublies
+                    le cas <code>Vide</code> dans une fonction. Plus de bug
+                    <code>NoneType has no attribute 'gauche'</code> :
+                    en OCaml, c'est <em>impossible</em> par construction.
+                    <strong>Hors programme NSI</strong>, mais ça donne une autre façon de penser.
+                </p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : PARCOURS EN PROFONDEUR (DFS)                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🚶 Parcourir un arbre — la question fondamentale</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Parcourir un arbre</strong> = visiter <em>tous</em> les nœuds dans un ordre précis,
+                    en passant <em>une seule fois</em> par chacun.</p>
+                <p>On distingue deux grandes familles :</p>
+                <ul>
+                    <li>⬇️ <strong>En profondeur (DFS)</strong> : on plonge le plus loin possible, puis on remonte.
+                        3 variantes selon <em>quand</em> on lit la valeur : <strong>préfixe</strong>,
+                        <strong>infixe</strong>, <strong>postfixe</strong>.
+                    </li>
+                    <li>➡️ <strong>En largeur (BFS)</strong> : on visite niveau par niveau, comme si on lisait
+                        l'arbre ligne par ligne.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Métaphore Wikipédia.</strong> Tu lis l'article « Napoléon » :</p>
+                <ul>
+                    <li>🐇 Si tu cliques sur <em>chaque lien</em> avant de finir l'article courant
+                        (et tu continues comme ça), tu fais un <strong>DFS</strong>.
+                        Tu reviens à Napoléon… deux heures plus tard.</li>
+                    <li>📚 Si tu finis Napoléon, puis tu lis <em>chaque article lié</em> avant d'aller
+                        au niveau suivant, tu fais un <strong>BFS</strong>.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>⬇️ DFS — préfixe, infixe, postfixe : c'est juste « quand on lit » ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Sur un arbre <strong>binaire</strong>, à chaque nœud on a <em>trois actions</em> à faire dans un
+                    ordre :</p>
+                <ul>
+                    <li>👀 <strong>L</strong>ire la valeur</li>
+                    <li>⬅️ Descendre dans le <strong>G</strong>auche</li>
+                    <li>➡️ Descendre dans le <strong>D</strong>roit</li>
+                </ul>
+                <p>Selon où on place le <strong>L</strong> par rapport à <strong>G</strong> et <strong>D</strong>,
+                    on obtient l'un des trois parcours DFS classiques.</p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Ordre</th>
+                        <th scope="col">Mnémo</th>
+                        <th scope="col">Usage typique</th>
+                    </tr>
+                    <tr>
+                        <td>🏃 <strong>Préfixe</strong> (pre-order)</td>
+                        <td><strong>L</strong> — G — D</td>
+                        <td>« <em>R</em>acine d'abord »</td>
+                        <td>Sérialiser un arbre, copier, notation <strong>Lisp</strong></td>
+                    </tr>
+                    <tr>
+                        <td>🚶 <strong>Infixe</strong> (in-order)</td>
+                        <td>G — <strong>L</strong> — D</td>
+                        <td>« <em>R</em>acine au milieu »</td>
+                        <td>Trier un ABR, écrire une expression avec parenthèses</td>
+                    </tr>
+                    <tr>
+                        <td>🛌 <strong>Postfixe</strong> (post-order)</td>
+                        <td>G — D — <strong>L</strong></td>
+                        <td>« <em>R</em>acine en dernier »</td>
+                        <td>Calculer une formule, libérer la mémoire, notation <strong>Forth</strong> / RPN</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Astuce mémo</strong> : le mot (<em>préfixe</em>, <em>infixe</em>, <em>postfixe</em>)
+                    indique où on lit le <strong>L</strong>… exactement comme un <em>préfixe</em> (avant), un
+                    <em>infixe</em>
+                    (au milieu) ou un <em>postfixe</em> (après) en grammaire.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎯 Les 3 parcours sur notre arbre exemple</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🌳 Rappel</strong> :</p>
+                    <pre><code data-trim class="language-text">          A
+         / \
+        B   C
+       / \   \
+      D   E   F</code></pre>
+                </div>
+                <div class="card color1">
+                    <table>
+                        <tr>
+                            <th scope="col">Parcours</th>
+                            <th scope="col">Résultat</th>
+                        </tr>
+                        <tr>
+                            <td>🏃 Préfixe (L-G-D)</td>
+                            <td><code>A B D E C F</code></td>
+                        </tr>
+                        <tr>
+                            <td>🚶 Infixe (G-L-D)</td>
+                            <td><code>D B E A C F</code></td>
+                        </tr>
+                        <tr>
+                            <td>🛌 Postfixe (G-D-L)</td>
+                            <td><code>D E B F C A</code></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Vérifie à la main !</strong> Prends une feuille et déroule le parcours
+                    <strong>préfixe</strong> :</p>
+                <ol>
+                    <li>👀 J'affiche <strong>A</strong>, puis je descends à <em>gauche</em>.</li>
+                    <li>👀 J'affiche <strong>B</strong>, puis je descends à <em>gauche</em>.</li>
+                    <li>👀 J'affiche <strong>D</strong>, pas de fils gauche, pas de fils droit → je remonte.</li>
+                    <li>👀 De retour en B, je passe au fils <em>droit</em> → j'affiche <strong>E</strong>.</li>
+                    <li>👀 De retour en A, je passe au fils <em>droit</em> → j'affiche <strong>C</strong>, etc.</li>
+                </ol>
+                <p>🎯 Tu obtiens <code>A B D E C F</code> — c'est exactement ce qu'écrit l'algorithme récursif.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐍 Coder les 3 parcours en Python (récursif)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Avec la classe <code>Noeud</code> du chapitre 5. La <strong>récursion</strong> est si naturelle
+                    qu'on tient chaque parcours en <strong>4 lignes</strong>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Code</strong></p>
+                    <pre><code data-trim class="language-python">def prefixe(a):
+    if a is None: return
+    print(a.valeur)           # L
+    prefixe(a.gauche)         # G
+    prefixe(a.droite)         # D
+
+def infixe(a):
+    if a is None: return
+    infixe(a.gauche)          # G
+    print(a.valeur)           # L
+    infixe(a.droite)          # D
+
+def postfixe(a):
+    if a is None: return
+    postfixe(a.gauche)        # G
+    postfixe(a.droite)        # D
+    print(a.valeur)           # L</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Console</strong> sur notre arbre :</p>
+                    <pre><code data-trim class="language-python">>>> prefixe(arbre)
+A B D E C F
+>>> infixe(arbre)
+D B E A C F
+>>> postfixe(arbre)
+D E B F C A</code></pre>
+                    <p>👉 La <em>seule</em> différence entre les trois fonctions : <strong>l'ordre des 3 lignes</strong>
+                        à l'intérieur. C'est <em>tout</em>.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Au lieu de <code>print</code></strong>, on retourne souvent une liste :
+                    <code>return prefixe(a.gauche) + [a.valeur] + prefixe(a.droite)</code> (en remplaçant le cas de base
+                    par <code>return []</code>). Pratique pour réutiliser le résultat.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐫 Les mêmes parcours en OCaml — pattern matching</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Avec le type <code>'a arbre = Vide | Noeud of 'a * 'a arbre * 'a arbre</code>,
+                    le <strong>pattern matching</strong> rend chaque parcours encore plus court — et le compilateur
+                    nous garantit qu'on n'a pas oublié de cas.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐫 Préfixe / infixe / postfixe</strong></p>
+                    <pre><code data-trim class="language-ocaml">let rec prefixe = function
+  | Vide -> []
+  | Noeud (v, g, d) ->
+      [v] @ prefixe g @ prefixe d
+
+let rec infixe = function
+  | Vide -> []
+  | Noeud (v, g, d) ->
+      infixe g @ [v] @ infixe d
+
+let rec postfixe = function
+  | Vide -> []
+  | Noeud (v, g, d) ->
+      postfixe g @ postfixe d @ [v]</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Utilisation</strong></p>
+                    <pre><code data-trim class="language-ocaml">let () =
+  let r = prefixe arbre in
+  List.iter
+    (fun s -> Printf.printf "%s " s)
+    r
+  (* A B D E C F *)</code></pre>
+                    <p>👉 Lecture <em>quasiment</em> identique à la définition mathématique :
+                        <em>« le préfixe d'un nœud, c'est sa valeur, puis le préfixe gauche, puis le droit »</em>.
+                    </p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pourquoi montrer OCaml en NSI ?</strong> Parce que cette syntaxe rend
+                    <em>visible</em> le lien entre la <strong>définition mathématique</strong> et le code.
+                    Le compilateur t'oblige à traiter <em>tous les cas</em> : si tu écris une fonction sur un arbre
+                    et que tu oublies le cas <code>Vide</code>, OCaml refuse de compiler.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✏️ Exercice — calcule à la main</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📝 Énoncé.</strong> Soit l'arbre suivant :</p>
+                <pre><code data-trim class="language-text">           10
+          /  \
+         7    15
+        / \     \
+       3   8    20
+              /
+             18</code></pre>
+                <ol>
+                    <li>📏 Quelle est la <strong>hauteur</strong> de cet arbre ? Et sa <strong>taille</strong> ?</li>
+                    <li>🏃 Donne le parcours <strong>préfixe</strong>.</li>
+                    <li>🚶 Donne le parcours <strong>infixe</strong>. Que remarques-tu sur la suite obtenue ?</li>
+                    <li>🛌 Donne le parcours <strong>postfixe</strong>.</li>
+                    <li>🤔 <strong>Bonus</strong> : sans même y réfléchir trop fort, cet arbre a une propriété spéciale.
+                        Laquelle ? <em>(Indice : compare chaque nœud à ses enfants.)</em></li>
+                </ol>
+                <p>⏱️ <strong>5 minutes</strong> en binôme.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✅ Correction</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🧮 Réponses</strong></p>
+                    <ol>
+                        <li>📏 Hauteur = <strong>3</strong> (chemin <code>10 → 15 → 20 → 18</code>) ; taille =
+                            <strong>6</strong>.</li>
+                        <li>🏃 Préfixe : <code>10 7 3 8 15 20 18</code></li>
+                        <li>🚶 Infixe : <code>3 7 8 10 15 18 20</code> → c'est <strong>trié</strong> ! 🎯</li>
+                        <li>🛌 Postfixe : <code>3 8 7 18 20 15 10</code></li>
+                        <li>🤔 Pour chaque nœud, <strong>gauche &lt; nœud &lt; droite</strong> : c'est un
+                            <strong>Arbre Binaire de Recherche (ABR)</strong>.
+                            Spoiler chapitre 10 ! 😉
+                        </li>
+                    </ol>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Pourquoi l'infixe d'un ABR est-il trié ?</strong></p>
+                    <p>Parce que l'infixe visite <em>d'abord tout ce qui est plus petit</em> (sous-arbre gauche),
+                        puis la valeur courante, puis <em>tout ce qui est plus grand</em>.
+                        C'est <strong>la</strong> propriété qui fait des ABR des structures si puissantes :
+                        un parcours infixe = un tri gratuit.</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pour creuser :</strong> à ton avis, sur un ABR de hauteur <em>h</em>, combien d'opérations
+                    coûte une recherche ? Et un parcours complet ? <em>(On y revient au chapitre 10.)</em></p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : PARCOURS EN LARGEUR (BFS)                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>➡️ BFS — visiter niveau par niveau</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📌 Parcours en largeur</strong> (Breadth-First Search, <strong>BFS</strong>) :
+                        on visite tous les nœuds d'un niveau <em>avant</em> de descendre au niveau suivant.</p>
+                    <p>Sur notre arbre A → B,C → D,E,F : on lit <code>A B C D E F</code>
+                        (et non <code>A B D E C F</code> comme le préfixe).</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>💡 Analogie file d'attente</strong> :</p>
+                    <ul>
+                        <li>🎬 Tu fais la queue au ciné : <em>premier arrivé, premier servi</em>.</li>
+                        <li>📥 Ton appli messagerie traite les messages dans l'ordre d'arrivée.</li>
+                        <li>🚛 Une chaîne de production : ce qui entre en premier sort en premier.</li>
+                    </ul>
+                    <p>👉 C'est exactement la structure dont on a besoin :
+                        une <strong>file (FIFO)</strong>, l'opposé d'une <em>pile</em> (LIFO).</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question</strong> : pourquoi la <em>pile d'appels</em> récursive ne suffit-elle pas
+                    pour faire un BFS, alors qu'elle « marche toute seule » pour les 3 DFS ?
+                    <em>(Indice : pile vs file, LIFO vs FIFO.)</em>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐍 BFS en Python avec <code>collections.deque</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Code</strong></p>
+                    <pre><code data-trim class="language-python">from collections import deque
+
+def bfs(racine):
+    if racine is None:
+        return
+    file = deque([racine])
+    while file:
+        n = file.popleft()    # défile
+        print(n.valeur)
+        if n.gauche is not None:
+            file.append(n.gauche)
+        if n.droite is not None:
+            file.append(n.droite)
+
+bfs(arbre)
+# A B C D E F</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🔍 Trace pas à pas</strong></p>
+                    <table>
+                        <tr>
+                            <th>Itération</th>
+                            <th>File avant</th>
+                            <th>Lu</th>
+                            <th>File après</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>[A]</td>
+                            <td>A</td>
+                            <td>[B, C]</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>[B, C]</td>
+                            <td>B</td>
+                            <td>[C, D, E]</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>[C, D, E]</td>
+                            <td>C</td>
+                            <td>[D, E, F]</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>[D, E, F]</td>
+                            <td>D</td>
+                            <td>[E, F]</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>[E, F]</td>
+                            <td>E</td>
+                            <td>[F]</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>[F]</td>
+                            <td>F</td>
+                            <td>[]</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pourquoi <code>deque</code> et pas <code>list</code> ?</strong>
+                    <code>list.pop(0)</code> est en <strong>O(n)</strong> (Python doit décaler toute la liste).
+                    <code>deque.popleft()</code> est en <strong>O(1)</strong>. Sur un arbre de 1 million de nœuds,
+                    le BFS naïf avec une liste est <em>1 million de fois plus lent</em>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🌐 BFS dans la vraie vie — c'est partout !</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Où ?</th>
+                        <th scope="col">Ce que le BFS calcule</th>
+                    </tr>
+                    <tr>
+                        <td>🧭 <strong>GPS / Maps</strong> (versions simples)</td>
+                        <td>Le <em>plus court chemin</em> en nombre de pas (avant d'ajouter le poids des routes →
+                            Dijkstra)</td>
+                    </tr>
+                    <tr>
+                        <td>👥 <strong>Réseaux sociaux</strong></td>
+                        <td>« Amis de mes amis » (degré 1, 2, 3 de séparation)</td>
+                    </tr>
+                    <tr>
+                        <td>🕷️ <strong>Crawler de Google</strong></td>
+                        <td>Explorer un site en partant de la home, niveau par niveau</td>
+                    </tr>
+                    <tr>
+                        <td>🧩 <strong>Solveur de Rubik's cube</strong></td>
+                        <td>Trouver la solution avec le <em>moins de mouvements</em></td>
+                    </tr>
+                    <tr>
+                        <td>💧 <strong>Outil « pot de peinture »</strong> de Paint</td>
+                        <td>Étendre une couleur depuis un pixel cliqué (flood fill)</td>
+                    </tr>
+                    <tr>
+                        <td>🏆 <strong>Tournoi à élimination</strong></td>
+                        <td>Afficher le tableau « tour par tour »</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ DFS ou BFS ?</strong> Tu cherches…</p>
+                <ul>
+                    <li>🎯 Le chemin <em>le plus court</em> en nombre d'arêtes → <strong>BFS</strong>.</li>
+                    <li>🎯 <em>Tous</em> les fichiers qui finissent par <code>.py</code> dans un dossier → DFS ou BFS,
+                        peu importe.</li>
+                    <li>🎯 Vérifier qu'un labyrinthe a <em>au moins une</em> issue → DFS (récursion, plus simple).</li>
+                    <li>🎯 La sortie <em>la plus proche</em> dans un labyrinthe → <strong>BFS</strong>.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 8 : AST — L'ARBRE D'UNE EXPRESSION                ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🧮 De <code>(3 + 4) * 5</code> à un arbre — c'est quoi un AST ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📌 AST</strong> = <em>Abstract Syntax Tree</em>, l'<strong>arbre de syntaxe
+                            abstraite</strong>.
+                        C'est l'arbre que ta calculatrice (ou Python lui-même !) construit <em>en interne</em>
+                        avant de calculer une expression.</p>
+                    <ul>
+                        <li>🟢 Les <strong>feuilles</strong> = les nombres (3, 4, 5).</li>
+                        <li>🔴 Les <strong>nœuds internes</strong> = les opérateurs (+, ×).</li>
+                        <li>📍 Les <strong>parenthèses disparaissent</strong> : la structure de l'arbre <em>encode</em>
+                            la priorité des opérations.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🌳 L'AST de <code>(3 + 4) * 5</code> :</strong></p>
+                    <svg viewBox="0 0 240 200" xmlns="http://www.w3.org/2000/svg"
+                        style="width: 100%; max-width: 240px; height: auto; display: block; margin: 0 auto;">
+                        <line x1="120" y1="35" x2="60" y2="95" stroke="#bd93f9" stroke-width="2" />
+                        <line x1="120" y1="35" x2="180" y2="95" stroke="#bd93f9" stroke-width="2" />
+                        <line x1="60" y1="105" x2="25" y2="160" stroke="#bd93f9" stroke-width="2" />
+                        <line x1="60" y1="105" x2="95" y2="160" stroke="#bd93f9" stroke-width="2" />
+                        <circle cx="120" cy="25" r="18" fill="rgba(255,121,198,0.3)" stroke="#ff79c6"
+                            stroke-width="2" />
+                        <text x="120" y="32" text-anchor="middle" fill="#f8f8f2" font-size="18"
+                            font-weight="bold">×</text>
+                        <circle cx="60" cy="100" r="16" fill="rgba(189,147,249,0.3)" stroke="#bd93f9"
+                            stroke-width="2" />
+                        <text x="60" y="107" text-anchor="middle" fill="#f8f8f2" font-size="18"
+                            font-weight="bold">+</text>
+                        <circle cx="180" cy="100" r="16" fill="rgba(80,250,123,0.3)" stroke="#50fa7b"
+                            stroke-width="2" />
+                        <text x="180" y="107" text-anchor="middle" fill="#f8f8f2" font-size="16"
+                            font-weight="bold">5</text>
+                        <circle cx="25" cy="170" r="14" fill="rgba(80,250,123,0.3)" stroke="#50fa7b" stroke-width="2" />
+                        <text x="25" y="176" text-anchor="middle" fill="#f8f8f2" font-size="14"
+                            font-weight="bold">3</text>
+                        <circle cx="95" cy="170" r="14" fill="rgba(80,250,123,0.3)" stroke="#50fa7b" stroke-width="2" />
+                        <text x="95" y="176" text-anchor="middle" fill="#f8f8f2" font-size="14"
+                            font-weight="bold">4</text>
+                    </svg>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pour évaluer un AST</strong> : on fait un parcours <strong>postfixe</strong> récursif —
+                    on évalue d'abord les sous-arbres (3+4 = 7, puis 5), puis on combine à la racine
+                    (7 × 5 = 35). C'est <em>exactement</em> ce que fait ta calculatrice scientifique.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📝 Trois notations pour la même expression</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Sur le <strong>même AST</strong>, les trois parcours DFS donnent <em>trois écritures différentes</em>
+                    de l'expression. Ce sont <strong>trois notations historiquement réelles</strong>, encore utilisées.
+                </p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Parcours</th>
+                        <th scope="col">Résultat</th>
+                        <th scope="col">Nom historique</th>
+                        <th scope="col">Tu l'as déjà vue où ?</th>
+                    </tr>
+                    <tr>
+                        <td>🏃 <strong>Préfixe</strong> (L-G-D)</td>
+                        <td><code>× + 3 4 5</code></td>
+                        <td>Notation <strong>polonaise</strong> (Łukasiewicz, 1924)</td>
+                        <td><strong>Lisp</strong>, <strong>Scheme</strong>, <strong>Clojure</strong> :
+                            <code>(* (+ 3 4) 5)</code>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>🚶 <strong>Infixe</strong> (G-L-D)</td>
+                        <td><code>3 + 4 × 5</code> ⚠️</td>
+                        <td>Notation <strong>infixe</strong> (celle qu'on apprend à l'école)</td>
+                        <td>Maths, Python, C, JavaScript… <em>mais</em> il faut des <strong>parenthèses</strong>
+                            pour lever l'ambiguïté !</td>
+                    </tr>
+                    <tr>
+                        <td>🛌 <strong>Postfixe</strong> (G-D-L)</td>
+                        <td><code>3 4 + 5 ×</code></td>
+                        <td>Notation <strong>polonaise inversée</strong> (RPN)</td>
+                        <td><strong>Forth</strong>, <strong>PostScript</strong>, calculatrices <strong>HP</strong>,
+                            assembleur de la JVM</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>🤯 Le point génial des notations préfixe et postfixe</strong> :
+                    <em>elles n'ont pas besoin de parenthèses</em>. La structure de l'arbre est <em>déjà</em> dans
+                    l'ordre
+                    des symboles. C'est ce qui rend la calculatrice HP-12C (1981) tellement rapide à utiliser pour les
+                    pros.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔍 Reconstruire l'arbre depuis la notation infixe — le problème</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>⚠️ Le piège</strong> de la notation infixe : <code>3 + 4 × 5</code> est <em>ambigu</em>
+                        sans parenthèses ni priorités. Deux arbres possibles :</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>Arbre A</strong> : <code>(3 + 4) × 5 = 35</code></p>
+                    <pre><code data-trim class="language-text">    ×
+   / \
+  +   5
+ / \
+3   4</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>Arbre B</strong> : <code>3 + (4 × 5) = 23</code></p>
+                    <pre><code data-trim class="language-text">    +
+   / \
+  3   ×
+     / \
+    4   5</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>💡 Comment ta calculatrice tranche ?</strong> Elle applique les <strong>règles de
+                        priorité</strong>
+                    (× avant +) et l'<strong>associativité</strong> (de gauche à droite pour − et /).
+                    <em>Sans ces règles, l'expression infixe est insoluble.</em>
+                    C'est pour ça que Lisp et Forth ont préféré… s'en passer.
+                </p>
+            </div>
+            <div class="card color4">
+                <p>🐍 <strong>Python aussi</strong> applique les priorités. Ouvre une console :
+                    <code>import ast; print(ast.dump(ast.parse("3 + 4 * 5")))</code> — tu verras
+                    <strong>l'AST construit par Python lui-même</strong> !
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐍 Représenter et évaluer un AST en Python</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📚 Définition</strong> : on réutilise la classe <code>Noeud</code>.
+                        Les feuilles portent un <em>nombre</em>, les nœuds internes un <em>opérateur</em>.</p>
+                    <pre><code data-trim class="language-python">expr = Noeud(
+    "*",
+    Noeud("+", Noeud(3), Noeud(4)),
+    Noeud(5),
+)</code></pre>
+                    <p>👉 Convention : un <code>Noeud(3)</code> sans enfants = la <strong>feuille</strong> 3.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🧮 Évaluation récursive (postfixe)</strong></p>
+                    <pre><code data-trim class="language-python">OPS = {
+    "+": lambda a, b: a + b,
+    "-": lambda a, b: a - b,
+    "*": lambda a, b: a * b,
+    "/": lambda a, b: a / b,
+}
+
+def evalue(n):
+    if n.est_feuille():
+        return n.valeur
+    g = evalue(n.gauche)    # G
+    d = evalue(n.droite)    # D
+    return OPS[n.valeur](g, d)  # L
+
+print(evalue(expr))  # 35</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>L'AST en 6 lignes</strong> : le pattern est toujours le même —
+                    si on est sur une feuille, on retourne sa valeur ; sinon, on évalue les deux sous-arbres
+                    et on applique l'opérateur. C'est de la <strong>récursion structurale</strong> pure.
+                    Aucune boucle, aucune pile manuelle, aucune <code>eval()</code> dangereuse.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐫 Le même AST en OCaml — du grand art</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐫 Type dédié</strong></p>
+                    <pre><code data-trim class="language-ocaml">type expr =
+  | Num of int
+  | Plus  of expr * expr
+  | Moins of expr * expr
+  | Mult  of expr * expr
+  | Div   of expr * expr
+
+(* (3 + 4) * 5 *)
+let e = Mult (Plus (Num 3, Num 4), Num 5)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🧮 Évaluation</strong></p>
+                    <pre><code data-trim class="language-ocaml">let rec evalue = function
+  | Num n          -> n
+  | Plus  (a, b)   -> evalue a + evalue b
+  | Moins (a, b)   -> evalue a - evalue b
+  | Mult  (a, b)   -> evalue a * evalue b
+  | Div   (a, b)   -> evalue a / evalue b
+
+let () = Printf.printf "%d\n" (evalue e)
+(* 35 *)</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Le pattern matching</strong> traite chaque cas séparément, comme une définition
+                    par cas mathématique. Si tu ajoutes <code>| Pow of expr * expr</code> au type sans mettre à jour
+                    <code>evalue</code>, le compilateur t'avertit immédiatement.
+                    <strong>Pas de bug silencieux possible.</strong>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✏️ Exercice — réécriture infixe avec parenthèses</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📝 Énoncé.</strong> Écris une fonction Python <code>infixe_parens(n)</code> qui retourne
+                    l'expression sous forme infixe <em>avec parenthèses systématiques</em>, pour que la lecture
+                    soit toujours non ambiguë.</p>
+                <p>Exemple sur notre AST : on doit obtenir <code>"((3 + 4) * 5)"</code>.</p>
+                <p><strong>Hypothèses</strong> : on utilise la classe <code>Noeud</code>.
+                    Une feuille est un nœud sans enfants ; sa valeur est un nombre.</p>
+                <p>⏱️ <strong>10 minutes</strong> — par binôme.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✅ Correction — l'EPITA-classique des parenthèses</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Python</strong></p>
+                    <pre><code data-trim class="language-python">def infixe_parens(n):
+    if n.est_feuille():
+        return str(n.valeur)
+    g = infixe_parens(n.gauche)
+    d = infixe_parens(n.droite)
+    return f"({g} {n.valeur} {d})"
+
+print(infixe_parens(expr))
+# ((3 + 4) * 5)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🐫 OCaml</strong></p>
+                    <pre><code data-trim class="language-ocaml">let rec affiche = function
+  | Num n -> string_of_int n
+  | Plus  (a, b) ->
+      "(" ^ affiche a ^ " + " ^ affiche b ^ ")"
+  | Mult  (a, b) ->
+      "(" ^ affiche a ^ " * " ^ affiche b ^ ")"
+  | _ -> "..."  (* à compléter *)
+
+let () = print_endline (affiche e)
+(* ((3 + 4) * 5) *)</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>L'astuce EPITA</strong> : un parcours infixe « malin » qui ajoute des parenthèses
+                    autour de chaque sous-expression rend la lecture <em>toujours</em> non ambiguë, sans avoir
+                    à se soucier des priorités. Coût : du bruit visuel.
+                    On peut aussi n'ajouter les parenthèses que <em>quand c'est nécessaire</em> (en comparant
+                    la priorité de l'opérateur courant à celle du parent) — c'est ce que fait
+                    <code>ast.unparse()</code> de Python.
+                </p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 9 : LISP ET FORTH — HÉRITAGE DES NOTATIONS        ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🛸 Lisp — quand le code <em>est</em> un arbre</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>Lisp</strong> (1958, John McCarthy au MIT) est le <strong>2ᵉ plus vieux langage</strong>
+                    de programmation encore utilisé (après Fortran). Son idée renversante :
+                    le code <em>s'écrit</em> directement comme un AST en notation préfixe.</p>
+                <ul>
+                    <li>📜 Chaque <strong>parenthèse</strong> = un nœud de l'arbre.</li>
+                    <li>🎯 L'<strong>opérateur</strong> est <em>en premier</em>, suivi des opérandes.</li>
+                    <li>♻️ Le code et les données ont la <em>même forme</em> — on appelle ça
+                        l'<strong>homoiconicité</strong>.</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🧮 La même expression</strong></p>
+                    <table>
+                        <tr>
+                            <th>Notation</th>
+                            <th>Code</th>
+                        </tr>
+                        <tr>
+                            <td>🎓 Maths</td>
+                            <td><code>(3 + 4) × 5</code></td>
+                        </tr>
+                        <tr>
+                            <td>🐍 Python</td>
+                            <td><code>(3 + 4) * 5</code></td>
+                        </tr>
+                        <tr>
+                            <td>🛸 Lisp</td>
+                            <td><code>(* (+ 3 4) 5)</code></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <p><strong>📖 Lecture du Lisp</strong></p>
+                    <ul>
+                        <li>👉 <code>(+ 3 4)</code> : appliquer <code>+</code> à 3 et 4.</li>
+                        <li>👉 <code>(* (+ 3 4) 5)</code> : appliquer <code>*</code> au résultat de <code>(+ 3 4)</code>
+                            et à 5.</li>
+                        <li>🌳 C'est <em>littéralement</em> notre AST écrit en texte !</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Où tu croises Lisp aujourd'hui ?</strong>
+                    <strong>Emacs</strong> (l'éditeur scriptable en Elisp), <strong>Clojure</strong>
+                    (Lisp sur la JVM, utilisé chez Netflix, Apple), <strong>Scheme</strong>
+                    (langage d'enseignement au MIT pendant 30 ans),
+                    <strong>Racket</strong>, et même certains réglages d'<strong>AutoCAD</strong>.
+                </p>
+                <p>🕰️ <strong>Dans les années 1970–1980</strong>, on trouvait aussi des <strong>Lisp
+                        machines</strong>&nbsp;:
+                    des ordinateurs entiers conçus pour exécuter Lisp directement en matériel&nbsp;;
+                    avant que les PC généralistes, moins bien conçus, mais moins chers, ne les remplacent.</p>
+
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📚 Lisp en 5 exemples — moins effrayant qu'il n'y paraît</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Idée</th>
+                        <th scope="col">Python</th>
+                        <th scope="col">Lisp (Scheme)</th>
+                    </tr>
+                    <tr>
+                        <td>Somme</td>
+                        <td><code>3 + 4</code></td>
+                        <td><code>(+ 3 4)</code></td>
+                    </tr>
+                    <tr>
+                        <td>Variable</td>
+                        <td><code>x = 10</code></td>
+                        <td><code>(define x 10)</code></td>
+                    </tr>
+                    <tr>
+                        <td>Fonction</td>
+                        <td><code>def carre(x): return x * x</code></td>
+                        <td><code>(define (carre x) (* x x))</code></td>
+                    </tr>
+                    <tr>
+                        <td>Condition</td>
+                        <td><code>"oui" if x &gt; 0 else "non"</code></td>
+                        <td><code>(if (&gt; x 0) "oui" "non")</code></td>
+                    </tr>
+                    <tr>
+                        <td>Code = donnée</td>
+                        <td>chaîne ou AST, pas évaluée</td>
+                        <td><code>'(+ 3 4)</code> → la liste ; <code>(eval '(+ 3 4))</code> → <code>7</code></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>🔤 <code>define</code> ou <code>set</code> ?</strong> Ici on montre du
+                    <strong>Scheme</strong> :
+                    <code>(define x 10)</code> est bien la bonne forme pour <em>créer</em> une variable.
+                    <code>(set x 10)</code> n'existe pas en Scheme — pour <em>modifier</em> une variable existante,
+                    on écrit <code>(set! x 20)</code> (le <code>!</code> signale une mutation).
+                </p>
+                <p><strong>🪞 Le <code>'</code> (quote)</strong> : raccourci de <code>(quote …)</code>.
+                    Il dit à Lisp « ne calcule pas, renvoie l'expression telle quelle » — c'est la donnée.
+                    Avec <code>eval</code>, Lisp peut ensuite <strong>s'exécuter lui-même</strong> :
+                    le code devient une donnée qu'on relance comme programme.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Compte les parenthèses dans la première ligne Python et dans la version Lisp.
+                    Pourquoi le créateur de Lisp s'en moque-t-il ? <em>(Indice : ces parenthèses, c'est juste l'AST
+                        écrit en clair.
+                        Pas besoin d'inventer une syntaxe complexe avec priorités, virgules et points-virgules :
+                        l'arbre est déjà là.)</em></p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Blague culte chez les développeurs</strong> : « Lisp = <em>Lots of Irritating Silly
+                        Parentheses</em> ».
+                    Une fois habitué, on découvre au contraire la beauté d'un langage où <em>tout</em> a la même forme.
+                    Sa devise officielle : <em>« Code is data, data is code. »</em></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 1/4 : intro Forth, RPN, pile de données seule -->
+    <section>
+        <h3>📚 Forth — la notation postfixe et la pile de données</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>Forth</strong> (Charles Moore, 1970) est l'opposé exact de Lisp : on lit les opérandes
+                    <em>d'abord</em>, et l'opérateur <em>à la fin</em>. C'est la
+                    <strong>notation polonaise inversée (RPN)</strong>, pilotée par une <strong>pile</strong>
+                    appelée <strong>pile de données</strong>.</p>
+                <p>👉 Dans les diapos suivantes, on introduira une <em>seconde</em> pile (la pile de retour) —
+                    pour l'instant, on s'en tient à <strong>une seule</strong>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🧮 Sur <code>(3 + 4) × 5</code> en Forth :</strong></p>
+                    <pre><code data-trim class="language-text">3 4 + 5 *  .</code></pre>
+                    <p>👉 Lecture :</p>
+                    <ul>
+                        <li>📥 <strong>3</strong> : on empile 3.</li>
+                        <li>📥 <strong>4</strong> : on empile 4.</li>
+                        <li>➕ <strong>+</strong> : on dépile 4 et 3, on empile 7.</li>
+                        <li>📥 <strong>5</strong> : on empile 5.</li>
+                        <li>✖️ <strong>×</strong> : on dépile 5 et 7, on empile 35.</li>
+                        <li>🖨️ <strong>.</strong> : on dépile et on affiche 35.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🪜 État de la pile de données au fil du temps :</strong></p>
+                    <table style="font-size: 0.92em;">
+                        <tr>
+                            <th>Lu</th>
+                            <th>Pile (sommet à droite)</th>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>[3]</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>[3, 4]</td>
+                        </tr>
+                        <tr>
+                            <td>+</td>
+                            <td>[7]</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>[7, 5]</td>
+                        </tr>
+                        <tr>
+                            <td>*</td>
+                            <td>[35]</td>
+                        </tr>
+                        <tr>
+                            <td>.</td>
+                            <td>[] et affichage : <code>35</code></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Où tu croises Forth ?</strong>
+                    <strong>PostScript</strong> (le langage des imprimantes laser et du PDF interne) est un dialecte de
+                    Forth.
+                    Les <strong>calculatrices HP</strong> (HP-48…) utilisent la RPN.
+                    Tu ne les as jamais connues car remplacées par les calculatrices Ti.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 2/4 : mots, DUP, définition, dictionnaire -->
+    <section>
+        <h3>🔤 Forth — mots, <code>DUP</code> et dictionnaire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📖 Tout est un « mot ».</strong> En Forth, un <strong>mot</strong> = une action sur la
+                    pile. <code>3</code> est un mot (« empile 3 »), <code>*</code> est un mot
+                    (« dépile deux nombres, empile leur produit »), <code>.</code> est un mot
+                    (« dépile et affiche »). Les mots sont séparés par des espaces.</p>
+                <p><strong>📚 Le <em>dictionnaire</em></strong> est la liste de <em>tous</em> les mots connus de
+                    l'interpréteur : des centaines de mots <em>built-in</em> au démarrage, plus les mots que
+                    l'utilisateur ajoute au fur et à mesure.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🔧 <code>DUP</code> — un mot built-in</strong></p>
+                    <p>Il <strong>duplique</strong> le sommet de la pile.</p>
+                    <pre><code data-trim class="language-text">5 DUP        ( pile : [5, 5] )
+2 DUP *      ( pile : [4]   → 2² )</code></pre>
+                    <p>👉 Indispensable pour <em>garder une copie</em> de <code>x</code> quand on veut calculer
+                        <code>x * x</code>.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🆕 Définir un nouveau mot</strong></p>
+                    <p>Syntaxe <code>: NOM corps ;</code>. Le mot devient réutilisable comme une
+                        <em>fonction</em>, mais sans paramètres explicites : il lit et modifie la pile.</p>
+                    <pre><code data-trim class="language-text">: CARRE  DUP * ;          ( x → x² )
+: CUBE   DUP CARRE * ;    ( x → x³ )
+
+3 CUBE .                  ( affiche 27 )</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>État du dictionnaire après les deux définitions :</strong></p>
+                <table style="font-size: 0.9em;">
+                    <tr><th>Mot</th><th>Provenance</th><th>Corps</th></tr>
+                    <tr><td><code>:</code>, <code>;</code></td><td>Built-in</td><td>code natif assembleur</td></tr>
+                    <tr><td><code>+</code>, <code>*</code>, <code>.</code></td><td>Built-in</td><td>code natif assembleur</td></tr>
+                    <tr><td><code>DUP</code></td><td>Built-in</td><td>code natif assembleur</td></tr>
+                    <tr><td><code>CARRE</code></td><td>Utilisateur</td><td><code>DUP *</code></td></tr>
+                    <tr><td><code>CUBE</code></td><td>Utilisateur</td><td><code>DUP CARRE *</code></td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 3/4 : pile de retour = parcours d'arbre -->
+    <section>
+        <h3>🌳 Forth — la pile de retour : un parcours d'arbre</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Pourquoi une seconde pile ?</strong> Quand on appelle <code>CUBE</code>,
+                    l'interpréteur saute <em>à l'intérieur</em> de son corps. Avant de sauter, il doit se
+                    souvenir du <strong>mot suivant</strong> qu'il devra exécuter une fois le corps terminé.
+                    Cette « adresse de retour » est stockée sur la <strong>pile de retour</strong>.</p>
+                <p>👉 Exécuter <code>3 CUBE</code> revient à <strong>parcourir un arbre d'appels en
+                        profondeur</strong> — exactement comme nos parcours DFS du chapitre précédent.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🌳 L'arbre d'appels de <code>3 CUBE</code></strong></p>
+                    <pre><code data-trim class="language-text">programme
+├── 3
+└── CUBE
+    ├── DUP
+    ├── CARRE
+    │   ├── DUP
+    │   ├── *
+    │   └── ;  TODO a montrer ?
+    ├── *
+    └── ;</code></pre>
+                    <p>🎯 Le parcours DFS visite les <em>feuilles</em> dans l'ordre
+                        <code>3, DUP, DUP, *, *</code> — ce sont exactement les actions qui touchent la pile
+                        de données.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🪜 Trace : la pile de retour stocke le <em>mot suivant</em></strong></p>
+                    <table style="font-size: 0.78em;">
+                        <tr><th>Action</th><th>Données</th><th>Retour (mot suivant)</th></tr>
+                        <tr><td>3</td><td>[3]</td><td>[ ]</td></tr>
+                        <tr><td>↓ CUBE</td><td>[3]</td><td>[ <code>;</code> ]</td></tr>
+                        <tr><td>DUP</td><td>[3, 3]</td><td>[ <code>;</code> ]</td></tr>
+                        <tr><td>↓ CARRE</td><td>[3, 3]</td><td>[ <code>;</code>, <code>*</code> ]</td></tr>
+                        <tr><td>DUP</td><td>[3, 3, 3]</td><td>[ <code>;</code>, <code>*</code> ]</td></tr>
+                        <tr><td><code>*</code></td><td>[3, 9]</td><td>[ <code>;</code>, <code>*</code> ]</td></tr>
+                        <tr><td>; on remonte</td><td>[3, 9]</td><td>[ <code>;</code> ]</td></tr>
+                        <tr><td><code>*</code></td><td>[27]</td><td>[ <code>;</code> ]</td></tr>
+                        <tr><td>; on remonte</td><td>[27]</td><td>[ ]</td></tr>
+                    </table>
+                    <p>👉 Quand on appelle <code>CARRE</code> depuis <code>CUBE</code>, on pousse <code>*</code>
+                        sur la pile de retour : c'est le <em>prochain mot</em> à exécuter au retour.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Lien profond :</strong> Python, Java, C utilisent <em>la même technique</em> —
+                    chaque appel de fonction empile une adresse de retour sur la <em>call stack</em>.
+                    La différence : en Forth, cette pile est <strong>visible</strong> et même manipulable
+                    depuis le code (mots <code>&gt;R</code> et <code>R&gt;</code>).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo 4/4 : mini-interpréteur Forth en Python (IP, RP, DP) -->
+    <section>
+        <h3>🐍 Forth — mini-interpréteur en Python (IP, RP, DP)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎛️ On émule du hardware</strong> avec trois « registres » :</p>
+                <ul>
+                    <li>🧭 <strong>IP</strong> — <em>Instruction Pointer</em> : où on en est dans le code courant,
+                        sous la forme <code>(code, position)</code>.</li>
+                    <li>↩️ <strong>RP</strong> — <em>Return stack</em> : pile des IP à reprendre après chaque
+                        appel de mot (= la pile de retour de la diapo précédente).</li>
+                    <li>📥 <strong>DP</strong> — <em>Data stack</em> : la pile de données.</li>
+                </ul>
+                <p>👉 Ce code unique gère <em>à la fois</em> <code>3 4 + 5 *</code> (diapo 1) et
+                    <code>3 CUBE</code> (diapo 3).</p>
+            </div>
+            <div class="card color3">
+                <pre><code data-trim class="language-python">def pop(s):     return s.pop()
+def push(s, x): s.append(x)
+
+OPS = {                                         # mots built-in (code natif)
+    "+":   lambda d: push(d, pop(d) + pop(d)),
+    "*":   lambda d: push(d, pop(d) * pop(d)),
+    "DUP": lambda d: push(d, d[-1]),
+    ".":   lambda d: print(pop(d)),
+}
+
+DICO = {                                        # mots utilisateur
+    "CARRE": ["DUP", "*"],
+    "CUBE":  ["DUP", "CARRE", "*"],
+}
+
+def run(programme):
+    DP, RP = [], []                             # piles Données et Retour
+    IP = (programme, 0)                         # (code, position)
+    while True:
+        code, i = IP
+        if i >= len(code):                      # fin du code courant
+            if not RP: return DP                # plus rien à reprendre → terminé
+            IP = pop(RP)                        # on remonte dans l'appelant
+            continue
+        IP = (code, i + 1)                      # on avance d'un cran
+        t = code[i]                             # token courant
+        if t in OPS:                            # mot built-in
+            OPS[t](DP)
+        elif t in DICO:                         # appel d'un mot utilisateur
+            push(RP, IP)                        # sauvegarde du "mot suivant"
+            IP = (DICO[t], 0)                   # saute dans le corps
+        else:                                   # nombre littéral
+            push(DP, int(t))
+
+print(run(["3", "4", "+", "5", "*"]))           # [35]
+print(run(["3", "CUBE"]))                       # [27]</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color4">
+                    <p>🚀 <strong>Pourquoi c'est élégant ?</strong></p>
+                    <ul>
+                        <li>📦 Pas de <strong>parenthèses</strong> à gérer.</li>
+                        <li>🚫 Pas de <strong>priorités</strong> à coder.</li>
+                        <li>🪜 Deux structures seulement : <strong>DP</strong> et <strong>RP</strong>.</li>
+                        <li>🧠 C'est exactement la machine virtuelle qui tourne sur ta calculatrice HP-48.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p>💡 <strong>Lien profond :</strong> le bytecode de Python (et de la JVM) fonctionne aussi
+                        avec une <em>pile</em>. <code>3 + 4</code> compile en
+                        <code>LOAD_CONST 3 ; LOAD_CONST 4 ; BINARY_ADD</code> — du Forth déguisé !</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🥊 Résumé — Lisp vs Forth, deux philosophies opposées</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col"></th>
+                        <th scope="col">🛸 Lisp</th>
+                        <th scope="col">📚 Forth</th>
+                    </tr>
+                    <tr>
+                        <td>Année</td>
+                        <td>1958</td>
+                        <td>1970</td>
+                    </tr>
+                    <tr>
+                        <td>Notation</td>
+                        <td>Préfixe — <code>(+ 3 4)</code></td>
+                        <td>Postfixe — <code>3 4 +</code></td>
+                    </tr>
+                    <tr>
+                        <td>Structure clé</td>
+                        <td>L'<strong>arbre</strong> (AST écrit en clair)</td>
+                        <td>La <strong>pile</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Parenthèses</td>
+                        <td>Beaucoup (sont l'AST)</td>
+                        <td>Aucune</td>
+                    </tr>
+                    <tr>
+                        <td>Tu le croises dans…</td>
+                        <td>Emacs, Clojure, Racket, AutoCAD</td>
+                        <td>PostScript, PDF, HP-48, OpenBoot</td>
+                    </tr>
+                    <tr>
+                        <td>Lien avec ce cours</td>
+                        <td>Parcours <strong>préfixe</strong> de l'AST</td>
+                        <td>Parcours <strong>postfixe</strong> de l'AST</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Morale du chapitre</strong> : derrière chaque langage de programmation
+                    se cache un <strong>arbre</strong> (l'AST). Lisp choisit de <em>l'écrire en clair</em> ;
+                    Forth choisit de le <em>parcourir en postfixe avec une pile</em>.
+                    Python, lui, <em>cache</em> l'arbre derrière une syntaxe infixe — mais l'arbre est bien là,
+                    et tu peux le voir avec <code>import ast; ast.dump(...)</code>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 10 : ARBRE BINAIRE DE RECHERCHE (ABR)             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🔍 Arbre Binaire de Recherche (ABR) — la propriété d'ordre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📌 ABR</strong> : un arbre binaire <em>étiqueté</em> tel que pour
+                        <strong>tout nœud</strong> de valeur <em>v</em> :
+                    </p>
+                    <ul>
+                        <li>⬅️ <strong>tous</strong> les nœuds du sous-arbre <em>gauche</em> ont une valeur &lt;
+                            <em>v</em></li>
+                        <li>➡️ <strong>tous</strong> les nœuds du sous-arbre <em>droit</em> ont une valeur &gt;
+                            <em>v</em></li>
+                    </ul>
+                    <p>👉 Cette propriété est <strong>récursive</strong> : chaque sous-arbre est lui-même un ABR.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🌳 Un ABR exemple :</strong></p>
+                    <pre><code data-trim class="language-text">           10
+          /  \
+         5    15
+        / \   / \
+       2   7 12  20
+              \
+              13</code></pre>
+                    <p>✅ Vérifie : à chaque nœud, gauche &lt; nœud &lt; droite.</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Énorme conséquence</strong> : pour chercher une valeur, on n'a jamais besoin
+                    d'explorer <em>les deux</em> sous-arbres. À chaque nœud, on sait <em>de quel côté regarder</em>.
+                    C'est exactement la <strong>recherche dichotomique</strong> du cours <em>tri et recherche</em>,
+                    transposée à un arbre.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📥 Insertion dans un ABR — Python</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Code récursif</strong></p>
+                    <pre><code data-trim class="language-python">def inserer(a, v):
+    if a is None:
+        return Noeud(v)
+    if v &lt; a.valeur:
+        a.gauche = inserer(a.gauche, v)
+    elif v &gt; a.valeur:
+        a.droite = inserer(a.droite, v)
+    # si v == a.valeur : on ne fait rien
+    return a
+
+racine = None
+for v in [10, 5, 15, 2, 7, 12, 20, 13]:
+    racine = inserer(racine, v)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🔍 Trace pas à pas</strong></p>
+                    <table>
+                        <tr>
+                            <th>Insère</th>
+                            <th>Arbre obtenu</th>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td><code>(10)</code></td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td><code>(10 (5))</code></td>
+                        </tr>
+                        <tr>
+                            <td>15</td>
+                            <td><code>(10 (5) (15))</code></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>2 va à <em>gauche</em> de 5</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>7 va à <em>droite</em> de 5</td>
+                        </tr>
+                        <tr>
+                            <td>13</td>
+                            <td>13 &lt; 15 → gauche ; 13 &gt; 12 → droite de 12</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Subtilité</strong> : la fonction <strong>retourne l'arbre modifié</strong>. C'est plus
+                    simple
+                    à raisonner (on remplace) que de faire des affectations à la main, et c'est cohérent avec
+                    le code OCaml de la diapo suivante.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐫 Insertion en OCaml — la version « pure »</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐫 Code</strong></p>
+                    <pre><code data-trim class="language-ocaml">let rec inserer a v =
+  match a with
+  | Vide -> Noeud (v, Vide, Vide)
+  | Noeud (x, g, d) ->
+      if v &lt; x then
+        Noeud (x, inserer g v, d)
+      else if v &gt; x then
+        Noeud (x, g, inserer d v)
+      else
+        a  (* doublon, on ignore *)
+
+let racine =
+  List.fold_left inserer Vide
+    [10; 5; 15; 2; 7; 12; 20; 13]</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>💎 Beauté OCaml</strong></p>
+                    <ul>
+                        <li>🚫 <strong>Aucune mutation</strong> : on construit un <em>nouvel</em> arbre.</li>
+                        <li>📐 Le pattern matching impose <em>tous</em> les cas.</li>
+                        <li>🔁 <code>List.fold_left</code> = équivalent fonctionnel d'une boucle « <em>insère
+                                chaque élément un par un</em> ».</li>
+                    </ul>
+                    <p>👉 Cette « pureté » a un coût en mémoire (on duplique les nœuds non modifiés)
+                        mais permet l'<strong>annulation gratuite</strong> : l'ancien arbre est toujours disponible.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Détail amusant</strong> : c'est exactement comme ça que fonctionne <strong>Git</strong> en
+                    interne.
+                    Chaque commit est un nouvel <em>arbre</em> qui réutilise les sous-arbres non modifiés.
+                    Voilà pourquoi <code>git checkout HEAD~10</code> est instantané : on ne reconstruit rien.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎯 Recherche dans un ABR — la magie du log(n)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Python</strong></p>
+                    <pre><code data-trim class="language-python">def cherche(a, v):
+    if a is None:
+        return False
+    if v == a.valeur:
+        return True
+    if v &lt; a.valeur:
+        return cherche(a.gauche, v)
+    return cherche(a.droite, v)
+
+cherche(racine, 13)   # True
+cherche(racine, 42)   # False</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🐫 OCaml</strong></p>
+                    <pre><code data-trim class="language-ocaml">let rec cherche a v =
+  match a with
+  | Vide -> false
+  | Noeud (x, g, d) ->
+      if v = x then true
+      else if v &lt; x then cherche g v
+      else cherche d v</code></pre>
+                </div>
+            </div>
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Cas</th>
+                        <th scope="col">Coût recherche</th>
+                        <th scope="col">Sur 1 milliard d'éléments</th>
+                    </tr>
+                    <tr>
+                        <td>🟢 ABR <strong>équilibré</strong> (hauteur ≈ log₂(n))</td>
+                        <td><strong>O(log n)</strong></td>
+                        <td>~30 comparaisons ⚡</td>
+                    </tr>
+                    <tr>
+                        <td>🔴 ABR <strong>dégénéré</strong> (peigne, hauteur = n)</td>
+                        <td>O(n)</td>
+                        <td>~1 milliard de comparaisons 🐌</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>⚠️ Le piège — quand un ABR dégénère</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🪵 Insertion d'une liste déjà triée :</strong></p>
+                    <pre><code data-trim class="language-python">racine = None
+for v in [1, 2, 3, 4, 5, 6, 7, 8]:
+    racine = inserer(racine, v)</code></pre>
+                    <pre><code data-trim class="language-text">1
+ \
+  2
+   \
+    3
+     \
+      4
+       \
+        ... (peigne droit)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🌳 Insertion dans le désordre :</strong></p>
+                    <pre><code data-trim class="language-python">racine = None
+for v in [4, 2, 6, 1, 3, 5, 7]:
+    racine = inserer(racine, v)</code></pre>
+                    <pre><code data-trim class="language-text">      4
+    /   \
+   2     6
+  / \   / \
+ 1   3 5   7
+(arbre équilibré, hauteur 2)</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question pratique</strong> : si tu insères <em>les noms d'élèves triés
+                        alphabétiquement</em>, tu obtiens un peigne. Comment <em>éviter</em> ce cas ?</p>
+                <ul>
+                    <li>🎲 <strong>Mélanger</strong> les données avant insertion (Python : <code>random.shuffle</code>).
+                    </li>
+                    <li>🤖 Utiliser un <strong>ABR auto-équilibrant</strong> : AVL, rouge-noir (chapitre 13),
+                        B-tree (chapitre 14).
+                        C'est ce que fait <code>SortedDict</code> de la lib <code>sortedcontainers</code>,
+                        et le <code>std::map</code> du C++.</li>
+                    <li>🐍 En Python pur, on préfère souvent un <code>dict</code> (table de hachage)
+                        pour avoir une recherche <strong>O(1) en moyenne</strong> — mais on perd l'ordre.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✏️ Exercice — implémente <code>min</code> et <code>max</code> dans un ABR</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📝 Énoncé.</strong> Sur un ABR (avec la classe <code>Noeud</code>), écris :</p>
+                <ul>
+                    <li>🔽 <code>minimum(a)</code> qui retourne la <strong>plus petite</strong> valeur.</li>
+                    <li>🔼 <code>maximum(a)</code> qui retourne la <strong>plus grande</strong> valeur.</li>
+                </ul>
+                <p>💡 <strong>Indice</strong> : utilise la propriété d'ordre de l'ABR — pas besoin de tout parcourir.
+                </p>
+                <p>⏱️ <strong>5 minutes</strong>, puis on corrige.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✅ Correction — min / max en O(h)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Python — itératif</strong></p>
+                    <pre><code data-trim class="language-python">def minimum(a):
+    while a.gauche is not None:
+        a = a.gauche
+    return a.valeur
+
+def maximum(a):
+    while a.droite is not None:
+        a = a.droite
+    return a.valeur
+
+minimum(racine)  # 2
+maximum(racine)  # 20</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🐫 OCaml — récursif</strong></p>
+                    <pre><code data-trim class="language-ocaml">let rec minimum = function
+  | Vide -> failwith "arbre vide"
+  | Noeud (v, Vide, _) -> v
+  | Noeud (_, g, _)    -> minimum g
+
+let rec maximum = function
+  | Vide -> failwith "arbre vide"
+  | Noeud (v, _, Vide) -> v
+  | Noeud (_, _, d)    -> maximum d</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> :</p>
+                <ul>
+                    <li>🔽 Le <strong>min</strong> d'un ABR = le nœud le plus à <em>gauche</em>.</li>
+                    <li>🔼 Le <strong>max</strong> d'un ABR = le nœud le plus à <em>droite</em>.</li>
+                    <li>⚡ Coût : O(h) — soit <strong>O(log n)</strong> si équilibré, sinon <strong>O(n)</strong>.</li>
+                    <li>🐫 La version OCaml exploite à fond le pattern matching : le cas
+                        <code>Noeud (v, Vide, _)</code> signifie « un nœud sans fils gauche » — c'est le min.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 11 : ARBRES GÉNÉRAUX (N-AIRES)                    ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🌲 Arbres généraux — quand 2 fils ne suffisent pas</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Arbre général (n-aire)</strong> : chaque nœud peut avoir <strong>0, 1, 2… ou n
+                        enfants</strong>. Pas de limite à 2 comme en binaire.</p>
+                <p>👉 C'est le modèle naturel de beaucoup de structures du quotidien — notre fil rouge
+                    « système de fichiers » en est un.</p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr><th scope="col">Exemple</th><th scope="col">Pourquoi n-aire ?</th></tr>
+                    <tr><td>📁 Système de fichiers</td><td>Un dossier contient <em>n</em> fichiers et sous-dossiers</td></tr>
+                    <tr><td>🌐 DOM HTML</td><td>Un <code>&lt;ul&gt;</code> a <em>n</em> <code>&lt;li&gt;</code></td></tr>
+                    <tr><td>🏫 Organigramme</td><td>Un chef peut superviser <em>n</em> équipes</td></tr>
+                    <tr><td>🎮 Arbre de décision IA</td><td>Chaque question a <em>n</em> réponses possibles</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Ton dossier <code>Téléchargements</code> avec 847 fichiers : c'est un nœud
+                    avec 847 enfants. Pourquoi ne pas le « aplatir » en une liste ? <em>(Indice : chapitre 2 —
+                    profondeur et recherche.)</em></p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔄 Traduire un n-aire en binaire — « premier fils / frère suivant »</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🌳 Arbre n-aire</strong></p>
+                    <pre><code data-trim class="language-text">       A
+    /  |  \
+   B   C   D
+  /|\     |
+ E F G    H</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>2️⃣ Même arbre, encodé en binaire</strong></p>
+                    <pre><code data-trim class="language-text">A
+└─ fils gauche = B
+   └─ frère = C
+      └─ frère = D
+         └─ fils gauche = H
+B → fils gauche E, frère F, frère G</code></pre>
+                    <p>👉 <strong>Fils gauche</strong> = premier enfant.
+                        <strong>Fils droit</strong> = frère suivant (pas un « vrai » fils).</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : tout arbre n-aire peut se coder avec un arbre binaire —
+                    c'est pour ça qu'on étudie surtout le binaire au lycée. Mais <em>conceptuellement</em>,
+                    le système de fichiers reste n-aire.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐍 Représenter un arbre n-aire en Python</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📚 Classe avec liste d'enfants</strong></p>
+                    <pre><code data-trim class="language-python">class NoeudNAire:
+    def __init__(self, valeur, enfants=None):
+        self.valeur = valeur
+        self.enfants = enfants or []
+
+racine = NoeudNAire("A", [
+    NoeudNAire("B", [NoeudNAire("E"), NoeudNAire("F")]),
+    NoeudNAire("C"),
+    NoeudNAire("D", [NoeudNAire("G")]),
+])</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🗂️ Dict JSON (sérialisable)</strong></p>
+                    <pre><code data-trim class="language-python">arbre = {
+    "valeur": "A",
+    "enfants": [
+        {"valeur": "B", "enfants": [
+            {"valeur": "E", "enfants": []},
+            {"valeur": "F", "enfants": []},
+        ]},
+        {"valeur": "C", "enfants": []},
+    ],
+}</code></pre>
+                    <p>👉 Format idéal pour envoyer un arbre à une API web.</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Parcours DFS sur un n-aire :</strong> à chaque nœud, on visite la racine puis
+                    <em>chaque sous-arbre enfant</em> récursivement. Combien de lignes de code Python
+                    faut-il ? <em>(Indice : une boucle <code>for enfant in noeud.enfants</code>.)</em></p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 12 : TAS (HEAP)                                   ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>⛰️ Le tas — un arbre binaire pour les priorités</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Tas (heap)</strong> : arbre binaire <strong>complet</strong> où chaque nœud respecte
+                    une <strong>propriété d'ordre</strong> par rapport à ses enfants — pas par rapport à gauche/droite
+                    comme un ABR.</p>
+                <ul>
+                    <li>🔽 <strong>Tas-min</strong> : le parent ≤ ses enfants → la <em>racine</em> est le minimum.</li>
+                    <li>🔼 <strong>Tas-max</strong> : le parent ≥ ses enfants → la <em>racine</em> est le maximum.</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🌳 Tas-min exemple</strong></p>
+                    <pre><code data-trim class="language-text">        1
+      /   \
+     3     2
+    / \   /
+   7   5 4</code></pre>
+                    <p>👉 Chaque parent ≤ ses fils. La racine <code>1</code> est le min global.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>⚖️ Tas vs ABR — ne pas confondre !</strong></p>
+                    <table style="font-size: 0.88em;">
+                        <tr><th></th><th>Tas</th><th>ABR</th></tr>
+                        <tr><td>Ordre</td><td>Parent ↔ enfants seulement</td><td>Gauche &lt; nœud &lt; droite</td></tr>
+                        <tr><td>Min / max</td><td>Racine en O(1)</td><td>Feuille la plus à gauche/droite</td></tr>
+                        <tr><td>Recherche arbitraire</td><td>O(n)</td><td>O(log n) si équilibré</td></tr>
+                        <tr><td>Usage typique</td><td>File de priorité</td><td>Dictionnaire ordonné</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐍 <code>heapq</code> — le tas natif de Python</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>💡 Astuce Python</strong> : le module <code>heapq</code> stocke un tas-min dans une
+                    <strong>liste plate</strong> — pas besoin de classe <code>Noeud</code> !</p>
+                <p>👉 L'arbre est « aplati » : pour l'index <code>i</code>, fils gauche = <code>2i+1</code>,
+                    fils droit = <code>2i+2</code>, parent = <code>(i-1)//2</code>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-python">import heapq
+
+t = []                          # tas-min vide
+heapq.heappush(t, 5)
+heapq.heappush(t, 1)
+heapq.heappush(t, 3)
+print(t)                        # [1, 5, 3]  (liste, pas triée !)
+print(heapq.heappop(t))         # 1  (le plus petit)
+print(heapq.heappop(t))         # 3</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🎮 Cas d'usage concret</strong></p>
+                    <ul>
+                        <li>🏥 <strong>Urgences hôpital</strong> : traiter le patient le plus grave en premier.</li>
+                        <li>🎮 <strong>Jeux vidéo</strong> : file d'événements « à traiter en priorité ».</li>
+                        <li>🗺️ <strong>GPS</strong> : algorithme de Dijkstra (chapitre graphes) utilise un tas.</li>
+                        <li>🐍 <strong><code>asyncio</code></strong> : planification des tâches asynchrones.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Complexité</strong> : <code>heappush</code> et <code>heappop</code> coûtent
+                    <code>O(log n)</code> — la hauteur du tas complet. Beaucoup plus rapide que trier
+                    toute la liste à chaque insertion.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✏️ Exercice — les 3 prochains devoirs par date limite</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📝 Énoncé.</strong> Tu reçois une liste de devoirs <code>(date, matière)</code>.
+                    Écris une fonction qui retourne les <strong>3 prochains</strong> devoirs à rendre,
+                    dans l'ordre chronologique.</p>
+                <pre><code data-trim class="language-python">devoirs = [
+    ("2026-06-30", "NSI"),
+    ("2026-06-25", "Maths"),
+    ("2026-07-05", "Physique"),
+    ("2026-06-28", "Anglais"),
+]
+
+# À compléter avec heapq…</code></pre>
+                <p>⏱️ <strong>5 minutes</strong>, puis on corrige.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✅ Correction — tas et <code>heapq.nsmallest</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">import heapq
+
+def prochains_devoirs(devoirs, n=3):
+    return heapq.nsmallest(n, devoirs)   # compare les tuples par date
+
+prochains_devoirs(devoirs)
+# [('2026-06-25', 'Maths'),
+#  ('2026-06-28', 'Anglais'),
+#  ('2026-06-30', 'NSI')]</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : le tas sert quand on veut toujours accéder au
+                    <strong>min (ou max) en O(1)</strong> et insérer/retirer en <code>O(log n)</code>.
+                    Ce n'est <em>pas</em> un ABR — on ne cherche pas une valeur arbitraire dedans.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 13 : ARBRES ROUGE-NOIR                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🔴⚫ Arbres rouge-noir — l'ABR qui ne dégénère jamais</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 Problème rappel</strong> (chapitre 10) : un ABR naïf inséré dans l'ordre devient
+                    un <strong>peigne</strong> → recherche en O(n). Les arbres <strong>rouge-noir</strong>
+                    garantissent une hauteur ≤ <code>2 × log₂(n)</code> grâce à des <strong>rotations</strong>
+                    automatiques à chaque insertion.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>🎨 Chaque nœud a une couleur : rouge ou noir</strong></p>
+                <table style="font-size: 0.88em;">
+                    <tr><th>Règle</th><th>Intuition</th></tr>
+                    <tr><td>1️⃣ La racine est <strong>noire</strong></td><td>Ancre stable</td></tr>
+                    <tr><td>2️⃣ Les feuilles (sentinelles) sont <strong>noires</strong></td><td>Frontière uniforme</td></tr>
+                    <tr><td>3️⃣ Un nœud <strong>rouge</strong> a des enfants <strong>noirs</strong></td><td>Pas deux rouges consécutifs</td></tr>
+                    <tr><td>4️⃣ Tout chemin racine→feuille a le <strong>même nombre de noirs</strong></td><td>Équilibre « horizontal »</td></tr>
+                </table>
+                <p>👉 Si une insertion viole une règle → <strong>rotation + recoloration</strong> pour rétablir
+                    l'équilibre en O(1) amorti.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Où tu les croises ?</strong>
+                    <code>std::map</code> et <code>std::set</code> en C++,
+                    <code>TreeMap</code> / <code>TreeSet</code> en Java,
+                    le backend de <code>SortedDict</code> en Python (<code>sortedcontainers</code>).
+                    Partout où il faut un dictionnaire <em>ordonné</em> et rapide.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔄 Rotations — l'idée sans implémenter</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>↺ Rotation gauche</strong></p>
+                    <pre><code data-trim class="language-text">Avant :       Après :
+    P              Q
+   / \            / \
+  X   Q    →     P   Z
+     / \        / \
+    Y   Z      X   Y</code></pre>
+                    <p>👉 On « remonte » Q à la place de P — l'ordre ABR est préservé.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🎯 Pourquoi ça marche ?</strong></p>
+                    <ul>
+                        <li>🔴 Un nœud rouge inséré crée parfois <em>deux rouges d'affilée</em> → rotation.</li>
+                        <li>⚫ Un chemin trop « noir-light » → recoloration + rotation.</li>
+                        <li>⚡ Coût par insertion : <strong>O(log n)</strong> rotations max.</li>
+                        <li>🧠 Tu n'as <em>pas</em> à coder ça au bac — comprendre <em>pourquoi</em> ça existe suffit.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Pourquoi ne pas simplement « rééquilibrer » l'arbre entier à chaque insertion
+                    (comme un tri) ? <em>(Indice : O(n log n) vs O(log n) par insertion.)</em></p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 14 : B-TREES                                        ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🗄️ B-tree — l'arbre des bases de données</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📌 B-tree</strong> : arbre <strong>n-aire équilibré</strong> où chaque nœud contient
+                    <strong>plusieurs clés triées</strong> et pointe vers <strong>plusieurs sous-arbres</strong>.
+                    C'est la généralisation de l'ABR pour le <strong>disque dur</strong>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🌳 B-tree d'ordre 3 (schéma simplifié)</strong></p>
+                    <pre><code data-trim class="language-text">         [ 20 | 40 ]
+        /    |     \
+   [5|10]  [25|30]  [50|60|70]
+   / | \    / | \    /  |  |  \
+  …  …  …  …  …  …  …   …  …  …</code></pre>
+                    <p>👉 Chaque nœud = une « page » lue d'un coup depuis le disque.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>💾 Pourquoi pas un ABR classique sur disque ?</strong></p>
+                    <table style="font-size: 0.85em;">
+                        <tr><th>ABR binaire</th><th>B-tree</th></tr>
+                        <tr><td>1 clé par nœud → 1 lecture disque par niveau</td><td>Des centaines de clés par nœud</td></tr>
+                        <tr><td>Hauteur ~30 pour 1 milliard de clés</td><td>Hauteur ~3-4 pour 1 milliard de clés</td></tr>
+                        <tr><td>30 accès disque par recherche 😱</td><td>3-4 accès disque par recherche 🚀</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Où tu les croises ?</strong> Les <strong>index SQL</strong> (<code>CREATE INDEX</code>),
+                    les systèmes de fichiers (<strong>NTFS</strong>, <strong>ext4</strong>, <strong>APFS</strong>),
+                    les moteurs de recherche. Quand tu fais
+                    <code>SELECT * FROM users WHERE id = 42</code>, c'est un B-tree qui répond en quelques
+                    millisecondes — même sur des milliards de lignes.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>⚖️ Panorama — quel arbre pour quel problème ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Structure</th>
+                        <th scope="col">Force</th>
+                        <th scope="col">Où ?</th>
+                    </tr>
+                    <tr>
+                        <td>🌲 <strong>Arbre n-aire</strong></td>
+                        <td>Modèle naturel (fichiers, DOM)</td>
+                        <td>FS, JSON, HTML</td>
+                    </tr>
+                    <tr>
+                        <td>🔍 <strong>ABR</strong></td>
+                        <td>Recherche ordonnée O(log n)</td>
+                        <td>Exercices NSI, algo de tri</td>
+                    </tr>
+                    <tr>
+                        <td>⛰️ <strong>Tas</strong></td>
+                        <td>Min/max en O(1), insert O(log n)</td>
+                        <td><code>heapq</code>, Dijkstra, OS</td>
+                    </tr>
+                    <tr>
+                        <td>🔴⚫ <strong>Rouge-noir</strong></td>
+                        <td>ABR auto-équilibré en mémoire</td>
+                        <td><code>std::map</code>, Java TreeMap</td>
+                    </tr>
+                    <tr>
+                        <td>🗄️ <strong>B-tree</strong></td>
+                        <td>Peu de lectures disque</td>
+                        <td>Index SQL, systèmes de fichiers</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Tu dois stocker 10 millions de paires <code>(nom, note)</code> et
+                    retrouver la note d'un élève en moins de 1 ms. Quelle structure choisis-tu ?
+                    Et si tu veux aussi les 5 meilleures notes du trimestre ? <em>(Indice : deux structures
+                    complémentaires.)</em></p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 15 : NETWORKX — VISUALISER ET MANIPULER           ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📦 <code>networkx</code> — la lib Python pour les arbres et graphes</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📌 networkx</strong> est <em>la</em> bibliothèque Python pour manipuler
+                        les structures « réseau » : <strong>arbres</strong> (cas particulier !) et
+                        <strong>graphes</strong> (sujet du prochain cours).
+                    </p>
+                    <ul>
+                        <li>🛠️ <strong>Construire</strong> par nœuds et arêtes.</li>
+                        <li>🚶 <strong>Parcourir</strong> (DFS, BFS) avec une seule fonction.</li>
+                        <li>🎨 <strong>Dessiner</strong> avec matplotlib en 2 lignes.</li>
+                        <li>🧮 Calculer les <strong>plus courts chemins</strong>, les cycles, la connexité…</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>📥 Installation et import</strong></p>
+                    <pre><code data-trim class="language-text">pip install networkx matplotlib</code></pre>
+                    <pre><code data-trim class="language-python">import networkx as nx
+import matplotlib.pyplot as plt</code></pre>
+                    <p>💡 Sur les ordis du lycée (Linux), c'est souvent <em>déjà installé</em> avec Anaconda
+                        ou via le gestionnaire de paquets.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pourquoi en parler maintenant ?</strong> Parce qu'un arbre est <em>un cas particulier</em>
+                    de graphe (un graphe acyclique, connexe, enraciné). Si tu maîtrises networkx sur les arbres,
+                    tu seras opérationnel·le sur les graphes au chapitre suivant — <strong>même API</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏗️ Construire notre arbre exemple en networkx</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Code</strong></p>
+                    <pre><code data-trim class="language-python">import networkx as nx
+
+# Graphe orienté (DiGraph) :
+# parent → enfant
+G = nx.DiGraph()
+
+# Méthode 1 : arête par arête
+G.add_edge("A", "B")
+G.add_edge("A", "C")
+G.add_edge("B", "D")
+G.add_edge("B", "E")
+G.add_edge("C", "F")
+
+# Méthode 2 : en bloc
+G.add_edges_from([
+    ("A", "B"), ("A", "C"),
+    ("B", "D"), ("B", "E"),
+    ("C", "F"),
+])</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🔍 Inspecter le résultat</strong></p>
+                    <pre><code data-trim class="language-python">print(G.nodes)
+# ['A', 'B', 'C', 'D', 'E', 'F']
+
+print(G.edges)
+# [('A','B'), ('A','C'), ('B','D'),
+#  ('B','E'), ('C','F')]
+
+print(list(G.successors("B")))
+# ['D', 'E']  → les enfants de B
+
+print(list(G.predecessors("D")))
+# ['B']       → le parent de D</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Pourquoi un <code>DiGraph</code> (graphe <em>orienté</em>) plutôt qu'un
+                    <code>Graph</code> (non orienté) pour représenter un arbre ?
+                    <em>Indice : un parent peut avoir plusieurs enfants, mais un enfant n'a qu'un seul parent.</em>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎨 Dessiner l'arbre en 5 lignes</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Code — version « rapide »</strong></p>
+                    <pre><code data-trim class="language-python">import matplotlib.pyplot as plt
+
+# layout hiérarchique
+pos = nx.nx_agraph.graphviz_layout(
+    G, prog="dot"
+)
+# Si graphviz n'est pas installé :
+# pos = nx.spring_layout(G)
+
+nx.draw(
+    G, pos,
+    with_labels=True,
+    node_color="#bd93f9",
+    node_size=1500,
+    font_color="white",
+    font_weight="bold",
+)
+plt.show()</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🎯 Astuces de présentation</strong></p>
+                    <ul>
+                        <li>🎨 <code>node_color=</code> : couleur des nœuds.</li>
+                        <li>📏 <code>node_size=</code> : taille (en points²).</li>
+                        <li>📝 <code>with_labels=True</code> : affiche les noms.</li>
+                        <li>🖼️ <code>plt.savefig("arbre.png")</code> : exporter en image.</li>
+                    </ul>
+                    <p>💡 Sans <strong>Graphviz</strong> installé, le layout sera moins beau (les nœuds
+                        seront placés en cercle) mais l'arbre reste lisible.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Cas d'usage NSI</strong> : dans un <em>notebook Jupyter</em>, networkx + matplotlib
+                    rendent un cours sur les arbres <strong>interactif</strong>. Tu peux modifier le code,
+                    relancer la cellule, et voir l'arbre se redessiner. Parfait pour les TP.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚶 DFS et BFS « clés en main » avec networkx</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Code</strong></p>
+                    <pre><code data-trim class="language-python"># Parcours en profondeur (préfixe)
+list(nx.dfs_preorder_nodes(G, "A"))
+# ['A', 'B', 'D', 'E', 'C', 'F']
+
+# Parcours en profondeur (postfixe)
+list(nx.dfs_postorder_nodes(G, "A"))
+# ['D', 'E', 'B', 'F', 'C', 'A']
+
+# Parcours en largeur
+list(nx.bfs_tree(G, "A").nodes)
+# ['A', 'B', 'C', 'D', 'E', 'F']
+
+# Toutes les arêtes en DFS
+list(nx.dfs_edges(G, "A"))</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🧮 Fonctions utiles</strong></p>
+                    <ul>
+                        <li>🌳 <code>nx.is_tree(G)</code> : vérifier que c'est bien un arbre.</li>
+                        <li>📏 <code>nx.shortest_path(G, src, dst)</code> :
+                            chemin le plus court (utile dès qu'on passera aux graphes).</li>
+                        <li>🍃 <code>[n for n in G if G.out_degree(n) == 0]</code> : les feuilles.</li>
+                        <li>🏔️ <code>nx.dag_longest_path_length(G)</code> : la hauteur de l'arbre.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Vérifie que les sorties de <code>nx.dfs_preorder_nodes</code> et
+                    <code>nx.dfs_postorder_nodes</code> correspondent <em>exactement</em> à ce qu'on a calculé
+                    à la main au chapitre 6. C'est <strong>la même structure</strong>, juste plus rapide à écrire.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧪 Mini-TP — visualise <em>ton</em> ABR</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>📝 Énoncé.</strong></p>
+                <ol>
+                    <li>🌳 Crée la classe <code>Noeud</code> (chapitre 5) et insère les valeurs
+                        <code>[10, 5, 15, 2, 7, 12, 20, 13]</code> dans un ABR.
+                    </li>
+                    <li>🔄 Écris une fonction <code>to_networkx(racine)</code> qui parcourt récursivement
+                        l'ABR et construit le <code>DiGraph</code> correspondant.</li>
+                    <li>🎨 Dessine-le avec <code>nx.draw</code>.</li>
+                    <li>🧮 Vérifie que <code>nx.is_tree(G)</code> renvoie <code>True</code>.</li>
+                    <li>🚶 Compare <code>nx.dfs_preorder_nodes(G, racine.valeur)</code> avec ta fonction
+                        <code>prefixe</code> du chapitre 6. Identique ?
+                    </li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>🐍 Squelette à compléter</strong></p>
+                <pre><code data-trim class="language-python">def to_networkx(racine):
+    G = nx.DiGraph()
+    def parcours(n):
+        if n is None:
+            return
+        G.add_node(n.valeur)
+        if n.gauche is not None:
+            G.add_edge(n.valeur, n.gauche.valeur)
+            parcours(n.gauche)
+        if n.droite is not None:
+            G.add_edge(n.valeur, n.droite.valeur)
+            parcours(n.droite)
+    parcours(racine)
+    return G</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Astuce prof</strong> : ce TP est parfait pour faire <em>« voir »</em> aux élèves le lien
+                    entre leur code Python, l'algo récursif, et la visualisation. Beaucoup d'élèves « débloquent »
+                    leur compréhension des arbres en voyant networkx redessiner l'arbre après chaque insertion.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 16 : SYNTHÈSE ET PONT VERS LES GRAPHES            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📌 Synthèse — à retenir absolument</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📚 Vocabulaire</strong></p>
+                    <ul>
+                        <li>🌳 <strong>Arbre</strong> = nœuds reliés par des arêtes, <em>1 racine</em>,
+                            pas de cycle, chaque nœud a <em>1 seul parent</em>.</li>
+                        <li>🔝 <strong>Racine</strong>, 🍃 <strong>feuille</strong>, 🟣 <strong>nœud interne</strong>.
+                        </li>
+                        <li>📐 <strong>Profondeur</strong> (de la racine vers le bas) ≠
+                            <strong>hauteur</strong> (la plus longue branche).
+                        </li>
+                        <li>📦 <strong>Taille</strong> = nombre de nœuds.</li>
+                        <li>2️⃣ <strong>Arbre binaire</strong> = au plus 2 fils par nœud (gauche / droit).</li>
+                        <li>🌲 <strong>Arbre n-aire</strong> = n enfants possibles (fichiers, DOM…).</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🛠️ Outils techniques</strong></p>
+                    <ul>
+                        <li>🐍 Classe <code>Noeud(valeur, gauche, droite)</code>, vide = <code>None</code>.</li>
+                        <li>🐫 Type OCaml <code>'a arbre = Vide | Noeud of 'a * 'a arbre * 'a arbre</code>.</li>
+                        <li>🏃 <strong>DFS</strong> : préfixe (L-G-D), infixe (G-L-D), postfixe (G-D-L).</li>
+                        <li>➡️ <strong>BFS</strong> : avec une <em>file</em> (<code>collections.deque</code>).</li>
+                        <li>🔍 <strong>ABR</strong> : recherche O(log n) si équilibré.</li>
+                        <li>⛰️ <strong>Tas</strong> : <code>heapq</code> pour les priorités.</li>
+                        <li>🔴⚫ <strong>Rouge-noir</strong> / 🗄️ <strong>B-tree</strong> : équilibre en prod.</li>
+                        <li>📦 <code>networkx</code> pour visualiser, parcourir, calculer.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>🎯 Les 3 réflexes à acquérir</strong></p>
+                <ul>
+                    <li>♻️ <strong>Récursion structurale</strong> : « cas <em>vide</em>, cas <em>nœud avec deux
+                            sous-arbres</em> ».
+                        C'est <em>toujours</em> ce squelette qui marche.</li>
+                        <li>📏 <strong>Penser hauteur</strong> : si l'arbre est équilibré, tout coûte <code>O(log n)</code>.
+                        Sinon, ça dégénère en <code>O(n)</code> — d'où rouge-noir et B-tree.</li>
+                    <li>🌳 <strong>Voir l'arbre partout</strong> : AST, DOM, FS, JSON, menus, tournois, IA…</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔗 Liens avec les autres cours NSI</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">Cours NSI</th>
+                        <th scope="col">Lien avec les arbres</th>
+                    </tr>
+                    <tr>
+                        <td>🔁 <strong>Récursivité</strong></td>
+                        <td>Les arbres sont <em>l'exemple roi</em> : récursion structurale parfaite.
+                            On voit ici pourquoi la récursivité existe.</td>
+                    </tr>
+                    <tr>
+                        <td>🔍 <strong>Tri et recherche</strong></td>
+                        <td>Un ABR = recherche dichotomique « <em>incarnée</em> » dans une structure.
+                            L'infixe d'un ABR = tri gratuit.</td>
+                    </tr>
+                    <tr>
+                        <td>🗃️ <strong>SQL / BDD</strong></td>
+                        <td>Les <em>index</em> SQL utilisent des <strong>B-trees</strong> (généralisation des ABR).
+                            C'est pour ça que <code>SELECT … WHERE id = 42</code> est aussi rapide.</td>
+                    </tr>
+                    <tr>
+                        <td>🛒 <strong>Données tabulaires</strong></td>
+                        <td>Un <em>fichier JSON</em> = un arbre. Pandas <code>groupby</code> construit
+                            implicitement un arbre de groupes.</td>
+                    </tr>
+                    <tr>
+                        <td>🤖 <strong>IA / LLM</strong></td>
+                        <td>Les <strong>arbres de décision</strong> et <em>Random Forests</em>
+                            sont des familles d'arbres. Les <em>réseaux de neurones</em> tournent sur des AST aussi.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>🐧 <strong>Bash / Unix</strong></td>
+                        <td>L'arborescence de fichiers, l'arbre des processus (<code>pstree</code>).</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓</strong> Reprends un cours déjà vu cette année — peux-tu repérer un arbre
+                    « caché » dedans ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚀 Et après ? Le pont vers les graphes</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🌳 Arbre</strong></p>
+                    <ul>
+                        <li>1️⃣ racine unique</li>
+                        <li>🚫 aucun cycle</li>
+                        <li>👪 1 seul parent par nœud</li>
+                        <li>📦 <em>n</em> nœuds → exactement <em>n-1</em> arêtes</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🕸️ Graphe</strong> (cours suivant)</p>
+                    <ul>
+                        <li>🎯 aucune racine privilégiée</li>
+                        <li>♻️ cycles autorisés (A → B → C → A)</li>
+                        <li>👥 plusieurs « parents » possibles</li>
+                        <li>📊 nombre d'arêtes libre, jusqu'à <em>n(n-1)/2</em></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>L'idée magique</strong> : <em>un arbre est un graphe</em> (acyclique, connexe, enraciné).
+                    Tout ce qu'on vient d'apprendre — DFS, BFS, <code>networkx</code>, récursion sur les sous-structures
+                    — va se généraliser. La différence : avec un cycle, il faut <em>marquer les nœuds visités</em>
+                    pour ne pas tourner en rond. C'est le seul changement de fond.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pour la séance prochaine :</strong> dessine au brouillon le réseau de tes
+                    « comptes Instagram suivis » à 2 niveaux. C'est un graphe — pas un arbre.
+                    Pourquoi ? À ton avis, comment Instagram fait pour suggérer un nouveau compte
+                    en moins d'une seconde alors qu'il y a 2 milliards d'utilisateurs ?</p>
+            </div>
+        </div>
+        <aside class="notes" aria-label="Notes pour le professeur">
+            Annoncer le cours suivant : <strong>graphes</strong>. Insister sur le fait que tout ce qu'on a vu
+            (DFS, BFS, networkx) <em>se généralise</em> — le cours sera donc plus court qu'il n'en a l'air.
+            Si du temps reste : ouvrir un notebook Jupyter avec networkx et faire dessiner un arbre en live.
+        </aside>
+    </section>
+</section>

@@ -1,0 +1,528 @@
+<!-- Cours Python NSI — Module 03 : Fonctions, commentaires, docstring, appels -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🧰 Outils du module</strong></p>
+                    <ul>
+                        <li>🛠️ Définir une <strong>fonction</strong> avec <code>def</code>.</li>
+                        <li>📞 <strong>Appeler</strong> une fonction.</li>
+                        <li>📥 Paramètres et 📤 valeur de retour.</li>
+                        <li>💬 <strong>Commentaires</strong> <code>#</code> et <strong>docstrings</strong> <code>"""..."""</code>.</li>
+                        <li>🎯 Portée des variables (<em>scope</em>).</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin :</strong></p>
+                    <ul>
+                        <li>✅ Tu écris des fonctions <strong>réutilisables</strong>.</li>
+                        <li>✅ Tu commentes le <em>pourquoi</em>, pas le <em>quoi</em>.</li>
+                        <li>✅ Tu sais quand mettre un argument par défaut.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Fil rouge :</strong> on construit une <strong>boîte à outils notes</strong> pour calculer moyenne, mention, et appréciation d'un élève.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : POURQUOI DES FONCTIONS ?                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Motivation -->
+    <section>
+        <h3>🤔 Pourquoi écrire des fonctions ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Sans fonction</th>
+                        <th>Avec fonction</th>
+                    </tr>
+                    <tr>
+                        <td>Recopier 10× le même calcul</td>
+                        <td>L'écrire <strong>1 seule fois</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Corriger un bug = changer 10 endroits</td>
+                        <td>Corriger à 1 seul endroit</td>
+                    </tr>
+                    <tr>
+                        <td>Code long, mélangé</td>
+                        <td>Code <strong>découpé en étapes</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Tests difficiles</td>
+                        <td>On teste chaque fonction <em>isolément</em></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Analogie</strong> : une fonction, c'est comme une <strong>recette</strong>. Une fois écrite, tu peux la suivre 100 fois pour faire 100 gâteaux. Tu ne réinventes pas la recette à chaque fois.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Anatomie d'une fonction -->
+    <section>
+        <h3>🧬 Anatomie d'une fonction Python</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+<pre><code data-trim class="language-python">def calculer_moyenne(note1, note2, note3):
+    """Calcule la moyenne arithmétique de trois notes."""
+    total = note1 + note2 + note3
+    moyenne = total / 3
+    return moyenne</code></pre>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr><th>Élément</th><th>Rôle</th></tr>
+                    <tr><td><code>def</code></td><td>Mot-clé qui <strong>déclare</strong> une fonction</td></tr>
+                    <tr><td><code>calculer_moyenne</code></td><td><strong>Nom</strong> de la fonction</td></tr>
+                    <tr><td><code>(note1, note2, note3)</code></td><td><strong>Paramètres</strong> (entrées)</td></tr>
+                    <tr><td><code>:</code></td><td>Démarre le <strong>corps</strong> (indenté)</td></tr>
+                    <tr><td><code>"""…"""</code></td><td><strong>Docstring</strong> : doc intégrée</td></tr>
+                    <tr><td><code>return</code></td><td><strong>Renvoie</strong> une valeur</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Définir vs appeler -->
+    <section>
+        <h3>📞 Définir ≠ Appeler</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 1. Définition</strong> (recette écrite, pas exécutée)</p>
+<pre><code data-trim class="language-python">def saluer(prenom):
+    return f"Bonjour {prenom} !"</code></pre>
+                    <p>👉 Aucun affichage. Python <em>mémorise</em> la recette.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🚀 2. Appel</strong> (recette exécutée)</p>
+<pre><code data-trim class="language-python">message = saluer("Léa")
+print(message)
+# Bonjour Léa !
+
+print(saluer("Yanis"))
+# Bonjour Yanis !</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question :</strong> écrire <code>def</code> sans jamais appeler la fonction, est-ce que ça <em>fait</em> quelque chose pour l'utilisateur ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Return vs print -->
+    <section>
+        <h3>📤 <code>return</code> vs <code>print</code> : ne pas confondre</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th></th>
+                        <th><code>print(x)</code></th>
+                        <th><code>return x</code></th>
+                    </tr>
+                    <tr>
+                        <td>🎯 Rôle</td>
+                        <td>Afficher à l'écran</td>
+                        <td>Renvoyer une valeur</td>
+                    </tr>
+                    <tr>
+                        <td>👀 Visible ?</td>
+                        <td>Oui (humain)</td>
+                        <td>Non (utilisé par le code)</td>
+                    </tr>
+                    <tr>
+                        <td>🧮 Réutilisable ?</td>
+                        <td>❌ Pas dans un calcul</td>
+                        <td>✅ Stockable, calculable</td>
+                    </tr>
+                    <tr>
+                        <td>🛑 Sort de la fonction ?</td>
+                        <td>Non</td>
+                        <td>✅ Oui, immédiatement</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Règle d'or NSI :</strong> une fonction <strong>calcule</strong> et <strong>renvoie</strong>. Elle n'affiche <em>pas</em> (sauf si son rôle est explicitement l'affichage). C'est plus testable et plus réutilisable.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : PARAMÈTRES                                    ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Paramètres positionnels -->
+    <section>
+        <h3>📥 Paramètres positionnels</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Principe</strong> : les arguments sont passés <strong>dans l'ordre</strong> où les paramètres sont déclarés.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+<pre><code data-trim class="language-python">def diviser(numerateur, denominateur):
+    return numerateur / denominateur
+
+print(diviser(10, 2))     # 5.0
+print(diviser(2, 10))     # 0.2 (inversé !)</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Piège</strong> : inverser deux arguments = bug <em>silencieux</em>. Aucun message d'erreur, juste un mauvais résultat.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Arguments nommés -->
+    <section>
+        <h3>🏷️ Arguments nommés (<em>keyword arguments</em>)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Principe</strong> : on peut <strong>nommer</strong> chaque argument à l'appel. L'ordre n'a plus d'importance, et le code devient auto-documenté.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+<pre><code data-trim class="language-python">def diviser(numerateur, denominateur):
+    return numerateur / denominateur
+
+diviser(numerateur=10, denominateur=2)
+diviser(denominateur=2, numerateur=10)   # OK aussi !
+diviser(10, denominateur=2)              # mixte OK</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Bonne pratique</strong> : à partir de <strong>3+ paramètres</strong>, utilise les noms à l'appel. Ton code se lit comme une phrase.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Valeurs par défaut -->
+    <section>
+        <h3>🎁 Valeurs par défaut</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Principe</strong> : on peut donner une <strong>valeur par défaut</strong> à un paramètre. Si l'appelant ne la fournit pas, Python utilise la valeur prédéfinie.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+<pre><code data-trim class="language-python">def saluer(prenom, salutation="Bonjour"):
+    return f"{salutation} {prenom} !"
+
+print(saluer("Léa"))
+# Bonjour Léa !
+
+print(saluer("Léa", "Coucou"))
+# Coucou Léa !
+
+print(saluer("Léa", salutation="Hey"))
+# Hey Léa !</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Piège mortel</strong> : ne mets <strong>jamais</strong> de liste ou de dict comme valeur par défaut :</p>
+<pre><code data-trim class="language-python"># 🚨 BUG !
+def ajouter(elem, liste=[]):
+    liste.append(elem)
+    return liste
+
+print(ajouter(1))   # [1]
+print(ajouter(2))   # [1, 2] !!  ❌</code></pre>
+                    <p>La liste par défaut est <strong>partagée entre les appels</strong> !</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Type hints -->
+    <section>
+        <h3>🔍 Annotations de type (Python 3.5+)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : on peut <em>indiquer</em> les types des paramètres et de la valeur de retour. Python <strong>n'oblige rien</strong>, mais l'IDE et les outils (mypy, pyright) vérifient.</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">def calculer_moyenne(note1: float, note2: float, note3: float) -&gt; float:
+    """Calcule la moyenne arithmétique."""
+    return (note1 + note2 + note3) / 3
+
+# Le ': float' annonce le type attendu
+# Le '-&gt; float' annonce le type de retour</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Pourquoi c'est utile en NSI ?</strong></p>
+                <ul>
+                    <li>📖 Documentation <em>inline</em> : tu vois le type sans lire la docstring.</li>
+                    <li>🛡️ Détection précoce d'erreurs avec un outil.</li>
+                    <li>🎯 Compense partiellement le typage dynamique de Python.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : COMMENTAIRES ET DOCSTRINGS                    ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Syntaxe -->
+    <section>
+        <h3>💬 Commenter son code : 2 outils</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>1️⃣ Commentaire ligne</strong> avec <code>#</code></p>
+<pre><code data-trim class="language-python"># Calcule l'aire d'un disque
+aire = 3.14159 * rayon ** 2
+
+x += 1  # incrémente x</code></pre>
+                </div>
+                <div class="card color1">
+                    <p><strong>2️⃣ Docstring</strong> avec <code>"""..."""</code></p>
+<pre><code data-trim class="language-python">def aire_disque(rayon):
+    """Renvoie l'aire d'un disque
+    de rayon donné (en m²)."""
+    return 3.14159 * rayon ** 2
+
+help(aire_disque)  # affiche la docstring</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Différence clé</strong> : la <strong>docstring</strong> est <em>accessible à l'exécution</em> via <code>help()</code> et <code>obj.__doc__</code>. Le commentaire <code>#</code> est invisible une fois le programme lancé.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Bons commentaires -->
+    <section>
+        <h3>✨ Le bon commentaire : <em>pourquoi</em>, pas <em>quoi</em></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Commentaires inutiles</strong></p>
+<pre><code data-trim class="language-python"># Incrémente i
+i = i + 1
+
+# Ouvre le fichier
+f = open("data.txt")
+
+# Affiche x
+print(x)</code></pre>
+                    <p>👉 Le code se suffit. Le commentaire <strong>répète</strong> le code.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Commentaires utiles</strong></p>
+<pre><code data-trim class="language-python"># On commence à 1 car l'index 0 contient l'en-tête CSV
+i = 1
+
+# Bug Windows : utf-8-sig pour ignorer le BOM
+f = open("data.txt", encoding="utf-8-sig")
+
+# Hack temporaire — voir ticket #312
+print(x)</code></pre>
+                    <p>👉 Ils expliquent l'<strong>intention</strong> ou le <strong>contexte</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Docstring qui devient longue -->
+    <section>
+        <h3>📏 Si la docstring devient longue, alarme !</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Règle d'or pédagogique</strong> : si tu écris <em>trois paragraphes</em> pour décrire une fonction, c'est un <strong>signal d'alarme</strong> : la fonction fait <em>trop de choses</em>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Fonction « monstre »</strong></p>
+<pre><code data-trim class="language-python">def traiter_eleve(eleve):
+    """Calcule la moyenne, détermine la mention,
+    écrit le bulletin en PDF, envoie l'email aux
+    parents, met à jour la BDD, et tweete les
+    résultats du conseil de classe."""
+    ...</code></pre>
+                    <p>🚩 6 responsabilités → 6 fonctions séparées.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Fonctions découpées</strong></p>
+<pre><code data-trim class="language-python">def calculer_moyenne(notes): ...
+def determiner_mention(moyenne): ...
+def generer_bulletin(eleve): ...
+def envoyer_email_parents(eleve): ...
+def sauvegarder_eleve(eleve, db): ...</code></pre>
+                    <p>👉 Chacune fait <strong>une seule chose</strong>.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Maxime à retenir :</strong> <em>« Si la doc de ta fonction tient en 1 phrase, c'est bon. Si elle prend 5 lignes, tu dois découper. »</em> — on revient sur le principe <strong>1 fonction = 1 idée</strong> dans le module Bonnes pratiques.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Format de docstring -->
+    <section>
+        <h3>📋 Une docstring bien structurée</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">def calculer_moyenne(notes: list[float], coefs: list[int]) -&gt; float:
+    """Calcule la moyenne pondérée d'un élève.
+
+    Args:
+        notes: liste des notes sur 20.
+        coefs: liste des coefficients (même longueur que notes).
+
+    Returns:
+        La moyenne pondérée arrondie au centième.
+
+    Raises:
+        ValueError: si notes et coefs n'ont pas la même taille.
+    """
+    if len(notes) != len(coefs):
+        raise ValueError("Tailles incompatibles")
+    total = sum(n * c for n, c in zip(notes, coefs))
+    return round(total / sum(coefs), 2)</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Style Google</strong> (ci-dessus) : <code>Args</code>, <code>Returns</code>, <code>Raises</code>. Lisible et compatible avec les générateurs de doc (Sphinx, pdoc).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : PORTÉE DES VARIABLES                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Locale vs globale -->
+    <section>
+        <h3>🎯 Portée (<em>scope</em>) : locale vs globale</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Règle simple</strong> : une variable créée <strong>dans</strong> une fonction est <em>locale</em> : elle <strong>n'existe</strong> qu'à l'intérieur de cette fonction.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+<pre><code data-trim class="language-python">def test():
+    x = 42        # locale
+    print(x)
+
+test()            # 42
+print(x)          # 💥 NameError : x n'existe pas ici</code></pre>
+                </div>
+                <div class="card color2">
+<pre><code data-trim class="language-python">prenom = "Léa"   # globale
+
+def saluer():
+    # Lecture OK depuis l'intérieur
+    print(f"Salut {prenom}")
+
+saluer()          # Salut Léa</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ À éviter</strong> : <em>modifier</em> une variable globale depuis une fonction. Ça fonctionne avec <code>global</code> mais c'est <strong>une mauvaise pratique</strong> : les effets cachés deviennent invisibles.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : FIL ROUGE                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Exercice -->
+    <section>
+        <h3>✏️ Exercice : la boîte à outils notes</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Mission</strong> : écris 3 fonctions courtes (≤ 4 lignes chacune) :</p>
+                <ol>
+                    <li>🧮 <code>calculer_moyenne(notes)</code> — moyenne simple d'une liste.</li>
+                    <li>🏆 <code>determiner_mention(moyenne)</code> — renvoie <code>"TB"</code> si ≥ 16, <code>"B"</code> si ≥ 14, <code>"AB"</code> si ≥ 12, sinon <code>"Passable"</code>.</li>
+                    <li>📝 <code>afficher_bulletin(nom, notes)</code> — utilise les deux précédentes pour afficher un bulletin propre.</li>
+                </ol>
+                <p>⏱️ 10 min. Teste avec <code>("Léa", [14, 16, 11, 18])</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Correction -->
+    <section>
+        <h3>✅ Correction commentée</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">def calculer_moyenne(notes: list[float]) -&gt; float:
+    """Moyenne arithmétique d'une liste de notes."""
+    return sum(notes) / len(notes)
+
+def determiner_mention(moyenne: float) -&gt; str:
+    """Mention à partir d'une moyenne /20."""
+    if moyenne &gt;= 16: return "TB"
+    if moyenne &gt;= 14: return "B"
+    if moyenne &gt;= 12: return "AB"
+    return "Passable"
+
+def afficher_bulletin(nom: str, notes: list[float]) -&gt; None:
+    """Affiche le bulletin formaté d'un élève."""
+    m = calculer_moyenne(notes)
+    mention = determiner_mention(m)
+    print(f"📋 {nom} — moyenne {m:.2f}/20 → {mention}")
+
+afficher_bulletin("Léa", [14, 16, 11, 18])</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Ce qu'on a respecté :</strong> chaque fonction fait <strong>une seule chose</strong>, les noms sont explicites, les types sont annotés, et la fonction d'<em>affichage</em> est <strong>séparée</strong> des fonctions de <em>calcul</em>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : SYNTHÈSE                                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📌 À retenir</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🛠️ Mécanique</strong></p>
+                    <ul>
+                        <li><code>def nom(params): ...</code></li>
+                        <li><code>return</code> renvoie ; <code>print</code> affiche</li>
+                        <li>Args positionnels OU nommés</li>
+                        <li>Annotations <code>: type</code> recommandées</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>💬 Documentation</strong></p>
+                    <ul>
+                        <li><code>#</code> commentaire ligne (pourquoi)</li>
+                        <li><code>"""..."""</code> docstring (interface)</li>
+                        <li>Docstring longue ⇒ <strong>fonction à découper</strong></li>
+                        <li>1 fonction = 1 idée</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Mantra :</strong> une fonction bien écrite se lit comme une phrase. Si tu dois la <em>lire deux fois</em> pour la comprendre, refactorise.</p>
+            </div>
+        </div>
+    </section>
+</section>

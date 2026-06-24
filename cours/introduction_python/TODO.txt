@@ -1,0 +1,113 @@
+02_ expliquer les containerus
+
+03_fonctions:
+
+dire que plein de fonctions + variables globale ==> classe
+
+parler des arguments des fonctions: si plusieurs se suivent avec le meme type: on peut inverser les arguments
+Pour la liste on explique(ra) pourquoi elle est par reference
+
+il manque l'intro aux exceptions
+
+"Une docstring bien structurée"
+Ajouter question: si une note est superieur a > 20 qu'est ce qui se passe ? ou la gerer (avant ou apres la fonction)?
+
+parler du principe: donner la responsabilité au parent
+
+il manque les commandes pythons pour la doc offline
+
+Portée (scope) : poser la question que se passe t'il si prenom est aussi local. Shadow variable
+
+concernant les commentaires: on dit ajouter un commentaire par bloc logique de code on utilise un \n pour séparer les blocs
+
+
+
+----
+Pourquoi c'est la forme recommandée : en lisant math.sqrt, ==> dire namespace + dire ca evite les collision (csv.load, json.load)
+
+04_imports.html il manque __main__
+
+----
+
+Ajouter des exemples avec input()
+TU et expliquer comment mocker input()
+
+
+---
+
+
+
+====
+
+En Python, on peut remplacer temporairement n'importe quel symbole dans le namespace d'un module avec unittest.mock.patch. Voici un exemple simple :
+python# calculator.py
+def ask_and_add():
+    a = int(input("Premier nombre : "))
+    b = int(input("Deuxième nombre : "))
+    return a + b
+python# test_calculator.py
+from unittest.mock import patch
+import calculator
+
+def test_ask_and_add():
+    # On remplace input() par un itérateur qui retourne 3 puis 5
+    with patch("builtins.input", side_effect=[3, 5]):
+        result = calculator.ask_and_add()
+    assert result == 8
+    print("Test OK :", result)  # 8
+
+test_ask_and_add()
+side_effect avec une liste fait que chaque appel à input() consomme la valeur suivante.
+
+Même principe pour mocker une méthode de classe :
+python# thermometer.py
+class Thermometer:
+    def read(self):
+        # Simule une lecture matérielle
+        return 21.5
+
+def alert_if_hot(thermo):
+    temp = thermo.read()
+    return "chaud" if temp > 30 else "normal"
+python# test_thermometer.py
+from unittest.mock import patch
+from thermometer import Thermometer, alert_if_hot
+
+def test_alert_if_hot():
+    thermo = Thermometer()
+    with patch.object(thermo, "read", return_value=35.0):
+        result = alert_if_hot(thermo)
+    assert result == "chaud"
+    print("Test OK :", result)  # "chaud"
+
+test_alert_if_hot()
+
+Ce qu'il faut retenir :
+
+patch("builtins.input", ...) — remplace une fonction globale (comme input, open, print…)
+patch.object(obj, "methode", ...) — remplace une méthode sur une instance ou une classe précise
+Le remplacement est automatiquement annulé en sortie du with — le vrai symbole est restauré
+
+C'est exactement ce principe que les frameworks comme pytest avec monkeypatch utilisent, juste avec une syntaxe légèrement différente.Vous avez dit : Je crois qu'il y a une lib qui fait ça aussi j'ai oublié le nom mais il y a monkey dedans je croisJe crois qu'il y a une lib qui fait ça aussi j'ai oublié le nom mais il y a monkey dedans je crois18:57Claude a répondu : Tu penses à monkeypatch, qui est un outil intégré à pytest (pas une lib séparée à installer).Tu penses à monkeypatch, qui est un outil intégré à pytest (pas une lib séparée à installer).
+python# test_calculator.py  (avec pytest)
+import calculator
+
+def test_ask_and_add(monkeypatch):
+    valeurs = iter([3, 5])
+    monkeypatch.setattr("builtins.input", lambda _: next(valeurs))
+    result = calculator.ask_and_add()
+    assert result == 8
+Tu le reçois comme fixture directement dans les paramètres de ta fonction de test — pytest l'injecte automatiquement.
+
+Comparaison rapide monkeypatch vs unittest.mock.patch :
+monkeypatch (pytest)patch (unittest.mock)Syntaxefixture injectéewith patch(...) ou décorateurRestore autooui, après le testoui, en sortie du withside_effect (liste de valeurs)non natif, faut faire iter() à la mainoui, directementVérifier nb d'appels, args…nonoui (assert_called_once_with, etc.)
+En pratique : monkeypatch suffit pour remplacer simplement, unittest.mock est plus puissant quand tu veux espionner les appels (combien de fois, avec quels arguments, etc.).Vous avez dit : Écrivons un cours complet de python de NSI concernant les tests unitaires, les mocks, la définition des différents tests (unitaire, intégration.Écrivons un cours complet de python de NSI concernant les tests unitaires, les mocks, la définition des différents tests (unitaire, intégration...), pytest, couverture de code. Soit pédagogique car pour des élèves de terminales, beaucoup d'exemples19:01Claude a répondu : Voici un plan avant de se lancer, pour qu'on soit alignés :Voici un plan avant de se lancer, pour qu'on soit alignés :
+Structure proposée (6 chapitres) :
+
+Pourquoi tester ? — la pyramide des tests, types de tests (unitaire, intégration, end-to-end), le cycle Red-Green-Refactor
+Tests unitaires en Python — assert, unittest, cas nominaux / limites / erreurs
+pytest — syntaxe, fixtures, parametrize, comparaison avec unittest
+Les mocks — unittest.mock, monkeypatch, quand et pourquoi mocker
+Couverture de code — pytest-cov, lire un rapport, ce que 100% ne garantit pas
+Projet fil rouge — une mini-calculatrice testée de bout en bout
+

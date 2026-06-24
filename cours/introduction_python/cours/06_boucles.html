@@ -1,0 +1,579 @@
+<!-- Cours Python NSI — Module 06 : Boucles bornées (for, range) et non bornées (while), parcours chaîne -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🔁 Répéter intelligemment</strong></p>
+                    <ul>
+                        <li>🔢 <strong>Boucle bornée</strong> : <code>for</code> + <code>range</code>.</li>
+                        <li>🔄 <strong>Boucle non bornée</strong> : <code>while</code>.</li>
+                        <li>📝 <strong>Parcourir une chaîne</strong> (caractère par caractère).</li>
+                        <li>🛑 <code>break</code> et <code>continue</code>.</li>
+                        <li>📊 Flowchart d'une boucle.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin :</strong></p>
+                    <ul>
+                        <li>✅ Tu choisis <code>for</code> vs <code>while</code>.</li>
+                        <li>✅ Tu maîtrises <code>range(start, stop, step)</code>.</li>
+                        <li>✅ Tu évites les boucles infinies.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Fil rouge :</strong> on écrit un <strong>petit jeu de devinette</strong> (1 à 100) et on analyse un mot de passe lettre par lettre.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : POURQUOI BOUCLER ?                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Motivation -->
+    <section>
+        <h3>🤔 Pourquoi des boucles ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Sans boucle</strong></p>
+<pre><code data-trim class="language-python">print("Salut 1")
+print("Salut 2")
+print("Salut 3")
+print("Salut 4")
+print("Salut 5")
+# ... et si on voulait 1000 ?</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Avec boucle</strong></p>
+<pre><code data-trim class="language-python">for i in range(1, 1001):
+    print(f"Salut {i}")</code></pre>
+                    <p>👉 Mêmes 1000 lignes affichées, mais <strong>2 lignes de code</strong>.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Mantra DRY :</strong> <em>Don't Repeat Yourself</em> — si tu copies-colles une ligne 3 fois, c'est qu'une boucle est nécessaire.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Bornée vs non bornée -->
+    <section>
+        <h3>📏 Boucle <em>bornée</em> vs <em>non bornée</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th></th>
+                        <th>🔢 Bornée (<code>for</code>)</th>
+                        <th>🔄 Non bornée (<code>while</code>)</th>
+                    </tr>
+                    <tr>
+                        <td>📌 Sait-on combien de tours ?</td>
+                        <td>✅ Oui (connu à l'avance)</td>
+                        <td>❌ Non (dépend d'une condition)</td>
+                    </tr>
+                    <tr>
+                        <td>🎯 Quand l'utiliser</td>
+                        <td>Parcours d'une liste, range défini</td>
+                        <td>Tant que… (jeu, lecture utilisateur)</td>
+                    </tr>
+                    <tr>
+                        <td>🛑 Risque d'infini ?</td>
+                        <td>Quasi-nul</td>
+                        <td>✅ Important — il faut faire <em>évoluer</em> la condition</td>
+                    </tr>
+                    <tr>
+                        <td>📚 Vocabulaire NSI</td>
+                        <td>Itération <em>déterministe</em></td>
+                        <td>Itération <em>indéterministe</em></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Règle de choix :</strong> peux-tu compter à l'avance combien de fois ça tourne ? Oui → <code>for</code>. Non → <code>while</code>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : LA BOUCLE FOR                                 ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Syntaxe for -->
+    <section>
+        <h3>🔢 La boucle <code>for</code> : parcourir un <em>itérable</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Syntaxe générale</strong></p>
+<pre><code data-trim class="language-python">for variable_boucle in iterable:
+    # bloc exécuté pour chaque élément
+    ...</code></pre>
+                <ul>
+                    <li>🔁 À chaque tour, <code>variable_boucle</code> prend la valeur de l'élément suivant.</li>
+                    <li>📦 Un <strong>itérable</strong> = quelque chose qu'on peut parcourir : liste, str, range, tuple, dict, fichier…</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Parcourir une liste</strong></p>
+<pre><code data-trim class="language-python">prenoms = ["Léa", "Yanis", "Inès"]
+for p in prenoms:
+    print(f"Bonjour {p} !")
+# Bonjour Léa !
+# Bonjour Yanis !
+# Bonjour Inès !</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Compter</strong></p>
+<pre><code data-trim class="language-python">total = 0
+for note in [14, 12, 18]:
+    total += note
+print(total)   # 44</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : range -->
+    <section>
+        <h3>📐 La fonction <code>range</code> en détail</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Appel</th><th>Génère</th><th>Note</th></tr>
+                    <tr><td><code>range(5)</code></td><td>0, 1, 2, 3, 4</td><td>début implicite = 0</td></tr>
+                    <tr><td><code>range(1, 6)</code></td><td>1, 2, 3, 4, 5</td><td><strong>borne haute exclue !</strong></td></tr>
+                    <tr><td><code>range(0, 10, 2)</code></td><td>0, 2, 4, 6, 8</td><td>pas (<em>step</em>) de 2</td></tr>
+                    <tr><td><code>range(10, 0, -1)</code></td><td>10, 9, 8, …, 1</td><td>compte à rebours</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Piège classique :</strong> <code>range(1, 11)</code> donne les nombres de <strong>1 à 10</strong> (pas 11 !). Pour avoir « 1 à N inclus », il faut écrire <code>range(1, N+1)</code>.</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">for i in range(1, 11):     # 1 à 10
+    print(i, i*i)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : enumerate -->
+    <section>
+        <h3>🎁 <code>enumerate</code> : valeur ET indice</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>😬 Pas idéal</strong></p>
+<pre><code data-trim class="language-python">prenoms = ["Léa", "Yanis", "Inès"]
+for i in range(len(prenoms)):
+    print(i, prenoms[i])</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>✨ Pythonique</strong></p>
+<pre><code data-trim class="language-python">prenoms = ["Léa", "Yanis", "Inès"]
+for i, p in enumerate(prenoms):
+    print(i, p)
+# 0 Léa
+# 1 Yanis
+# 2 Inès</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Astuce</strong> : <code>enumerate(liste, start=1)</code> pour commencer à 1 (utile pour numéroter humain).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : PARCOURIR UNE CHAÎNE                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Caractère par caractère -->
+    <section>
+        <h3>📝 Une chaîne est un itérable de caractères</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée fondamentale</strong> : en Python, une <code>str</code> est une <strong>séquence</strong>. On peut la parcourir comme une liste.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Parcours direct</strong></p>
+<pre><code data-trim class="language-python">mot = "Python"
+for lettre in mot:
+    print(lettre)
+# P
+# y
+# t
+# h
+# o
+# n</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Parcours indexé</strong></p>
+<pre><code data-trim class="language-python">mot = "Python"
+for i in range(len(mot)):
+    print(i, mot[i])
+# 0 P
+# 1 y
+# 2 t
+# ...</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Indexation et slicing -->
+    <section>
+        <h3>🔪 Indexation et tranches (<em>slicing</em>)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Code</th><th>Résultat pour <code>"NSILycée"</code></th><th>Explication</th></tr>
+                    <tr><td><code>s[0]</code></td><td><code>"N"</code></td><td>premier caractère</td></tr>
+                    <tr><td><code>s[-1]</code></td><td><code>"e"</code></td><td>dernier (index négatif)</td></tr>
+                    <tr><td><code>s[0:3]</code></td><td><code>"NSI"</code></td><td>du début à 3 (exclu)</td></tr>
+                    <tr><td><code>s[3:]</code></td><td><code>"Lycée"</code></td><td>de l'index 3 à la fin</td></tr>
+                    <tr><td><code>s[::-1]</code></td><td><code>"eécyLISN"</code></td><td>retournée !</td></tr>
+                    <tr><td><code>len(s)</code></td><td><code>8</code></td><td>longueur</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Strings <em>immuables</em> :</strong> <code>s[0] = "X"</code> est <strong>interdit</strong>. Il faut créer une <em>nouvelle</em> chaîne.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exemple compteur voyelles -->
+    <section>
+        <h3>🧮 Exemple : compter les voyelles d'un mot</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">def compter_voyelles(mot: str) -&gt; int:
+    """Compte les voyelles (a, e, i, o, u, y) dans un mot."""
+    voyelles = "aeiouyAEIOUY"
+    total = 0
+    for lettre in mot:
+        if lettre in voyelles:
+            total += 1
+    return total
+
+print(compter_voyelles("Anticonstitutionnellement"))   # 10</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Techniques utilisées :</strong></p>
+                <ul>
+                    <li>🔁 <code>for lettre in mot</code> : parcours direct.</li>
+                    <li>🔍 <code>lettre in voyelles</code> : test d'<em>appartenance</em>.</li>
+                    <li>➕ <code>total += 1</code> : <em>accumulateur</em>.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : LA BOUCLE WHILE                               ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Syntaxe while -->
+    <section>
+        <h3>🔄 La boucle <code>while</code> : « tant que »</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Syntaxe</strong></p>
+<pre><code data-trim class="language-python">while condition:
+    # tant que condition est vraie, on répète
+    ...</code></pre>
+                <ul>
+                    <li>🔁 Python <strong>réévalue</strong> la condition à chaque tour.</li>
+                    <li>⚠️ Si la condition ne devient <em>jamais</em> fausse : boucle infinie 🚨.</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Compter à rebours</strong></p>
+<pre><code data-trim class="language-python">n = 5
+while n &gt; 0:
+    print(n)
+    n -= 1     # 🔑 fait évoluer la condition
+print("🚀 Décollage !")</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>💀 Boucle infinie (à NE PAS faire)</strong></p>
+<pre><code data-trim class="language-python">n = 5
+while n &gt; 0:
+    print(n)
+# 💥 n ne change pas, boucle infinie !</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Flowchart while -->
+    <section>
+        <h3>📊 Organigramme d'une boucle <code>while</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2" style="text-align: center;">
+                <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg" style="width: 70%; height: auto; max-width: 700px;">
+                    <defs>
+                        <marker id="arrow5" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <path d="M0,0 L0,6 L9,3 z" fill="#bd93f9"/>
+                        </marker>
+                    </defs>
+                    <ellipse cx="350" cy="30" rx="60" ry="22" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="350" y="36" text-anchor="middle" fill="#f8f8f2" font-size="14">Début</text>
+                    <line x1="350" y1="52" x2="350" y2="75" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow5)"/>
+                    <rect x="280" y="80" width="140" height="40" rx="6" fill="rgba(255,184,108,0.25)" stroke="#ffb86c" stroke-width="2"/>
+                    <text x="350" y="105" text-anchor="middle" fill="#f8f8f2" font-size="14">Init : n = 5</text>
+                    <line x1="350" y1="120" x2="350" y2="145" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow5)"/>
+                    <polygon points="350,150 480,210 350,270 220,210" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="350" y="215" text-anchor="middle" fill="#f8f8f2" font-size="14">n &gt; 0 ?</text>
+                    <!-- Yes branch (body) -->
+                    <line x1="480" y1="210" x2="560" y2="210" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow5)"/>
+                    <text x="515" y="200" text-anchor="middle" fill="#50fa7b" font-size="12">Oui</text>
+                    <rect x="560" y="170" width="120" height="80" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="620" y="200" text-anchor="middle" fill="#f8f8f2" font-size="13">print(n)</text>
+                    <text x="620" y="230" text-anchor="middle" fill="#f8f8f2" font-size="13">n -= 1</text>
+                    <!-- loop back -->
+                    <line x1="620" y1="170" x2="620" y2="100" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="620" y1="100" x2="420" y2="100" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow5)"/>
+                    <text x="510" y="92" text-anchor="middle" fill="#bd93f9" font-size="11">retour</text>
+                    <!-- No branch -->
+                    <line x1="350" y1="270" x2="350" y2="305" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow5)"/>
+                    <text x="365" y="290" fill="#ff79c6" font-size="12">Non</text>
+                    <rect x="270" y="310" width="160" height="40" rx="6" fill="rgba(255,121,198,0.25)" stroke="#ff79c6" stroke-width="2"/>
+                    <text x="350" y="335" text-anchor="middle" fill="#f8f8f2" font-size="14">🚀 Décollage !</text>
+                </svg>
+                <p>👉 La flèche <strong>« retour »</strong> est ce qui distingue une boucle d'un simple <code>if</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Bon usage du while -->
+    <section>
+        <h3>🎯 Quand utiliser <code>while</code> plutôt que <code>for</code> ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Situation</th><th>Boucle conseillée</th></tr>
+                    <tr><td>Parcourir une liste connue</td><td><code>for</code></td></tr>
+                    <tr><td>Répéter <em>N</em> fois (N connu)</td><td><code>for i in range(N)</code></td></tr>
+                    <tr><td>Demander la saisie tant que <em>invalide</em></td><td><code>while</code></td></tr>
+                    <tr><td>Jouer tant que le joueur ne quitte pas</td><td><code>while</code></td></tr>
+                    <tr><td>Algo numérique (convergence)</td><td><code>while</code></td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>📝 Exemple : saisie valide</strong></p>
+<pre><code data-trim class="language-python">age = -1
+while age &lt; 0 or age &gt; 120:
+    age = int(input("Âge (0-120) ? "))
+print(f"Âge enregistré : {age}")</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : BREAK ET CONTINUE                             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : break -->
+    <section>
+        <h3>🛑 <code>break</code> : sortir immédiatement de la boucle</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Recherche dans une liste</strong></p>
+<pre><code data-trim class="language-python">prenoms = ["Léa", "Yanis", "Inès", "Sam"]
+cible = "Inès"
+
+for p in prenoms:
+    if p == cible:
+        print(f"✅ {cible} trouvé·e !")
+        break          # 🛑 on quitte la boucle
+    print(f"... pas {p}")
+</code></pre>
+                </div>
+                <div class="card color1">
+                    <p><strong>📚 Effet</strong></p>
+                    <ul>
+                        <li>🚪 Sort de la boucle <strong>la plus interne</strong>.</li>
+                        <li>🎯 Utile dès qu'on a trouvé ce qu'on cherchait.</li>
+                        <li>🚫 N'arrête pas les boucles englobantes.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : continue -->
+    <section>
+        <h3>⏭️ <code>continue</code> : passer au tour suivant</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Ignorer les négatifs</strong></p>
+<pre><code data-trim class="language-python">nombres = [3, -1, 5, -2, 7]
+total = 0
+
+for n in nombres:
+    if n &lt; 0:
+        continue       # ⏭️ saute le reste du tour
+    total += n
+
+print(total)   # 15 (3 + 5 + 7)</code></pre>
+                </div>
+                <div class="card color1">
+                    <p><strong>📚 Effet</strong></p>
+                    <ul>
+                        <li>🔁 Reprend au <strong>tour suivant</strong>.</li>
+                        <li>🎯 Ignore le reste du corps de la boucle.</li>
+                        <li>📏 Pratique pour filtrer.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Conseil :</strong> ne pas abuser de <code>break</code> / <code>continue</code>. Souvent un <code>if</code> bien placé suffit et reste plus lisible.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : FIL ROUGE — JEU DE DEVINETTE                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Énoncé -->
+    <section>
+        <h3>🎮 Projet : le jeu « devine le nombre »</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Spécifications</strong></p>
+                <ol>
+                    <li>🎲 L'ordinateur tire un entier au hasard entre 1 et 100.</li>
+                    <li>🗣️ Le joueur fait des propositions au clavier.</li>
+                    <li>📈 L'ordinateur répond « plus grand » ou « plus petit ».</li>
+                    <li>🏆 Quand le joueur trouve, on affiche le nombre d'essais.</li>
+                </ol>
+                <p><strong>❓ Question :</strong> avant de coder, dis si c'est plutôt <code>for</code> ou <code>while</code>. Pourquoi ?</p>
+                <p>💡 Réponse : <code>while</code>, car on ne sait pas combien d'essais le joueur prendra.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Correction -->
+    <section>
+        <h3>✅ Correction commentée</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">import random
+
+def jeu_devinette(borne_max: int = 100) -&gt; int:
+    """Jeu de devinette. Renvoie le nombre d'essais."""
+    cible = random.randint(1, borne_max)
+    essais = 0
+    proposition = None
+
+    while proposition != cible:
+        proposition = int(input(f"Devine (1-{borne_max}) : "))
+        essais += 1
+        if proposition &lt; cible:
+            print("📈 Plus grand")
+        elif proposition &gt; cible:
+            print("📉 Plus petit")
+
+    print(f"🏆 Bravo ! Trouvé en {essais} essais.")
+    return essais
+
+
+if __name__ == "__main__":
+    jeu_devinette()</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Points clés</strong></p>
+                <ul>
+                    <li>🎲 <code>random.randint(a, b)</code> : tirage avec a et b <strong>inclus</strong>.</li>
+                    <li>🔁 <code>while proposition != cible</code> : on continue tant que pas trouvé.</li>
+                    <li>📊 Variable <code>essais</code> : compteur classique.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Bonus dichotomie -->
+    <section>
+        <h3>🎯 Bonus : stratégie gagnante (dichotomie)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : à chaque essai, on coupe l'intervalle <em>en deux</em>. C'est la <strong>recherche dichotomique</strong> — un algo central en NSI 1ère.</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">def deviner_intelligemment(cible: int, borne_max: int = 100) -&gt; int:
+    """Devine 'cible' par dichotomie. Renvoie nombre d'essais."""
+    bas, haut = 1, borne_max
+    essais = 0
+    while bas &lt;= haut:
+        milieu = (bas + haut) // 2
+        essais += 1
+        if milieu == cible:
+            return essais
+        elif milieu &lt; cible:
+            bas = milieu + 1
+        else:
+            haut = milieu - 1
+
+# Test : on trouve toujours en ≤ 7 essais pour 1-100
+# Pourquoi 7 ? log2(100) ≈ 6.6 → 7 maximum.</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Approfondir :</strong> pour deviner un nombre entre 1 et 1 000 000, combien d'essais avec cette méthode ? Indice : <code>log2(1000000) ≈ 20</code>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 8 : SYNTHÈSE                                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📌 À retenir</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🔢 for (bornée)</strong></p>
+                    <ul>
+                        <li>Sait combien de tours</li>
+                        <li><code>range(start, stop, step)</code></li>
+                        <li><code>enumerate</code> pour indice + valeur</li>
+                        <li>Parcourt liste, str, dict, range…</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🔄 while (non bornée)</strong></p>
+                    <ul>
+                        <li>Tourne tant que la condition est vraie</li>
+                        <li>⚠️ Faire <em>évoluer</em> la condition</li>
+                        <li>Idéal pour saisie utilisateur, jeu</li>
+                        <li>Risque de boucle infinie</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Bonus :</strong> <code>break</code> sort, <code>continue</code> passe. Chaîne = itérable de caractères, donc <code>for lettre in mot</code> marche directement.</p>
+            </div>
+        </div>
+    </section>
+</section>

@@ -1,4 +1,15 @@
+Ecrire introduction
+=> expliquer que ces cours débordent un peu du programme scolaire NSI: introduction à d'autres langages, introductions à des domaines non abordés au programme mais necessaire.
+Pourquoi montrer de langages hors programme ? un langage n'est pas qu'une syntaxe mais aussi a une philosophie que l'on met plusieurs années a acquerir (avant l'apparisiton des LLM): pour chaque probleme son langage associé, un prog resout un probleme plus facilement qu'un autres (ecriture du code, vitesse ... )
+
+pour chaque cours ajouter la page de titre avec les niveaux (2nd, 1ere, terminales, prepa), ajouter les prerequis.
+Mettre une couleur de fond pour chaque niveau.
+
 doc python https://gemini.google.com/app/3debbd41172baf17?hl=fr
+
+cours numpy: http://pcsi.kleber.free.fr/IPT/doc/INS1_introduction_a_numpy_et_scipy.pdf
+
+faire un cours python blender mathmana
 
 TODO
 Parler de la gestion de la mémoire: allocation, parler de comment on l'a gere en systeme embarqué

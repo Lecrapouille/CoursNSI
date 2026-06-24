@@ -1,0 +1,466 @@
+<!-- Cours Python NSI — Module 04 : Les différents imports -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📦 Utiliser le code des autres</strong></p>
+                    <ul>
+                        <li>📚 Qu'est-ce qu'un <strong>module</strong>, un <strong>package</strong> ?</li>
+                        <li>📥 <code>import</code>, <code>from … import …</code>, <code>as</code>.</li>
+                        <li>⚠️ Pourquoi <strong>éviter</strong> <code>from … import *</code>.</li>
+                        <li>🗂️ Bibliothèque <strong>standard</strong> vs externes (PyPI).</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin :</strong></p>
+                    <ul>
+                        <li>✅ Tu choisis la bonne forme d'import.</li>
+                        <li>✅ Tu sais où chercher un module dans la stdlib.</li>
+                        <li>✅ Tu ranges tes imports correctement.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question d'ouverture :</strong> en moyenne, dans un projet Python sérieux, quel pourcentage du code <em>n'est pas</em> écrit par les développeurs du projet ?</p>
+                <p>💡 Réponse : souvent &gt; 90 % — tout vient des bibliothèques.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : QU'EST-CE QU'UN MODULE ?                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Définitions -->
+    <section>
+        <h3>📚 Module, package, bibliothèque : vocabulaire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Terme</th>
+                        <th>Définition</th>
+                        <th>Exemple</th>
+                    </tr>
+                    <tr>
+                        <td>🧩 <strong>Module</strong></td>
+                        <td>Un fichier <code>.py</code></td>
+                        <td><code>math.py</code></td>
+                    </tr>
+                    <tr>
+                        <td>📦 <strong>Package</strong></td>
+                        <td>Un dossier de modules (avec <code>__init__.py</code>)</td>
+                        <td><code>numpy/</code></td>
+                    </tr>
+                    <tr>
+                        <td>📚 <strong>Bibliothèque</strong></td>
+                        <td>Terme générique : 1 ou plusieurs packages</td>
+                        <td><em>« la lib numpy »</em></td>
+                    </tr>
+                    <tr>
+                        <td>🏛️ <strong>Stdlib</strong></td>
+                        <td>Bibliothèque <em>standard</em> livrée avec Python</td>
+                        <td><code>math</code>, <code>random</code>, <code>os</code></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Analogie</strong> : un <em>module</em> = un livre, un <em>package</em> = un rayon, une <em>bibliothèque</em> = la médiathèque entière. La <em>stdlib</em>, ce sont les livres déjà sur ton étagère à la maison.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Stdlib -->
+    <section>
+        <h3>🏛️ La bibliothèque standard (livrée avec Python)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Module</th>
+                        <th>Rôle</th>
+                        <th>Exemple d'usage</th>
+                    </tr>
+                    <tr><td><code>math</code></td><td>Fonctions math (cos, sqrt, pi)</td><td><code>math.sqrt(16)</code></td></tr>
+                    <tr><td><code>random</code></td><td>Hasard</td><td><code>random.randint(1, 6)</code></td></tr>
+                    <tr><td><code>statistics</code></td><td>Stats (moyenne, médiane)</td><td><code>statistics.mean([1,2,3])</code></td></tr>
+                    <tr><td><code>os</code></td><td>Système (fichiers, dossiers)</td><td><code>os.listdir(".")</code></td></tr>
+                    <tr><td><code>sys</code></td><td>Interpréteur, arguments</td><td><code>sys.argv</code></td></tr>
+                    <tr><td><code>time</code></td><td>Temps, pauses</td><td><code>time.sleep(2)</code></td></tr>
+                    <tr><td><code>json</code></td><td>Lire/écrire du JSON</td><td><code>json.loads(text)</code></td></tr>
+                    <tr><td><code>csv</code></td><td>Lire/écrire du CSV</td><td><code>csv.reader(f)</code></td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Bon réflexe NSI :</strong> avant d'installer une lib externe, vérifie si la <strong>stdlib</strong> ne le fait pas déjà. Elle est <em>gratuite, sans dépendance, partout</em>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : LES 5 FORMES D'IMPORT                         ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Forme 1 -->
+    <section>
+        <h3>1️⃣ <code>import module</code> — la forme canonique</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code data-trim class="language-python">import math
+
+print(math.sqrt(16))    # 4.0
+print(math.pi)          # 3.141592...
+print(math.cos(0))      # 1.0</code></pre>
+                </div>
+                <div class="card color1">
+                    <p><strong>📚 Effet</strong></p>
+                    <ul>
+                        <li>📦 Charge tout le module.</li>
+                        <li>🏷️ Crée un nom <code>math</code> dans ton fichier.</li>
+                        <li>🎯 On accède via <code>math.X</code> : <strong>la source est claire</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Pourquoi c'est la forme recommandée :</strong> en lisant <code>math.sqrt</code>, tu sais <em>d'où vient</em> la fonction. C'est <strong>« Explicit is better than implicit »</strong> du Zen Python.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Forme 2 -->
+    <section>
+        <h3>2️⃣ <code>from module import nom</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code data-trim class="language-python">from math import sqrt, pi
+
+print(sqrt(16))    # 4.0
+print(pi)          # 3.141592...
+# math n'est PAS importé
+# math.cos(0)  → 💥 NameError</code></pre>
+                </div>
+                <div class="card color1">
+                    <p><strong>📚 Effet</strong></p>
+                    <ul>
+                        <li>🎯 Importe <em>seulement</em> <code>sqrt</code> et <code>pi</code>.</li>
+                        <li>🪶 Code plus court (pas de <code>math.</code>).</li>
+                        <li>❓ Lecteur doit chercher l'origine.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Risque :</strong> si tu fais <code>from math import sqrt</code> et <code>from numpy import sqrt</code>, le second <strong>écrase</strong> le premier <em>silencieusement</em>. Bug subtil garanti.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Forme 3 alias -->
+    <section>
+        <h3>3️⃣ <code>import module as alias</code> — le surnom</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Conventions de la communauté</strong></p>
+<pre><code data-trim class="language-python">import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+a = np.array([1, 2, 3])
+df = pd.read_csv("data.csv")
+plt.plot(a)</code></pre>
+                </div>
+                <div class="card color1">
+                    <p><strong>📚 Pourquoi</strong></p>
+                    <ul>
+                        <li>✂️ Raccourcir un nom long.</li>
+                        <li>🌍 Suivre les <strong>conventions</strong> (np, pd, plt) pour que ton code se lise comme partout.</li>
+                        <li>🔀 Éviter une collision avec un nom déjà utilisé.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Règle</strong> : utilise <code>as</code> <em>seulement</em> pour les alias <strong>universels</strong> (np, pd, plt). Pas pour faire <code>import math as m</code> juste par paresse.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Forme 4 alias sur from -->
+    <section>
+        <h3>4️⃣ <code>from module import nom as alias</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">from numpy import array as arr
+from datetime import datetime as dt
+from collections import defaultdict as ddict
+
+mes_notes = arr([14, 12, 18])
+maintenant = dt.now()
+compteur = ddict(int)</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 Quand l'utiliser ?</strong></p>
+                <ul>
+                    <li>🥊 <strong>Collision</strong> : deux modules définissent le même nom.</li>
+                    <li>📏 Le nom original est <em>trop long</em> ou peu pratique.</li>
+                </ul>
+                <p>👉 En NSI Seconde/1ère, tu n'en auras presque <strong>jamais besoin</strong>. À garder en culture pour Terminale.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Forme 5 dangereuse -->
+    <section>
+        <h3>5️⃣ <code>from module import *</code> — 🚨 à éviter</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+<pre><code data-trim class="language-python">from math import *      # 🚨
+
+print(sqrt(16))    # 4.0
+print(pi)          # 3.14...
+print(cos(0))      # 1.0
+# Mais aussi gcd, log, exp, ceil, floor...
+# tout est dans le namespace global !</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Problèmes</strong></p>
+                    <ul>
+                        <li>👻 On <em>ne sait pas</em> ce qui est importé.</li>
+                        <li>💥 Risque d'<strong>écraser</strong> des variables locales.</li>
+                        <li>📖 Code <em>illisible</em> pour quelqu'un d'autre.</li>
+                        <li>🐛 Très difficile à déboguer.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Maxime :</strong> <em>« Explicit is better than implicit »</em>. <code>import *</code> = exactement l'inverse. On l'autorise <strong>juste</strong> dans le REPL pour tester. Jamais en script de production ni au bac.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : ORGANISATION DES IMPORTS                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Position des imports -->
+    <section>
+        <h3>📐 Où placer ses imports ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Convention PEP 8</strong> : <em>tous</em> les imports sont en <strong>haut du fichier</strong>, après la docstring, dans cet ordre, séparés par une ligne vide :</p>
+                <ol>
+                    <li>🏛️ Modules de la <strong>stdlib</strong> (<code>math</code>, <code>os</code>, …).</li>
+                    <li>📦 Modules <strong>externes</strong> (numpy, pandas, …).</li>
+                    <li>🏠 Modules <strong>locaux</strong> à ton projet.</li>
+                </ol>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">"""Mon script de calcul de moyennes."""
+
+import math
+import os
+from datetime import datetime
+
+import numpy as np
+import pandas as pd
+
+from mon_projet.utils import nettoyer_notes
+from mon_projet.bulletin import generer_bulletin
+
+
+def calculer_moyenne(notes):
+    ...</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Imports relatifs -->
+    <section>
+        <h3>🏠 Imports relatifs (entre tes propres fichiers)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📂 Structure type d'un mini-projet</strong></p>
+<pre><code data-trim class="language-text">mon_projet/
+├── main.py
+├── notes.py
+└── bulletin.py</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 <code>notes.py</code></strong></p>
+<pre><code data-trim class="language-python">def calculer_moyenne(notes):
+    return sum(notes) / len(notes)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 <code>main.py</code></strong></p>
+<pre><code data-trim class="language-python">from notes import calculer_moyenne
+# ou : import notes
+# puis : notes.calculer_moyenne(...)
+
+print(calculer_moyenne([14, 16, 18]))</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pose-toi la question :</strong> si <code>notes.py</code> et <code>main.py</code> sont dans des dossiers différents, est-ce que Python les trouvera automatiquement ?</p>
+                <p>💡 Indice : non. C'est le rôle des <strong>packages</strong> et de <code>PYTHONPATH</code>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : EN COULISSES                                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Que fait Python lors d'un import -->
+    <section>
+        <h3>🔬 Que fait Python quand tu écris <code>import math</code> ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ol>
+                    <li>🔎 <strong>Cherche</strong> <code>math.py</code> dans la liste <code>sys.path</code>.</li>
+                    <li>📖 <strong>Lit</strong> et <strong>exécute</strong> le fichier de haut en bas.</li>
+                    <li>🗂️ <strong>Cache</strong> le module dans <code>sys.modules</code>.</li>
+                    <li>🏷️ <strong>Crée</strong> le nom <code>math</code> dans ton fichier.</li>
+                </ol>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Test révélateur</strong></p>
+<pre><code data-trim class="language-python">import sys
+print(sys.path)           # liste de dossiers fouillés
+
+import math
+print(sys.modules["math"])  # objet module en mémoire</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Conséquence pratique</strong></p>
+                    <ul>
+                        <li>📦 Un module n'est importé <strong>qu'une seule fois</strong>.</li>
+                        <li>🚀 Le deuxième <code>import</code> est gratuit (cache).</li>
+                        <li>♻️ <code>reload</code> nécessaire pour recharger.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Trouver l'aide d'un module -->
+    <section>
+        <h3>🆘 Explorer un module sans Internet</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Outils intégrés</strong> (utilisables même <em>offline</em>) :</p>
+<pre><code data-trim class="language-python">import math
+
+help(math)            # documentation complète
+help(math.sqrt)       # doc d'une fonction précise
+dir(math)             # liste tout ce que contient math
+math.sqrt.__doc__     # juste la docstring brute</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Astuce</strong> : depuis un terminal, tape <code>python -m pydoc math</code> pour ouvrir la doc en mode page (touche <kbd>q</kbd> pour quitter). On y revient dans le module <strong>Documentation</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : EXERCICE ET SYNTHÈSE                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Exercice -->
+    <section>
+        <h3>✏️ Exercice : choisis la bonne forme</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Pour chaque cas, écris l'<em>import idéal</em> :</strong></p>
+                <ol>
+                    <li>🎲 Tu veux <code>random.randint</code> et <code>random.choice</code> dans ton script (10 utilisations chacun).</li>
+                    <li>🧮 Tu utilises <em>uniquement</em> <code>sqrt</code> du module <code>math</code>, dans une seule fonction.</li>
+                    <li>📊 Tu importes <code>numpy</code> pour faire 50 calculs vectoriels.</li>
+                    <li>📅 Tu veux la classe <code>datetime</code> du module <code>datetime</code>.</li>
+                    <li>🚨 Quelqu'un te propose <code>from tkinter import *</code> dans le projet. Réaction ?</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Correction -->
+    <section>
+        <h3>✅ Correction</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python"># 1. import canonique : on garde la source visible
+import random
+random.randint(1, 6)
+
+# 2. import ciblé : usage très local
+from math import sqrt
+sqrt(16)
+
+# 3. alias universel : convention numpy
+import numpy as np
+np.mean([1, 2, 3])
+
+# 4. import ciblé d'une classe : nom court et idiomatique
+from datetime import datetime
+datetime.now()
+
+# 5. NON : refuser fermement le 'import *'
+#    Code illisible, écrasements silencieux possibles.</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Synthèse -->
+    <section>
+        <h3>📌 À retenir</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Forme</th>
+                        <th>Quand l'utiliser</th>
+                    </tr>
+                    <tr>
+                        <td><code>import module</code></td>
+                        <td>✅ Par défaut, source visible</td>
+                    </tr>
+                    <tr>
+                        <td><code>from module import nom</code></td>
+                        <td>👌 Usage local et nom court</td>
+                    </tr>
+                    <tr>
+                        <td><code>import module as alias</code></td>
+                        <td>📚 Conventions universelles (np, pd, plt)</td>
+                    </tr>
+                    <tr>
+                        <td><code>from module import nom as alias</code></td>
+                        <td>🥊 Résoudre une collision</td>
+                    </tr>
+                    <tr>
+                        <td><code>from module import *</code></td>
+                        <td>🚨 Jamais (sauf REPL très exploratoire)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Règle d'or :</strong> en cas de doute, choisis la forme qui rend la <strong>provenance la plus claire</strong> pour quelqu'un qui lit ton code.</p>
+            </div>
+        </div>
+    </section>
+</section>

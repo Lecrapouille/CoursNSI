@@ -1,0 +1,629 @@
+<!-- Cours Python NSI — Module 05 : Conditions, imbrications, flowcharts -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🔀 Prendre des décisions</strong></p>
+                    <ul>
+                        <li>🤔 <code>if</code>, <code>elif</code>, <code>else</code>.</li>
+                        <li>🧠 Conditions composées (<code>and</code>, <code>or</code>, <code>not</code>).</li>
+                        <li>🪆 Conditions <strong>imbriquées</strong>.</li>
+                        <li>📊 Lire et dessiner un <strong>organigramme</strong> (flowchart).</li>
+                        <li>✨ Bonus : opérateur ternaire et <code>match</code>.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin :</strong></p>
+                    <ul>
+                        <li>✅ Tu écris un test propre et lisible.</li>
+                        <li>✅ Tu transformes un organigramme en code Python.</li>
+                        <li>✅ Tu évites les imbrications inutiles.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Fil rouge :</strong> on automatise la <strong>décision d'accès</strong> à un manège : taille, âge, et accompagnement.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : LE if SIMPLE                                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : if seul -->
+    <section>
+        <h3>🚦 La structure <code>if</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📚 Syntaxe</strong></p>
+<pre><code data-trim class="language-python">if condition:
+    # bloc exécuté SI condition est vraie
+    instruction_1
+    instruction_2
+# ↑ on sort du if quand l'indentation revient</code></pre>
+                    <ul>
+                        <li>📌 <strong>Deux-points</strong> obligatoires.</li>
+                        <li>📐 Indentation <strong>= bloc</strong> (4 espaces conseillés).</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Exemple</strong></p>
+<pre><code data-trim class="language-python">age = int(input("Ton âge ? "))
+
+if age &gt;= 18:
+    print("Tu es majeur·e.")
+    print("Tu peux voter.")
+
+print("Fin du programme.")</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Flowchart if simple -->
+    <section>
+        <h3>📊 Organigramme d'un <code>if</code> simple</h3>
+        <div style="text-align: left;">
+            <div class="card color2" style="text-align: center;">
+                <p><strong>🔍 Lecture :</strong> losange = condition (oui/non), rectangle = action.</p>
+                <svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="width: 70%; height: auto; max-width: 700px;">
+                    <defs>
+                        <marker id="arrow1" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <path d="M0,0 L0,6 L9,3 z" fill="#bd93f9"/>
+                        </marker>
+                    </defs>
+                    <!-- Start -->
+                    <ellipse cx="350" cy="35" rx="60" ry="22" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="350" y="42" text-anchor="middle" fill="#f8f8f2" font-size="16" font-family="sans-serif">Début</text>
+                    <!-- arrow -->
+                    <line x1="350" y1="57" x2="350" y2="100" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow1)"/>
+                    <!-- Diamond condition -->
+                    <polygon points="350,105 470,170 350,235 230,170" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="350" y="165" text-anchor="middle" fill="#f8f8f2" font-size="15" font-family="sans-serif">age &gt;= 18 ?</text>
+                    <text x="350" y="185" text-anchor="middle" fill="#f8f8f2" font-size="13" font-family="sans-serif">(condition)</text>
+                    <!-- Yes branch -->
+                    <line x1="470" y1="170" x2="560" y2="170" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow1)"/>
+                    <text x="515" y="160" text-anchor="middle" fill="#50fa7b" font-size="14" font-family="sans-serif">Oui</text>
+                    <rect x="560" y="145" width="120" height="50" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="620" y="175" text-anchor="middle" fill="#f8f8f2" font-size="14" font-family="sans-serif">print("majeur")</text>
+                    <!-- No branch -->
+                    <line x1="350" y1="235" x2="350" y2="295" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow1)"/>
+                    <text x="365" y="270" fill="#ff79c6" font-size="14" font-family="sans-serif">Non</text>
+                    <!-- merge from Yes -->
+                    <line x1="620" y1="195" x2="620" y2="300" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="620" y1="300" x2="400" y2="300" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="400" y1="300" x2="370" y2="300" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow1)"/>
+                    <!-- End -->
+                    <ellipse cx="350" cy="320" rx="80" ry="22" fill="rgba(255,184,108,0.25)" stroke="#ffb86c" stroke-width="2"/>
+                    <text x="350" y="327" text-anchor="middle" fill="#f8f8f2" font-size="16" font-family="sans-serif">Suite du programme</text>
+                </svg>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : if / else                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : if-else -->
+    <section>
+        <h3>🔀 <code>if</code> / <code>else</code> : deux branches</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📚 Syntaxe</strong></p>
+<pre><code data-trim class="language-python">if condition:
+    # branche SI vrai
+    ...
+else:
+    # branche SI faux
+    ...</code></pre>
+                    <p>👉 <strong>Exactement une</strong> des deux branches s'exécute.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Exemple</strong></p>
+<pre><code data-trim class="language-python">note = float(input("Ta note ? "))
+
+if note &gt;= 10:
+    print("✅ Validé")
+else:
+    print("❌ Rattrapage")</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Flowchart if-else -->
+    <section>
+        <h3>📊 Organigramme <code>if / else</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2" style="text-align: center;">
+                <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg" style="width: 70%; height: auto; max-width: 700px;">
+                    <defs>
+                        <marker id="arrow2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <path d="M0,0 L0,6 L9,3 z" fill="#bd93f9"/>
+                        </marker>
+                    </defs>
+                    <ellipse cx="350" cy="35" rx="60" ry="22" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="350" y="42" text-anchor="middle" fill="#f8f8f2" font-size="16" font-family="sans-serif">Début</text>
+                    <line x1="350" y1="57" x2="350" y2="100" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow2)"/>
+                    <polygon points="350,105 480,170 350,235 220,170" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="350" y="175" text-anchor="middle" fill="#f8f8f2" font-size="15" font-family="sans-serif">note &gt;= 10 ?</text>
+                    <!-- Yes -->
+                    <line x1="480" y1="170" x2="560" y2="170" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow2)"/>
+                    <text x="515" y="160" text-anchor="middle" fill="#50fa7b" font-size="14">Oui</text>
+                    <rect x="560" y="145" width="120" height="50" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="620" y="175" text-anchor="middle" fill="#f8f8f2" font-size="14">Validé</text>
+                    <!-- No -->
+                    <line x1="220" y1="170" x2="140" y2="170" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow2)"/>
+                    <text x="185" y="160" text-anchor="middle" fill="#ff79c6" font-size="14">Non</text>
+                    <rect x="20" y="145" width="120" height="50" rx="6" fill="rgba(255,121,198,0.25)" stroke="#ff79c6" stroke-width="2"/>
+                    <text x="80" y="175" text-anchor="middle" fill="#f8f8f2" font-size="14">Rattrapage</text>
+                    <!-- merges -->
+                    <line x1="620" y1="195" x2="620" y2="320" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="80" y1="195" x2="80" y2="320" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="80" y1="320" x2="350" y2="320" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="620" y1="320" x2="350" y2="320" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="350" y1="320" x2="350" y2="340" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow2)"/>
+                    <ellipse cx="350" cy="358" rx="60" ry="20" fill="rgba(255,184,108,0.25)" stroke="#ffb86c" stroke-width="2"/>
+                    <text x="350" y="363" text-anchor="middle" fill="#f8f8f2" font-size="14">Fin</text>
+                </svg>
+                <p>👉 Les <strong>deux flèches se rejoignent</strong> après le bloc : c'est le « point de fusion ».</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : if / elif / else                              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : elif -->
+    <section>
+        <h3>🪜 <code>if</code> / <code>elif</code> / <code>else</code> : escalier de décisions</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Principe</strong> : Python teste chaque condition <strong>de haut en bas</strong>. Dès qu'une est vraie, on exécute son bloc et on <strong>sort</strong>. Le <code>else</code> ramasse tout ce qui reste.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+<pre><code data-trim class="language-python">moyenne = float(input("Ta moyenne ? "))
+
+if moyenne &gt;= 16:
+    mention = "Très bien"
+elif moyenne &gt;= 14:
+    mention = "Bien"
+elif moyenne &gt;= 12:
+    mention = "Assez bien"
+elif moyenne &gt;= 10:
+    mention = "Passable"
+else:
+    mention = "Recalé·e"
+
+print(f"Mention : {mention}")</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>❓ Question piège :</strong> que se passe-t-il si <code>moyenne = 17</code> ? Combien de blocs sont exécutés ?</p>
+                    <p>💡 Réponse : <strong>un seul</strong> (le premier vrai). Python ne teste pas les suivants.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Flowchart elif -->
+    <section>
+        <h3>📊 Organigramme : escalier <code>elif</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2" style="text-align: center;">
+                <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" style="width: 75%; height: auto; max-width: 800px;">
+                    <defs>
+                        <marker id="arrow3" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <path d="M0,0 L0,6 L9,3 z" fill="#bd93f9"/>
+                        </marker>
+                    </defs>
+                    <!-- Start -->
+                    <ellipse cx="150" cy="35" rx="60" ry="22" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="150" y="42" text-anchor="middle" fill="#f8f8f2" font-size="14">Début</text>
+                    <line x1="150" y1="57" x2="150" y2="80" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow3)"/>
+                    <!-- Diamond 1 -->
+                    <polygon points="150,85 260,125 150,165 40,125" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="150" y="130" text-anchor="middle" fill="#f8f8f2" font-size="13">m &gt;= 16 ?</text>
+                    <line x1="260" y1="125" x2="350" y2="125" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow3)"/>
+                    <text x="305" y="115" text-anchor="middle" fill="#50fa7b" font-size="12">Oui</text>
+                    <rect x="350" y="105" width="100" height="40" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="400" y="130" text-anchor="middle" fill="#f8f8f2" font-size="13">TB</text>
+                    <!-- Diamond 2 -->
+                    <line x1="150" y1="165" x2="150" y2="185" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow3)"/>
+                    <text x="170" y="180" fill="#ff79c6" font-size="12">Non</text>
+                    <polygon points="150,190 260,225 150,260 40,225" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="150" y="230" text-anchor="middle" fill="#f8f8f2" font-size="13">m &gt;= 14 ?</text>
+                    <line x1="260" y1="225" x2="350" y2="225" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow3)"/>
+                    <text x="305" y="215" text-anchor="middle" fill="#50fa7b" font-size="12">Oui</text>
+                    <rect x="350" y="205" width="100" height="40" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="400" y="230" text-anchor="middle" fill="#f8f8f2" font-size="13">B</text>
+                    <!-- Diamond 3 -->
+                    <line x1="150" y1="260" x2="150" y2="280" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow3)"/>
+                    <polygon points="150,285 260,320 150,355 40,320" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="150" y="325" text-anchor="middle" fill="#f8f8f2" font-size="13">m &gt;= 10 ?</text>
+                    <line x1="260" y1="320" x2="350" y2="320" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow3)"/>
+                    <text x="305" y="310" text-anchor="middle" fill="#50fa7b" font-size="12">Oui</text>
+                    <rect x="350" y="300" width="100" height="40" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="400" y="325" text-anchor="middle" fill="#f8f8f2" font-size="13">Passable</text>
+                    <!-- else -->
+                    <line x1="150" y1="355" x2="150" y2="380" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow3)"/>
+                    <text x="170" y="375" fill="#ff79c6" font-size="12">Non</text>
+                    <rect x="100" y="385" width="100" height="35" rx="6" fill="rgba(255,121,198,0.25)" stroke="#ff79c6" stroke-width="2"/>
+                    <text x="150" y="408" text-anchor="middle" fill="#f8f8f2" font-size="13">Recalé·e</text>
+                    <!-- Merge column right -->
+                    <line x1="450" y1="125" x2="600" y2="125" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="450" y1="225" x2="600" y2="225" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="450" y1="320" x2="600" y2="320" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="200" y1="402" x2="600" y2="402" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="600" y1="125" x2="600" y2="402" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="600" y1="250" x2="680" y2="250" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow3)"/>
+                    <ellipse cx="730" cy="250" rx="50" ry="20" fill="rgba(255,184,108,0.25)" stroke="#ffb86c" stroke-width="2"/>
+                    <text x="730" y="255" text-anchor="middle" fill="#f8f8f2" font-size="14">Fin</text>
+                </svg>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : CONDITIONS COMPOSÉES                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : and / or / not -->
+    <section>
+        <h3>🧠 Conditions composées avec <code>and</code>, <code>or</code>, <code>not</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Opérateur</th><th>Sens</th><th>Vrai si…</th></tr>
+                    <tr><td><code>and</code></td><td>ET</td><td>les <strong>deux</strong> conditions sont vraies</td></tr>
+                    <tr><td><code>or</code></td><td>OU</td><td><strong>au moins une</strong> est vraie</td></tr>
+                    <tr><td><code>not</code></td><td>NON</td><td>la condition est <strong>fausse</strong></td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">age = 16
+taille = 145
+
+if age &gt;= 12 and taille &gt;= 140:
+    print("🎢 Accès au manège autorisé")
+
+if taille &lt; 100 or age &lt; 6:
+    print("🚫 Trop petit ou trop jeune")
+
+if not (age &gt;= 18):
+    print("👶 Encore mineur")</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Court-circuit -->
+    <section>
+        <h3>⚡ Évaluation <em>en court-circuit</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Astuce du langage</strong> : Python évalue <em>de gauche à droite</em> et <strong>s'arrête dès que le résultat est connu</strong>.</p>
+                <ul>
+                    <li>🔚 <code>False and X</code> : pas besoin d'évaluer <code>X</code>.</li>
+                    <li>🔚 <code>True or X</code> : pas besoin d'évaluer <code>X</code> non plus.</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Application pratique</strong></p>
+<pre><code data-trim class="language-python">notes = []
+
+# 🚨 Sans court-circuit : 💥 division par zéro
+if len(notes) &gt; 0 and sum(notes) / len(notes) &gt;= 10:
+    print("validé")
+# ✅ Si len == 0, la 2e expression n'est pas évaluée</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À retenir</strong> : <em>l'ordre des conditions a un sens</em>. Mets les vérifications « de sécurité » en premier.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Comparaisons chaînées -->
+    <section>
+        <h3>🎯 Comparaisons chaînées : la spécialité Python</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Verbeux (style C / Java)</strong></p>
+<pre><code data-trim class="language-python">if age &gt;= 12 and age &lt;= 18:
+    print("ado")</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Pythonique</strong></p>
+<pre><code data-trim class="language-python">if 12 &lt;= age &lt;= 18:
+    print("ado")</code></pre>
+                </div>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 Lecture mathématique</strong> : ça se lit comme une inégalité de maths. Python autorise les chaînes plus longues : <code>0 &lt; x &lt; y &lt; 100</code>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : CONDITIONS IMBRIQUÉES                         ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : if imbriqué -->
+    <section>
+        <h3>🪆 <code>if</code> imbriqués : un test <em>dans</em> un test</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Cas typique :</strong> une décision en plusieurs étapes, chaque étape dépend de la précédente.</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">age = int(input("Âge ? "))
+taille = int(input("Taille (cm) ? "))
+accompagne = input("Accompagné·e ? (o/n) ") == "o"
+
+if age &gt;= 12:
+    if taille &gt;= 140:
+        print("🎢 OK, vas-y !")
+    else:
+        print("📏 Trop petit·e pour ton âge")
+else:
+    if accompagne:
+        print("👨‍👩‍👧 OK avec un adulte")
+    else:
+        print("🚫 Reviens avec un adulte")</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Flowchart imbriqué -->
+    <section>
+        <h3>📊 Organigramme : décision imbriquée (manège)</h3>
+        <div style="text-align: left;">
+            <div class="card color2" style="text-align: center;">
+                <svg viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" style="width: 75%; height: auto; max-width: 800px;">
+                    <defs>
+                        <marker id="arrow4" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <path d="M0,0 L0,6 L9,3 z" fill="#bd93f9"/>
+                        </marker>
+                    </defs>
+                    <ellipse cx="400" cy="30" rx="60" ry="22" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="400" y="36" text-anchor="middle" fill="#f8f8f2" font-size="14">Début</text>
+                    <line x1="400" y1="52" x2="400" y2="80" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow4)"/>
+                    <!-- Outer diamond -->
+                    <polygon points="400,85 530,135 400,185 270,135" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="400" y="140" text-anchor="middle" fill="#f8f8f2" font-size="13">age &gt;= 12 ?</text>
+                    <!-- Right branch (Oui) -->
+                    <line x1="530" y1="135" x2="640" y2="135" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow4)"/>
+                    <text x="585" y="125" text-anchor="middle" fill="#50fa7b" font-size="12">Oui</text>
+                    <polygon points="690,140 750,180 690,220 630,180" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="690" y="185" text-anchor="middle" fill="#f8f8f2" font-size="11">taille &gt;= 140 ?</text>
+                    <line x1="690" y1="220" x2="690" y2="265" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow4)"/>
+                    <text x="705" y="245" fill="#ff79c6" font-size="11">Non</text>
+                    <rect x="630" y="270" width="120" height="40" rx="6" fill="rgba(255,121,198,0.25)" stroke="#ff79c6" stroke-width="2"/>
+                    <text x="690" y="293" text-anchor="middle" fill="#f8f8f2" font-size="12">Trop petit·e</text>
+                    <line x1="750" y1="180" x2="780" y2="180" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="765" y="170" fill="#50fa7b" font-size="11">Oui</text>
+                    <rect x="640" y="80" width="120" height="40" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="700" y="103" text-anchor="middle" fill="#f8f8f2" font-size="12">🎢 OK</text>
+                    <line x1="780" y1="180" x2="780" y2="100" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="780" y1="100" x2="760" y2="100" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow4)"/>
+                    <!-- Left branch (Non outer) -->
+                    <line x1="270" y1="135" x2="160" y2="135" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow4)"/>
+                    <text x="215" y="125" text-anchor="middle" fill="#ff79c6" font-size="12">Non</text>
+                    <polygon points="110,140 170,180 110,220 50,180" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="110" y="185" text-anchor="middle" fill="#f8f8f2" font-size="11">accompagné ?</text>
+                    <line x1="110" y1="220" x2="110" y2="265" stroke="#bd93f9" stroke-width="2" marker-end="url(#arrow4)"/>
+                    <text x="125" y="245" fill="#ff79c6" font-size="11">Non</text>
+                    <rect x="50" y="270" width="120" height="40" rx="6" fill="rgba(255,121,198,0.25)" stroke="#ff79c6" stroke-width="2"/>
+                    <text x="110" y="293" text-anchor="middle" fill="#f8f8f2" font-size="12">🚫 Refus</text>
+                    <line x1="170" y1="180" x2="200" y2="180" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="180" y="170" fill="#50fa7b" font-size="11">Oui</text>
+                    <rect x="200" y="160" width="120" height="40" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="260" y="184" text-anchor="middle" fill="#f8f8f2" font-size="12">👨‍👩‍👧 OK adulte</text>
+                    <!-- Merge -->
+                    <line x1="110" y1="310" x2="400" y2="430" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="260" y1="200" x2="260" y2="430" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="690" y1="310" x2="400" y2="430" stroke="#bd93f9" stroke-width="2"/>
+                    <line x1="700" y1="120" x2="700" y2="430" stroke="#bd93f9" stroke-width="2"/>
+                    <ellipse cx="400" cy="448" rx="60" ry="20" fill="rgba(255,184,108,0.25)" stroke="#ffb86c" stroke-width="2"/>
+                    <text x="400" y="454" text-anchor="middle" fill="#f8f8f2" font-size="14">Fin</text>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Aplatir imbrications -->
+    <section>
+        <h3>📏 Aplatir des imbrications : <em>early return</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Principe</strong> : trop d'imbrications nuisent à la lisibilité. On préfère sortir tôt avec <code>return</code> pour les cas « bloquants ».</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Profond, difficile à lire</strong></p>
+<pre><code data-trim class="language-python">def acces_manege(age, taille, accompagne):
+    if age &gt;= 12:
+        if taille &gt;= 140:
+            return "OK"
+        else:
+            return "Trop petit"
+    else:
+        if accompagne:
+            return "OK adulte"
+        else:
+            return "Refus"</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Plat, linéaire, clair</strong></p>
+<pre><code data-trim class="language-python">def acces_manege(age, taille, accompagne):
+    if age &gt;= 12 and taille &gt;= 140:
+        return "OK"
+    if age &gt;= 12:
+        return "Trop petit"
+    if accompagne:
+        return "OK adulte"
+    return "Refus"</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Règle pédagogique :</strong> si tu as <strong>plus de 3 niveaux d'indentation</strong>, repense ta structure.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : VARIANTES MODERNES                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Ternaire -->
+    <section>
+        <h3>✨ L'expression conditionnelle (<em>ternaire</em>)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📚 Syntaxe Python</strong></p>
+<pre><code data-trim class="language-python">valeur = X if condition else Y</code></pre>
+                    <p>Se lit : <em>« X si condition, sinon Y »</em>.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Exemple</strong></p>
+<pre><code data-trim class="language-python">note = 14
+statut = "validé" if note &gt;= 10 else "raté"
+print(statut)      # validé
+
+# équivalent verbeux :
+if note &gt;= 10:
+    statut = "validé"
+else:
+    statut = "raté"</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Quand l'utiliser ?</strong> Uniquement pour des choix <strong>simples sur une ligne</strong>. Si le test dépasse 80 caractères, repasse à un <code>if / else</code> classique.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : match -->
+    <section>
+        <h3>🎰 <code>match</code> (Python 3.10+) : du <em>switch</em> en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : quand on veut comparer une variable à <em>plusieurs valeurs littérales</em>, <code>match</code> est plus lisible qu'un escalier <code>elif</code>.</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">def jour_humain(num: int) -&gt; str:
+    match num:
+        case 1: return "Lundi"
+        case 2: return "Mardi"
+        case 3: return "Mercredi"
+        case 4: return "Jeudi"
+        case 5: return "Vendredi"
+        case 6 | 7: return "Week-end 🎉"
+        case _:    # cas par défaut
+            return "Jour inconnu"
+
+print(jour_humain(6))   # Week-end 🎉</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Note NSI :</strong> <code>match</code> est puissant (filtrage de motifs) mais arrivé tard (2021). Au bac, les <code>elif</code> classiques sont toujours acceptés et conseillés.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 8 : EXERCICE FIL ROUGE                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : exercice -->
+    <section>
+        <h3>✏️ Exercice : la fonction « accès au cinéma »</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Énoncé</strong> : écris une fonction <code>peut_voir(film_age_mini, age_spectateur, accompagne)</code> qui renvoie <code>True</code> si :</p>
+                <ul>
+                    <li>🎟️ l'âge du spectateur ≥ âge mini du film, OU</li>
+                    <li>👨‍👩‍👧 l'âge du spectateur ≥ âge mini − 3 ET il/elle est accompagné·e d'un adulte.</li>
+                </ul>
+                <p>Sinon, renvoie <code>False</code>. Pense à un <strong>flowchart papier</strong> avant de coder. ⏱️ 7 min.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : correction -->
+    <section>
+        <h3>✅ Correction commentée</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">def peut_voir(film_age_mini: int, age_spectateur: int, accompagne: bool) -&gt; bool:
+    """Détermine si une personne peut voir un film selon les règles du cinéma."""
+    if age_spectateur &gt;= film_age_mini:
+        return True
+    if age_spectateur &gt;= film_age_mini - 3 and accompagne:
+        return True
+    return False
+
+# Tests
+assert peut_voir(12, 13, False) == True   # Plus âgé que requis
+assert peut_voir(12, 10, True)  == True   # Accompagné dans la tolérance
+assert peut_voir(12, 10, False) == False  # Trop jeune et seul
+assert peut_voir(12, 7,  True)  == False  # Vraiment trop jeune
+print("✅ Tous les tests passent !")</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Bonnes habitudes :</strong> 3 <code>return</code> précoces au lieu d'imbriquer ; tests <code>assert</code> à la fin pour vérifier <em>tout de suite</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Synthèse -->
+    <section>
+        <h3>📌 À retenir</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🚦 Syntaxes</strong></p>
+                    <ul>
+                        <li><code>if condition:</code></li>
+                        <li><code>elif autre_condition:</code></li>
+                        <li><code>else:</code></li>
+                        <li><code>X if cond else Y</code> (ternaire)</li>
+                        <li><code>match … case …</code> (3.10+)</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🧠 Bonnes pratiques</strong></p>
+                    <ul>
+                        <li>Conditions chaînées : <code>0 &lt; x &lt; 10</code></li>
+                        <li>Court-circuit : test de sécurité en premier</li>
+                        <li>≤ 3 niveaux d'indentation</li>
+                        <li>Préférer les <em>early return</em> aux imbrications</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Avant de coder un test complexe :</strong> dessine un organigramme. Chaque losange = un <code>if</code>, chaque rectangle = une action.</p>
+            </div>
+        </div>
+    </section>
+</section>

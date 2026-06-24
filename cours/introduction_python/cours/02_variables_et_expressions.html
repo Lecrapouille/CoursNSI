@@ -1,0 +1,1019 @@
+<!-- Cours Python NSI — Module 02 : Variables, affectations, expressions, types -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📦 Manipuler la mémoire en Python</strong></p>
+                    <ul>
+                        <li>🏷️ <strong>Variables</strong> : nom, valeur, type.</li>
+                        <li>📝 <strong>Affectation</strong> simple, multiple, augmentée.</li>
+                        <li>⚖️ <strong>Expressions</strong> et opérateurs.</li>
+                        <li>🎨 Les <strong>types de base</strong> (int, float, str, bool…).</li>
+                        <li>🔄 La <strong>conversion</strong> entre types (<em>cast</em>).</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin :</strong></p>
+                    <ul>
+                        <li>✅ Tu nommes correctement tes variables.</li>
+                        <li>✅ Tu sais lire une expression complexe (priorités).</li>
+                        <li>✅ Tu choisis le bon type pour stocker une donnée.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Fil rouge :</strong> on calcule la <em>moyenne pondérée</em> des notes de Léa pour un bulletin scolaire.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : QU'EST-CE QU'UNE VARIABLE ?                   ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Définition variable -->
+    <section>
+        <h3>📦 La variable : nom + valeur + type</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : une <strong>variable</strong> est une <em>étiquette</em> qui désigne une <strong>zone mémoire</strong> contenant une <strong>valeur</strong> d'un certain <strong>type</strong>.</p>
+                <ul>
+                    <li>🏷️ <strong>Nom (identifiant)</strong> : choisi par toi (<code>moyenne</code>, <code>age</code>).</li>
+                    <li>💎 <strong>Valeur</strong> : le contenu stocké (<code>14.7</code>, <code>"Léa"</code>).</li>
+                    <li>🔍 <strong>Type</strong> : la nature de la donnée (<code>float</code>, <code>str</code>…).</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Analogie</strong> : un <strong>casier au collège</strong>.
+                    Le nom collé sur la porte = <em>identifiant</em>. Le contenu = <em>valeur</em>.
+                    Le genre de contenu autorisé (bouquins, sport) = <em>type</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Affectation = ranger en mémoire -->
+    <section>
+        <h3>📝 L'affectation <code>=</code> : ranger une valeur en mémoire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🧠 Idée fondamentale</strong> : <em>tout</em> en Python est une <strong>zone mémoire</strong>. Une <strong>variable</strong> est juste une <strong>étiquette</strong> collée sur cette zone. Le signe <code>=</code> ne fait pas de l'<em>égalité</em>, il <strong>colle l'étiquette de gauche sur la zone décrite à droite</strong>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code data-trim class="language-python">moyenne = 14.7        # 📥 colle 'moyenne' sur 14.7
+moyenne = moyenne + 0.3   # ✨ nouvelle zone 15.0
+print(moyenne)        # 15.0
+print(id(moyenne))    # adresse mémoire</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🧠 Lecture pas à pas</strong></p>
+                    <ol>
+                        <li>📥 Crée une zone contenant <code>14.7</code>, y colle <code>moyenne</code>.</li>
+                        <li>🧮 Lit <code>moyenne</code>, calcule <code>14.7 + 0.3 = 15.0</code>.</li>
+                        <li>♻️ Crée une <strong>nouvelle zone</strong> pour <code>15.0</code>, recolle l'étiquette.</li>
+                        <li>📢 Affiche <code>15.0</code>.</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>💥 Choc maths :</strong> <code>x = x + 1</code> n'a aucune solution en algèbre. En Python, c'est légal car <code>=</code> n'est <strong>pas</strong> une égalité, mais une <em>relecture-puis-réécriture</em>.</p>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Autres langages :</strong> <strong>Pascal</strong> et <strong>Ada</strong> écrivent <code>:=</code> pour affecter (et <code>=</code> pour comparer). En Python, <code>:=</code> existe aussi (3.8+, <em>walrus</em>) mais sert dans des contextes précis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Tout est zone mémoire — x = 2 ; y = x ; x = x + 2 -->
+    <section>
+        <h3>🧠 Tout est zone mémoire : <code>x = 2 ; y = x ; x = x + 2</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code à tester en REPL</strong></p>
+<pre><code data-trim class="language-python">x = 2
+y = x          # y et x désignent LA MÊME zone
+print(id(x), id(y))   # mêmes ids
+
+x = x + 2      # x désigne une NOUVELLE zone
+print(x, y)           # 4 2  (y inchangé !)
+print(id(x), id(y))   # ids différents</code></pre>
+                </div>
+                <div class="card color1">
+                    <p><strong>📚 Lecture du schéma mental</strong></p>
+                    <ol>
+                        <li>📥 <code>x = 2</code> : zone <span style="color:#50fa7b"><strong>A</strong></span> contient <code>2</code>, étiquette <code>x</code> collée.</li>
+                        <li>🔗 <code>y = x</code> : <strong>aucune copie</strong> ! On colle simplement <code>y</code> sur la zone <span style="color:#50fa7b"><strong>A</strong></span>.</li>
+                        <li>♻️ <code>x = x + 2</code> : calcule <code>2 + 2 = 4</code> dans une nouvelle zone <span style="color:#ff79c6"><strong>B</strong></span>. <code>x</code> est <em>déplacé</em> sur <span style="color:#ff79c6"><strong>B</strong></span>. <code>y</code> reste sur <span style="color:#50fa7b"><strong>A</strong></span> !</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="card color2" style="text-align: center;">
+                <p><strong>🗺️ Schéma mémoire pas à pas</strong></p>
+                <svg viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" style="width: 90%; height: auto; max-width: 900px;">
+                    <defs>
+                        <marker id="amem" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <path d="M0,0 L0,6 L9,3 z" fill="#bd93f9"/>
+                        </marker>
+                    </defs>
+                    <!-- Étape 1 : x = 2 -->
+                    <text x="120" y="20" text-anchor="middle" fill="#f8f8f2" font-size="14" font-family="sans-serif">① x = 2</text>
+                    <rect x="40" y="60" width="60" height="40" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="70" y="86" text-anchor="middle" fill="#f8f8f2" font-size="16">x</text>
+                    <line x1="100" y1="80" x2="155" y2="120" stroke="#bd93f9" stroke-width="2" marker-end="url(#amem)"/>
+                    <rect x="160" y="110" width="120" height="60" rx="6" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="220" y="135" text-anchor="middle" fill="#f8f8f2" font-size="14">Zone A</text>
+                    <text x="220" y="160" text-anchor="middle" fill="#50fa7b" font-size="18" font-weight="bold">2</text>
+                    <!-- Étape 2 : y = x -->
+                    <text x="430" y="20" text-anchor="middle" fill="#f8f8f2" font-size="14" font-family="sans-serif">② y = x  (même zone !)</text>
+                    <rect x="340" y="50" width="60" height="40" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="370" y="76" text-anchor="middle" fill="#f8f8f2" font-size="16">x</text>
+                    <rect x="340" y="100" width="60" height="40" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="370" y="126" text-anchor="middle" fill="#f8f8f2" font-size="16">y</text>
+                    <line x1="400" y1="70" x2="455" y2="135" stroke="#bd93f9" stroke-width="2" marker-end="url(#amem)"/>
+                    <line x1="400" y1="120" x2="455" y2="140" stroke="#bd93f9" stroke-width="2" marker-end="url(#amem)"/>
+                    <rect x="460" y="110" width="120" height="60" rx="6" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="520" y="135" text-anchor="middle" fill="#f8f8f2" font-size="14">Zone A</text>
+                    <text x="520" y="160" text-anchor="middle" fill="#50fa7b" font-size="18" font-weight="bold">2</text>
+                    <!-- Étape 3 : x = x + 2 -->
+                    <text x="780" y="20" text-anchor="middle" fill="#f8f8f2" font-size="14" font-family="sans-serif">③ x = x + 2  (nouvelle zone)</text>
+                    <rect x="670" y="50" width="60" height="40" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="700" y="76" text-anchor="middle" fill="#f8f8f2" font-size="16">x</text>
+                    <rect x="670" y="100" width="60" height="40" rx="6" fill="rgba(80,250,123,0.25)" stroke="#50fa7b" stroke-width="2"/>
+                    <text x="700" y="126" text-anchor="middle" fill="#f8f8f2" font-size="16">y</text>
+                    <line x1="730" y1="70" x2="785" y2="60" stroke="#bd93f9" stroke-width="2" marker-end="url(#amem)"/>
+                    <line x1="730" y1="120" x2="785" y2="135" stroke="#bd93f9" stroke-width="2" marker-end="url(#amem)"/>
+                    <rect x="790" y="30" width="110" height="50" rx="6" fill="rgba(255,121,198,0.25)" stroke="#ff79c6" stroke-width="2"/>
+                    <text x="845" y="50" text-anchor="middle" fill="#f8f8f2" font-size="12">Zone B (neuve)</text>
+                    <text x="845" y="72" text-anchor="middle" fill="#ff79c6" font-size="18" font-weight="bold">4</text>
+                    <rect x="790" y="110" width="110" height="50" rx="6" fill="rgba(189,147,249,0.25)" stroke="#bd93f9" stroke-width="2"/>
+                    <text x="845" y="130" text-anchor="middle" fill="#f8f8f2" font-size="12">Zone A (intacte)</text>
+                    <text x="845" y="152" text-anchor="middle" fill="#50fa7b" font-size="18" font-weight="bold">2</text>
+                </svg>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Conséquence majeure :</strong> les <code>int</code>, <code>float</code>, <code>str</code>, <code>tuple</code> sont <strong>immuables</strong> en Python : on ne <em>modifie jamais</em> leur zone, on en <em>crée une nouvelle</em>. Pour les <code>list</code> et <code>dict</code> (mutables), <code>y = x</code> partage <strong>réellement</strong> la même zone — modifier l'une modifie l'autre. On y revient en module Types construits.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Type dynamique -->
+    <section>
+        <h3>🎭 Le type est <em>déterminé à l'exécution</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Python est dynamiquement typé</strong> : le <em>type</em> appartient à la <em>valeur</em>, pas à la variable. On peut donc réaffecter une variable avec un type <strong>différent</strong>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code data-trim class="language-python">x = 42
+print(type(x))      # &lt;class 'int'&gt;
+
+x = "salut"
+print(type(x))      # &lt;class 'str'&gt;
+
+x = [1, 2, 3]
+print(type(x))      # &lt;class 'list'&gt;</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Recommandation NSI</strong></p>
+                    <ul>
+                        <li>🚫 Ne <em>change pas</em> le type d'une variable en cours de programme.</li>
+                        <li>🎯 Une variable = une <em>responsabilité</em> = un <em>type</em>.</li>
+                        <li>🐛 Sinon : bugs très durs à trouver, surtout en grand projet.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 À l'opposé :</strong> un langage <strong>statiquement et fortement typé</strong> comme le <strong>C++</strong> <em>refuse</em> ce changement de type : la variable est <strong>déclarée une fois pour toutes</strong>. <code>int x = 42;</code> puis <code>x = "salut";</code> → erreur à la <strong>compilation</strong>, avant même l'exécution du programme.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Conventions de nommage (définitions) -->
+    <section>
+        <h3>🐪 Les <em>casses</em> : conventions de nommage universelles</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Pourquoi des conventions ?</strong> En programmation, on ne peut pas mettre d'<strong>espace</strong> dans un nom. Pour rendre <code>nomcompletdeleleve</code> lisible, on invente des règles d'écriture composée. Chaque communauté a choisi la sienne — d'où la <em>guerre des styles</em>.</p>
+            </div>
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Convention</th>
+                        <th>Règle</th>
+                        <th>Exemple</th>
+                        <th>Surnom</th>
+                    </tr>
+                    <tr>
+                        <td><code>snake_case</code></td>
+                        <td>tout minuscule, mots séparés par <code>_</code></td>
+                        <td><code>nom_complet_eleve</code></td>
+                        <td>🐍 « serpent »</td>
+                    </tr>
+                    <tr>
+                        <td><code>SCREAMING_SNAKE_CASE</code></td>
+                        <td>snake_case en MAJUSCULES</td>
+                        <td><code>TAILLE_MAX</code>, <code>PI</code></td>
+                        <td>📢 « hurlement »</td>
+                    </tr>
+                    <tr>
+                        <td><code>camelCase</code></td>
+                        <td>1ʳᵉ minuscule, 1ʳᵉ lettre de chaque mot suivant en MAJ</td>
+                        <td><code>nomCompletEleve</code></td>
+                        <td>🐫 « bosses de chameau »</td>
+                    </tr>
+                    <tr>
+                        <td><code>PascalCase</code> (alias <code>UpperCamelCase</code>)</td>
+                        <td>Comme camelCase mais 1ʳᵉ aussi en MAJ</td>
+                        <td><code>NomCompletEleve</code></td>
+                        <td>🏛️ « hommage à Pascal »</td>
+                    </tr>
+                    <tr>
+                        <td><code>Title Case</code></td>
+                        <td>texte humain : 1ʳᵉ lettre de chaque mot en MAJ, espaces conservés</td>
+                        <td><code>Nom Complet Eleve</code></td>
+                        <td>📰 « titre de presse »</td>
+                    </tr>
+                    <tr>
+                        <td><code>kebab-case</code></td>
+                        <td>tout minuscule, mots séparés par <code>-</code></td>
+                        <td><code>nom-complet-eleve</code></td>
+                        <td>🥙 « brochette »</td>
+                    </tr>
+                    <tr>
+                        <td><code>flatcase</code></td>
+                        <td>tout collé, tout minuscule</td>
+                        <td><code>nomcompleteleve</code></td>
+                        <td>😱 « illisible »</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ En Python :</strong> <code>kebab-case</code> est <strong>interdit</strong> (le <code>-</code> est l'opérateur soustraction !). On utilise donc <code>snake_case</code> pour les noms. <code>Title Case</code> avec espaces est aussi interdit.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : La guerre des styles entre langages -->
+    <section>
+        <h3>⚔️ La guerre des styles : chacun sa convention</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 La triste vérité</strong> : pour le <strong>même rôle</strong> (variable, fonction, classe…), chaque langage impose sa propre convention. Aucun consensus mondial, et probablement jamais.</p>
+            </div>
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Élément</th>
+                        <th>🐍 Python</th>
+                        <th>☕ Java</th>
+                        <th>🌐 JavaScript</th>
+                        <th>🦀 Rust</th>
+                        <th>🐹 Go</th>
+                        <th>⚙️ C</th>
+                        <th>💎 Ruby</th>
+                    </tr>
+                    <tr>
+                        <td>Variable / fonction</td>
+                        <td><code>snake_case</code></td>
+                        <td><code>camelCase</code></td>
+                        <td><code>camelCase</code></td>
+                        <td><code>snake_case</code></td>
+                        <td><code>camelCase</code> / <code>PascalCase</code> (export)</td>
+                        <td><code>snake_case</code></td>
+                        <td><code>snake_case</code></td>
+                    </tr>
+                    <tr>
+                        <td>Classe / type</td>
+                        <td><code>PascalCase</code></td>
+                        <td><code>PascalCase</code></td>
+                        <td><code>PascalCase</code></td>
+                        <td><code>PascalCase</code></td>
+                        <td><code>PascalCase</code></td>
+                        <td><code>snake_case_t</code></td>
+                        <td><code>PascalCase</code></td>
+                    </tr>
+                    <tr>
+                        <td>Constante</td>
+                        <td><code>SCREAMING_SNAKE</code></td>
+                        <td><code>SCREAMING_SNAKE</code></td>
+                        <td><code>SCREAMING_SNAKE</code></td>
+                        <td><code>SCREAMING_SNAKE</code></td>
+                        <td><code>PascalCase</code></td>
+                        <td><code>SCREAMING_SNAKE</code></td>
+                        <td><code>SCREAMING_SNAKE</code></td>
+                    </tr>
+                    <tr>
+                        <td>Nom de fichier</td>
+                        <td><code>snake_case.py</code></td>
+                        <td><code>PascalCase.java</code></td>
+                        <td><code>kebab-case.js</code></td>
+                        <td><code>snake_case.rs</code></td>
+                        <td><code>snake_case.go</code></td>
+                        <td><code>snake_case.c</code></td>
+                        <td><code>snake_case.rb</code></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color4">
+                    <p><strong>💡 Conséquences pratiques</strong></p>
+                    <ul>
+                        <li>🎯 En passant d'un langage à l'autre, on <strong>change de convention</strong>.</li>
+                        <li>🛠️ Les linters (<code>pylint</code>, <code>eslint</code>, <code>rustfmt</code>…) refusent un style étranger.</li>
+                        <li>🕵️ Lire un nom te révèle <em>presque</em> le langage : <code>getUserName()</code> sent le Java/JS, <code>get_user_name()</code> sent le Python/Rust.</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>❓ Question ouverte :</strong> imagine devoir maintenir un projet où Anne suit la convention Java, Bob celle de Python, et Clara celle de JavaScript. Que va-t-il se passer en équipe ?</p>
+                    <p>💡 Indice : c'est la raison d'être de la <strong>PEP 8</strong> en Python — UN style pour TOUTE la communauté.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Règles de nommage -->
+    <section>
+        <h3>🏷️ Règles et style de nommage</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Règle</th>
+                        <th>Exemple ✅</th>
+                        <th>Exemple ❌</th>
+                    </tr>
+                    <tr>
+                        <td>Commence par une lettre ou <code>_</code></td>
+                        <td><code>age</code>, <code>_temp</code></td>
+                        <td><code>2eme</code></td>
+                    </tr>
+                    <tr>
+                        <td>Pas d'espace, pas d'accent, pas de tiret</td>
+                        <td><code>nom_eleve</code></td>
+                        <td><code>nom-élève</code></td>
+                    </tr>
+                    <tr>
+                        <td>Sensible à la casse</td>
+                        <td><code>age</code> ≠ <code>Age</code></td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td>Pas un mot réservé</td>
+                        <td><code>resultat</code></td>
+                        <td><code>class</code>, <code>def</code>, <code>if</code></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Convention Python (PEP 8) : <code>snake_case</code></strong></p>
+                <ul>
+                    <li>🐍 Variables et fonctions : <code>moyenne_generale</code>, <code>calculer_total()</code>.</li>
+                    <li>🏛️ Classes : <code>CamelCase</code> (<code>CompteBancaire</code>).</li>
+                    <li>📌 Constantes : <code>MAJUSCULES_AVEC_UNDERSCORE</code> (<code>PI = 3.14</code>).</li>
+                </ul>
+                <p>👉 On reverra ces conventions dans le module <strong>Bonnes pratiques</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : La virgule = créateur de tuple -->
+    <section>
+        <h3>✨ La virgule <code>,</code> crée un <em>tuple</em> (et c'est magique)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : en Python, ce qui définit un <strong>tuple</strong>, ce n'est <em>pas</em> les parenthèses, c'est la <strong>virgule</strong>. <code>1, 2, 3</code> et <code>(1, 2, 3)</code> sont strictement identiques. Les parenthèses ne servent qu'à <strong>lever une ambiguïté</strong>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 La virgule en action</strong></p>
+<pre><code data-trim class="language-python">trio = 1, 2, 3        # 🎁 c'est un tuple !
+print(type(trio))     # &lt;class 'tuple'&gt;
+print(trio)           # (1, 2, 3)
+
+solo = 42,            # virgule seule → tuple à 1 élément
+print(type(solo))     # &lt;class 'tuple'&gt;
+
+duo = (4, 5)          # parenthèses optionnelles
+trio == (1, 2, 3)     # True</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📦 Le <em>unpacking</em> (déballage)</strong></p>
+<pre><code data-trim class="language-python">a, b, c = 1, 2, 3
+# 1. (1, 2, 3) est créé à droite (tuple)
+# 2. il est "déballé" sur a, b, c
+
+# Doit avoir le BON nombre d'éléments
+x, y = 1, 2, 3       # 💥 ValueError</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Ce que tu apprendras à reconnaître :</strong> la virgule sert à <em>fabriquer un tuple</em>. L'<em>affectation parallèle</em> n'est qu'un <strong>unpacking</strong> automatique. C'est ce qui rend possible l'échange en une ligne (cf. diapo suivante).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Affectations multiples et augmentées -->
+    <section>
+        <h3>🎁 Affectations multiples et augmentées</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Multiple — variantes</strong></p>
+<pre><code data-trim class="language-python">a, b, c = 1, 2, 3       # unpacking (tuple → 3 noms)
+print(a, b, c)          # 1 2 3
+
+x = y = z = 0           # même VALEUR pour 3 noms
+print(x, y, z)          # 0 0 0
+
+a, b = b, a             # 🔁 échange !
+print(a, b)             # 2 1
+# 1. évalue le tuple de droite : (b, a) = (2, 1)
+# 2. déballe : a ← 2, b ← 1</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>➕ Augmentée — raccourcis</strong></p>
+<pre><code data-trim class="language-python">score = 0
+score += 10      # score = score + 10
+score -= 3       # score = score - 3
+score *= 2       # score = score * 2
+score //= 2      # score = score // 2
+score **= 2      # score = score ** 2
+score %= 5       # score = score % 5
+
+print(score)     # 2</code></pre>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❓ Pose-toi la question :</strong> pourquoi <code>a, b = b, a</code> marche sans variable temporaire, alors qu'en C il faut écrire <code>tmp = a; a = b; b = tmp;</code> ?</p>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Réponse :</strong> Python <strong>évalue la partie droite en entier d'abord</strong> dans un tuple temporaire <code>(b, a)</code>, <em>puis</em> déballe. Aucune écriture sur <code>a</code> ne « pollue » la lecture de <code>b</code>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : EXPRESSIONS ET OPÉRATEURS                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Expression vs instruction -->
+    <section>
+        <h3>⚖️ Expression vs Instruction</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Notion</th>
+                        <th>Définition</th>
+                        <th>Exemple</th>
+                    </tr>
+                    <tr>
+                        <td>🧮 <strong>Expression</strong></td>
+                        <td>Calcul qui <em>produit une valeur</em></td>
+                        <td><code>3 + 4 * 2</code>, <code>len("hi")</code></td>
+                    </tr>
+                    <tr>
+                        <td>📜 <strong>Instruction</strong></td>
+                        <td>Action <em>exécutée</em>, sans valeur de retour utile</td>
+                        <td><code>x = 5</code>, <code>print(x)</code></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Mémo</strong> : si on peut écrire <code>resultat = ...</code>, alors <code>...</code> est une <strong>expression</strong>.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question :</strong> <code>print("hello")</code> est-ce une expression ou une instruction ? Indice : quelle est sa <em>valeur de retour</em> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Opérateurs arithmétiques -->
+    <section>
+        <h3>🧮 Opérateurs arithmétiques</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <table>
+                        <tr>
+                            <th>Op.</th>
+                            <th>Sens</th>
+                            <th>Ex.</th>
+                            <th>Résultat</th>
+                        </tr>
+                        <tr><td><code>+</code></td><td>Addition</td><td><code>7 + 3</code></td><td>10</td></tr>
+                        <tr><td><code>-</code></td><td>Soustraction</td><td><code>7 - 3</code></td><td>4</td></tr>
+                        <tr><td><code>*</code></td><td>Multiplication</td><td><code>7 * 3</code></td><td>21</td></tr>
+                        <tr><td><code>/</code></td><td>Division <strong>réelle</strong></td><td><code>7 / 2</code></td><td>3.5 (<em>float</em>)</td></tr>
+                        <tr><td><code>//</code></td><td>Division <strong>entière</strong></td><td><code>7 // 2</code></td><td>3</td></tr>
+                        <tr><td><code>%</code></td><td>Modulo (reste)</td><td><code>7 % 2</code></td><td>1</td></tr>
+                        <tr><td><code>**</code></td><td>Puissance</td><td><code>2 ** 10</code></td><td>1024</td></tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Examples concrets</strong></p>
+<pre><code data-trim class="language-python">prix = 9.99
+quantite = 3
+total = prix * quantite     # 29.97
+
+pages_par_chap = 247 // 12  # 20 pages
+restantes    = 247 % 12     # 7 pages
+
+vies_carre = 3 ** 2         # 9
+
+# Identité utile :
+247 == (247 // 12) * 12 + (247 % 12)</code></pre>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❓ Cassure Python 2 → 3 :</strong> en Python 3, <code>5 / 2 == 2.5</code>. En Python 2, c'était <code>2</code> (division entière par défaut !). C'est l'une des plus grosses ruptures de la version 3.</p>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Identité <em>division-euclidienne</em></strong> : pour tout <code>a, b</code> avec <code>b ≠ 0</code>, on a <code>a == (a // b) * b + (a % b)</code>. Cette ligne est <strong>vraie partout</strong> en NSI, c'est la base du modulo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Coût des opérations — division vs multiplication -->
+    <section>
+        <h3>⏱️ Toutes les opérations ne coûtent pas le même prix</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🔬 Vérité matérielle</strong> : dans un CPU moderne, les instructions arithmétiques sont implémentées différemment et coûtent un <strong>nombre variable de cycles d'horloge</strong>. La <strong>division</strong> est, de très loin, la plus chère des opérations de base.</p>
+            </div>
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Opération</th>
+                        <th>Cycles CPU typiques (entier x86)</th>
+                        <th>Pourquoi</th>
+                    </tr>
+                    <tr>
+                        <td><code>+</code>, <code>-</code></td>
+                        <td><strong>1</strong></td>
+                        <td>Additionneurs câblés, parallèles</td>
+                    </tr>
+                    <tr>
+                        <td><code>*</code></td>
+                        <td><strong>3 à 5</strong></td>
+                        <td>Multiplieur dédié, pipeline</td>
+                    </tr>
+                    <tr>
+                        <td><code>/</code>, <code>//</code>, <code>%</code></td>
+                        <td><strong>20 à 90</strong> 🐌</td>
+                        <td><strong>Algorithme itératif</strong> bit par bit (~ division posée à l'école), non-pipelinable</td>
+                    </tr>
+                    <tr>
+                        <td><code>**</code></td>
+                        <td>variable, parfois centaines</td>
+                        <td>Exponentiation rapide (log₂ n multiplications)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🧠 Pourquoi la division est lente</strong></p>
+                    <ul>
+                        <li>📚 La division entière utilise un algorithme <em>itératif</em> : à chaque tour, on calcule un bit du quotient <em>et</em> le reste partiel.</li>
+                        <li>🔁 Pour 64 bits : jusqu'à <strong>64 itérations</strong> dépendantes l'une de l'autre — impossible à paralléliser.</li>
+                        <li>📦 Le <strong>modulo</strong> <code>%</code> utilise la <em>même</em> instruction matérielle — même coût.</li>
+                        <li>🌊 Pour les <code>float</code>, c'est encore pire (gestion mantisse + exposant).</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🛠️ Astuces des compilateurs C/C++ (entiers)</strong></p>
+<pre><code data-trim class="language-c">// Code source
+int y = x / 8;
+int r = x % 16;
+
+// Le compilateur sait : 8 et 16 sont des puissances de 2
+// Il remplace automatiquement par :
+int y = x &gt;&gt; 3;    // décalage 1 cycle 🚀
+int r = x &amp; 0xF;   // masque   1 cycle 🚀</code></pre>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>🐍 Et Python ?</strong></p>
+                    <ul>
+                        <li>🚫 <strong>CPython n'optimise pas</strong> <code>x / 2</code> en multiplication par 0.5, ni <code>x // 8</code> en décalage de bits.</li>
+                        <li>📜 Le code est interprété : à chaque exécution, Python appelle la fonction de division complète.</li>
+                        <li>📦 Les opérations sur <code>int</code> Python sont elles-mêmes lentes (objets, taille variable).</li>
+                        <li>⚡ Pour de la performance : <code>numpy</code> délègue au C, qui <em>lui</em> optimise.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Bonnes pratiques NSI</strong></p>
+                    <ul>
+                        <li>🎯 En boucle serrée, préfère <strong>multiplier par l'inverse précalculé</strong> plutôt que de diviser :
+<pre><code data-trim class="language-python">inv_n = 1 / n          # 1 division
+for x in liste:
+    y = x * inv_n      # plus rapide</code></pre>
+                        </li>
+                        <li>🧪 Tu peux <strong>mesurer</strong> avec <code>timeit</code> : <code>python -m timeit "1234567 / 89"</code> vs <code>"1234567 * 0.011235"</code>.</li>
+                        <li>📚 À retenir : <strong>division &gt;&gt; multiplication &gt; addition</strong> en coût.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Priorités -->
+    <section>
+        <h3>📐 Priorité des opérateurs (PEMDAS)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Ordre d'évaluation</strong> (du plus prioritaire au moins prioritaire) :</p>
+                <ol>
+                    <li>🔵 Parenthèses <code>( )</code></li>
+                    <li>⚡ Puissance <code>**</code></li>
+                    <li>➕ Signe unaire (<code>-x</code>, <code>+x</code>)</li>
+                    <li>✖️ <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code></li>
+                    <li>➕➖ <code>+</code>, <code>-</code></li>
+                    <li>⚖️ Comparaisons <code>&lt;</code>, <code>&gt;</code>, <code>==</code>, …</li>
+                    <li>🧠 Logique <code>not</code>, <code>and</code>, <code>or</code></li>
+                </ol>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Exemples</strong></p>
+<pre><code data-trim class="language-python">2 + 3 * 4      # 14, pas 20
+(2 + 3) * 4    # 20
+-2 ** 2        # -4 ! (signe après **)
+(-2) ** 2      # 4</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Règle d'or :</strong> dans le doute, <strong>met des parenthèses</strong>. La lisibilité passe avant les économies de caractères.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Comparaisons et booléens -->
+    <section>
+        <h3>⚖️ Comparaisons et booléens</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🔬 Opérateurs de comparaison</strong></p>
+                    <table>
+                        <tr><th>Op.</th><th>Sens</th><th>Ex.</th></tr>
+                        <tr><td><code>==</code></td><td>égal</td><td><code>3 == 3</code> → True</td></tr>
+                        <tr><td><code>!=</code></td><td>différent</td><td><code>3 != 4</code> → True</td></tr>
+                        <tr><td><code>&lt;</code> <code>&gt;</code></td><td>strict</td><td><code>3 &lt; 4</code> → True</td></tr>
+                        <tr><td><code>&lt;=</code> <code>&gt;=</code></td><td>large</td><td><code>3 &lt;= 3</code> → True</td></tr>
+                    </table>
+                </div>
+                <div class="card color1">
+                    <p><strong>🧠 Opérateurs logiques</strong></p>
+                    <table>
+                        <tr><th>Op.</th><th>Sens</th><th>Ex.</th></tr>
+                        <tr><td><code>and</code></td><td>ET</td><td><code>True and False</code> → False</td></tr>
+                        <tr><td><code>or</code></td><td>OU</td><td><code>True or False</code> → True</td></tr>
+                        <tr><td><code>not</code></td><td>NON</td><td><code>not True</code> → False</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Piège classique :</strong> <code>=</code> (affectation) vs <code>==</code> (comparaison). <code>if x = 5</code> est une <strong>erreur de syntaxe</strong>. Python te protège, mais ce n'est pas le cas en C.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : LES TYPES DE BASE                             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Tour d'horizon -->
+    <section>
+        <h3>🎨 Les 7 types de base en NSI</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Nom Python</th>
+                        <th>Exemple</th>
+                        <th>Usage typique</th>
+                    </tr>
+                    <tr><td>🔢 Entier</td><td><code>int</code></td><td><code>42</code>, <code>-7</code>, <code>1_000_000</code></td><td>Compter, indexer</td></tr>
+                    <tr><td>🌊 Réel</td><td><code>float</code></td><td><code>3.14</code>, <code>-0.5</code>, <code>1e6</code></td><td>Mesures, moyennes</td></tr>
+                    <tr><td>📝 Chaîne</td><td><code>str</code></td><td><code>"hello"</code>, <code>'a'</code></td><td>Texte, noms</td></tr>
+                    <tr><td>✅ Booléen</td><td><code>bool</code></td><td><code>True</code>, <code>False</code></td><td>Conditions</td></tr>
+                    <tr><td>📋 Liste</td><td><code>list</code></td><td><code>[1, 2, 3]</code></td><td>Séquences modifiables</td></tr>
+                    <tr><td>📌 Tuple</td><td><code>tuple</code></td><td><code>(3, 5)</code></td><td>Coordonnées, RGB</td></tr>
+                    <tr><td>🗂️ Dictionnaire</td><td><code>dict</code></td><td><code>{"nom": "Léa"}</code></td><td>Clé → valeur</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question :</strong> ton numéro de portable, c'est un <code>int</code> ou un <code>str</code> ? Justifie (indice : zéro initial, plus international).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : int, float, str, bool — détails -->
+    <section>
+        <h3>🔢 <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code> — détails utiles</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🔢 Entiers et réels</strong></p>
+<pre><code data-trim class="language-python">a = 42              # int
+b = 42.0            # float (le point !)
+c = 1_000_000       # underscore (= 1000000)
+d = 1.5e3           # 1500.0 (scientifique)
+e = 2 ** 100        # 🚀 int "illimité"
+# 1267650600228229401496703205376</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Chaînes et booléens</strong></p>
+<pre><code data-trim class="language-python">a = "double quotes"
+b = 'simple quotes'
+c = """triple :
+plusieurs lignes"""
+d = "Léa a " + str(16) + " ans"
+e = "ha" * 3                  # "hahaha"
+
+vrai = True                   # ⚠️ majuscule !
+faux = False
+est_lyceen = 15 &lt;= 16 &lt;= 18   # True (chaînage)</code></pre>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📚 Détails NSI</strong></p>
+                    <ul>
+                        <li>🔢 <code>int</code> Python = <strong>précision arbitraire</strong>, pas de limite 2³¹.</li>
+                        <li>🌊 <code>float</code> = <strong>IEEE 754</strong> 64 bits, ≈ 15 chiffres significatifs.</li>
+                        <li>📝 <code>str</code> : <strong>immuable</strong>, indexable (<code>"abc"[0]</code> → <code>"a"</code>).</li>
+                        <li>✅ <code>bool</code> hérite d'<code>int</code> ! <code>True + True == 2</code>.</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Pièges classiques flottants</strong></p>
+<pre><code data-trim class="language-python">0.1 + 0.2 == 0.3        # False !
+0.1 + 0.2               # 0.30000000000000004
+
+# 🛠️ Pour comparer des floats :
+import math
+math.isclose(0.1 + 0.2, 0.3)   # True</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Conversions -->
+    <section>
+        <h3>🔄 Convertir d'un type à l'autre (<em>cast</em>)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Fonction</th>
+                        <th>Effet</th>
+                        <th>Exemple</th>
+                    </tr>
+                    <tr><td><code>int(x)</code></td><td>→ entier</td><td><code>int("42")</code> → 42</td></tr>
+                    <tr><td><code>float(x)</code></td><td>→ réel</td><td><code>float("3.14")</code> → 3.14</td></tr>
+                    <tr><td><code>str(x)</code></td><td>→ chaîne</td><td><code>str(42)</code> → <code>"42"</code></td></tr>
+                    <tr><td><code>bool(x)</code></td><td>→ booléen</td><td><code>bool(0)</code> → False</td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>⚠️ Pièges</strong></p>
+                    <ul>
+                        <li>❌ <code>int("3.14")</code> → erreur ! (Il faut <code>int(float("3.14"))</code>.)</li>
+                        <li>❌ <code>int("douze")</code> → <code>ValueError</code>.</li>
+                        <li>⚠️ <code>bool(0)</code> = <code>False</code>, <code>bool("")</code> = <code>False</code>, <code>bool([])</code> = <code>False</code>.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À retenir</strong></p>
+                    <ul>
+                        <li>📥 <code>input()</code> renvoie une <code>str</code>.</li>
+                        <li>🔢 Toujours convertir avant un calcul.</li>
+                        <li>🔄 Convertir tôt, garder le bon type ensuite.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : FIL ROUGE — MOYENNE PONDÉRÉE                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Énoncé fil rouge -->
+    <section>
+        <h3>✏️ Fil rouge : la moyenne pondérée de Léa</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>🎯 Mission</strong></p>
+                    <p>Tu accompagnes Léa qui veut calculer sa moyenne du trimestre. Elle a <strong>3 matières</strong> avec des coefficients différents.</p>
+                    <ul>
+                        <li>📚 Maths : note 14, coef 4</li>
+                        <li>📚 Français : note 12, coef 3</li>
+                        <li>📚 Sport : note 18, coef 1</li>
+                    </ul>
+                    <p>⏱️ On va y aller <strong>par étapes</strong> : version naïve avec <code>input()</code>, puis on améliore.</p>
+                </div>
+                <div class="card color1">
+                    <p><strong>🧮 Rappel mathématique</strong></p>
+                    <p>La moyenne pondérée s'écrit :</p>
+                    <p>\[\bar{m} = \frac{\sum_i (n_i \times c_i)}{\sum_i c_i}\]</p>
+                    <p>Concrètement : on additionne chaque <code>note × coef</code>, et on divise par la <strong>somme des coefs</strong>.</p>
+                    <p>Pour Léa : <code>(14×4 + 12×3 + 18×1) / (4 + 3 + 1) = 110 / 8 = 13.75</code>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Étape 1 — naïf avec input -->
+    <section>
+        <h3>🐣 Étape 1 — Version naïve avec <code>input()</code> et calcul à la main</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Objectif pédagogique</strong> : poser les briques. On <em>tape</em> chaque note au clavier, on <em>calcule à la main</em> et on <em>affiche</em>. Pas encore de fonction, pas de liste — juste des variables.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 <code>moyenne_naive.py</code></strong></p>
+<pre><code data-trim class="language-python">note_maths = input("Ta nouvelle note en maths ? ")
+note_francais = input("Ta nouvelle note en français ? ")
+note_sport = input("Ta nouvelle note en sport ? ")
+
+# 🚨 Attention : input renvoie une str !
+note_maths = float(note_maths)
+note_francais = float(note_francais)
+note_sport = float(note_sport)
+
+# 🧮 Calcul à la main, opération par opération
+points_maths = note_maths * 4
+points_francais = note_francais * 3
+points_sport = note_sport * 1
+
+total_points = points_maths + points_francais + points_sport
+total_coefs = 4 + 3 + 1
+
+moyenne = total_points / total_coefs
+
+print("Moyenne :", moyenne)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Exécution</strong></p>
+<pre><code data-trim class="language-text">$ python3 moyenne_naive.py
+Ta nouvelle note en maths ? 14
+Ta nouvelle note en français ? 12
+Ta nouvelle note en sport ? 18
+Moyenne : 13.75</code></pre>
+                    <p><strong>💡 Ce qu'on observe</strong></p>
+                    <ul>
+                        <li>📥 <code>input()</code> renvoie toujours du <code>str</code> → <strong>cast</strong> obligatoire.</li>
+                        <li>🧮 Chaque calcul est <em>visible</em> dans une variable.</li>
+                        <li>🪜 La <strong>division est faite en dernier</strong>, sur des entiers/floats prêts.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Étape 2 — version compacte et idiomatique -->
+    <section>
+        <h3>🚀 Étape 2 — Version compacte avec l'unpacking</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 On factorise</strong> ce que la version naïve avait écrit en long : affectation multiple pour grouper note + coef, opération combinée pour le total.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 <code>moyenne_compacte.py</code></strong></p>
+<pre><code data-trim class="language-python">note_maths    = float(input("Note maths ? "))
+note_francais = float(input("Note français ? "))
+note_sport    = float(input("Note sport ? "))
+
+# 🎁 Affectation multiple : on lit (n, c) comme un duo
+note_maths,    coef_maths    = note_maths,    4
+note_francais, coef_francais = note_francais, 3
+note_sport,    coef_sport    = note_sport,    1
+
+total_points = (note_maths    * coef_maths
+                + note_francais * coef_francais
+                + note_sport    * coef_sport)
+total_coefs  = coef_maths + coef_francais + coef_sport
+
+moyenne = total_points / total_coefs
+print(f"Moyenne de Léa : {moyenne:.2f}/20")</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🆚 Ce qui change</strong></p>
+                    <ul>
+                        <li>📦 <code>note_maths = float(input(...))</code> : cast directement à la lecture (la <strong>règle des modules</strong> précédents).</li>
+                        <li>🎁 Affectation parallèle pour <em>grouper</em> chaque note avec son coef (= virgule).</li>
+                        <li>✨ f-string <code>{moyenne:.2f}</code> pour un affichage soigné.</li>
+                    </ul>
+                    <p><strong>🖥️ Sortie</strong></p>
+<pre><code data-trim class="language-text">Moyenne de Léa : 13.75/20</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Étape 3 — avec division coûteuse, optim ? -->
+    <section>
+        <h3>⚡ Étape 3 — Petite optimisation et bonus de réflexion</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐌 Version « 1 division par tour »</strong> (mauvaise)</p>
+<pre><code data-trim class="language-python">moyenne = 0.0
+moyenne += (note_maths    * 4) / 8
+moyenne += (note_francais * 3) / 8
+moyenne += (note_sport    * 1) / 8
+# 💸 3 divisions ! Or la division coûte cher.</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>⚡ Version « 1 seule division »</strong> (bonne)</p>
+<pre><code data-trim class="language-python">total = (note_maths    * 4
+       + note_francais * 3
+       + note_sport    * 1)
+moyenne = total / 8          # 💎 une seule div
+# Ou mieux pour la perf en boucle :
+inv = 1 / 8                  # 1 division
+moyenne = total * inv        # multiplication 🚀</code></pre>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❓ Pose-toi la question :</strong> avec 3 notes, gagne-t-on <em>vraiment</em> du temps ? Et avec 10 000 notes (un lycée entier) ?</p>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À retenir :</strong> en pratique pour 3 notes le gain est <em>imperceptible</em>. Mais l'<em>habitude</em> de garder <strong>la division pour la fin</strong> est précieuse dès qu'on travaille sur de grandes données (cf. module sur les boucles et numpy).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : SYNTHÈSE                                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📌 À retenir de ce module</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📦 Variables et mémoire</strong></p>
+                    <ul>
+                        <li>🏷️ Variable = étiquette sur une <strong>zone mémoire</strong>.</li>
+                        <li>♻️ <code>=</code> recolle l'étiquette ; <code>int</code>/<code>str</code> immuables.</li>
+                        <li>🔗 <code>y = x</code> partage la zone — sauf nouvelle affectation.</li>
+                        <li>🎁 <code>,</code> crée un tuple ; affectations multiples = <em>unpacking</em>.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>⚖️ Expressions, types, coûts</strong></p>
+                    <ul>
+                        <li>Priorités : <code>**</code> &gt; <code>*</code>/<code>/</code>/<code>//</code>/<code>%</code> &gt; <code>+</code>/<code>-</code></li>
+                        <li>7 types : int, float, str, bool, list, tuple, dict</li>
+                        <li>⚠️ <code>5/2 = 2.5</code> (réelle), <code>5//2 = 2</code> (entière)</li>
+                        <li>⏱️ <code>/</code> ≫ <code>*</code> &gt; <code>+</code> en coût CPU</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color4">
+                    <p><strong>💡 Question d'examen typique :</strong></p>
+                    <p>Que vaut <code>x</code> après <code>x = 3 ; x += x * 2</code> ?</p>
+                    <p>Réponse : <code>x = 3</code> puis <code>x = 3 + 3*2 = 9</code>.</p>
+                </div>
+                <div class="card color3">
+                    <p><strong>❓ Et après <code>x = 5 ; y = x ; x = "hi"</code> ?</strong></p>
+                    <p>Réponse : <code>y == 5</code> (zone intacte), <code>x == "hi"</code> (nouvelle zone). Pas de magie : Python n'a fait que <em>recoller</em> l'étiquette <code>x</code>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>

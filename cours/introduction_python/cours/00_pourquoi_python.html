@@ -1,0 +1,653 @@
+<!-- Cours Python NSI — Module 00 : Pourquoi Python ? Histoire et regard critique -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS DU MODULE                           ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🐍 Python sous toutes ses coutures</strong></p>
+                    <ul>
+                        <li>📖 <strong>Histoire</strong> de Python : qui, quand, pourquoi.</li>
+                        <li>⚖️ Forces <strong>et</strong> faiblesses du langage en NSI.</li>
+                        <li>🧱 Sa place comme <strong>couche au-dessus du C</strong>.</li>
+                        <li>🧘 Le <strong>Zen de Python</strong> (philosophie).</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin du module :</strong></p>
+                    <ul>
+                        <li>✅ Tu sais expliquer pourquoi Python est choisi à l'école <em>et</em> en entreprise.</li>
+                        <li>✅ Tu connais les <strong>pièges</strong> pédagogiques de Python.</li>
+                        <li>✅ Tu peux raconter l'histoire de Python en 3 dates clés.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Questions pour ouvrir le débat :</strong></p>
+                <ul>
+                    <li>🤔 Pourquoi un langage « facile » pourrait-il être un <em>mauvais</em> outil pour apprendre l'informatique ?</li>
+                    <li>🤔 Pourquoi la NASA, Instagram et toi-même utilisez le même langage ?</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : AVANTAGES ET LIMITES DE PYTHON EN NSI            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Introduction au regard critique -->
+    <section>
+        <h3>⚖️ Python en NSI : avantages et limites</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Idée principale</strong> : dans les slides de ce cours, nous allons étudier les <strong>avantages</strong> et les <strong>défauts</strong> de Python du point de vue d'un élève suivant le <strong>programme scolaire de NSI</strong>.</p>
+                <p>Python n'est ni « parfait » ni « mauvais » : c'est un <em>outil</em> choisi à l'école pour des raisons précises mais qui pose aussi des questions pédagogiques légitimes.</p>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr>
+                        <th scope="col">✅ Avantages étudiés</th>
+                        <th scope="col">⚠️ Limites étudiées</th>
+                    </tr>
+                    <tr>
+                        <td>📖 Syntaxe lisible, idée avant syntaxe</td>
+                        <td>🔄 Typage dynamique (rigueur des types)</td>
+                    </tr>
+                    <tr>
+                        <td>📚 Écosystème gigantesque (<code>pip</code>, PyPI)</td>
+                        <td>💾 Mémoire et références « invisibles »</td>
+                    </tr>
+                    <tr>
+                        <td>🧱 Couche au-dessus du C (modules natifs)</td>
+                        <td>♻️ Ramasse-miettes automatique</td>
+                    </tr>
+                    <tr>
+                        <td>🌍 Communauté, gratuité, portabilité</td>
+                        <td>🐌 Lenteur relative (interprété)</td>
+                    </tr>
+                    <tr>
+                        <td>⚡ Prototypage rapide</td>
+                        <td>🔓 Encapsulation faible (pas de vrai <code>private</code>)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 À lire deux fois</strong> : ces slides risquent de paraître un peu <em>abstraites</em> en première lecture :
+                    c'est normal si tu débutes en NSI. Tu es invité à les <strong>relire</strong> une fois l'ensemble du cursus scolaire
+                    compris et d'autres langages comme C++ maitrisés : beaucoup de points prendront alors tout leur sens.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Typage dynamique problème -->
+    <section>
+        <h3>🔄 Problème n°1 : le typage dynamique</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🎭 En Python</strong> : une variable change de type librement.</p>
+<pre><code data-trim class="language-python">age = 15          # entier
+age = "quinze"    # str
+age = 15.5        # float
+age = [15, 16]    # list ?!</code></pre>
+                    <p>👉 La <strong>boîte change de forme</strong> en permanence.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>🔒 En C / C++</strong> : on doit déclarer le type.</p>
+<pre><code data-trim class="language-cpp">int age = 15;
+age = "quinze";   // ❌ erreur compilateur
+age = 15.5;       // ⚠️ tronqué à 15</code></pre>
+                    <p>👉 Le compilateur <strong>impose la rigueur</strong>.</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>🐛 Conséquence pédagogique :</strong> en Python, le programme peut <em>sembler</em> correct tant qu'on n'a pas exécuté la ligne fautive : l'erreur de type n'apparaît qu'<strong>à l'exécution</strong> (<em>runtime</em>), pas pendant la rédaction.</p>
+                <p>En C/C++, le compilateur <strong>refuse souvent de produire l'exécutable</strong> : le bug est signalé immédiatement, devant l'écran.</p>
+                <p><strong>💡 Analogie pro :</strong> mieux vaut le repérer <strong>cul sur la chaise</strong> (bureau, compilation) que <strong>sur le terrain</strong> — système embarqué, intervention d'un ingénieur chez un client.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Abstraction de la mémoire -->
+    <section>
+        <h3>💾 Problème n°2 : la mémoire est invisible</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Notion NSI attendue</th>
+                        <th scope="col">Ce que Python cache</th>
+                        <th scope="col">Risque</th>
+                    </tr>
+                    <tr>
+                        <td>📍 <strong>Pointeur</strong> / adresse</td>
+                        <td>Variables = noms abstraits</td>
+                        <td>On confond variable et valeur</td>
+                    </tr>
+                    <tr>
+                        <td>📦 <strong>Allocation</strong> mémoire</td>
+                        <td>Automatique à chaque <code>=</code></td>
+                        <td>On ne sait pas ce que coûte une opération</td>
+                    </tr>
+                    <tr>
+                        <td>📏 <strong>Taille</strong> d'un type</td>
+                        <td>Un <code>int</code> Python est de taille variable</td>
+                        <td>On ignore les limites matérielles</td>
+                    </tr>
+                    <tr>
+                        <td>🔗 <strong>Référence vs copie</strong></td>
+                        <td>Tout est référence (sauf immuables)</td>
+                        <td>Bugs surprenants sur les listes</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pose-toi la question :</strong> en Python, <code>a = [1,2,3]</code> puis <code>b = a</code> puis <code>b.append(4)</code>. Que vaut <code>a</code> ? Et pourquoi est-ce <strong>contre-intuitif</strong> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Garbage collector -->
+    <section>
+        <h3>♻️ Problème n°3 : le ramasse-miettes (Garbage Collector)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🧹 Le GC en deux mots</strong></p>
+                    <ul>
+                        <li>🤖 Python <strong>libère seul</strong> la mémoire devenue inutile.</li>
+                        <li>🚫 Pas de <code>free()</code> (C) ni de <code>delete</code> (C++).</li>
+                        <li>⏰ Le GC se déclenche <em>quand il veut</em>.</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Côté pédagogique :</strong></p>
+                    <ul>
+                        <li>🙈 L'élève <strong>ne voit jamais</strong> la libération.</li>
+                        <li>💭 Il croit que « la mémoire, c'est infini ».</li>
+                        <li>🕵️ Difficile de comprendre une <strong>fuite mémoire</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Analogie</strong> : c'est comme avoir un parent qui range ta chambre tous les soirs. Confortable, mais tu n'apprends jamais à ranger toi-même.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Lenteur -->
+    <section>
+        <h3>🐌 Problème n°4 : Python est <em>lent</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Tâche</th>
+                        <th scope="col">Python (CPython)</th>
+                        <th scope="col">C compilé</th>
+                        <th scope="col">Écart typique</th>
+                    </tr>
+                    <tr>
+                        <td>🔢 Boucle 100 millions</td>
+                        <td>~10 s</td>
+                        <td>~0,1 s</td>
+                        <td>×100</td>
+                    </tr>
+                    <tr>
+                        <td>📊 Calcul matriciel pur</td>
+                        <td>Très lent</td>
+                        <td>Rapide</td>
+                        <td>×50 à ×500</td>
+                    </tr>
+                    <tr>
+                        <td>📡 Lecture fichier I/O</td>
+                        <td>Comparable</td>
+                        <td>Comparable</td>
+                        <td>≈ identique</td>
+                    </tr>
+                </table>
+                <p>👉 Python est <strong>interprété</strong> ligne à ligne, pas <strong>compilé</strong> en code machine direct.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question :</strong> pourquoi alors la <strong>NASA</strong> utilise Python pour piloter des satellites ?</p>
+                <p>💡 Indice : la lenteur compte-t-elle <em>vraiment</em> quand on attend la réponse d'un capteur ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Public/Private faible -->
+    <section>
+        <h3>🔓 Problème n°5 : pas de vrai <em>private</em></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🐍 En Python : convention seulement</strong></p>
+<pre><code data-trim class="language-python">class CompteBancaire:
+    def __init__(self):
+        self._solde = 0      # convention "privé"
+        self.__pin = 1234    # name mangling
+
+c = CompteBancaire()
+c._solde = 99999             # ✅ ça marche !
+print(c._CompteBancaire__pin)  # ✅ aussi</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🔐 En Java / C++ : vrai contrôle</strong></p>
+<pre><code data-trim class="language-java">class CompteBancaire {
+    private int solde;
+    private int pin;
+}
+// solde et pin sont INACCESSIBLES
+// depuis l'extérieur de la classe.</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Maxime Python :</strong> « We are all consenting adults here » — <em>on fait confiance aux développeurs</em>. C'est philosophiquement beau, mais pédagogiquement c'est dur d'enseigner l'<strong>encapsulation</strong> sans contrainte du langage.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : POURQUOI PYTHON EST UN BON CHOIX             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Avantages globaux -->
+    <section>
+        <h3>✅ Pourquoi Python est <em>un excellent</em> langage</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🎯 Idée principale :</strong> Python rend l'<strong>idée plus visible que la syntaxe</strong>.</p>
+                <p>On écrit ce qu'on veut faire, presque comme en français. L'élève se concentre sur l'<strong>algorithme</strong>, pas sur les points-virgules.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🐍 Python : « bonjour »</strong></p>
+<pre><code data-trim class="language-python">print("Bonjour")</code></pre>
+                </div>
+                <div class="card color1">
+                    <p><strong>☕ Java : « bonjour »</strong></p>
+<pre><code data-trim class="language-java">public class Hello {
+  public static void main(String[] args) {
+    System.out.println("Bonjour");
+  }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Écosystème bibliothèques -->
+    <section>
+        <h3>📚 Atout n°1 : un écosystème <em>gigantesque</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th scope="col">Domaine</th>
+                        <th scope="col">Bibliothèque</th>
+                        <th scope="col">Utilisée par…</th>
+                    </tr>
+                    <tr>
+                        <td>🤖 IA / ML</td>
+                        <td><code>numpy</code>, <code>scikit-learn</code>, <code>pytorch</code></td>
+                        <td>Google, Meta, OpenAI</td>
+                    </tr>
+                    <tr>
+                        <td>📊 Data Science</td>
+                        <td><code>pandas</code>, <code>matplotlib</code></td>
+                        <td>CERN, INSEE, journalistes data</td>
+                    </tr>
+                    <tr>
+                        <td>🌐 Web</td>
+                        <td><code>django</code>, <code>flask</code>, <code>fastapi</code></td>
+                        <td>Instagram, Pinterest, Spotify</td>
+                    </tr>
+                    <tr>
+                        <td>🎮 Jeux / scripts</td>
+                        <td><code>pygame</code>, scripts Blender, mods Minecraft</td>
+                        <td>Studios indés, Pixar, Disney</td>
+                    </tr>
+                    <tr>
+                        <td>🔬 Science</td>
+                        <td><code>scipy</code>, <code>astropy</code>, <code>biopython</code></td>
+                        <td>NASA, laboratoires, hôpitaux</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>⚖️ Et les autres langages ?</strong></p>
+                <p>En <strong>C</strong>, la gestion des paquets est quasi inexistante : pas d'index central, souvent compilation manuelle ou copie de sources.</p>
+                <p>Le <strong>C++</strong> fait un peu mieux avec des outils comme <code>Conan</code> ou <code>vcpkg</code>, mais ces écosystèmes sont arrivés <em>beaucoup plus tard</em> — Python avait déjà <code>pip</code> et PyPI.</p>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 PyPI</strong> (l'index officiel des paquets) contient plus de <strong>500 000 bibliothèques</strong>. On peut presque tout faire en assemblant des briques.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Le typage dynamique vu côté positif -->
+    <section>
+        <h3>⚡ Atout n°2 : le typage dynamique (oui, encore lui !)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🤔 Mais on a dit que c'était un défaut ?</strong></p>
+                <p>👉 Oui <em>en cours</em>. Mais <strong>en pratique</strong>, le typage dynamique permet d'écrire <em>très vite</em> du code court et expressif.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🚀 Prototype rapide</strong></p>
+<pre><code data-trim class="language-python">def somme(elements):
+    total = 0
+    for e in elements:
+        total += e
+    return total
+
+print(somme([1, 2, 3]))      # int
+print(somme([1.5, 2.5]))     # float
+print(somme((10, 20, 30)))   # tuple</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🧩 Polymorphisme « gratuit »</strong></p>
+                    <ul>
+                        <li>🦆 « Si ça marche comme un canard, c'est un canard » (<em>duck typing</em>).</li>
+                        <li>📦 La même fonction marche pour <code>list</code>, <code>tuple</code>, <code>set</code>, générateur…</li>
+                        <li>⏱️ Gain de temps énorme en R&D.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Couche au-dessus du C -->
+    <section>
+        <h3>🧱 Atout n°3 : Python = une <em>couche</em> au-dessus du C</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🔍 Vérité technique</strong> : CPython (l'implémentation officielle) <strong>est écrit en C</strong>.</p>
+                <p>Quand tu fais <code>len([1,2,3])</code>, en réalité c'est du <strong>code C compilé</strong> qui s'exécute en arrière-plan.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>📊 Hiérarchie typique d'une appli moderne :</strong></p>
+                <table>
+                    <tr>
+                        <th>Couche</th>
+                        <th>Langage</th>
+                        <th>Rôle</th>
+                    </tr>
+                    <tr>
+                        <td>🐍 Ton code</td>
+                        <td>Python</td>
+                        <td>Logique métier, lisible</td>
+                    </tr>
+                    <tr>
+                        <td>📦 Bibliothèque (ex. numpy)</td>
+                        <td>C / C++ / Fortran</td>
+                        <td>Calculs intensifs rapides</td>
+                    </tr>
+                    <tr>
+                        <td>💻 Système</td>
+                        <td>C (Linux), C++ (Windows)</td>
+                        <td>Accès matériel</td>
+                    </tr>
+                    <tr>
+                        <td>🔌 Matériel</td>
+                        <td>Assembleur / silicium</td>
+                        <td>CPU, RAM, disque</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Conséquence</strong> : avec <code>numpy</code>, on a la <strong>lisibilité de Python</strong> et la <strong>vitesse du C</strong>. Le « meilleur des deux mondes ».</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Communauté + portabilité -->
+    <section>
+        <h3>🌍 Atouts bonus : communauté, gratuité, portabilité</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ul>
+                    <li>🆓 <strong>Open source</strong> et gratuit (licence PSF, ~BSD).</li>
+                    <li>🌐 <strong>Multi-OS</strong> : le même code tourne sur Windows, macOS, Linux, Raspberry Pi…</li>
+                    <li>📖 <strong>Documentation officielle</strong> traduite en français.</li>
+                    <li>🧑‍🤝‍🧑 <strong>Communauté</strong> géante : Stack Overflow, Discord, conférences PyCon.</li>
+                    <li>🎓 Langage <strong>n°1 en enseignement</strong> dans le monde (selon TIOBE / Stack Overflow Survey).</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question pour la classe :</strong> tu cherches une réponse à une erreur Python. Qu'est-ce qui pèsera le plus dans la rapidité de résolution : la difficulté du problème, ou la <em>taille de la communauté</em> qui l'a déjà rencontré ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : HISTOIRE DE PYTHON                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Origines -->
+    <section>
+        <h3>📜 Naissance de Python (1989-1991)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>👨‍💻 Le créateur : Guido van Rossum</strong></p>
+                    <ul>
+                        <li>🇳🇱 Informaticien néerlandais.</li>
+                        <li>🎄 Démarre Python pendant les vacances de <strong>Noël 1989</strong>.</li>
+                        <li>🎯 Objectif : un langage « entre le C et le shell », pour <strong>scripts d'administration</strong>.</li>
+                        <li>🎬 Nom inspiré des <strong>Monty Python</strong> (humour anglais), pas du serpent.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>👑 BDFL : Benevolent Dictator For Life</strong></p>
+                    <ul>
+                        <li>🧑‍⚖️ Guido tranche seul les décisions jusqu'en 2018.</li>
+                        <li>🤝 Depuis : <strong>Steering Council</strong> élu chaque année.</li>
+                        <li>📜 Les évolutions passent par des <strong>PEP</strong> (Python Enhancement Proposals).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Évolution majeure -->
+    <section>
+        <h3>📈 Les grandes versions</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Année</th>
+                        <th>Version</th>
+                        <th>Apport majeur</th>
+                    </tr>
+                    <tr>
+                        <td>1991</td>
+                        <td>0.9</td>
+                        <td>Première version publique : classes, exceptions, types de base</td>
+                    </tr>
+                    <tr>
+                        <td>1994</td>
+                        <td>1.0</td>
+                        <td><strong>Stable</strong> : <code>lambda</code>, <code>map</code>, <code>filter</code></td>
+                    </tr>
+                    <tr>
+                        <td>2000</td>
+                        <td>2.0</td>
+                        <td>Listes en compréhension, <strong>garbage collector</strong></td>
+                    </tr>
+                    <tr>
+                        <td>2008</td>
+                        <td><strong>3.0</strong></td>
+                        <td>🚨 <strong>Cassure</strong> : <code>print()</code>, unicode par défaut, division</td>
+                    </tr>
+                    <tr>
+                        <td>2020</td>
+                        <td>3.9</td>
+                        <td>Fin du support Python 2.7</td>
+                    </tr>
+                    <tr>
+                        <td>2024+</td>
+                        <td>3.12, 3.13</td>
+                        <td>Performance ×2 (projet « faster-cpython »), <em>typing</em> renforcé</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Piège historique :</strong> Python 2 et Python 3 ont <strong>cohabité 12 ans</strong>. En lisant du vieux code, méfie-toi : <code>print "hello"</code> (sans parenthèses) = <strong>Python 2 obsolète</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Compatibilité 2 vs 3 -->
+    <section>
+        <h3>⚡ Python 2 vs Python 3 : le grand schisme</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Action</th>
+                        <th>Python 2 (mort)</th>
+                        <th>Python 3 (vivant)</th>
+                    </tr>
+                    <tr>
+                        <td>Afficher</td>
+                        <td><code>print "salut"</code></td>
+                        <td><code>print("salut")</code></td>
+                    </tr>
+                    <tr>
+                        <td>Division</td>
+                        <td><code>5 / 2 == 2</code> (entière !)</td>
+                        <td><code>5 / 2 == 2.5</code> (réelle)</td>
+                    </tr>
+                    <tr>
+                        <td>Chaînes</td>
+                        <td>ASCII par défaut</td>
+                        <td><strong>Unicode</strong> par défaut</td>
+                    </tr>
+                    <tr>
+                        <td>Itération</td>
+                        <td><code>range</code> = liste</td>
+                        <td><code>range</code> = générateur (économe)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Mémo NSI :</strong> en classe et au bac, c'est <strong>toujours Python 3</strong>. Python 2 est mort officiellement le 1ᵉʳ janvier 2020.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : LE ZEN DE PYTHON                              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : import this -->
+    <section>
+        <h3>🧘 Le Zen de Python (à tester en classe !)</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🎯 Test immédiat :</strong> ouvre un terminal Python et tape :</p>
+<pre><code data-trim class="language-python">import this</code></pre>
+                <p>👉 Python affiche un <strong>poème en 19 maximes</strong> écrites par Tim Peters. C'est la <em>philosophie officielle</em> du langage.</p>
+            </div>
+            <div class="card color1">
+                <p><strong>📜 Les 4 maximes les plus citées :</strong></p>
+                <ul>
+                    <li>✨ <em>Beautiful is better than ugly.</em></li>
+                    <li>🔍 <em>Explicit is better than implicit.</em></li>
+                    <li>🪶 <em>Simple is better than complex.</em></li>
+                    <li>📖 <em>Readability counts.</em></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Lien avec NSI -->
+    <section>
+        <h3>🎓 Pourquoi ces maximes te concernent en NSI</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Maxime</th>
+                        <th>Traduction en NSI</th>
+                    </tr>
+                    <tr>
+                        <td>📖 <em>Readability counts</em></td>
+                        <td>Tes profs (et toi dans 6 mois) doivent comprendre ton code</td>
+                    </tr>
+                    <tr>
+                        <td>🔍 <em>Explicit is better than implicit</em></td>
+                        <td>Nomme tes variables clairement : <code>moyenne_eleve</code> &gt; <code>x</code></td>
+                    </tr>
+                    <tr>
+                        <td>🪶 <em>Simple is better than complex</em></td>
+                        <td>Au bac, une solution simple bien commentée vaut mieux qu'un truc « cool »</td>
+                    </tr>
+                    <tr>
+                        <td>🧩 <em>There should be one obvious way</em></td>
+                        <td>Évite les bidouilles : il y a souvent <em>une</em> façon idiomatique</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pose-toi la question :</strong> ton code d'hier, tu le comprends encore aujourd'hui … <em>sans le lire trois fois ?</em></p>
+                <p>❌ Si <em>non</em>, tu viens d'enfreindre le Zen 😉.</p>
+                <p>✅ Si <em>oui</em>… en es-tu vraiment sûr&nbsp;? 🤨 Fais-le relire par un humain 👥 <em>ou</em> par un Large Language Model 🤖
+                    (comme Claude ou GPT)&nbsp;: il trouvera sûrement quelque chose à redire. On appelle ça la <strong>revue de code</strong>
+                    (<code>code review</code> en anglais) 🔍.</p>
+             
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : SYNTHÈSE DU MODULE                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📌 À retenir de ce module</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>❌ Limites de Python pour la NSI</strong></p>
+                    <ul>
+                        <li>🔄 Typage dynamique = bugs cachés</li>
+                        <li>💾 Mémoire abstraite (pas de pointeurs visibles)</li>
+                        <li>♻️ Garbage collector invisible</li>
+                        <li>🐌 Lent à l'exécution</li>
+                        <li>🔓 Pas de vrai <em>private</em></li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Forces de Python</strong></p>
+                    <ul>
+                        <li>📖 Syntaxe lisible, proche du pseudo-code</li>
+                        <li>📚 Écosystème immense (PyPI : 500 000+ paquets)</li>
+                        <li>🧱 Couche au-dessus du C (rapidité par numpy & co)</li>
+                        <li>🌍 Multi-OS, gratuit, énorme communauté</li>
+                        <li>🚀 Idéal pour <strong>prototyper vite</strong></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Conclusion :</strong> Python est une <strong>excellente porte d'entrée</strong> en informatique, à condition d'<em>aller voir sous le capot</em> en parallèle (C, mémoire, complexité). C'est exactement ce qu'on va faire dans la suite du cours.</p>
+            </div>
+        </div>
+        <aside class="notes">
+            Faire ouvrir un terminal Python et taper <code>import this</code> en direct. Demander à un élève de lire à voix haute. Discuter ensuite la première maxime.
+        </aside>
+    </section>
+</section>

@@ -1,0 +1,483 @@
+<!-- Cours Python NSI — Module 01 : Le REPL et premier programme -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS ET FIL ROUGE                        ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>💬 Dialoguer avec Python</strong></p>
+                    <ul>
+                        <li>🖥️ Comprendre ce qu'est un <strong>REPL</strong>.</li>
+                        <li>⌨️ Lancer Python en <strong>interactif</strong> ou par <strong>script</strong>.</li>
+                        <li>📢 Afficher avec <code>print()</code>.</li>
+                        <li>🎤 Lire l'utilisateur avec <code>input()</code>.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin :</strong></p>
+                    <ul>
+                        <li>✅ Tu peux ouvrir un REPL et tester un calcul.</li>
+                        <li>✅ Tu écris ton premier <em>vrai</em> programme <code>.py</code>.</li>
+                        <li>✅ Tu connais la différence <strong>interactif</strong> vs <strong>script</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Fil rouge du module :</strong> on construit une <em>mini-machine à dire bonjour</em> qui demande ton prénom et te salue.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : LE REPL                                       ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Qu'est-ce qu'un REPL -->
+    <section>
+        <h3>🔁 REPL : Read – Eval – Print – Loop</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : un <strong>REPL</strong> est un programme qui :</p>
+                <table>
+                    <tr>
+                        <th>Lettre</th>
+                        <th>Étape</th>
+                        <th>Ce que ça fait</th>
+                    </tr>
+                    <tr>
+                        <td><strong>R</strong></td>
+                        <td>📖 <em>Read</em></td>
+                        <td>Lit ce que tu tapes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>E</strong></td>
+                        <td>⚙️ <em>Eval</em></td>
+                        <td>Évalue (calcule) l'expression</td>
+                    </tr>
+                    <tr>
+                        <td><strong>P</strong></td>
+                        <td>📢 <em>Print</em></td>
+                        <td>Affiche le résultat</td>
+                    </tr>
+                    <tr>
+                        <td><strong>L</strong></td>
+                        <td>🔁 <em>Loop</em></td>
+                        <td>Recommence indéfiniment</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Analogie</strong> : c'est comme la calculatrice de ton téléphone, mais qui parle <em>tous</em> les langages : maths, texte, listes, fonctions…</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Lancer le REPL -->
+    <section>
+        <h3>🚀 Lancer le REPL Python</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>💻 Dans un terminal</strong></p>
+<pre><code data-trim class="language-bash">python3
+# ou simplement
+python</code></pre>
+                    <p>Le prompt change pour <code>&gt;&gt;&gt;</code> : tu es <strong>dans Python</strong>.</p>
+                </div>
+                <div class="card color2">
+                    <p><strong>👋 Sortir du REPL</strong></p>
+<pre><code data-trim class="language-python">&gt;&gt;&gt; exit()
+# ou
+&gt;&gt;&gt; quit()
+# ou raccourci clavier : Ctrl+D (Linux/Mac), Ctrl+Z puis Entrée (Windows)</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>✏️ À tester en direct :</strong></p>
+<pre><code data-trim class="language-python">&gt;&gt;&gt; 2 + 3
+5
+&gt;&gt;&gt; "salut " * 3
+'salut salut salut '
+&gt;&gt;&gt; 17 // 5
+3</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : REPL vs Script -->
+    <section>
+        <h3>📜 REPL vs Script : quand utiliser quoi ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Critère</th>
+                        <th>REPL (interactif)</th>
+                        <th>Script (.py)</th>
+                    </tr>
+                    <tr>
+                        <td>🎯 Usage</td>
+                        <td>Tester, explorer, calculer</td>
+                        <td>Programme réutilisable</td>
+                    </tr>
+                    <tr>
+                        <td>💾 Persistance</td>
+                        <td>❌ Tout est perdu à la fermeture</td>
+                        <td>✅ Sauvegardé dans un fichier</td>
+                    </tr>
+                    <tr>
+                        <td>📢 Affichage</td>
+                        <td>Auto si on tape une expression</td>
+                        <td>Il faut <code>print()</code></td>
+                    </tr>
+                    <tr>
+                        <td>🔁 Partage</td>
+                        <td>Difficile</td>
+                        <td>✅ Tu envoies le fichier</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Règle pratique</strong> : on <em>réfléchit dans le REPL</em>, on <em>écrit dans un script</em>. Comme une feuille de brouillon vs une copie de DS.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Différents REPL -->
+    <section>
+        <h3>🛠️ Plusieurs REPL pour Python</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Outil</th>
+                        <th>Particularité</th>
+                        <th>Quand l'utiliser</th>
+                    </tr>
+                    <tr>
+                        <td><code>python</code></td>
+                        <td>REPL standard (basique)</td>
+                        <td>Toujours disponible, partout</td>
+                    </tr>
+                    <tr>
+                        <td><code>ipython</code></td>
+                        <td>Coloration, autocomplétion, magie <code>%</code></td>
+                        <td>Confort accru, exploration data</td>
+                    </tr>
+                    <tr>
+                        <td>📓 Jupyter Notebook</td>
+                        <td>REPL <strong>web</strong>, cellules, graphiques</td>
+                        <td>Data science, partage de calculs</td>
+                    </tr>
+                    <tr>
+                        <td>🐢 Thonny / IDLE</td>
+                        <td>Mini-IDE pour débutants</td>
+                        <td>Premiers pas, classe NSI</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question :</strong> dans le REPL standard, on tape <code>5 + 3</code> et ça affiche <code>8</code>. Dans un script, pourquoi ce serait <em>sans effet visible</em> ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : LE PREMIER PROGRAMME                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Hello world -->
+    <section>
+        <h3>👋 Le rituel : « Hello, world! »</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Fichier <code>hello.py</code></strong></p>
+<pre><code data-trim class="language-python">print("Bonjour le monde !")</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Exécution</strong></p>
+<pre><code data-trim class="language-bash">python3 hello.py</code></pre>
+                    <p><strong>Sortie :</strong></p>
+<pre><code data-trim class="language-text">Bonjour le monde !</code></pre>
+                </div>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 Pourquoi « hello, world » ?</strong></p>
+                <p>C'est la <strong>tradition</strong> depuis 1972 (livre <em>The C Programming Language</em>, Kernighan &amp; Ritchie). Premier programme pour vérifier que la <em>chaîne d'outils</em> (éditeur, interpréteur, terminal) fonctionne.</p>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Note :</strong> <code>"Bonjour le monde !"</code> est une <strong>chaîne de caractères</strong> (<em>string</em> en anglais) : du texte entre guillemets. On reviendra plus tard sur ce type — pour l'instant, retiens qu'on peut l'afficher avec <code>print()</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : print en détail -->
+    <section>
+        <h3>📢 La fonction <code>print()</code> en profondeur</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🔑 Signature simplifiée :</strong></p>
+<pre><code data-trim class="language-python">print(*objets, sep=' ', end='\n')</code></pre>
+                <ul>
+                    <li>📦 <code>*objets</code> : autant d'arguments qu'on veut.</li>
+                    <li>🪢 <code>sep</code> : séparateur entre les objets (espace par défaut).</li>
+                    <li>↩️ <code>end</code> : ce qu'on met à la fin (retour ligne par défaut).</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code data-trim class="language-python">print("a", "b", "c")
+print("a", "b", "c", sep="-")
+print("ligne1", end=" ")
+print("ligne2")</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Console</strong></p>
+<pre><code data-trim class="language-text">a b c
+a-b-c
+ligne1 ligne2</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Note :</strong> <code>\n</code> est le caractère <strong>retour à la ligne</strong> (invisible à l'écran, il fait passer à la ligne suivante). Sous <strong>Linux</strong> et macOS, une fin de ligne vaut <code>\n</code> ; sous <strong>Windows</strong>, c'était souvent <code>\r\n</code> (deux caractères). En Python, <code>print()</code> gère ça pour toi — en NSI on retient surtout <code>\n</code>.</p>
+                <p><code>\t</code>, c'est une <strong>tabulation</strong> : plusieurs espaces d'un coup, pratique pour aligner du texte en colonnes.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : guillemets et concaténation -->
+    <section>
+        <h3>📝 Chaînes : guillemets, concaténation, texte multiligne</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Guillemets</strong> : <code>"..."</code> et <code>'...'</code> délimitent une chaîne — c'est équivalent. Si ton texte contient une apostrophe (<code>Léa's</code>), entoure-le de guillemets doubles (ou l'inverse).</p>
+                <p><strong>🔗 Concaténation</strong> : coller des chaînes bout à bout avec l'opérateur <code>+</code>. Pour mélanger texte et nombre, il faut convertir avec <code>str()</code>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Concaténation</strong></p>
+<pre><code data-trim class="language-python">prenom = "Léa"
+age = 16
+msg = "Salut " + prenom + ", tu as " + str(age) + " ans."
+print(msg)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📄 Texte multiligne avec <code>"""</code></strong></p>
+<pre><code data-trim class="language-python">poeme = """Rose
+rouge,
+Violette
+bleue."""
+print(poeme)</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Note :</strong> <code>"""..."""</code> (ou <code>'''...'''</code>) sert surtout ici à écrire plusieurs lignes sans mettre <code>\n</code> partout. On reverra ce format pour d'autres usages (docstrings) dans un module suivant.</p>
+                <p>En Python, <code>+</code> concatène et <code>*</code> répète (<code>"hello" * 3</code> → <code>"hellohellohello"</code>). En <strong>Julia</strong>, c'est l'inverse : <code>*</code> sert à coller des chaînes — notation plus proche de l'algèbre, chaque langage a ses conventions.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : f-strings -->
+    <section>
+        <h3>✨ Les f-strings : afficher du texte intelligent</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : une <strong>f-string</strong> est une chaîne préfixée par <code>f</code>, dans laquelle on peut <em>insérer une variable</em> entre accolades <code>{ }</code>. Plus pratique et lisible que la <strong>concaténation</strong> avec <code>+</code> vue juste avant.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Code</strong></p>
+<pre><code data-trim class="language-python">prenom = "Léa"
+age = 16
+note = 14.7
+
+print(f"Salut {prenom} !")
+print(f"Tu as {age} ans.")
+print(f"Moyenne : {note:.1f}")</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Console</strong></p>
+<pre><code data-trim class="language-text">Salut Léa !
+Tu as 16 ans.
+Moyenne : 14.7</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Astuce NSI :</strong> les f-strings existent depuis Python 3.6. Au bac, tu peux les utiliser <em>sans hésiter</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : input -->
+    <section>
+        <h3>🎤 Lire l'utilisateur avec <code>input()</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : <code>input(message)</code> affiche un message, <strong>attend</strong> que l'utilisateur tape quelque chose puis appuie sur Entrée. Le résultat est <strong>toujours une chaîne de caractères</strong> (<code>str</code>).</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Programme <code>salut.py</code></strong></p>
+<pre><code data-trim class="language-python">prenom = input("Ton prénom ? ")
+print(f"Enchanté, {prenom} !")</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🖥️ Exécution</strong></p>
+<pre><code data-trim class="language-text">$ python3 salut.py
+Ton prénom ? Yanis
+Enchanté, Yanis !</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Piège input -->
+    <section>
+        <h3>⚠️ Le piège : <code>input()</code> renvoie <em>toujours</em> du texte</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🐛 Bug classique :</strong></p>
+<pre><code data-trim class="language-python">age = input("Ton âge ? ")    # "15" → str
+print(age + 3)               # 💥 TypeError
+print(age * 3)               # 💥 "151515"
+</code></pre>
+                <p>👉 Pourquoi ? Parce que <code>"15" + 3</code> est <strong>nonsense</strong> en Python : coller un nombre à du texte n'a pas de sens (<code>"15" + '3'</code> est valide).
+                En revanche, <code>"15" * 3</code> n'est <em>pas</em> nonsense : ça donne <code>"151515"</code> (répétition de la chaîne).</p>
+            </div>
+            <div class="card color2">
+                <p><strong>✅ Solution : convertir</strong></p>
+<pre><code data-trim class="language-python">age = int(input("Ton âge ? "))  # → int
+print(age + 1)                  # ✅ 16
+
+taille = float(input("Taille (m) ? "))  # → float
+print(taille * 100, "cm")</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Les dangers de <code>input()</code></strong></p>
+                <p>Si l'utilisateur tape « quinze » au lieu de « 15 », <code>int(...)</code> lève une <code>ValueError</code>. Un <em>bon</em> programme doit anticiper ce cas : par exemple avec <code>try / except ValueError</code> (on verra ça plus tard).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : SCRIPT VS REPL EN PRATIQUE                    ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Exécution d'un script -->
+    <section>
+        <h3>📂 Exécuter un script <code>.py</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📋 Étapes typiques :</strong></p>
+                <ol>
+                    <li>✍️ Écrire le code dans un fichier <code>monprog.py</code> avec un éditeur (VS Code, Thonny, vim…).</li>
+                    <li>📁 Ouvrir un terminal dans le dossier du fichier.</li>
+                    <li>🚀 Lancer : <code>python3 monprog.py</code>.</li>
+                    <li>👀 Lire la sortie dans le terminal.</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>🐧 Bonus Linux/Mac : le shebang</strong></p>
+<pre><code data-trim class="language-python">#!/usr/bin/env python3
+print("Salut")</code></pre>
+                <p>Puis <code>chmod +x monprog.py</code> permet de lancer <code>./monprog.py</code> directement.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exercice machine à dire bonjour -->
+    <section>
+        <h3>✏️ Exercice : la machine à dire bonjour</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Objectif :</strong> écrire un script <code>bonjour.py</code> qui :</p>
+                <ol>
+                    <li>📝 Demande le <strong>prénom</strong> de l'utilisateur.</li>
+                    <li>📝 Demande son <strong>âge</strong> (en années).</li>
+                    <li>📢 Affiche <code>"Bonjour PRENOM, tu auras AGE+1 ans à ton prochain anniversaire."</code></li>
+                </ol>
+                <p>⏱️ 5 minutes en binôme. Tester avec ton prénom puis avec « 12 ans ».</p>
+            </div>
+            <div class="card color1">
+                <p><strong>🧠 Indices :</strong></p>
+                <ul>
+                    <li>🎤 <code>input()</code> pour lire.</li>
+                    <li>🔢 <code>int()</code> pour convertir le texte en entier.</li>
+                    <li>✨ Une f-string pour l'affichage final.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Correction -->
+    <section>
+        <h3>✅ Correction commentée</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python">prenom = input("Ton prénom ? ")
+age = int(input("Ton âge ? "))
+
+prochain_age = age + 1
+print(f"Bonjour {prenom}, tu auras {prochain_age} ans à ton prochain anniversaire.")</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Bonnes habitudes à prendre :</strong></p>
+                <ul>
+                    <li>🏷️ Variables <strong>nommées clairement</strong> (<code>prenom</code>, pas <code>p</code>).</li>
+                    <li>🧮 Une opération intermédiaire (<code>prochain_age</code>) rend le <code>print</code> plus lisible.</li>
+                    <li>🔢 <code>int(input(...))</code> = <strong>convertir tôt</strong>, pas au milieu d'un calcul:</li>
+                    <li>💥 <code>prochain_age = int(age) + 1</code>. Pollue la lecture du code si répété partout.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : SYNTHÈSE                                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📌 À retenir de ce module</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🔁 REPL</strong></p>
+                    <ul>
+                        <li>Read – Eval – Print – Loop: pour prototyper</li>
+                        <li>Lancé par <code>python3</code></li>
+                        <li>Prompt <code>&gt;&gt;&gt;</code></li>
+                        <li>Quitter : <code>exit()</code> ou Ctrl+D</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>📜 Script</strong></p>
+                    <ul>
+                        <li>Fichier <code>.py</code></li>
+                        <li>Lancé par <code>python3 fichier.py</code></li>
+                        <li>Sauvegardable, partageable, réutilisable</li>
+                        <li>Affichage <em>uniquement</em> par <code>print()</code></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Fonctions clés vues :</strong></p>
+                <ul>
+                    <li>📢 <code>print(*objets, sep, end)</code></li>
+                    <li>🎤 <code>input(message)</code> → renvoie <strong>toujours une <code>str</code></strong></li>
+                    <li>🔢 <code>int(...)</code>, <code>float(...)</code> pour convertir</li>
+                    <li>✨ f-strings : <code>f"... {variable} ..."</code></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>

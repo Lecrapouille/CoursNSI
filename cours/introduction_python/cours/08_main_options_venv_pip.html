@@ -1,0 +1,556 @@
+<!-- Cours Python NSI — Module 08 : main, options Python, venv, pip -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🛠️ Maîtriser l'outillage</strong></p>
+                    <ul>
+                        <li>🚪 Les <strong>« points d'entrée »</strong> d'un programme Python.</li>
+                        <li>⚙️ Les <strong>options</strong> de la commande <code>python</code>.</li>
+                        <li>🏝️ Créer un <strong>environnement virtuel</strong> (venv).</li>
+                        <li>📦 Installer un module avec <code>pip</code>.</li>
+                        <li>📋 Geler ses dépendances dans <code>requirements.txt</code>.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin :</strong></p>
+                    <ul>
+                        <li>✅ Tu sais à quoi sert <code>if __name__ == "__main__"</code>.</li>
+                        <li>✅ Tu installes proprement <code>numpy</code> dans un venv.</li>
+                        <li>✅ Tu sais reproduire ton environnement sur une autre machine.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pose-toi la question :</strong> que se passe-t-il si tu installes <code>numpy</code> sur le PC de ton lycée, et que le voisin installe une version différente ? Conflit garanti, sauf si chacun a son <em>environnement isolé</em>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : LES DIFFÉRENTS « MAIN » EN PYTHON             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Comparaison avec C -->
+    <section>
+        <h3>🚪 Python n'a pas vraiment de fonction <code>main</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🐍 En Python</strong></p>
+<pre><code data-trim class="language-python"># hello.py
+print("Salut")</code></pre>
+                    <p>👉 Pas de fonction <code>main</code> obligatoire. Le fichier <strong>s'exécute de haut en bas</strong>.</p>
+                </div>
+                <div class="card color1">
+                    <p><strong>⚙️ En C</strong></p>
+<pre><code data-trim class="language-c">int main(int argc, char *argv[]) {
+    printf("Salut\n");
+    return 0;
+}</code></pre>
+                    <p>👉 La fonction <code>main</code> est <strong>obligatoire</strong>, c'est le point d'entrée.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Conséquence</strong> : en Python, l'« entrée » du programme est le <strong>fichier que tu lances</strong>. Mais il existe plusieurs <em>façons</em> de structurer cette entrée.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Style 1 - script brut -->
+    <section>
+        <h3>1️⃣ Style « script brut » (le plus simple)</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python"># script_brut.py
+print("Bonjour")
+n = int(input("Nombre ? "))
+print(f"Carré : {n * n}")</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>✅ Avantages</strong></p>
+                    <ul>
+                        <li>👶 Idéal pour débuter.</li>
+                        <li>📄 Tient en quelques lignes.</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>❌ Inconvénients</strong></p>
+                    <ul>
+                        <li>🚫 Si on importe le fichier, <strong>tout s'exécute</strong> (input, print).</li>
+                        <li>🚫 Pas de test possible isolément.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Style 2 - if __name__ -->
+    <section>
+        <h3>2️⃣ Style <code>if __name__ == "__main__"</code> ⭐</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python"># calculatrice.py
+def carre(n: int) -&gt; int:
+    return n * n
+
+def main() -&gt; None:
+    n = int(input("Nombre ? "))
+    print(f"Carré : {carre(n)}")
+
+if __name__ == "__main__":
+    main()</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 Que fait <code>__name__</code> ?</strong></p>
+                <ul>
+                    <li>📦 Variable spéciale, contient le nom du module.</li>
+                    <li>🚀 Si tu lances <code>python calculatrice.py</code> → <code>__name__ == "__main__"</code> → <strong>main() s'exécute</strong>.</li>
+                    <li>📥 Si tu fais <code>import calculatrice</code> ailleurs → <code>__name__ == "calculatrice"</code> → <strong>main() NE s'exécute pas</strong>.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 C'est <em>la</em> bonne pratique</strong>. Au bac et en projet, utilise toujours ce schéma.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Style 3 - argparse -->
+    <section>
+        <h3>3️⃣ Style « ligne de commande » avec <code>argparse</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-python"># carre_cli.py
+import argparse
+
+def carre(n: int) -&gt; int:
+    return n * n
+
+def main() -&gt; None:
+    parser = argparse.ArgumentParser(description="Calcule un carré.")
+    parser.add_argument("nombre", type=int, help="entier à mettre au carré")
+    args = parser.parse_args()
+    print(f"{args.nombre}² = {carre(args.nombre)}")
+
+if __name__ == "__main__":
+    main()</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>🖥️ Usage en terminal</strong></p>
+<pre><code data-trim class="language-bash">$ python3 carre_cli.py 7
+7² = 49
+
+$ python3 carre_cli.py --help     # Aide auto-générée 🎉
+usage: carre_cli.py [-h] nombre
+...</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Style 4 - package avec __main__.py -->
+    <section>
+        <h3>4️⃣ Style « package exécutable » avec <code>__main__.py</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📁 Structure</strong></p>
+<pre><code data-trim class="language-text">mon_outil/
+├── __init__.py
+├── __main__.py     # ← exécuté avec : python -m mon_outil
+├── core.py
+└── utils.py</code></pre>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python"># mon_outil/__main__.py
+from mon_outil.core import lancer
+
+if __name__ == "__main__":
+    lancer()</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Utilisation :</strong> <code>python -m mon_outil</code>. C'est ainsi qu'on lance <code>pip</code> lui-même (<code>python -m pip</code>) ou <code>http.server</code> (<code>python -m http.server</code>).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : LES OPTIONS DE LA COMMANDE python             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Tour d'horizon -->
+    <section>
+        <h3>⚙️ Les options utiles de <code>python</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Option</th><th>Effet</th><th>Exemple</th></tr>
+                    <tr><td><code>-c</code></td><td>Exécute une commande en ligne</td><td><code>python -c "print(2+2)"</code></td></tr>
+                    <tr><td><code>-m</code></td><td>Lance un module comme programme</td><td><code>python -m pip list</code></td></tr>
+                    <tr><td><code>-i</code></td><td>Reste en interactif après le script</td><td><code>python -i script.py</code></td></tr>
+                    <tr><td><code>-V</code> / <code>--version</code></td><td>Affiche la version</td><td><code>python -V</code></td></tr>
+                    <tr><td><code>-h</code></td><td>Aide complète</td><td><code>python -h</code></td></tr>
+                    <tr><td><code>-O</code></td><td>Optimise (désactive <code>assert</code>)</td><td><code>python -O prod.py</code></td></tr>
+                    <tr><td><code>-u</code></td><td>Sortie <em>non bufferisée</em></td><td><code>python -u serveur.py</code></td></tr>
+                    <tr><td><code>-X dev</code></td><td>Mode développement (warnings utiles)</td><td><code>python -X dev script.py</code></td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : -m en profondeur -->
+    <section>
+        <h3>🎯 Focus sur <code>-m module</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : <code>python -m X</code> dit à Python « cherche le module <code>X</code> dans ton chemin et exécute-le comme un programme ». Pratique quand tu ne connais pas le chemin exact du fichier.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>📝 Exemples utiles à connaître</strong></p>
+<pre><code data-trim class="language-bash"># Lancer pip (toujours préférer cette forme)
+python -m pip install requests
+
+# Lancer un serveur HTTP rapide dans le dossier courant
+python -m http.server 8000
+
+# Lancer une suite de tests
+python -m unittest
+
+# Voir la doc d'un module
+python -m pydoc math</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Bonne pratique</strong> : <code>python -m pip</code> est <em>plus sûr</em> que <code>pip</code> seul, car il garantit que tu utilises le pip de <strong>cette version</strong> de Python.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Compilation -->
+    <section>
+        <h3>🧱 Compilation : Python compile-t-il vraiment ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Vérité technique</strong> : Python <strong>compile</strong> ton code source <code>.py</code> en <strong>bytecode</strong> <code>.pyc</code> (cache automatique), puis l'interprète. Ce n'est <em>pas</em> compilé en code machine direct (contrairement au C).</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🛠️ Compiler explicitement</strong></p>
+<pre><code data-trim class="language-bash">python -m compileall .
+# Crée des dossiers __pycache__/
+# contenant des .pyc</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Optimisations</strong></p>
+                    <ul>
+                        <li><code>-O</code> : retire les <code>assert</code></li>
+                        <li><code>-OO</code> : retire <code>assert</code> + docstrings</li>
+                        <li>📦 Génère <code>.opt-1.pyc</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : LES ENVIRONNEMENTS VIRTUELS                   ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Pourquoi venv -->
+    <section>
+        <h3>🏝️ Pourquoi un environnement virtuel ?</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🚨 Le problème</strong></p>
+                <ul>
+                    <li>📦 Projet A : a besoin de <code>numpy 1.20</code>.</li>
+                    <li>📦 Projet B : a besoin de <code>numpy 1.26</code>.</li>
+                    <li>💥 Une seule version peut être installée globalement → conflit !</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>✅ La solution : un <em>venv</em> par projet</strong></p>
+                <ul>
+                    <li>🏝️ Chaque projet a sa propre bulle isolée.</li>
+                    <li>📦 Ses propres bibliothèques, sa propre version Python.</li>
+                    <li>🔓 Aucun impact sur les autres projets ou le système.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Analogie</strong> : comme avoir <strong>une trousse par matière</strong> au collège, au lieu d'une seule trousse géante où on se perd.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Créer un venv -->
+    <section>
+        <h3>🛠️ Créer et utiliser un venv</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📋 Recette complète</strong></p>
+<pre><code data-trim class="language-bash"># 1. Dans le dossier de ton projet
+cd mon_projet
+
+# 2. Créer un venv (dossier .venv ici)
+python3 -m venv .venv
+
+# 3. L'activer
+#    Linux / macOS :
+source .venv/bin/activate
+#    Windows :
+.venv\Scripts\activate
+
+# 4. Vérifier (le prompt change : (.venv) $)
+which python      # → .venv/bin/python
+python -V         # → version du venv
+
+# 5. Installer ce dont tu as besoin
+pip install requests numpy
+
+# 6. Quand tu as fini, désactiver
+deactivate</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : .gitignore et bonnes pratiques -->
+    <section>
+        <h3>📁 Le venv et Git : ne <em>jamais</em> versionner</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🚫 Le venv ne se commit pas</strong> : il est <strong>spécifique à la machine</strong>, contient des chemins absolus, et peut peser des Go.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 <code>.gitignore</code> typique</strong></p>
+<pre><code data-trim class="language-text">.venv/
+__pycache__/
+*.pyc
+.env</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>🔄 On versionne seulement</strong></p>
+                    <ul>
+                        <li>📋 <code>requirements.txt</code> (liste des paquets)</li>
+                        <li>📜 le code source <code>.py</code></li>
+                        <li>📄 la doc (<code>README.md</code>)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : PIP                                           ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : pip définition -->
+    <section>
+        <h3>📦 <code>pip</code> : l'installateur de paquets Python</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : <code>pip</code> est l'outil officiel pour télécharger et installer des bibliothèques depuis <strong>PyPI</strong> (Python Package Index, <a href="https://pypi.org">pypi.org</a>).</p>
+                <ul>
+                    <li>🌍 Plus de <strong>500 000 paquets</strong> disponibles.</li>
+                    <li>🐍 Livré avec Python depuis la version 3.4.</li>
+                    <li>🛡️ Toujours préférer <code>python -m pip</code> à <code>pip</code> seul.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Commandes pip -->
+    <section>
+        <h3>🛠️ Les 7 commandes <code>pip</code> à connaître</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Commande</th><th>Effet</th></tr>
+                    <tr><td><code>pip install requests</code></td><td>Installe le paquet <code>requests</code></td></tr>
+                    <tr><td><code>pip install requests==2.31</code></td><td>Installe une <strong>version précise</strong></td></tr>
+                    <tr><td><code>pip install -r requirements.txt</code></td><td>Installe tout depuis un fichier</td></tr>
+                    <tr><td><code>pip list</code></td><td>Liste les paquets installés</td></tr>
+                    <tr><td><code>pip show requests</code></td><td>Détails sur un paquet</td></tr>
+                    <tr><td><code>pip uninstall requests</code></td><td>Désinstalle</td></tr>
+                    <tr><td><code>pip freeze &gt; requirements.txt</code></td><td>Génère le fichier des dépendances</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Astuce</strong> : <code>pip install -U requests</code> met à jour vers la dernière version disponible.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : requirements.txt -->
+    <section>
+        <h3>📋 Le fichier <code>requirements.txt</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Rôle</strong> : permettre à <em>n'importe qui</em> (toi, ton prof, un recruteur) de reproduire <strong>exactement</strong> ton environnement.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Exemple <code>requirements.txt</code></strong></p>
+<pre><code data-trim class="language-text">numpy==1.26.4
+pandas==2.2.0
+matplotlib&gt;=3.8
+requests~=2.31</code></pre>
+                    <ul>
+                        <li><code>==</code> : version <strong>exacte</strong></li>
+                        <li><code>&gt;=</code> : au moins cette version</li>
+                        <li><code>~=</code> : compatible mineur</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🔁 Workflow type</strong></p>
+<pre><code data-trim class="language-bash"># Sur ta machine
+pip install numpy pandas
+pip freeze &gt; requirements.txt
+git add requirements.txt
+git commit -m "ajout deps"
+
+# Sur le PC du voisin
+git clone …
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+# ✅ même config exacte</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Hors-ligne -->
+    <section>
+        <h3>🛜 Pas de Wi-Fi ? Installer hors ligne</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📦 Workflow offline</strong></p>
+                <ol>
+                    <li>📥 Sur un PC <strong>connecté</strong> : télécharger les <code>.whl</code> dans un dossier.</li>
+<li>💾 Copier le dossier (clé USB, partage réseau).</li>
+                    <li>📦 Sur le PC <strong>déconnecté</strong> : installer depuis le dossier local.</li>
+                </ol>
+<pre><code data-trim class="language-bash"># PC en ligne
+pip download numpy pandas -d ./wheels
+
+# PC hors ligne
+pip install --no-index --find-links ./wheels numpy pandas</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Pratique au lycée</strong> : ton prof peut préparer un dossier <code>wheels</code> pour la classe, et chacun installe sans Internet.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : MISE EN PRATIQUE                              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Exercice setup projet -->
+    <section>
+        <h3>✏️ Exercice : monter un mini-projet from scratch</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Mission</strong> : en 10 minutes, prépare un projet « météo » :</p>
+                <ol>
+                    <li>📁 Crée un dossier <code>meteo/</code>.</li>
+                    <li>🏝️ Crée et active un venv.</li>
+                    <li>📦 Installe <code>requests</code>.</li>
+                    <li>📝 Écris <code>meteo.py</code> qui affiche <em>« la météo arrive bientôt »</em>.</li>
+                    <li>🚪 Structure-le avec <code>if __name__ == "__main__"</code>.</li>
+                    <li>📋 Génère un <code>requirements.txt</code>.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Correction -->
+    <section>
+        <h3>✅ Correction pas à pas</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-bash">mkdir meteo && cd meteo
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install requests
+echo "*.pyc
+__pycache__/
+.venv/" &gt; .gitignore</code></pre>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python"># meteo.py
+import requests   # importé mais pas encore utilisé
+
+def afficher_accueil() -&gt; None:
+    """Message d'accueil de l'application météo."""
+    print("🌤️ La météo arrive bientôt !")
+
+def main() -&gt; None:
+    afficher_accueil()
+
+if __name__ == "__main__":
+    main()</code></pre>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-bash">python meteo.py
+# 🌤️ La météo arrive bientôt !
+
+pip freeze &gt; requirements.txt
+cat requirements.txt
+# requests==2.31.0
+# certifi==...
+# ...</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : SYNTHÈSE                                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📌 À retenir</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🚪 Points d'entrée</strong></p>
+                    <ul>
+                        <li><code>script.py</code> exécuté direct</li>
+                        <li><code>if __name__ == "__main__"</code> ⭐</li>
+                        <li><code>argparse</code> pour CLI</li>
+                        <li><code>python -m package</code> via <code>__main__.py</code></li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>⚙️ Options</strong></p>
+                    <ul>
+                        <li><code>-c "code"</code> : exécution ponctuelle</li>
+                        <li><code>-m module</code> : module comme prog</li>
+                        <li><code>-i</code> : reste en REPL après</li>
+                        <li><code>-O</code> : optimisations</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>🏝️ Environnement isolé</strong></p>
+                <ol>
+                    <li><code>python -m venv .venv</code> puis <code>source .venv/bin/activate</code></li>
+                    <li><code>pip install paquet</code> (toujours dans le venv)</li>
+                    <li><code>pip freeze &gt; requirements.txt</code> pour partager</li>
+                    <li>🚫 <strong>Ne jamais</strong> committer <code>.venv/</code></li>
+                </ol>
+            </div>
+        </div>
+    </section>
+</section>

@@ -1,0 +1,582 @@
+<!-- Cours Python NSI — Module 09 : Tests unitaires, couverture, documentation offline -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🧪 Vérifier et documenter</strong></p>
+                    <ul>
+                        <li>🧪 Pourquoi <strong>tester</strong> son code.</li>
+                        <li>✅ Écrire un <strong>test unitaire</strong> avec <code>unittest</code> et <code>pytest</code>.</li>
+                        <li>📊 Mesurer la <strong>couverture de code</strong>.</li>
+                        <li>📖 Trouver la doc Python <strong>sans Internet</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin :</strong></p>
+                    <ul>
+                        <li>✅ Tu lances une suite de tests d'un projet.</li>
+                        <li>✅ Tu sais ce que veut dire « 87 % de couverture ».</li>
+                        <li>✅ Tu trouves l'aide d'un module en mode avion.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pose-toi la question :</strong> ton programme « marche ». Mais comment <strong>prouves-tu</strong> qu'il marche, même après l'avoir modifié 50 fois ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : POURQUOI TESTER ?                             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Motivation -->
+    <section>
+        <h3>🤔 « Mon code marche, pourquoi le tester ? »</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Sans tests</th><th>Avec tests</th></tr>
+                    <tr>
+                        <td>🙏 « J'espère que ça marche encore »</td>
+                        <td>✅ « Je <strong>sais</strong> que ça marche »</td>
+                    </tr>
+                    <tr>
+                        <td>🐛 Bugs détectés <em>en production</em></td>
+                        <td>🐛 Bugs détectés <em>avant le commit</em></td>
+                    </tr>
+                    <tr>
+                        <td>😱 Peur de modifier (« si je casse… »)</td>
+                        <td>😎 Refactor sans crainte (les tests veillent)</td>
+                    </tr>
+                    <tr>
+                        <td>📃 Doc qui ment</td>
+                        <td>📃 Tests = doc <em>vivante</em></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Maxime du métier :</strong> <em>« Le code non testé est du code cassé. »</em> (— l'expérience)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Anatomie d'un test -->
+    <section>
+        <h3>🧬 Anatomie d'un test : AAA</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Pattern universel</strong> : un test = 3 phases.</p>
+                <ol>
+                    <li>🅰️ <strong>Arrange</strong> : prépare les données d'entrée.</li>
+                    <li>🅰️ <strong>Act</strong> : appelle la fonction à tester.</li>
+                    <li>🅰️ <strong>Assert</strong> : vérifie que le résultat est attendu.</li>
+                </ol>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">def test_moyenne_3_notes_egales():
+    # 🅰️ Arrange : préparer
+    notes = [10, 10, 10]
+
+    # 🅰️ Act : exécuter
+    resultat = calculer_moyenne(notes)
+
+    # 🅰️ Assert : vérifier
+    assert resultat == 10</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : assert -->
+    <section>
+        <h3>✅ Le mot-clé <code>assert</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : <code>assert condition</code> ne fait rien si <code>condition</code> est vraie. Si elle est <strong>fausse</strong>, Python lève <code>AssertionError</code>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+<pre><code data-trim class="language-python">def carre(n):
+    return n * n
+
+assert carre(3) == 9       # ✅ rien ne se passe
+assert carre(0) == 0       # ✅
+assert carre(-2) == 4      # ✅
+
+assert carre(2) == 5       # 💥 AssertionError</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Attention</strong></p>
+                    <ul>
+                        <li>🚫 <code>assert</code> est <strong>désactivé</strong> avec <code>python -O</code>.</li>
+                        <li>🎯 Donc <code>assert</code> = pour les <strong>tests</strong>, pas pour valider des saisies utilisateur en production.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : LES TESTS AVEC unittest                       ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : unittest -->
+    <section>
+        <h3>🏛️ <code>unittest</code> : le framework standard</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Avantages</strong> : livré avec Python (stdlib), pas d'installation, format reconnu au bac.</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python"># test_notes.py
+import unittest
+from notes import calculer_moyenne
+
+class TestMoyenne(unittest.TestCase):
+
+    def test_trois_notes_egales(self):
+        self.assertEqual(calculer_moyenne([10, 10, 10]), 10)
+
+    def test_liste_vide_leve_erreur(self):
+        with self.assertRaises(ZeroDivisionError):
+            calculer_moyenne([])
+
+    def test_moyenne_decimale(self):
+        self.assertAlmostEqual(calculer_moyenne([1, 2]), 1.5)
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Lancer les tests -->
+    <section>
+        <h3>🚀 Lancer les tests <code>unittest</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-bash"># Méthode 1 : directement
+python test_notes.py
+
+# Méthode 2 : auto-découverte
+python -m unittest
+
+# Méthode 3 : verbeux
+python -m unittest -v</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>📊 Résultat</strong></p>
+<pre><code data-trim class="language-text">test_liste_vide_leve_erreur (test_notes.TestMoyenne) ... ok
+test_moyenne_decimale         (test_notes.TestMoyenne) ... ok
+test_trois_notes_egales       (test_notes.TestMoyenne) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK   🎉</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Méthodes d'assertion -->
+    <section>
+        <h3>🛠️ Les <code>assert*</code> les plus utiles de <code>unittest</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Méthode</th><th>Vérifie que…</th></tr>
+                    <tr><td><code>assertEqual(a, b)</code></td><td><code>a == b</code></td></tr>
+                    <tr><td><code>assertNotEqual(a, b)</code></td><td><code>a != b</code></td></tr>
+                    <tr><td><code>assertTrue(x)</code></td><td><code>bool(x) is True</code></td></tr>
+                    <tr><td><code>assertFalse(x)</code></td><td><code>bool(x) is False</code></td></tr>
+                    <tr><td><code>assertIn(elem, conteneur)</code></td><td><code>elem in conteneur</code></td></tr>
+                    <tr><td><code>assertAlmostEqual(a, b)</code></td><td>égalité approchée (utile pour <code>float</code>)</td></tr>
+                    <tr><td><code>assertRaises(Erreur)</code></td><td>l'appel lève une exception</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : PYTEST (bonus moderne)                        ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : pytest -->
+    <section>
+        <h3>🚀 <code>pytest</code> : le framework moderne</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Avantages</strong> sur <code>unittest</code> :</p>
+                <ul>
+                    <li>📏 Tests = simples <strong>fonctions</strong>, plus de classe obligatoire.</li>
+                    <li>✅ <code>assert</code> Python natif : pas besoin d'<code>assertEqual</code>.</li>
+                    <li>🎨 Messages d'erreur très lisibles.</li>
+                    <li>📦 Énorme écosystème de plugins.</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 <code>test_notes.py</code></strong></p>
+<pre><code data-trim class="language-python">import pytest
+from notes import calculer_moyenne
+
+def test_trois_notes_egales():
+    assert calculer_moyenne([10, 10, 10]) == 10
+
+def test_liste_vide():
+    with pytest.raises(ZeroDivisionError):
+        calculer_moyenne([])
+
+def test_decimale():
+    assert calculer_moyenne([1, 2]) == 1.5</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🚀 Lancer</strong></p>
+<pre><code data-trim class="language-bash">pip install pytest
+pytest             # auto-découverte
+pytest -v          # verbeux
+pytest -k decim    # filtrage par nom</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Sortie pytest -->
+    <section>
+        <h3>🎨 Sortie <code>pytest</code> quand un test échoue</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+<pre><code data-trim class="language-text">FAILED test_notes.py::test_decimale - assert 1.4 == 1.5
+
+>       assert calculer_moyenne([1, 2]) == 1.5
+E       assert 1.4 == 1.5
+E         + where 1.4 = calculer_moyenne([1, 2])
+
+================ 1 failed, 2 passed in 0.05s ================</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Tu vois directement :</strong></p>
+                <ul>
+                    <li>📍 Le <em>fichier</em> et le <em>nom du test</em>.</li>
+                    <li>🧮 La valeur <em>attendue</em> vs la valeur <em>obtenue</em>.</li>
+                    <li>🔍 Les <em>variables intermédiaires</em>.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : COUVERTURE DE CODE                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Couverture définition -->
+    <section>
+        <h3>📊 Couverture de code (<em>code coverage</em>)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : pourcentage de <strong>lignes de code</strong> (ou de <strong>branches</strong>) exécutées au moins une fois par la suite de tests.</p>
+                <ul>
+                    <li>📉 <strong>0 %</strong> : aucun test ne touche ton code.</li>
+                    <li>📈 <strong>80 %</strong> : 4 lignes sur 5 sont testées.</li>
+                    <li>🎯 <strong>100 %</strong> : chaque ligne a été visitée.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Attention</strong> : 100 % de couverture <strong>ne prouve pas</strong> l'absence de bugs ! Ça prouve juste que chaque ligne s'exécute. Le <em>raisonnement</em> peut rester faux.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Outil coverage -->
+    <section>
+        <h3>🛠️ <code>coverage.py</code> en pratique</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+<pre><code data-trim class="language-bash"># 1. Installer
+pip install coverage
+
+# 2. Lancer les tests avec mesure
+coverage run -m pytest      # ou : coverage run -m unittest
+
+# 3. Voir le rapport en console
+coverage report
+# Name           Stmts   Miss  Cover
+# --------------------------------------
+# notes.py          12      2    83 %
+# test_notes.py     15      0   100 %
+# --------------------------------------
+# TOTAL             27      2    93 %
+
+# 4. Rapport HTML interactif
+coverage html
+# Ouvre htmlcov/index.html dans un navigateur</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>🎨 Le HTML</strong> colore <span style="color: #50fa7b;">en vert</span> les lignes testées et <span style="color: #ff5555;">en rouge</span> celles qui ne le sont pas. Très visuel pour cibler les manques.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Combien viser ? -->
+    <section>
+        <h3>🎯 Quel objectif de couverture viser ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Couverture</th><th>Verdict</th></tr>
+                    <tr><td>&lt; 50 %</td><td>🚨 Insuffisant — code fragile</td></tr>
+                    <tr><td>50-70 %</td><td>🤔 Améliorable</td></tr>
+                    <tr><td>70-85 %</td><td>✅ Bonne moyenne pro</td></tr>
+                    <tr><td>85-95 %</td><td>🌟 Excellent</td></tr>
+                    <tr><td>100 %</td><td>🏆 Idéal mais coûteux ; viser surtout 100 % du <em>cœur métier</em></td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Réflexion :</strong> faut-il tester le code qui <em>affiche</em> (impressions, interface) ? Souvent non, on teste plutôt la <strong>logique métier</strong>. Couvrir l'UI demande des outils différents.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : LA DOCUMENTATION HORS-LIGNE                   ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : help() -->
+    <section>
+        <h3>📖 La doc <em>est dans Python</em> : <code>help()</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : Python <em>embarque sa propre documentation</em>. Pas besoin d'Internet pour comprendre n'importe quel module.</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-python">help(print)
+# Help on built-in function print in module builtins:
+#
+# print(*args, sep=' ', end='\n', file=sys.stdout, flush=False)
+#     Prints the values to a stream...
+
+help(list.append)
+# L.append(object) -&gt; None -- append object to end
+
+import math
+help(math)        # documentation complète du module
+help(math.sqrt)   # juste une fonction</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : dir() et __doc__ -->
+    <section>
+        <h3>🔍 Explorer ce qu'offre un module : <code>dir()</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 Lister</strong></p>
+<pre><code data-trim class="language-python">import math
+
+dir(math)
+# ['__doc__', 'acos', 'cos', 'pi',
+#  'sin', 'sqrt', 'tan', ...]
+
+# Filtrer les attributs « publics »
+[x for x in dir(math) if not x.startswith("_")]</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📝 Lire la docstring brute</strong></p>
+<pre><code data-trim class="language-python">print(math.sqrt.__doc__)
+# Return the square root of x.
+
+print(math.__doc__)
+# This module provides access to the
+# mathematical functions...</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : pydoc -->
+    <section>
+        <h3>📜 <code>pydoc</code> : la doc en ligne de commande</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : <code>pydoc</code> est l'outil officiel pour parcourir la doc en mode terminal <strong>ou</strong> sous forme de site local.</p>
+            </div>
+            <div class="card color2">
+<pre><code data-trim class="language-bash"># Lire la doc d'un module
+python -m pydoc math
+python -m pydoc list
+python -m pydoc requests        # marche aussi pour les libs installées
+
+# Chercher partout
+python -m pydoc -k regular     # tous modules contenant "regular"
+
+# Lancer un mini site local
+python -m pydoc -p 8000
+# Ouvre http://localhost:8000 dans ton navigateur 🎉</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Sans Internet</strong>, <code>python -m pydoc -p 8000</code> te donne <strong>toute la doc</strong> de tous les modules installés sur ta machine, joliment formatée.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Doc HTML officielle -->
+    <section>
+        <h3>📚 Télécharger la doc officielle Python</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📦 Format proposé par python.org</strong> : la documentation complète existe en <strong>PDF</strong>, <strong>HTML zippé</strong> et <strong>ePub</strong>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🌐 URL à connaître</strong></p>
+                    <ul>
+                        <li><code>https://docs.python.org/fr/</code> — doc en français.</li>
+                        <li><code>https://docs.python.org/fr/3/download.html</code> — téléchargements.</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>📁 Une fois téléchargé</strong></p>
+                    <ul>
+                        <li>📦 Dézipper le fichier.</li>
+                        <li>🌍 Ouvrir <code>index.html</code> dans un navigateur.</li>
+                        <li>🔍 Tu as un <strong>moteur de recherche local</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Pratique au lycée</strong> : ton prof peut copier la doc HTML sur la clé USB du labo. Aucune connexion nécessaire pour TP et bac blanc.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Autres outils offline -->
+    <section>
+        <h3>🛠️ D'autres outils pour la doc hors ligne</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Outil</th><th>Type</th><th>Pourquoi</th></tr>
+                    <tr><td>🐚 <code>help()</code> en REPL</td><td>Intégré</td><td>Immédiat, aucun setup</td></tr>
+                    <tr><td>📜 <code>python -m pydoc -p 8000</code></td><td>Intégré</td><td>Site local complet</td></tr>
+                    <tr><td>📖 Zip HTML python.org</td><td>Téléchargement</td><td>Doc officielle complète offline</td></tr>
+                    <tr><td>📚 Zeal (Linux/Win) / Dash (macOS)</td><td>App externe</td><td>Doc unifiée Python/HTML/SQL/…</td></tr>
+                    <tr><td>📓 <code>tldr</code> / <code>man</code></td><td>Terminal</td><td>Pour les outils CLI Python</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Méta-règle :</strong> avant de chercher sur Google, <strong>essaie <code>help()</code></strong>. La réponse est souvent à 1 commande de distance.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : EXERCICE FIL ROUGE                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : énoncé -->
+    <section>
+        <h3>✏️ Exercice : code + tests + couverture</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Mission</strong> :</p>
+                <ol>
+                    <li>📝 Écris <code>notes.py</code> avec <code>calculer_moyenne(notes)</code>.</li>
+                    <li>🧪 Écris <code>test_notes.py</code> avec <strong>3 tests</strong> au choix (pytest).</li>
+                    <li>🚀 Lance <code>pytest</code>, vérifie qu'ils passent.</li>
+                    <li>📊 Lance <code>coverage run -m pytest</code> puis <code>coverage report</code>.</li>
+                    <li>🎯 Vise <strong>≥ 90 %</strong> de couverture.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : correction -->
+    <section>
+        <h3>✅ Correction</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 <code>notes.py</code></strong></p>
+<pre><code data-trim class="language-python">def calculer_moyenne(notes: list[float]) -&gt; float:
+    """Moyenne arithmétique d'une liste de notes."""
+    if not notes:
+        raise ValueError("Liste vide")
+    return sum(notes) / len(notes)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🧪 <code>test_notes.py</code></strong></p>
+<pre><code data-trim class="language-python">import pytest
+from notes import calculer_moyenne
+
+def test_moyenne_simple():
+    assert calculer_moyenne([10, 10]) == 10
+
+def test_moyenne_floats():
+    assert calculer_moyenne([1, 2]) == 1.5
+
+def test_liste_vide():
+    with pytest.raises(ValueError):
+        calculer_moyenne([])</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>📊 Résultat attendu :</strong> <code>3 passed</code>. Couverture : 100 % sur <code>notes.py</code> (les 3 lignes utiles sont toutes exécutées).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 8 : SYNTHÈSE                                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📌 À retenir</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🧪 Tester</strong></p>
+                    <ul>
+                        <li>Pattern AAA : Arrange / Act / Assert</li>
+                        <li><code>unittest</code> (stdlib) ou <code>pytest</code> (moderne)</li>
+                        <li><code>assert</code> simple en pytest</li>
+                        <li>Lancer : <code>python -m unittest</code> / <code>pytest</code></li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>📊 Couvrir</strong></p>
+                    <ul>
+                        <li><code>coverage run -m pytest</code></li>
+                        <li><code>coverage report</code> / <code>coverage html</code></li>
+                        <li>Vise 80 %+ sur la logique métier</li>
+                        <li>⚠️ 100 % ≠ zéro bug</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>📖 Documentation offline</strong></p>
+                <ul>
+                    <li>🐚 <code>help(obj)</code> et <code>dir(module)</code> dans le REPL.</li>
+                    <li>📜 <code>python -m pydoc -p 8000</code> pour un site local.</li>
+                    <li>📦 Doc HTML zippée téléchargeable sur python.org.</li>
+                </ul>
+            </div>
+        </div>
+        <aside class="notes">
+            En TP, faire installer pytest + coverage dans un venv. Demander aux élèves d'écrire un test qui <em>échoue</em> volontairement pour voir la sortie d'erreur.
+        </aside>
+    </section>
+</section>
