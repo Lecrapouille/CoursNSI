@@ -1,0 +1,51 @@
+vas-y, viens, on recrée TOUT internet... de zéro
+https://youtu.be/HRa31C7zfzk?si=eDJAoBxKGhRwrHLR
+
+Comprendre la magie qui permet en 1 clic qu'un ordinateur d'envoyer un paquet de bits à une machine à l'autre bout du monde.
+
+il nous faut un moyen pour transporter des bits. Cuire => cable et relier 2 ordi: il faut une carte reseau qui module la tension dans le cable.
+Expliquer comment synchroniser un signal electrique (debut et fin si un machine est rapide et l'autre lente)
+au lieu de coder 1 et 0 par une tension constante on prend l'encodage manchester que 1 c'est un front montant et que 0 est un frant descendant
+dire que le souci est qu'on divise /2 le debit => on utilise PAM4 (4 niveaux de tension) => la diff de tension peut entrainer
+des erreurs de lecture => on utilise un FEC (Forward Error Correction) pour corriger les erreurs de lecture => bit de parité
+
+2 ordinatuers reliés entre eux par un cable et leur carte reseau. On ne peut relier tous les ordinateurs entre eux car il y a trop de cables. la solution c'est le switch.
+On commence par relier les ordinateurs entre eux au sein d'un meme foyer. Il faut un identifiant unique pour chaque machin dans le monde: address mac
+une machine pour communiquer avec une autre machine doit passer par le switch: cablage. mais comment le switch connait les addresses mac
+des machines ? il faut un langage en commu: Ce protocol Ethernet: on ajoute un header et un footer au message que l'on envoie:
+on ajoute un preambule,  des mac de destination et source et CRC. Taille max 1500 octets pour eviter de renvoyer des paquets trop gros s'il y a erreur de transmission.
+
+Le switch sait comment ce qu'on veut faire mais comment connitre le destinataire ? Au debut le switch ne sait rien il n'a que des cables.
+Quand il recoit un message il regarde l'adresse mac source. Si elle n'est pas dans sa table il l'ajoute dans la switching table + duree d'expiration pour sa deletion si la machine source disparait.
+
+On ne sait pas encore ou est le destinataire car on ne connait qu'une seule entree. Le switch boadcast a tous les autres cables.
+Les machines lui repondent ou l'ignorent. La switching table est mise a jour. quand un message arrive il est forwarding. On vient de creer une LAN.
+
+On a maintenant plein de reseau locaux. il faut maintenant creer une infrastructure pour relier ces reseaux entre eux peut importe ou ils se trouvent dans le monde.
+Le principe est le meme que la Poste: on ecrit une addresse graduellement plus precise: pays puis departemental puis la ville municipal puis la rue puis le bon foyer puis a la bonne personne
+
+reseaux postaux = AS (Autonomous System) qui sont des FAI (Fournisseurs d'Acces Internet) qui sont regroupés en tiers niveau: tiers 1 (cable sous marin: gratuit entre eux)
+fait payer des frais aux tiers 2 (free pour Orange). Tiers 3.
+
+L'addresse graduée de la poste c'es l'addresse IP: internet protocol. Il y a 2 versions: IPv4 et IPv6. 4 numeros graduels de 8 bits. 32 bits en tout qui code une machine unique.
+Un reseau d'un plus gros reseau ... toutes les machines appartenant a un meme reseau partagent le meme prefix de l'addresse IP => CIDR
+8.45.67.0/24 => 24 bits pour le prefix, 8 bits pour le suffixe => on garde "8." pour subnet et "0.0.0" pour la partie host qui est unique pour
+chaque machine machine. Exemple "8.45.67.1" au lieu de chercher une machine sur 32 bits on cherche sur 8 bits. Une fois le reseau trouvé on lui file le message
+et lui se charge de trouver le 2eme reseau le plus gros => agregation. Donc a partir de l'addresse IP on peut trouver le point presence de la ville ou tu habites
+82.64.32.0/24 => 82.64.32
+
+Cette IP est ajouté a nos données (comme pour le MAC): IP source et IP destination: le protocole internet se rajoute sur le protocole Ethernet.
+
+<header ethernet> <header internet> <payload> <footer ethernet>
+
+Les routeurs sont reliés entre eux. Le role des routeurs est de router les données d'une addresse IP à une autre addresse IP.
+
+Comment connaitre la route ? Si c'est dans un AS: c'est l'algorithme de Dijkstra. Le poids des arcs: plus le poids est faible plus le chemin est court (meilleur debit, frais entre tiers)
+
+trouver le chemin le plus court pour joindre la destination.
+Expliquer le protocole ARP (Address Resolution Protocol) pour trouver l'addresse MAC d'une machine à partir de son addresse IP.
+
+Probleme de taille IP = 32 bits => 2^32 = 4.3 milliards de machines possibles => Utiliser addresse privées. Le numero de port.
+
+
+
