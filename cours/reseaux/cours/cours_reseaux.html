@@ -2068,11 +2068,263 @@ C ──────(2)─────┘</code></pre>
                     </li>
                     <li>🛡️ <strong>Ex. 8</strong> — Comment HTTPS protège-t-il d'une attaque MitM grâce aux certificats ?</li>
                     <li>🤝 <strong>Ex. 9</strong> — Décris en 4 étapes ce que fait ARP quand ton PC veut joindre <code>192.168.1.10</code>.</li>
+                    <li>🧩 <strong>Ex. 10 🔵</strong> — Voir le chapitre suivant : ping PC-2 → PC-1 impossible (schéma Packet Tracer).</li>
                 </ol>
             </div>
         </div>
     </section>
+</section>
 
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 21 : EXERCICE — ROUTAGE ENTRE DEUX LAN              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : vocabulaire SM et DG -->
+    <section>
+        <h3>📖 Avant l'exercice : SM et DG</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 SM — Subnet Mask</strong> (masque de sous-réseau)</p>
+                <ul>
+                    <li>🎭 Indique quelle partie de l'adresse IP identifie le <strong>réseau</strong> et quelle partie identifie la <strong>machine</strong>.</li>
+                    <li>📝 Exemple : <code>255.255.255.0</code> = notation <code>/24</code> → les 3 premiers octets = réseau.</li>
+                    <li>🔍 Deux machines peuvent se parler <em>directement</em> seulement si elles sont sur le <em>même réseau</em> (même préfixe + même masque).</li>
+                </ul>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 DG — Default Gateway</strong> (passerelle par défaut)</p>
+                <ul>
+                    <li>🧭 Adresse IP du <strong>routeur</strong> par lequel une machine envoie tout ce qui sort de son réseau local.</li>
+                    <li>🏠 « Je ne connais pas cette destination → je passe par ma DG. »</li>
+                    <li>📝 Exemple : PC-2 avec DG <code>192.168.65.1</code> = l'interface <code>Gig0/0</code> de R-2.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : énoncé + schéma -->
+    <section>
+        <h3>🧩 Exercice difficile — deux LAN, deux routeurs</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>✏️ Énoncé</strong></p>
+                <p>Après la configuration de ce LAN, on constate que le <strong>PC-2</strong> peut <code>ping</code> l'interface <strong>GigabitEthernet 0/1</strong> du routeur <strong>R-1</strong>, mais <em>pas</em> le <strong>PC-1</strong>.</p>
+                <p>👉 <strong>Pourquoi ?</strong> Propose une correction.</p>
+            </div>
+            <div class="card color2">
+                <img src="pics/Exercice.png" alt="Schéma : PC-1 et R-1 sur le LAN gauche, PC-2 et R-2 sur le LAN droit, reliés par 192.168.70.0/24"
+                     style="max-width: 100%; max-height: 420px; display: block; margin: 0 auto;">
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : lire le schéma -->
+    <section>
+        <h3>🔍 Lire le schéma avant de répondre</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Équipement</th><th>IP</th><th>SM</th><th>DG</th></tr>
+                    <tr>
+                        <td>💻 PC-1</td>
+                        <td><code>192.168.1.20</code></td>
+                        <td><code>/24</code></td>
+                        <td><code>192.168.20.1</code> (R-1)</td>
+                    </tr>
+                    <tr>
+                        <td>🧭 R-1 <code>Gig0/0</code></td>
+                        <td><code>192.168.20.1</code></td>
+                        <td><code>/24</code></td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td>💻 PC-2</td>
+                        <td><code>192.168.65.65</code></td>
+                        <td><code>/24</code></td>
+                        <td><code>192.168.65.1</code> (R-2)</td>
+                    </tr>
+                    <tr>
+                        <td>🧭 R-2 <code>Gig0/0</code></td>
+                        <td><code>192.168.65.1</code></td>
+                        <td><code>/24</code></td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td>🔗 R-1 ↔ R-2</td>
+                        <td colspan="3"><code>192.168.70.0/24</code> (<code>Gig0/1</code> des deux côtés)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Piège bonus</strong> : PC-1 est en <code>192.168.1.0/24</code> mais sa DG est en <code>192.168.20.0/24</code> — ce n'est pas cohérent ! Corriger l'IP de PC-1 en <code>192.168.20.20</code> serait nécessaire <em>en plus</em> de la route manquante.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : correction courte -->
+    <section>
+        <h3>✅ Correction courte</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>🎯 Diagnostic</strong> : il manque probablement une <strong>route statique</strong> sur <strong>R-1</strong> pour atteindre le réseau du PC-2 (<code>192.168.65.0/24</code>).</p>
+                <ul>
+                    <li>✅ PC-2 → interface <code>Gig0/1</code> de R-1 : OK (réseau <code>192.168.70.0/24</code>, directement joignable via R-2).</li>
+                    <li>❌ PC-2 → PC-1 : le paquet peut arriver, mais la <em>réponse</em> reste bloquée sur R-1.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p><strong>🔧 Correction</strong> — ajouter sur R-1 :</p>
+                <pre><code data-trim class="language-text">R-1(config)# ip route 192.168.65.0 255.255.255.0 192.168.70.2</code></pre>
+                <p>👉 Envoie tout trafic vers <code>192.168.65.0/24</code> à R-2 (next-hop <code>192.168.70.2</code> sur le lien inter-routeurs).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : explication pas à pas (1) -->
+    <section>
+        <h3>🚶 Explication pas à pas (1/3)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🏘️ Chaque PC a son « réseau local »</strong></p>
+                <ul>
+                    <li>💻 PC-1 → réseau <code>192.168.20.0/24</code> (via R-1 <code>Gig0/0</code>).</li>
+                    <li>💻 PC-2 → réseau <code>192.168.65.0/24</code> (via R-2 <code>Gig0/0</code>).</li>
+                    <li>🔗 R-1 et R-2 partagent le réseau <code>192.168.70.0/24</code>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🧭 Chaque PC a une passerelle par défaut (DG)</strong></p>
+                <ul>
+                    <li>PC-1 envoie tout ce qui sort de <code>192.168.20.x</code> → <strong>R-1</strong>.</li>
+                    <li>PC-2 envoie tout ce qui sort de <code>192.168.65.x</code> → <strong>R-2</strong>.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : explication pas à pas (2) -->
+    <section>
+        <h3>🚶 Explication pas à pas (2/3) — l'aller</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📤 Quand PC-2 ping PC-1</strong></p>
+                <ol>
+                    <li>PC-2 voit que PC-1 n'est <em>pas</em> sur son réseau → envoie à sa DG (<strong>R-2</strong>).</li>
+                    <li>R-2 sait que le réseau de PC-1 (<code>192.168.20.0/24</code>) est derrière <strong>R-1</strong> → envoie sur <code>192.168.70.0/24</code>.</li>
+                    <li>R-1 reçoit le paquet, le réseau de PC-1 est <em>directement connecté</em> → transmet à PC-1.</li>
+                </ol>
+            </div>
+            <div class="card color3">
+                <p>💡 L'<em>aller</em> peut donc fonctionner si R-2 a bien une route vers <code>192.168.20.0/24</code> via R-1. C'est le <em>retour</em> qui coince.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : explication pas à pas (3) -->
+    <section>
+        <h3>🚶 Explication pas à pas (3/3) — le retour bloqué</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📥 PC-1 répond à PC-2</strong></p>
+                <ol>
+                    <li>PC-1 envoie la réponse à sa DG (<strong>R-1</strong>).</li>
+                    <li>R-1 regarde sa <strong>table de routage</strong> : « Où est <code>192.168.65.0/24</code> ? »</li>
+                    <li>❌ Aucune entrée → R-1 <em>ne sait pas</em> où envoyer le paquet → ping échoue.</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 PC-2 peut pinguer <code>Gig0/1</code> de R-1 car cette IP est sur <code>192.168.70.0/24</code>, réseau que R-2 connaît. Ce n'est <em>pas</em> un aller-retour complet vers un autre LAN.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : table de routage -->
+    <section>
+        <h3>🗺️ Pourquoi R-1 ne « sait pas retourner » ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Un routeur décide avec sa table de routage</strong></p>
+                <ul>
+                    <li>📋 Pour chaque destination, la table dit : « envoie par <em>cette</em> interface ou vers <em>ce</em> voisin ».</li>
+                    <li>🔍 Paquet pour <code>192.168.65.x</code> → R-1 cherche une route vers <code>192.168.65.0/24</code>.</li>
+                    <li>🚫 Sans entrée → paquet ignoré ou rejeté. Pas de réponse au ping.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>📋 Table de R-1 <em>avant</em> correction (simplifiée)</strong></p>
+                <pre><code data-trim class="language-text">192.168.20.0/24  → direct (Gig0/0)   ← PC-1
+192.168.70.0/24  → direct (Gig0/1)   ← lien vers R-2
+                  ❌ rien pour 192.168.65.0/24</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : asymétrie R-2 vs R-1 -->
+    <section>
+        <h3>⚖️ Pourquoi R-2 sait… mais pas R-1 ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Règle fondamentale</strong> : un routeur connaît <em>automatiquement</em> les réseaux <strong>directement connectés</strong> à ses interfaces.</p>
+                <ul>
+                    <li>✅ R-1 connaît <code>192.168.20.0/24</code> (PC-1) et <code>192.168.70.0/24</code>.</li>
+                    <li>✅ R-2 connaît <code>192.168.65.0/24</code> (PC-2) et <code>192.168.70.0/24</code>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🔑 L'information manquante</strong></p>
+                <ul>
+                    <li>📤 R-2 a reçu une <strong>route statique</strong> (ou OSPF) : « pour <code>192.168.20.0/24</code>, passe par R-1 ».</li>
+                    <li>📥 R-1 n'a <em>pas</em> reçu l'inverse : « pour <code>192.168.65.0/24</code>, passe par R-2 ».</li>
+                </ul>
+                <p>👉 Le routage n'est <em>pas</em> symétrique par magie : chaque direction doit être configurée (ou apprise).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : solution complète -->
+    <section>
+        <h3>🔧 Solution complète et vérification</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p><strong>✏️ Sur R-1</strong></p>
+                <pre><code data-trim class="language-text">R-1(config)# ip route 192.168.65.0 255.255.255.0 192.168.70.2</code></pre>
+                <p>📝 <code>192.168.70.2</code> = adresse de R-2 sur le lien inter-routeurs (next-hop).</p>
+            </div>
+            <div class="card color1">
+                <p><strong>📋 Table de R-1 <em>après</em> correction</strong></p>
+                <pre><code data-trim class="language-text">192.168.20.0/24  → direct (Gig0/0)
+192.168.70.0/24  → direct (Gig0/1)
+192.168.65.0/24  → via 192.168.70.2 (R-2)   ✅</code></pre>
+            </div>
+            <div class="card color4">
+                <p>🧪 <strong>Vérification</strong> : depuis PC-2, <code>ping 192.168.20.20</code> (IP corrigée de PC-1). Le trajet aller-retour est complet.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : synthèse exercice -->
+    <section>
+        <h3>📌 À retenir de cet exercice</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>🔄 Un ping = <strong>aller + retour</strong>. Les deux sens doivent être routés.</li>
+                    <li>🏠 Chaque routeur connaît seulement ses réseaux <em>directement connectés</em>.</li>
+                    <li>📤 Les réseaux « derrière » un autre routeur exigent une <strong>route statique</strong> ou un protocole (OSPF, BGP).</li>
+                    <li>⚖️ Configurer R-2 sans configurer R-1 = communication <em>à sens unique</em>.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question de classe</strong> : si on ajoute la route sur R-1 mais pas sur R-2, que se passe-t-il quand PC-1 ping PC-2 ?</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 22 : VOCABULAIRE ET SYNTHÈSE FINALE               ===== -->
+<!-- ===================================================================== -->
+<section>
     <!-- Diapo : vocabulaire -->
     <section>
         <h3>📚 Vocabulaire à maîtriser</h3>
@@ -2089,7 +2341,8 @@ C ──────(2)─────┘</code></pre>
                     <tr><td>🆔 MAC</td><td>Adresse physique de la carte réseau</td></tr>
                     <tr><td>🤝 ARP</td><td>Trouve la MAC d'une IP du LAN</td></tr>
                     <tr><td>🏢 AS / FAI</td><td>Morceau d'Internet géré par une entité / opérateur d'accès</td></tr>
-                    <tr><td>🎭 CIDR</td><td>Sépare partie réseau et partie machine</td></tr>
+                    <tr><td>🎭 CIDR / SM</td><td>Masque : sépare partie réseau et partie machine</td></tr>
+                    <tr><td>🧭 DG</td><td>Passerelle par défaut : routeur de sortie du LAN</td></tr>
                     <tr><td>🧭 NAT</td><td>Traduction privé ↔ public</td></tr>
                     <tr><td>🚪 Port</td><td>Identifie une application sur la machine</td></tr>
                     <tr><td>📡 DNS</td><td>Traduit nom → IP</td></tr>
