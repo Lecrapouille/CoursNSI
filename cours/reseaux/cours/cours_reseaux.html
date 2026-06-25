@@ -1,62 +1,64 @@
 <!-- Cours Réseaux informatiques — NSI Terminale (réutilisable en 1ère et Seconde) -->
-<!-- Fil rouge : Paul envoie un message à Marie, à travers la classe puis à travers Internet -->
+<!-- Parcours bottom-up : du câble de cuivre au Web mondial -->
+<!-- Inspiration : "vas-y, viens, on recrée TOUT internet... de zéro" -->
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 1 : OBJECTIFS DU COURS                            ===== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS — LA MAGIE DU CLIC                  ===== -->
 <!-- ===================================================================== -->
 <section>
     <section>
-        <h3>🎯 Ce que tu vas apprendre</h3>
+        <h3>🪄 Comprendre la magie du clic</h3>
         <div style="text-align: left;">
             <div class="grid-container">
                 <div class="card color1">
-                    <p><strong>🌐 Comprendre les réseaux</strong></p>
+                    <p><strong>🎯 La grande question</strong></p>
                     <ul>
-                        <li>🏠 Différencier <strong>LAN</strong>, <strong>WAN</strong> et <strong>Internet</strong>.</li>
-                        <li>🔌 Distinguer <strong>switch</strong>, <strong>routeur</strong>, <strong>modem</strong>.</li>
-                        <li>🧅 Lire les <strong>couches OSI</strong> et le modèle <strong>TCP/IP</strong>.</li>
-                        <li>📦 Suivre le voyage d'un <strong>paquet</strong> du clavier à l'écran.</li>
+                        <li>🖱️ Tu cliques sur un lien.</li>
+                        <li>📦 Un <strong>paquet de bits</strong> part de ton ordi.</li>
+                        <li>🌍 Il arrive sur une machine à <em>l'autre bout du monde</em>.</li>
+                        <li>⏱️ En <strong>moins d'une seconde</strong>.</li>
                     </ul>
+                    <p>👉 <strong>Comment c'est possible ?</strong></p>
                 </div>
                 <div class="card color4">
                     <p><strong>💡 À la fin du cours :</strong></p>
                     <ul>
-                        <li>✅ Tu sais expliquer ce qui se passe quand tu tapes une URL.</li>
-                        <li>✅ Tu choisis entre <strong>TCP</strong> et <strong>UDP</strong> selon l'usage.</li>
-                        <li>✅ Tu lis une <strong>adresse IP</strong> et un <strong>masque</strong> CIDR.</li>
-                        <li>✅ Tu joues le rôle d'un routeur dans l'atelier post-it.</li>
+                        <li>✅ Tu sauras tout ce qui se passe entre le clic et l'affichage.</li>
+                        <li>✅ Tu auras <em>reconstruit</em> Internet, brique par brique.</li>
+                        <li>✅ Tu sauras coder un mini client/serveur en Python.</li>
+                        <li>✅ Tu sauras jouer un routeur dans l'atelier post-it.</li>
                     </ul>
                 </div>
             </div>
             <div class="card color3">
-                <p><strong>❓ Questions à garder en tête tout le cours :</strong></p>
+                <p><strong>❓ Questions fil rouge du cours :</strong></p>
                 <ul>
-                    <li>🤔 Internet, Web et Ethernet : c'est <em>la même chose</em> ?</li>
                     <li>🤔 Qui découpe ton message ? Qui choisit le chemin ? Qui le recolle ?</li>
+                    <li>🤔 Internet, Web et Ethernet : la même chose ?</li>
                     <li>🤔 Comment Internet <em>survit</em>-il quand un routeur tombe en panne ?</li>
                 </ul>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : fil rouge -->
+    <!-- Diapo : la méthode -->
     <section>
-        <h3>🧵 Le fil rouge : Paul écrit à Marie</h3>
+        <h3>🧱 Notre méthode : reconstruire Internet de zéro</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📨 Scénario unique tout au long du cours</strong></p>
-                <ul>
-                    <li>👦 <strong>Paul</strong> est <em>client</em> : il envoie un message.</li>
-                    <li>👧 <strong>Marie</strong> est <em>serveuse</em> : elle reçoit et répond.</li>
-                    <li>🪑 Entre eux, des <strong>copains routeurs</strong> font passer les post-it.</li>
-                </ul>
+                <p><strong>📚 On part du plus concret</strong> (un câble de cuivre) <strong>jusqu'au plus abstrait</strong> (le Web).</p>
+                <pre><code data-trim class="language-text">1. ⚡ Faire passer des bits dans un câble
+2. 🔌 Relier 2 machines (carte réseau + Ethernet)
+3. 🏠 Relier toute la maison (switch + LAN)
+4. 🌍 Relier les maisons du monde (Internet, IP, routeurs)
+5. 🚚 Garantir la livraison (TCP) ou aller vite (UDP)
+6. 📖 Nommer les choses (DNS) et afficher des pages (HTTP)</code></pre>
             </div>
             <div class="card color2">
-                <p><strong>🎬 On rejouera ce scénario à 3 échelles :</strong></p>
+                <p><strong>🎬 Fil rouge</strong> tout au long du cours :</p>
                 <ul>
-                    <li>🏫 Dans la classe (chapitre <em>atelier post-it</em>).</li>
-                    <li>🏠 Dans un appartement (réseau local, LAN).</li>
-                    <li>🌍 Sur Internet (de routeur en routeur, jusqu'à un serveur).</li>
+                    <li>👦 <strong>Paul</strong> envoie un message…</li>
+                    <li>👧 …à <strong>Marie</strong>, à l'autre bout du monde.</li>
                 </ul>
             </div>
         </div>
@@ -64,609 +66,562 @@
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 2 : INTERNET ≠ WEB ≠ ETHERNET                     ===== -->
+<!-- ===== CHAPITRE 2 : TRANSPORTER DES BITS DANS UN CÂBLE            ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : les 3 mots qui se ressemblent -->
+    <!-- Diapo : le problème -->
     <section>
-        <h3>🌀 Trois mots que tout le monde confond</h3>
-        <div style="text-align: left;">
-            <div class="card color3">
-                <p><strong>❓ Vrai ou faux ?</strong></p>
-                <ul>
-                    <li>🤔 « J'ouvre Internet » = j'ouvre Chrome.</li>
-                    <li>🤔 « Mon câble Ethernet me connecte à Internet. »</li>
-                    <li>🤔 « Le Web est aussi vieux qu'Internet. »</li>
-                </ul>
-                <p>👉 On va lever ces trois confusions dans les diapos qui suivent.</p>
-            </div>
-            <div class="card color1">
-                <p><strong>🧠 L'idée clé en une phrase</strong></p>
-                <ul>
-                    <li>🛣️ <strong>Internet</strong> = le réseau routier mondial.</li>
-                    <li>🚗 <strong>Web</strong> = un type de voiture qui roule dessus.</li>
-                    <li>🔌 <strong>Ethernet</strong> = la route locale (dans ton immeuble).</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : Internet -->
-    <section>
-        <h3>🌍 Internet, c'est quoi exactement ?</h3>
+        <h3>⚡ Étape 1 : transporter des bits</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Définition</strong> : <strong>Internet</strong> = <em>interconnection of networks</em>, l'ensemble mondial de réseaux reliés par le protocole <strong>IP</strong>.</p>
+                <p><strong>📚 Au plus bas niveau</strong>, un ordinateur ne sait manipuler que des <strong>0</strong> et des <strong>1</strong>.</p>
+                <p>👉 Pour qu'un ordi A envoie un bit à un ordi B, il faut :</p>
                 <ul>
-                    <li>📅 Né dans les années <strong>1970</strong> (ARPANET, projet militaire/universitaire).</li>
-                    <li>🧱 C'est une <strong>infrastructure</strong>, pas un site ni un logiciel.</li>
-                    <li>🚛 Il transporte beaucoup de services : Web, mail, jeux, streaming, SSH…</li>
+                    <li>🧵 Un <strong>support physique</strong> (câble de cuivre, fibre, ondes).</li>
+                    <li>🃏 Une <strong>carte réseau</strong> dans chaque machine : elle transforme un bit en signal électrique (et inversement).</li>
                 </ul>
             </div>
             <div class="card color2">
-                <p><strong>🗂️ Internet héberge plein de services</strong></p>
-                <pre><code data-trim class="language-text">INTERNET
-├── Web        (HTTP / HTTPS)   ← le navigateur
-├── Mail       (SMTP / IMAP)    ← Gmail, Outlook
-├── Streaming  (RTMP / WebRTC)  ← Netflix, Zoom
-├── Jeux       (UDP)            ← Fortnite, Minecraft
-├── SSH        (terminal distant)
-└── FTP        (transfert de fichiers)</code></pre>
+                <p><strong>💡 Idée naïve</strong> — coder par la <em>tension</em> :</p>
+                <ul>
+                    <li>⚡ <code>+5V</code> = bit <strong>1</strong></li>
+                    <li>⚡ <code>0V</code> = bit <strong>0</strong></li>
+                </ul>
+                <p>👉 Ça marche… <em>mais</em> il y a un problème de <strong>synchronisation</strong>.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Web -->
+    <!-- Diapo : problème de synchro -->
     <section>
-        <h3>🕸️ Le Web : un service parmi d'autres</h3>
+        <h3>⏱️ Le problème de la synchronisation</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>❓ Question</strong> : si A envoie <code>11110000</code> et que la tension reste à <code>+5V</code> pendant 4 cycles, comment B sait-il que c'est <em>quatre</em> 1 et pas <em>cinq</em> ?</p>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 Le piège</strong> : A et B n'ont pas la <em>même horloge</em>. Si l'un est légèrement plus rapide, il lit un bit en trop ou en moins.</p>
+                <pre><code data-trim class="language-text">A envoie :   1 1 1 1 0 0 0 0
+B (lent) :   1 1 1 1 1 0 0 0 0  ← un bit en trop !</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Il faut un encodage qui <em>marque</em> le début de chaque bit, sans dépendre d'une horloge parfaite.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Manchester -->
+    <section>
+        <h3>📈 L'encodage Manchester</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Définition</strong> : le <strong>Web</strong> (World Wide Web) est un <em>service</em> inventé en <strong>1989</strong> par Tim Berners-Lee. Il repose sur 3 briques.</p>
+                <p><strong>📚 Idée</strong> : on ne code plus avec une tension constante mais avec une <em>transition</em> au milieu du bit.</p>
+                <ul>
+                    <li>📈 Bit <strong>1</strong> = <em>front montant</em> (bas → haut).</li>
+                    <li>📉 Bit <strong>0</strong> = <em>front descendant</em> (haut → bas).</li>
+                </ul>
+                <pre><code data-trim class="language-text">Bit 1 :  ___/‾‾‾
+Bit 0 :  ‾‾‾\___</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>✅ Avantages</strong></p>
+                <ul>
+                    <li>🎯 B se resynchronise à chaque bit (la transition donne le tempo).</li>
+                    <li>🛡️ Robuste aux petites dérives d'horloge.</li>
+                </ul>
+                <p><strong>❌ Inconvénient</strong> : on consomme <em>2 transitions</em> par bit → le débit utile est divisé par 2.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : PAM4 -->
+    <section>
+        <h3>🚀 Augmenter le débit : PAM4</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 PAM4</strong> (Pulse Amplitude Modulation 4 niveaux) : au lieu de 2 tensions (0/1), on en utilise <strong>4</strong> → on transporte <strong>2 bits par cycle</strong>.</p>
                 <table>
-                    <tr>
-                        <th>Brique</th>
-                        <th>Rôle</th>
-                    </tr>
-                    <tr>
-                        <td>📡 <strong>HTTP / HTTPS</strong></td>
-                        <td>Protocole de dialogue navigateur ↔ serveur.</td>
-                    </tr>
-                    <tr>
-                        <td>📄 <strong>HTML</strong></td>
-                        <td>Format des pages.</td>
-                    </tr>
-                    <tr>
-                        <td>🔗 <strong>URL</strong></td>
-                        <td>Adresse d'une ressource (page, image…).</td>
-                    </tr>
+                    <tr><th>Tension</th><th>Bits codés</th></tr>
+                    <tr><td>+3V</td><td><code>11</code></td></tr>
+                    <tr><td>+1V</td><td><code>10</code></td></tr>
+                    <tr><td>−1V</td><td><code>01</code></td></tr>
+                    <tr><td>−3V</td><td><code>00</code></td></tr>
                 </table>
             </div>
-            <div class="card color4">
-                <p><strong>💡 À retenir</strong> : Internet a <strong>~50 ans</strong>, le Web <strong>~35 ans</strong>. Il y a donc eu Internet <em>sans</em> Web (mail, FTP, Usenet…).</p>
+            <div class="card color3">
+                <p>⚠️ <strong>Problème</strong> : les niveaux sont <em>plus proches</em> → un petit parasite peut transformer <code>+1V</code> en <code>+3V</code> et faire lire <strong>11</strong> au lieu de <strong>10</strong>.</p>
+                <p>👉 Il faut un mécanisme pour <em>détecter et corriger</em> ces erreurs.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : Ethernet -->
+    <!-- Diapo : FEC -->
     <section>
-        <h3>🔌 Ethernet : une technologie locale</h3>
+        <h3>🛡️ Corriger les erreurs : FEC et bit de parité</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Définition</strong> : <strong>Ethernet</strong> = un standard pour faire passer des bits sur un câble (souvent RJ45) <em>à l'intérieur d'un bâtiment</em>.</p>
-                <ul>
-                    <li>🏠 Ne sort <strong>jamais</strong> de ton immeuble.</li>
-                    <li>📶 Le <strong>Wi-Fi</strong> est son cousin <em>sans fil</em>.</li>
-                    <li>🧅 C'est la <strong>couche 2</strong> du modèle OSI (on y revient).</li>
-                </ul>
+                <p><strong>📚 FEC</strong> (Forward Error Correction) : on <em>ajoute</em> des bits de contrôle pour pouvoir détecter et corriger des erreurs <em>sans avoir à demander une retransmission</em>.</p>
+                <p>👉 Le plus simple : le <strong>bit de parité</strong>.</p>
             </div>
-            <div class="card color3">
-                <p><strong>❓ Pose-toi la question :</strong></p>
-                <ul>
-                    <li>🤔 Si Ethernet ne sort pas de l'immeuble, comment ton message arrive-t-il chez Google ?</li>
-                    <li>💡 Indice : Ethernet <em>porte</em> IP, qui <em>traverse</em> les routeurs.</li>
-                </ul>
+            <div class="card color2">
+                <p><strong>🐍 Bit de parité paire en Python</strong></p>
+                <pre><code data-trim class="language-python">def parite(bits):
+    return sum(bits) % 2
+
+donnee  = [1, 0, 1, 1, 0, 0, 1]
+bit_par = parite(donnee)
+trame   = donnee + [bit_par]
+
+if sum(trame) % 2 != 0:
+    print("Erreur de transmission !")</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Les <em>vrais</em> codes FEC (Reed-Solomon, Hamming…) corrigent plusieurs bits à la fois. Indispensables sur la fibre et le Wi-Fi.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : synthèse confusion -->
+    <!-- Diapo : récap couche physique -->
     <section>
-        <h3>📌 Synthèse anti-confusion</h3>
+        <h3>📌 Récap : la couche physique</h3>
         <div style="text-align: left;">
             <div class="card color4">
                 <table>
-                    <tr>
-                        <th>Mot</th>
-                        <th>Nature</th>
-                        <th>Échelle</th>
-                        <th>Exemple</th>
-                    </tr>
-                    <tr>
-                        <td>🌍 <strong>Internet</strong></td>
-                        <td>Infrastructure mondiale</td>
-                        <td>Planète entière</td>
-                        <td>« Internet est tombé »</td>
-                    </tr>
-                    <tr>
-                        <td>🕸️ <strong>Web</strong></td>
-                        <td>Service / application</td>
-                        <td>Au-dessus d'Internet</td>
-                        <td>« Je surfe sur le Web »</td>
-                    </tr>
-                    <tr>
-                        <td>🔌 <strong>Ethernet</strong></td>
-                        <td>Câblage local</td>
-                        <td>Un bâtiment</td>
-                        <td>« Branche le câble Ethernet »</td>
-                    </tr>
+                    <tr><th>Élément</th><th>Rôle</th></tr>
+                    <tr><td>🧵 <strong>Support</strong></td><td>Cuivre, fibre, ondes radio</td></tr>
+                    <tr><td>🃏 <strong>Carte réseau</strong></td><td>Convertit bits ↔ signal électrique</td></tr>
+                    <tr><td>📈 <strong>Encodage</strong></td><td>Manchester, PAM4… pour rester synchronisé</td></tr>
+                    <tr><td>🛡️ <strong>FEC</strong></td><td>Bits de contrôle pour corriger les erreurs</td></tr>
                 </table>
             </div>
             <div class="card color2">
-                <p><strong>🧠 Phrase mnémo</strong> : « Le câble (Ethernet) porte IP, qui voyage sur Internet, pour t'amener le Web. »</p>
+                <p>👉 On sait maintenant envoyer un bit fiable entre <strong>deux machines reliées par un câble</strong>. Mais comment <em>donner du sens</em> à ces bits ?</p>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 3 : LES TYPES DE RÉSEAUX (PAN, LAN, MAN, WAN)     ===== -->
+<!-- ===== CHAPITRE 3 : ADRESSE MAC ET PROTOCOLE ETHERNET             ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : qu'est-ce qu'un réseau -->
+    <!-- Diapo : identifier une machine -->
     <section>
-        <h3>🔗 Qu'est-ce qu'un réseau ?</h3>
+        <h3>🆔 Identifier chaque machine : l'adresse MAC</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Définition</strong> : un <strong>réseau informatique</strong> est un ensemble d'équipements reliés pour <em>échanger des données</em>.</p>
+                <p><strong>📚 Définition</strong> : l'<strong>adresse MAC</strong> (Media Access Control) est un identifiant <em>unique au monde</em> gravé dans chaque carte réseau à sa fabrication.</p>
                 <ul>
-                    <li>🖥️ <strong>Équipements terminaux</strong> : PC, smartphone, imprimante, console.</li>
-                    <li>🔀 <strong>Équipements d'interconnexion</strong> : switch, routeur, point d'accès.</li>
-                    <li>🧵 <strong>Supports</strong> : cuivre, fibre, ondes radio.</li>
+                    <li>🔢 48 bits, notés en hexa : <code>3C:5A:B4:88:11:AF</code>.</li>
+                    <li>🏭 Les 3 premiers octets identifient le <em>constructeur</em>.</li>
+                    <li>⛔ On ne peut pas (facilement) la changer.</li>
                 </ul>
             </div>
             <div class="card color2">
-                <p><strong>💡 Analogie</strong> — un réseau, c'est <em>la classe + les tables + les couloirs</em> :</p>
-                <ul>
-                    <li>👤 Les élèves = les machines.</li>
-                    <li>🪑 Les tables = les équipements qui font passer les messages.</li>
-                    <li>🚪 Les couloirs = les câbles ou le Wi-Fi.</li>
-                </ul>
+                <p><strong>💡 Analogie</strong> : ton <em>numéro de série gravé à la naissance</em>. Tu pourras déménager mille fois, ce numéro reste.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : classification par taille -->
+    <!-- Diapo : besoin d'un protocole -->
+    <section>
+        <h3>📜 Parler la même langue : le protocole Ethernet</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition d'un protocole</strong> : un <em>ensemble de règles</em> que <strong>tous</strong> les participants suivent pour communiquer.</p>
+                <p>👉 <strong>Ethernet</strong> est <em>le</em> protocole standard pour échanger des trames de bits sur un câble local (depuis 1980 !).</p>
+            </div>
+            <div class="card color2">
+                <p><strong>📦 Une trame Ethernet</strong> = un message structuré :</p>
+                <pre><code data-trim class="language-text">┌──────────┬─────────┬─────────┬──────────┬─────────┐
+│ Préambule│ MAC dst │ MAC src │ Données  │   CRC   │
+│  (sync)  │ (6 oct.)│ (6 oct.)│ ≤ 1500   │ (4 oct.)│
+└──────────┴─────────┴─────────┴──────────┴─────────┘</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : détail trame -->
+    <section>
+        <h3>🔍 Détail d'une trame Ethernet</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Champ</th><th>Rôle</th></tr>
+                    <tr><td>🎵 <strong>Préambule</strong></td><td>Bits de synchronisation (« attention, ça arrive »)</td></tr>
+                    <tr><td>📬 <strong>MAC destination</strong></td><td>À qui on parle dans le LAN</td></tr>
+                    <tr><td>📨 <strong>MAC source</strong></td><td>Qui parle</td></tr>
+                    <tr><td>📦 <strong>Données</strong></td><td>Le message utile (≤ <strong>1500 octets</strong> : MTU)</td></tr>
+                    <tr><td>🛡️ <strong>CRC</strong></td><td>Checksum pour détecter une corruption</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Pourquoi 1500 octets max ?</strong> Si la trame est corrompue, il faut tout retransmettre. Un plafond raisonnable évite de gaspiller le réseau.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : LE SWITCH ET LA NAISSANCE DU LAN              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : problème N*N -->
+    <section>
+        <h3>🕸️ Le problème : relier N machines</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>❓ Question</strong> : pour relier <em>directement</em> 10 machines deux à deux, combien faut-il de câbles ?</p>
+                <p>👉 Réponse : <strong>N × (N − 1) / 2 = 45 câbles</strong>. Pour 100 machines : <strong>4950</strong>. Impossible.</p>
+            </div>
+            <div class="card color1">
+                <p><strong>💡 La solution</strong> : un boîtier central où tout le monde se branche. On l'appelle un <strong>switch</strong> (commutateur).</p>
+                <pre><code data-trim class="language-text">PC A ─┐
+PC B ─┤── [Switch] ── PC D
+PC C ─┘</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : comment switch sait -->
+    <section>
+        <h3>🤔 Comment le switch sait à qui envoyer ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Au départ</strong>, le switch ne connaît <em>rien</em>. Il n'a que des câbles branchés.</p>
+                <p>👉 Il va <strong>apprendre tout seul</strong> en observant les trames qui passent.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>📋 La switching table</strong> (table de commutation)</p>
+                <pre><code data-trim class="language-text">┌──────────────────┬────────┬─────────┐
+│ Adresse MAC      │ Port   │ Expire  │
+├──────────────────┼────────┼─────────┤
+│ 3C:5A:B4:88:11:AF│  1     │ 300 s   │
+│ 88:E9:FE:12:34:56│  3     │ 280 s   │
+└──────────────────┴────────┴─────────┘</code></pre>
+                <p>💡 Une entrée <em>expire</em> si la machine n'est pas vue pendant un certain temps.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : apprentissage -->
+    <section>
+        <h3>🧠 L'apprentissage du switch</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Règle</strong> : à chaque trame reçue, le switch regarde la <strong>MAC source</strong> et le port d'arrivée → il met à jour sa table.</p>
+                <ol>
+                    <li>📥 Reçoit une trame de A (port 1).</li>
+                    <li>✏️ Note : « MAC de A → port 1 ».</li>
+                    <li>🔎 Cherche la MAC destination dans sa table…</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p><strong>🎯 Deux cas</strong></p>
+                <ul>
+                    <li>✅ <strong>MAC connue</strong> → envoi uniquement sur le bon port : <em>forwarding</em>.</li>
+                    <li>❓ <strong>MAC inconnue</strong> → envoi sur <em>tous les ports</em> sauf celui d'arrivée : <em>broadcast</em>.</li>
+                </ul>
+                <p>👉 La bonne machine répond, le switch apprend sa MAC, et la prochaine fois ce sera direct.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : LAN -->
+    <section>
+        <h3>🏠 On vient de créer un LAN !</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : un <strong>LAN</strong> (Local Area Network) = un ensemble de machines reliées par un (ou plusieurs) switch et qui se parlent en Ethernet via leurs MAC.</p>
+                <ul>
+                    <li>🏠 La maison, la salle de classe, le bureau.</li>
+                    <li>🚪 Le switch <em>ne sait pas</em> sortir du LAN.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : à ce stade, tu peux faire un réseau interne complet — partage de fichiers, jeu en LAN — <em>sans Internet</em>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : RELIER LES LAN — BESOIN D'UNE INFRASTRUCTURE  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : nouveau problème -->
+    <section>
+        <h3>🌍 Nouveau problème : relier les LAN du monde</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>On sait faire parler des machines <em>dans une même maison</em>. Mais comment relier la maison de Paul à celle de Marie, à 10 000 km ?</p>
+                <ul>
+                    <li>🚫 Tirer un câble entre chaque maison ? Impossible.</li>
+                    <li>🚫 Que tout le monde diffuse à tout le monde ? Saturation totale.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>👉 Il faut une <strong>infrastructure mondiale</strong> : un grand réseau de réseaux, avec des règles communes.</p>
+                <p>🌍 C'est ce qu'on va appeler <strong>Internet</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : def infrastructure -->
+    <section>
+        <h3>🏗️ Qu'est-ce qu'une infrastructure ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : une <strong>infrastructure</strong> = l'ensemble des <em>équipements physiques et règles partagées</em> qui permettent à un service de fonctionner à grande échelle.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Analogies du quotidien</strong></p>
+                <table>
+                    <tr><th>Infrastructure</th><th>Sert à</th><th>Services qui l'utilisent</th></tr>
+                    <tr><td>🛣️ Routes + ponts</td><td>Faire circuler</td><td>Voitures, bus, camions</td></tr>
+                    <tr><td>⚡ Réseau électrique</td><td>Distribuer du courant</td><td>Lampes, frigos, ordis</td></tr>
+                    <tr><td>📬 La Poste</td><td>Faire circuler des colis</td><td>Lettres, factures, achats en ligne</td></tr>
+                    <tr><td>🌍 <strong>Internet</strong></td><td>Faire circuler des bits</td><td>Web, mail, jeux, streaming…</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : analogie Poste -->
+    <section>
+        <h3>📬 L'analogie de La Poste</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🧠 Idée géniale</strong> : pour envoyer une lettre, on écrit une <em>adresse graduelle</em>, du plus large au plus précis.</p>
+                <pre><code data-trim class="language-text">Pays      : France
+Région    : Bretagne
+Ville     : Rennes
+Rue       : 12 rue des Lilas
+Personne  : Marie Dupont</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>🚚 Le tri</strong> est aussi <em>en cascade</em> :</p>
+                <ul>
+                    <li>🏭 Centre national → tri par région.</li>
+                    <li>🏙️ Centre régional → tri par ville.</li>
+                    <li>🏘️ Bureau de poste local → tri par rue.</li>
+                    <li>🚲 Facteur → boîte aux lettres.</li>
+                </ul>
+                <p>👉 Chaque étape ne connaît que <em>le saut suivant</em>. Personne ne connaît tout.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 Internet va faire <em>exactement</em> la même chose, avec une « adresse postale numérique » : l'<strong>adresse IP</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : tailles de réseaux -->
     <section>
         <h3>📏 Classer les réseaux par leur taille</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <table>
-                    <tr>
-                        <th>Sigle</th>
-                        <th>Nom complet</th>
-                        <th>Exemple concret</th>
-                        <th>Portée</th>
-                    </tr>
-                    <tr>
-                        <td>🎧 <strong>PAN</strong></td>
-                        <td>Personal Area Network</td>
-                        <td>Tes écouteurs Bluetooth</td>
-                        <td>&lt; 10 m</td>
-                    </tr>
-                    <tr>
-                        <td>🏠 <strong>LAN</strong></td>
-                        <td>Local Area Network</td>
-                        <td>Le réseau de ta maison ou de la salle</td>
-                        <td>&lt; 1 km</td>
-                    </tr>
-                    <tr>
-                        <td>🏙️ <strong>MAN</strong></td>
-                        <td>Metropolitan Area Network</td>
-                        <td>Réseau fibré d'une ville</td>
-                        <td>Quelques km</td>
-                    </tr>
-                    <tr>
-                        <td>🌐 <strong>WAN</strong></td>
-                        <td>Wide Area Network</td>
-                        <td>Réseau interne d'une multinationale</td>
-                        <td>National / mondial</td>
-                    </tr>
-                    <tr>
-                        <td>🌍 <strong>Internet</strong></td>
-                        <td>—</td>
-                        <td>Tous les réseaux reliés ensemble</td>
-                        <td>Planète</td>
-                    </tr>
+                    <tr><th>Sigle</th><th>Nom complet</th><th>Exemple</th><th>Portée</th></tr>
+                    <tr><td>🎧 <strong>PAN</strong></td><td>Personal Area Network</td><td>Bluetooth</td><td>&lt; 10 m</td></tr>
+                    <tr><td>🏠 <strong>LAN</strong></td><td>Local Area Network</td><td>Maison, salle</td><td>&lt; 1 km</td></tr>
+                    <tr><td>🏙️ <strong>MAN</strong></td><td>Metropolitan Area Network</td><td>Ville fibrée</td><td>quelques km</td></tr>
+                    <tr><td>🌐 <strong>WAN</strong></td><td>Wide Area Network</td><td>Multinationale</td><td>National / mondial</td></tr>
+                    <tr><td>🌍 <strong>Internet</strong></td><td>—</td><td>Tout connecté</td><td>Planète</td></tr>
                 </table>
             </div>
             <div class="card color4">
-                <p><strong>💡 À retenir</strong> : Internet est un <strong>WAN de WANs</strong>. C'est l'<em>interconnexion</em> de réseaux plus petits.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : filaire vs sans fil -->
-    <section>
-        <h3>📡 Filaire ou sans fil ?</h3>
-        <div style="text-align: left;">
-            <div class="grid-container">
-                <div class="card color1">
-                    <p><strong>🔌 Ethernet (filaire)</strong></p>
-                    <ul>
-                        <li>🧵 Câble RJ45 ou fibre optique.</li>
-                        <li>🚀 100 Mbit/s à 1 Gbit/s couramment.</li>
-                        <li>✅ Stable, rapide, dur à intercepter.</li>
-                    </ul>
-                </div>
-                <div class="card color2">
-                    <p><strong>📶 Wi-Fi (sans fil)</strong></p>
-                    <ul>
-                        <li>📜 Normes 802.11 b/g/n/ac/ax (Wi-Fi 6).</li>
-                        <li>🎚️ 2,4 GHz (portée) ou 5 GHz (vitesse).</li>
-                        <li>⚠️ Sensible aux murs, interférences, écoute.</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="card color3">
-                <p><strong>❓ Question éclair :</strong> dans un lycée avec 1500 élèves connectés en même temps, plutôt Ethernet ou Wi-Fi pour les salles de cours ? Pourquoi ?</p>
+                <p>💡 <strong>À retenir</strong> : Internet est un <em>WAN de WANs</em>. Il <strong>interconnecte</strong> tous les réseaux qui acceptent de parler la même langue (IP).</p>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 4 : LES ÉQUIPEMENTS (SWITCH vs ROUTEUR)           ===== -->
+<!-- ===== CHAPITRE 6 : INTERNET — AS, FAI, TIERS                     ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : le switch -->
+    <!-- Diapo : qu'est-ce qu'Internet -->
     <section>
-        <h3>🔀 Le switch (commutateur)</h3>
+        <h3>🌍 Internet : interconnexion de réseaux</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Définition</strong> : un <strong>switch</strong> relie les machines <em>d'un même réseau local (LAN)</em> et envoie chaque message au bon destinataire grâce à sa <strong>table d'adresses MAC</strong>.</p>
+                <p><strong>📚 Définition</strong> : <strong>Internet</strong> = <em>interconnection of networks</em>, l'ensemble mondial de réseaux qui acceptent de parler le protocole <strong>IP</strong> entre eux.</p>
                 <ul>
-                    <li>🧅 Travaille en <strong>couche 2</strong> (liaison).</li>
-                    <li>🚪 Il ne sait <em>pas</em> sortir du LAN.</li>
+                    <li>📅 Né dans les années <strong>1970</strong> (ARPANET).</li>
+                    <li>🏛️ Aucune autorité centrale : chaque opérateur gère son bout.</li>
                 </ul>
             </div>
             <div class="card color2">
-                <p><strong>💡 Analogie</strong> : <em>chef de salle dans un restaurant</em>.</p>
-                <ul>
-                    <li>🍽️ Tu dis « plat pour la table 4 » → il sait où c'est.</li>
-                    <li>🚪 Mais il ne sort pas du restaurant pour livrer dehors.</li>
-                </ul>
-                <pre><code data-trim class="language-text">PC A ─┐
-PC B ─┤── [Switch] ── PC C
-PC D ─┘</code></pre>
+                <p><strong>🏘️ Comme La Poste, Internet est un réseau de bureaux qui s'envoient des sacs.</strong> Ces « bureaux » s'appellent des <strong>AS</strong>.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : le routeur -->
+    <!-- Diapo : AS et FAI -->
     <section>
-        <h3>🧭 Le routeur</h3>
+        <h3>🏢 AS et FAI : qui possède Internet ?</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Définition</strong> : un <strong>routeur</strong> relie <em>plusieurs réseaux différents</em>. Il lit l'<strong>adresse IP</strong> de chaque paquet et choisit le meilleur chemin (sa <strong>table de routage</strong>).</p>
+                <p><strong>📚 AS</strong> (Autonomous System) = un <em>morceau d'Internet</em> géré par <em>une seule entité</em> (entreprise, université, opérateur).</p>
                 <ul>
-                    <li>🧅 Travaille en <strong>couche 3</strong> (réseau).</li>
-                    <li>🌍 C'est lui qui te fait <em>sortir</em> vers Internet.</li>
+                    <li>🔢 Chaque AS a un numéro mondial (ex. AS2200 = Renater, AS3215 = Orange).</li>
+                    <li>📣 Chacun annonce <em>les adresses IP qu'il sait joindre</em>.</li>
                 </ul>
             </div>
             <div class="card color2">
-                <p><strong>💡 Analogie</strong> : <em>GPS qui choisit l'autoroute</em>.</p>
+                <p><strong>📚 FAI</strong> (Fournisseur d'Accès Internet) = un <em>type</em> d'AS qui te vend <em>l'accès</em> au reste d'Internet.</p>
                 <ul>
-                    <li>🗺️ Il connaît ses voisins directs.</li>
-                    <li>🪧 Pour chaque destination, il sait <strong>à qui passer le relais</strong>.</li>
-                    <li>🚫 Il ne connaît <em>jamais</em> le chemin complet jusqu'au bout.</li>
+                    <li>🇫🇷 Orange, Free, SFR, Bouygues…</li>
+                    <li>🏠 Ta box est branchée sur le réseau de ton FAI.</li>
                 </ul>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : la box, modem, AP -->
+    <!-- Diapo : tiers -->
     <section>
-        <h3>📦 La « box Internet » : 4 équipements en 1</h3>
+        <h3>🏆 Les tiers d'Internet</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Ta Freebox / Livebox / SFR Box…</strong> contient en réalité :</p>
                 <table>
+                    <tr><th>Tier</th><th>Qui</th><th>Comment ils se paient</th></tr>
                     <tr>
-                        <th>Bloc</th>
-                        <th>Rôle</th>
+                        <td>🥇 <strong>Tier 1</strong></td>
+                        <td>Opérateurs mondiaux (Cogent, Lumen, NTT…)</td>
+                        <td>Échange <em>gratuit</em> entre eux (peering)</td>
                     </tr>
                     <tr>
-                        <td>📞 <strong>Modem</strong></td>
-                        <td>Traduit ADSL/fibre ↔ numérique. <em>Mo</em>dulateur / <em>Dem</em>odulateur.</td>
+                        <td>🥈 <strong>Tier 2</strong></td>
+                        <td>Grands FAI nationaux (Orange, Free…)</td>
+                        <td>Paient les Tier 1 pour le reste du monde</td>
                     </tr>
                     <tr>
-                        <td>🧭 <strong>Routeur</strong></td>
-                        <td>Te relie à Internet, fait le NAT.</td>
-                    </tr>
-                    <tr>
-                        <td>🔀 <strong>Switch</strong></td>
-                        <td>Les prises RJ45 derrière la box.</td>
-                    </tr>
-                    <tr>
-                        <td>📶 <strong>Point d'accès Wi-Fi</strong></td>
-                        <td>Diffuse le réseau sans fil.</td>
+                        <td>🥉 <strong>Tier 3</strong></td>
+                        <td>FAI régionaux, petits opérateurs</td>
+                        <td>Paient les Tier 2</td>
                     </tr>
                 </table>
             </div>
-            <div class="card color3">
-                <p><strong>❓ Pose-toi la question :</strong> sans la box, qu'est-ce que tu perds en premier ? Internet, le Wi-Fi, ou les deux ?</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : tableau récap équipements -->
-    <section>
-        <h3>📋 Récap : switch vs routeur</h3>
-        <div style="text-align: left;">
-            <div class="card color4">
-                <table>
-                    <tr>
-                        <th>Critère</th>
-                        <th>🔀 Switch</th>
-                        <th>🧭 Routeur</th>
-                    </tr>
-                    <tr>
-                        <td>Niveau OSI</td>
-                        <td>2 (liaison)</td>
-                        <td>3 (réseau)</td>
-                    </tr>
-                    <tr>
-                        <td>Identifiant lu</td>
-                        <td>Adresse <strong>MAC</strong></td>
-                        <td>Adresse <strong>IP</strong></td>
-                    </tr>
-                    <tr>
-                        <td>Périmètre</td>
-                        <td>Un seul LAN</td>
-                        <td>Entre LANs / WANs</td>
-                    </tr>
-                    <tr>
-                        <td>Analogie</td>
-                        <td>Chef de salle</td>
-                        <td>GPS</td>
-                    </tr>
-                </table>
-            </div>
-            <div class="card color3">
-                <p><strong>❓ Question piège :</strong> deux PC branchés sur le même switch ont-ils besoin du routeur pour se parler ?</p>
-                <p>👉 <em>Réponse à la diapo suivante.</em></p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : correction de la question piège -->
-    <section>
-        <h3>✅ Réponse : non, pas besoin du routeur</h3>
-        <div style="text-align: left;">
             <div class="card color2">
-                <p><strong>🎯 Explication</strong></p>
-                <ul>
-                    <li>🔀 Le switch suffit : il reconnaît les MAC <strong>locales</strong>.</li>
-                    <li>🧭 On n'appelle le routeur que pour <strong>sortir du LAN</strong>.</li>
-                    <li>🏠 C'est pour ça qu'un partage de fichiers entre PC à la maison fonctionne <em>même</em> si la box n'a plus Internet.</li>
-                </ul>
+                <p><strong>🌊 Les Tier 1</strong> possèdent les <strong>câbles sous-marins</strong> intercontinentaux. C'est l'épine dorsale d'Internet (le <em>backbone</em>).</p>
             </div>
-            <div class="card color4">
-                <p><strong>💡 À retenir</strong> : <em>switch = à l'intérieur, routeur = vers l'extérieur</em>.</p>
+            <div class="card color3">
+                <p><strong>❓ Question</strong> : pourquoi Netflix paye-t-il des routeurs directement <em>chez</em> Orange ?</p>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 5 : CLIENT, SERVEUR, PROTOCOLE                    ===== -->
+<!-- ===== CHAPITRE 7 : L'ADRESSE IP                                  ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : client / serveur -->
+    <!-- Diapo : intuition IP -->
     <section>
-        <h3>🤝 Client et serveur</h3>
+        <h3>🔢 L'adresse IP : l'adresse postale numérique</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Définitions</strong></p>
+                <p><strong>📚 Définition</strong> : une <strong>adresse IP</strong> est une suite de bits qui identifie <em>une machine</em> sur Internet.</p>
                 <ul>
-                    <li>📲 <strong>Client</strong> : celui qui <em>demande</em> (ton navigateur, ton appli mobile).</li>
-                    <li>🖥️ <strong>Serveur</strong> : celui qui <em>attend, reçoit, traite, répond</em>.</li>
-                    <li>🔄 Une même machine peut être <em>les deux</em>.</li>
+                    <li>🌐 <strong>IPv4</strong> : 4 octets (32 bits) — c'est encore la plus courante.</li>
+                    <li>♾️ <strong>IPv6</strong> : 128 bits — pour les milliards d'objets connectés.</li>
                 </ul>
             </div>
             <div class="card color2">
-                <p><strong>💡 Analogie</strong> — au restaurant :</p>
-                <ul>
-                    <li>📲 Le client = toi à table.</li>
-                    <li>🧑‍🍳 Le serveur = la cuisine qui prépare la commande.</li>
-                    <li>🔁 Quand tu rappelles ton ami pour confirmer, tu redeviens <em>serveur</em> à ton tour.</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : code client / serveur Python -->
-    <section>
-        <h3>🐍 Mini serveur et client en Python</h3>
-        <div style="text-align: left;">
-            <div class="grid-container">
-                <div class="card color2">
-                    <p><strong>🖥️ Serveur (écoute)</strong></p>
-                    <pre><code data-trim class="language-python">import socket
-
-s = socket.socket()
-s.bind(("localhost", 5000))
-s.listen()
-print("En attente...")
-
-conn, addr = s.accept()
-msg = conn.recv(1024)
-print("Reçu :", msg.decode())
-conn.send(b"Bonjour client !")
-conn.close()</code></pre>
-                </div>
-                <div class="card color2">
-                    <p><strong>📲 Client (demande)</strong></p>
-                    <pre><code data-trim class="language-python">import socket
-
-c = socket.socket()
-c.connect(("localhost", 5000))
-c.send(b"Salut serveur !")
-
-rep = c.recv(1024)
-print("Reçu :", rep.decode())
-c.close()</code></pre>
-                </div>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>À retenir</strong> : le serveur <em>écoute</em> sur un port, le client <em>se connecte</em> à ce port. <em>Toute</em> communication réseau marche comme ça.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : protocole -->
-    <section>
-        <h3>📜 Un protocole, c'est quoi ?</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Définition</strong> : un <strong>protocole</strong> = un <em>ensemble de règles</em> convenues pour communiquer.</p>
-                <ul>
-                    <li>🗣️ Comme une langue : si vous parlez tous les deux HTTP, vous vous comprenez.</li>
-                    <li>📦 Le protocole précise : <em>format</em> des messages, <em>ordre</em> des échanges, <em>signification</em> des codes.</li>
-                </ul>
-            </div>
-            <div class="card color2">
-                <p><strong>💡 Analogie : la politesse au téléphone</strong></p>
-                <ul>
-                    <li>📞 « Allô ? » → « Bonjour, c'est… » → « Au revoir, à bientôt ».</li>
-                    <li>👉 Si l'un parle anglais et l'autre japonais, échec.</li>
-                    <li>👉 HTTP, SMTP, FTP, SSH… ce sont des <em>langues</em> de machines.</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-</section>
-
-<!-- ===================================================================== -->
-<!-- ===== CHAPITRE 6 : ADRESSAGE IP, MAC, PORTS                      ===== -->
-<!-- ===================================================================== -->
-<section>
-    <!-- Diapo : IP vs MAC -->
-    <section>
-        <h3>🪪 Deux identités : MAC et IP</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <table>
-                    <tr>
-                        <th>Identifiant</th>
-                        <th>Qui le donne ?</th>
-                        <th>Quand peut-il changer ?</th>
-                        <th>Couche</th>
-                    </tr>
-                    <tr>
-                        <td>🆔 <strong>MAC</strong></td>
-                        <td>Le constructeur (gravée)</td>
-                        <td>Quasi jamais</td>
-                        <td>2 (liaison)</td>
-                    </tr>
-                    <tr>
-                        <td>🌐 <strong>IP</strong></td>
-                        <td>Le réseau (DHCP, manuel)</td>
-                        <td>À chaque nouveau Wi-Fi</td>
-                        <td>3 (réseau)</td>
-                    </tr>
-                </table>
-            </div>
-            <div class="card color2">
-                <p><strong>💡 Analogie</strong> :</p>
-                <ul>
-                    <li>🆔 <strong>MAC</strong> = ton <em>numéro de sécurité sociale</em>, attribué à vie.</li>
-                    <li>🏠 <strong>IP</strong> = ton <em>adresse postale actuelle</em>, qui change si tu déménages.</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : IPv4 -->
-    <section>
-        <h3>🔢 L'adresse IPv4</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Définition</strong> : une adresse IPv4 = <strong>4 octets</strong> (4 × 8 bits = <strong>32 bits</strong>), notés en décimal séparés par des points.</p>
+                <p><strong>📚 IPv4 en pratique</strong></p>
                 <pre><code data-trim class="language-text">192  .  168  .   1  .  10
  8 bits  8 bits  8 bits  8 bits</code></pre>
                 <ul>
-                    <li>📏 Chaque octet : de <strong>0 à 255</strong>.</li>
-                    <li>🌍 Total : 2³² ≈ <strong>4,3 milliards</strong> d'adresses — <em>insuffisant</em> aujourd'hui.</li>
+                    <li>📏 Chaque octet : <strong>0 à 255</strong>.</li>
+                    <li>🌍 Total : 2³² ≈ <strong>4,3 milliards</strong>.</li>
                 </ul>
-            </div>
-            <div class="card color2">
-                <p><strong>🐍 Trouver sa propre IP en Python</strong></p>
-                <pre><code data-trim class="language-python">import socket
-
-nom = socket.gethostname()
-ip = socket.gethostbyname(nom)
-print(f"{nom} → {ip}")</code></pre>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : masque CIDR -->
+    <!-- Diapo : adresse graduelle CIDR -->
     <section>
-        <h3>🎭 Le masque de sous-réseau (CIDR)</h3>
+        <h3>🎭 Adresse graduelle : le masque CIDR</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Définition</strong> : le <strong>masque</strong> sépare la partie <em>réseau</em> de la partie <em>machine</em> d'une adresse IP.</p>
-                <p>📝 Notation <strong>CIDR</strong> : <code>192.168.1.0/24</code> → les <strong>24 premiers bits</strong> identifient le réseau.</p>
-                <pre><code data-trim class="language-text">IP    : 192.168.1.10  → 11000000.10101000.00000001.00001010
-Masque: /24            → 11111111.11111111.11111111.00000000
-                            ↑ réseau                ↑ machine</code></pre>
+                <p><strong>📚 Notation CIDR</strong> : <code>82.64.32.0/24</code> signifie que les <strong>24 premiers bits</strong> identifient le <em>réseau</em>, les 8 restants identifient la <em>machine</em>.</p>
+                <pre><code data-trim class="language-text">IP    : 82.64.32.10  → 01010010.01000000.00100000.00001010
+Masque: /24           → 11111111.11111111.11111111.00000000
+                          ↑     préfixe réseau     ↑ machine</code></pre>
             </div>
-            <div class="card color4">
-                <p><strong>💡 Calcul rapide</strong> pour <code>/24</code> :</p>
+            <div class="card color2">
+                <p><strong>💡 Analogie postale</strong></p>
                 <ul>
-                    <li>🏘️ 8 bits machine → 2⁸ = <strong>256</strong> adresses.</li>
-                    <li>🚫 Moins 2 réservées (réseau <code>.0</code> et broadcast <code>.255</code>).</li>
-                    <li>✅ <strong>254 machines</strong> utilisables.</li>
+                    <li>🌍 <code>82.</code> = pays.</li>
+                    <li>🏙️ <code>82.64.</code> = région.</li>
+                    <li>🏘️ <code>82.64.32.</code> = quartier (point de présence).</li>
+                    <li>🏠 <code>82.64.32.10</code> = ta maison.</li>
                 </ul>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : IP publique vs privée + NAT -->
+    <!-- Diapo : agrégation -->
     <section>
-        <h3>🏠 IP locale, IP publique et NAT</h3>
+        <h3>📦 L'agrégation : pourquoi le tri est rapide</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🧠 Astuce clé</strong> : un routeur n'a pas besoin de connaître les <em>4,3 milliards</em> d'IP. Il connaît juste des <strong>préfixes</strong>.</p>
+                <pre><code data-trim class="language-text">"Tout 82.64.0.0/16 → passe par mon voisin Free"
+"Tout 142.250.0.0/16 → passe par Google"
+"Tout le reste → par défaut → voisin du dessus"</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 C'est ce qui rend Internet <em>scalable</em> : une dizaine de milliers de préfixes au lieu de milliards d'IP.</p>
+            </div>
+            <div class="card color2">
+                <p>👉 À partir d'une IP, on peut donc remonter au <strong>FAI</strong> puis au <strong>point de présence</strong> (ville). C'est comme ça que les sites « voient » d'où tu te connectes.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : MAC vs IP -->
+    <section>
+        <h3>🪪 MAC vs IP : deux identités</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <table>
-                    <tr>
-                        <th>Plage privée</th>
-                        <th>CIDR</th>
-                        <th>Usage</th>
-                    </tr>
-                    <tr>
-                        <td><code>10.0.0.0</code> → <code>10.255.255.255</code></td>
-                        <td><code>/8</code></td>
-                        <td>Grandes entreprises</td>
-                    </tr>
-                    <tr>
-                        <td><code>172.16.0.0</code> → <code>172.31.255.255</code></td>
-                        <td><code>/12</code></td>
-                        <td>Moyennes structures</td>
-                    </tr>
-                    <tr>
-                        <td><code>192.168.0.0</code> → <code>192.168.255.255</code></td>
-                        <td><code>/16</code></td>
-                        <td>🏡 Maisons, lycées</td>
-                    </tr>
+                    <tr><th>Identifiant</th><th>Donné par</th><th>Change quand ?</th></tr>
+                    <tr><td>🆔 <strong>MAC</strong></td><td>Constructeur (gravée)</td><td>Quasi jamais</td></tr>
+                    <tr><td>🌐 <strong>IP</strong></td><td>Le réseau (DHCP, manuel)</td><td>À chaque nouveau Wi-Fi</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Analogie</strong></p>
+                <ul>
+                    <li>🆔 <strong>MAC</strong> = ton <em>numéro de sécu</em>, à vie.</li>
+                    <li>🏠 <strong>IP</strong> = ton <em>adresse postale actuelle</em>, qui change quand tu déménages.</li>
+                </ul>
+                <p>👉 On a besoin <em>des deux</em> : MAC pour livrer dans le LAN, IP pour traverser Internet.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : IPv4 limité, IP privée -->
+    <section>
+        <h3>⚠️ IPv4 manque d'adresses : les IP privées</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Le problème</strong> : 4,3 milliards d'IP… mais plus de 5 milliards d'humains et des dizaines de milliards d'objets.</p>
+                <p>👉 <strong>Solution</strong> : on réserve des plages <em>privées</em>, réutilisables dans chaque maison.</p>
+                <table>
+                    <tr><th>Plage privée</th><th>Usage</th></tr>
+                    <tr><td><code>10.0.0.0/8</code></td><td>Grandes entreprises</td></tr>
+                    <tr><td><code>172.16.0.0/12</code></td><td>Moyennes structures</td></tr>
+                    <tr><td><code>192.168.0.0/16</code></td><td>🏡 Maisons, lycées</td></tr>
                 </table>
             </div>
             <div class="card color2">
                 <p><strong>🧭 NAT — Network Address Translation</strong></p>
                 <ul>
-                    <li>🏡 Toute ta maison partage <strong>une seule IP publique</strong> (ex. <code>82.64.12.3</code>).</li>
-                    <li>🔄 Le routeur fait la <em>traduction</em> entre IPs privées (192.168…) et IP publique.</li>
-                    <li>🧠 Il garde un tableau « qui a demandé quoi » pour renvoyer la réponse au bon PC.</li>
+                    <li>🏡 Toute ta maison partage <strong>une seule IP publique</strong>.</li>
+                    <li>🔄 Le routeur fait la <em>traduction</em> privée ↔ publique.</li>
+                    <li>📋 Il garde un tableau « qui a demandé quoi » pour renvoyer la réponse au bon PC.</li>
                 </ul>
             </div>
         </div>
@@ -674,440 +629,135 @@ Masque: /24            → 11111111.11111111.11111111.00000000
 
     <!-- Diapo : IPv6 -->
     <section>
-        <h3>♾️ IPv6 : pour 50 milliards d'objets</h3>
+        <h3>♾️ IPv6 : la vraie solution</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 IPv6</strong> = <strong>128 bits</strong> notés en hexadécimal par groupes de 16 bits séparés par <code>:</code>.</p>
+                <p><strong>📚 IPv6</strong> = <strong>128 bits</strong> notés en hexadécimal par groupes de 16 bits.</p>
                 <pre><code data-trim class="language-text">2001:0db8:0000:0000:0000:0000:0000:0001
 abrégé :       2001:db8::1</code></pre>
-                <ul>
-                    <li>🔢 2¹²⁸ ≈ <strong>3,4 × 10³⁸</strong> adresses.</li>
-                    <li>🌐 Largement de quoi adresser chaque objet connecté.</li>
-                </ul>
+                <p>🔢 2¹²⁸ ≈ <strong>3,4 × 10³⁸</strong> adresses.</p>
             </div>
             <div class="card color4">
-                <p>💡 <strong>À retenir</strong> : IPv4 et IPv6 <em>coexistent</em> aujourd'hui. Beaucoup de réseaux parlent les deux (« dual stack »).</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : les ports -->
-    <section>
-        <h3>🚪 Les ports : l'adresse dans l'adresse</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Définition</strong> : un <strong>port</strong> est un numéro (<code>0</code>–<code>65535</code>) qui identifie <em>une application</em> sur une machine.</p>
-                <ul>
-                    <li>🏢 <strong>IP</strong> = l'immeuble.</li>
-                    <li>🚪 <strong>Port</strong> = le numéro d'appartement.</li>
-                    <li>🆔 Une connexion = (IP src, port src, IP dst, port dst).</li>
-                </ul>
-            </div>
-            <div class="card color2">
-                <p><strong>📋 Ports à connaître par cœur</strong></p>
-                <table>
-                    <tr><th>Port</th><th>Service</th><th>Port</th><th>Service</th></tr>
-                    <tr><td><code>20</code>/<code>21</code></td><td>FTP</td><td><code>53</code></td><td>DNS</td></tr>
-                    <tr><td><code>22</code></td><td>SSH</td><td><code>80</code></td><td>HTTP</td></tr>
-                    <tr><td><code>25</code></td><td>SMTP</td><td><code>443</code></td><td>HTTPS</td></tr>
-                </table>
+                <p>💡 <strong>Aujourd'hui</strong>, IPv4 et IPv6 coexistent (<em>dual stack</em>). La transition est lente car il faut mettre à jour tout le monde.</p>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 7 : MODÈLE OSI vs MODÈLE TCP/IP                   ===== -->
+<!-- ===== CHAPITRE 8 : ENCAPSULATION (ETHERNET + IP)                 ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : la confusion à dissiper -->
+    <!-- Diapo : IP au dessus d'Ethernet -->
     <section>
-        <h3>⚠️ Confusion à dissiper : « TCP/IP »</h3>
-        <div style="text-align: left;">
-            <div class="card color3">
-                <p><strong>❓ Vrai ou faux ?</strong></p>
-                <ul>
-                    <li>🤔 « Le modèle TCP/IP <em>est</em> les protocoles TCP et IP. »</li>
-                    <li>🤔 « TCP et IP, c'est la même chose. »</li>
-                </ul>
-            </div>
-            <div class="card color1">
-                <p><strong>🧠 La réponse</strong></p>
-                <ul>
-                    <li>🏛️ <strong>Modèle TCP/IP</strong> = une <em>architecture</em> en 4 couches.</li>
-                    <li>📦 <strong>TCP</strong> et <strong>IP</strong> = deux <em>protocoles distincts</em>… qui ont donné leur nom au modèle parce qu'ils en sont le cœur.</li>
-                </ul>
-                <p>👉 Le modèle ≠ les protocoles. Comme « le système solaire » ≠ « la Terre + Mars ».</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : modèle OSI -->
-    <section>
-        <h3>🧅 Le modèle OSI (7 couches)</h3>
+        <h3>📦 IP voyage <em>à l'intérieur</em> d'Ethernet</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Une lettre envoyée par La Poste, mais en 7 étapes :</strong></p>
-                <table>
-                    <tr><th>N°</th><th>Couche</th><th>Rôle</th><th>Ex.</th></tr>
-                    <tr><td>7</td><td>Application</td><td>Le contenu</td><td>HTTP, DNS</td></tr>
-                    <tr><td>6</td><td>Présentation</td><td>Format / chiffrement</td><td>UTF-8, TLS</td></tr>
-                    <tr><td>5</td><td>Session</td><td>Ouvre / ferme la conversation</td><td>RPC</td></tr>
-                    <tr><td>4</td><td>Transport</td><td>Découpe en paquets, fiabilité</td><td>TCP, UDP</td></tr>
-                    <tr><td>3</td><td>Réseau</td><td>Chemin entre réseaux</td><td>IP</td></tr>
-                    <tr><td>2</td><td>Liaison</td><td>Communication locale</td><td>Ethernet, Wi-Fi, MAC</td></tr>
-                    <tr><td>1</td><td>Physique</td><td>Signal sur le câble / radio</td><td>Cuivre, fibre</td></tr>
-                </table>
-            </div>
-            <div class="card color4">
-                <p>💡 En pratique on parle <em>rarement</em> des couches 5 et 6. Elles sont souvent fusionnées dans la couche application.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : modèle TCP/IP 4 couches -->
-    <section>
-        <h3>🔵 Le modèle TCP/IP (4 couches)</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Version pratique et simplifiée d'OSI</strong>, c'est celle qu'on utilise <em>vraiment</em> sur Internet.</p>
-                <table>
-                    <tr><th>OSI</th><th>TCP/IP</th><th>Exemples</th></tr>
-                    <tr><td>7 + 6 + 5</td><td>📲 <strong>Application</strong></td><td>HTTP, DNS, SMTP</td></tr>
-                    <tr><td>4</td><td>🚚 <strong>Transport</strong></td><td>TCP, UDP</td></tr>
-                    <tr><td>3</td><td>🌐 <strong>Internet</strong></td><td>IP</td></tr>
-                    <tr><td>2 + 1</td><td>🔌 <strong>Accès réseau</strong></td><td>Ethernet, Wi-Fi</td></tr>
-                </table>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>À retenir</strong> : OSI sert à <em>raisonner</em>, TCP/IP est ce qui <em>fonctionne</em> réellement.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : encapsulation -->
-    <section>
-        <h3>📦 L'encapsulation : poupées russes</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Encapsulation</strong> : chaque couche <em>enveloppe</em> les données de la couche supérieure avec son propre <em>en-tête</em>.</p>
-                <pre><code data-trim class="language-text">[En-tête Ethernet][En-tête IP][En-tête TCP][Données HTTP]
-       2                3            4              7</code></pre>
+                <p><strong>📚 Idée</strong> : le protocole IP ne remplace pas Ethernet, il s'<em>ajoute par-dessus</em>. On a deux en-têtes :</p>
+                <pre><code data-trim class="language-text">┌─ Trame Ethernet ─────────────────────────────┐
+│  En-tête Eth │ En-tête IP │ Données │ CRC Eth │
+│  MAC src/dst │ IP src/dst │ Payload │         │
+└──────────────┴────────────┴─────────┴─────────┘</code></pre>
             </div>
             <div class="card color2">
-                <p><strong>💡 Analogie</strong> — une lettre :</p>
+                <p><strong>💡 Analogie postale</strong></p>
                 <ul>
-                    <li>📄 Le texte = données HTTP.</li>
-                    <li>✉️ L'enveloppe = TCP (numéro de séquence).</li>
-                    <li>📬 L'adresse postale = IP.</li>
-                    <li>🚚 Le sac du facteur = Ethernet.</li>
+                    <li>✉️ Tu écris une lettre (Données).</li>
+                    <li>📬 Tu la mets dans une enveloppe IP (avec adresse mondiale).</li>
+                    <li>📦 Le facteur la met dans son sac Ethernet (MAC du facteur suivant).</li>
                 </ul>
-                <p>👉 À l'arrivée, on <em>désencapsule</em> dans l'ordre inverse.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : vue d'ensemble requête web -->
+    <!-- Diapo : ce qui change à chaque saut -->
     <section>
-        <h3>🗺️ Vue d'ensemble : une requête web</h3>
+        <h3>🔄 Ce qui change à chaque saut</h3>
         <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🧠 Idée clé</strong> :</p>
+                <ul>
+                    <li>📬 L'en-tête <strong>IP</strong> reste <em>identique</em> du départ à l'arrivée (sauf TTL).</li>
+                    <li>📦 L'en-tête <strong>Ethernet</strong> est <em>refait</em> à chaque saut (MAC du prochain routeur).</li>
+                </ul>
+            </div>
             <div class="card color2">
-                <pre><code data-trim class="language-text">[Navigateur]            ← Client, Application (HTTP)
-      ↓ TCP                ← Transport
-      ↓ IP                 ← Internet (adresse destination)
-      ↓ Ethernet / Wi-Fi   ← Accès réseau
-      ↓
-   [Switch]                ← Couche 2, gère le LAN
-      ↓
-   [Routeur]               ← Couche 3, sort vers le WAN
-      ↓
-   [Internet]              ← Série de routeurs
-      ↓
-   [Serveur]               ← Répond avec la page web</code></pre>
+                <pre><code data-trim class="language-text">Saut 1 :  [MAC ton-PC → MAC box]    [IP ton-PC → IP Google]
+Saut 2 :  [MAC box → MAC FAI]       [IP ton-PC → IP Google]
+Saut 3 :  [MAC FAI → MAC backbone]  [IP ton-PC → IP Google]
+...
+Saut N :  [MAC dernier → MAC Google][IP ton-PC → IP Google]</code></pre>
             </div>
             <div class="card color4">
-                <p>📌 <strong>Phrase mnémo</strong> : le <em>physique</em> porte <em>Ethernet</em>, qui porte <em>IP</em>, qui porte <em>TCP</em>, qui porte <em>HTTP</em>.</p>
+                <p>💡 <strong>L'IP donne le sens du voyage, Ethernet ne sait que livrer au voisin.</strong></p>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 8 : TCP vs UDP                                    ===== -->
+<!-- ===== CHAPITRE 9 : ROUTEURS ET ROUTAGE                           ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : acronymes -->
+    <!-- Diapo : routeur -->
     <section>
-        <h3>🔤 IP, TCP, UDP : que veulent dire ces sigles ?</h3>
+        <h3>🧭 Le routeur : entre les réseaux</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : un <strong>routeur</strong> relie <em>plusieurs réseaux IP</em>. Il lit l'IP destination des paquets et choisit le prochain saut.</p>
+                <ul>
+                    <li>🚪 Sans routeur, ton LAN ne peut pas sortir.</li>
+                    <li>🌍 Internet = des millions de routeurs reliés.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Switch vs routeur</strong></p>
+                <table>
+                    <tr><th></th><th>🔀 Switch</th><th>🧭 Routeur</th></tr>
+                    <tr><td>Identifiant lu</td><td>MAC</td><td>IP</td></tr>
+                    <tr><td>Périmètre</td><td>Un LAN</td><td>Entre LANs / WANs</td></tr>
+                    <tr><td>Analogie</td><td>Chef de salle</td><td>GPS</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : box 4-en-1 -->
+    <section>
+        <h3>📦 La box Internet : 4 équipements en 1</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <table>
-                    <tr><th>Sigle</th><th>Nom complet</th><th>En une phrase</th></tr>
-                    <tr>
-                        <td>🌐 <strong>IP</strong></td>
-                        <td>Internet Protocol</td>
-                        <td>Donne une adresse à chaque machine et achemine les paquets.</td>
-                    </tr>
-                    <tr>
-                        <td>🚚 <strong>TCP</strong></td>
-                        <td>Transmission Control Protocol</td>
-                        <td>Transport <em>fiable</em> : vérifie que tout arrive dans l'ordre.</td>
-                    </tr>
-                    <tr>
-                        <td>⚡ <strong>UDP</strong></td>
-                        <td>User Datagram Protocol</td>
-                        <td>Transport <em>rapide</em>, sans vérification — tant pis si paquet perdu.</td>
-                    </tr>
+                    <tr><th>Bloc</th><th>Rôle</th></tr>
+                    <tr><td>📞 <strong>Modem</strong></td><td>Convertit ADSL/fibre ↔ numérique</td></tr>
+                    <tr><td>🧭 <strong>Routeur</strong></td><td>Te relie à Internet, fait le NAT</td></tr>
+                    <tr><td>🔀 <strong>Switch</strong></td><td>Les prises RJ45 derrière la box</td></tr>
+                    <tr><td>📶 <strong>Point d'accès Wi-Fi</strong></td><td>Réseau sans fil</td></tr>
                 </table>
-            </div>
-            <div class="card color4">
-                <p>💡 <strong>Astuce</strong> : TCP = « <em>Très Consciencieux et Pointilleux</em> », UDP = « <em>Une Drôle de Pétoire</em> », ça envoie et ça part.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : TCP handshake -->
-    <section>
-        <h3>🤝 TCP : la poignée de main en 3 temps</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Avant tout échange</strong>, TCP établit une <em>connexion</em>.</p>
-                <pre><code data-trim class="language-text">Client                          Serveur
-  │── SYN (je veux me connecter) ──→│
-  │←── SYN-ACK (d'accord) ──────────│
-  │── ACK (parfait, on commence) ──→│
-  │                                 │
-  │═════ échange de données ════════│</code></pre>
-            </div>
-            <div class="card color2">
-                <p><strong>🧠 Pourquoi 3 fois ?</strong></p>
-                <ul>
-                    <li>1️⃣ Le client dit « tu m'entends ? ».</li>
-                    <li>2️⃣ Le serveur dit « oui, et toi tu m'entends ? ».</li>
-                    <li>3️⃣ Le client confirme « oui, je commence ».</li>
-                </ul>
-                <p>👉 On est sûrs que les <em>deux sens</em> de la conversation fonctionnent.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : TCP ACK & retransmission -->
-    <section>
-        <h3>📬 TCP : accusés de réception et retransmission</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Trois super-pouvoirs de TCP</strong></p>
-                <ul>
-                    <li>🔢 <strong>Numéros de séquence</strong> : chaque segment est numéroté.</li>
-                    <li>✅ <strong>ACK</strong> : le destinataire dit « j'ai bien reçu n°3 ».</li>
-                    <li>🔁 <strong>Retransmission</strong> : si pas d'ACK avant le délai, on renvoie.</li>
-                </ul>
-            </div>
-            <div class="card color2">
-                <p><strong>🔧 Qui recolle les morceaux ?</strong></p>
-                <ul>
-                    <li>🚚 C'est <strong>TCP lui-même</strong>, donc la <strong>couche Transport (4)</strong>.</li>
-                    <li>📦 Les paquets arrivent dans le désordre → TCP les <em>réordonne</em> grâce aux numéros.</li>
-                    <li>📤 Une fois reconstitués, il passe les données à l'application (ex. HTTP).</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : UDP, sans filet -->
-    <section>
-        <h3>⚡ UDP : envoyé, c'est fait</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 UDP</strong> envoie les paquets <em>sans</em> connexion, <em>sans</em> ACK, <em>sans</em> numéro de séquence.</p>
-                <ul>
-                    <li>🚀 Très rapide, peu d'en-tête.</li>
-                    <li>❌ Aucune garantie de réception ni d'ordre.</li>
-                    <li>🎯 C'est à <em>l'application</em> de gérer (ou d'ignorer) les pertes.</li>
-                </ul>
             </div>
             <div class="card color3">
-                <p><strong>❓ Question piège fréquente :</strong></p>
-                <p>« Comment UDP réorganise-t-il les paquets ? »</p>
-                <p>👉 <strong>Réponse : il ne le fait pas !</strong> Il n'a même pas de numéro de séquence. Pour un appel vidéo, un paquet perdu = un pixel flou, on continue.</p>
+                <p><strong>❓ Pose-toi la question</strong> : si tu débranches le câble du <em>FAI</em>, perds-tu Internet ? Le Wi-Fi ? Le partage de fichiers entre tes 2 PC ?</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : comparaison TCP/UDP -->
-    <section>
-        <h3>⚖️ TCP vs UDP — le tableau</h3>
-        <div style="text-align: left;">
-            <div class="card color4">
-                <table>
-                    <tr><th>Critère</th><th>🚚 TCP</th><th>⚡ UDP</th></tr>
-                    <tr><td>Connexion</td><td>Oui (3-way handshake)</td><td>Non</td></tr>
-                    <tr><td>Fiabilité</td><td>ACK + retransmission</td><td>Aucune</td></tr>
-                    <tr><td>Ordre garanti</td><td>Oui</td><td>Non</td></tr>
-                    <tr><td>Vitesse</td><td>Plus lent</td><td>Plus rapide</td></tr>
-                    <tr><td>Usage</td><td>Web, mail, SSH</td><td>Streaming, jeux, DNS</td></tr>
-                </table>
-            </div>
-            <div class="card color2">
-                <p><strong>🐍 En Python on choisit avec un argument :</strong></p>
-                <pre><code data-trim class="language-python">import socket
-
-tcp = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)</code></pre>
-            </div>
-        </div>
-    </section>
-</section>
-
-<!-- ===================================================================== -->
-<!-- ===== CHAPITRE 9 : LE DNS                                        ===== -->
-<!-- ===================================================================== -->
-<section>
-    <!-- Diapo : principe DNS -->
-    <section>
-        <h3>📖 DNS : l'annuaire d'Internet</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 Définition</strong> : le <strong>DNS</strong> (Domain Name System) traduit un nom lisible (<code>wikipedia.org</code>) en adresse IP (<code>91.198.174.192</code>).</p>
-                <ul>
-                    <li>🧠 Les humains retiennent des noms.</li>
-                    <li>🤖 Les machines travaillent avec des nombres.</li>
-                </ul>
-            </div>
-            <div class="card color2">
-                <pre><code data-trim class="language-text">Navigateur          Résolveur DNS          Serveur autoritaire
-    │── "wikipedia.org ?" ─→│                       │
-    │                       │── "wikipedia.org ?" ─→│
-    │                       │←── 91.198.174.192 ────│
-    │←── 91.198.174.192 ────│</code></pre>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : DNS hiérarchique + cache + Python -->
-    <section>
-        <h3>🌳 Hiérarchie DNS et résolution en Python</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <pre><code data-trim class="language-text">.                          ← racine
-├── com, org, fr, io…      ← TLD
-│   └── wikipedia.org      ← domaine
-│       └── www            ← sous-domaine</code></pre>
-                <p>📦 Les réponses sont <strong>mises en cache</strong> selon un TTL DNS pour éviter de tout rejouer.</p>
-            </div>
-            <div class="card color2">
-                <p><strong>🐍 Résolution DNS en Python</strong></p>
-                <pre><code data-trim class="language-python">import socket
-ip = socket.gethostbyname("www.python.org")
-print("python.org →", ip)</code></pre>
-            </div>
-            <div class="card color3">
-                <p>⚠️ <strong>Erreur fréquente</strong> : penser que <em>DNS = Internet</em>. Si le DNS tombe, les URL ne marchent plus, mais Internet (les IP directes) continue !</p>
-            </div>
-        </div>
-    </section>
-</section>
-
-<!-- ===================================================================== -->
-<!-- ===== CHAPITRE 10 : HTTP et HTTPS                                ===== -->
-<!-- ===================================================================== -->
-<section>
-    <!-- Diapo : requête HTTP -->
-    <section>
-        <h3>📨 Une requête HTTP, c'est juste du texte</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 HTTP</strong> = HyperText Transfer Protocol — protocole d'échange des pages web. Très simple : c'est <em>du texte</em>.</p>
-                <pre><code data-trim class="language-text">GET /index.html HTTP/1.1
-Host: www.example.com
-User-Agent: Mozilla/5.0
-Accept: text/html</code></pre>
-            </div>
-            <div class="card color2">
-                <p><strong>📋 Les verbes HTTP</strong></p>
-                <ul>
-                    <li>🔍 <code>GET</code> : récupérer une ressource.</li>
-                    <li>✉️ <code>POST</code> : envoyer des données (formulaire).</li>
-                    <li>✏️ <code>PUT</code>/<code>PATCH</code> : modifier.</li>
-                    <li>🗑️ <code>DELETE</code> : supprimer.</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : réponse HTTP -->
-    <section>
-        <h3>📬 La réponse HTTP et ses codes</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <pre><code data-trim class="language-text">HTTP/1.1 200 OK
-Content-Type: text/html; charset=utf-8
-Content-Length: 1234
-
-&lt;!DOCTYPE html&gt;
-&lt;html&gt;...</code></pre>
-            </div>
-            <div class="card color2">
-                <table>
-                    <tr><th>Code</th><th>Sens</th></tr>
-                    <tr><td>✅ 200</td><td>OK</td></tr>
-                    <tr><td>↪️ 301 / 302</td><td>Redirection</td></tr>
-                    <tr><td>🚫 403</td><td>Accès interdit</td></tr>
-                    <tr><td>❓ 404</td><td>Ressource introuvable</td></tr>
-                    <tr><td>💥 500</td><td>Erreur serveur</td></tr>
-                </table>
-            </div>
-        </div>
-    </section>
-
-    <!-- Diapo : HTTPS = HTTP + TLS -->
-    <section>
-        <h3>🔒 HTTPS = HTTP + TLS</h3>
-        <div style="text-align: left;">
-            <div class="card color1">
-                <p><strong>📚 HTTPS</strong> ajoute une couche de chiffrement <strong>TLS</strong> (anciennement SSL) :</p>
-                <ol>
-                    <li>📜 Le serveur présente son <strong>certificat</strong> (signé par une autorité).</li>
-                    <li>🔍 Le client vérifie son authenticité.</li>
-                    <li>🔑 Ils négocient une <strong>clé de session</strong> symétrique.</li>
-                    <li>🔐 Tout est chiffré ensuite.</li>
-                </ol>
-            </div>
-            <div class="card color2">
-                <p><strong>🐍 Requête HTTPS sécurisée en Python</strong></p>
-                <pre><code data-trim class="language-python">from urllib.request import urlopen
-import ssl
-
-ctx = ssl.create_default_context()
-with urlopen("https://httpbin.org/get", context=ctx) as r:
-    print(r.read(200).decode())</code></pre>
-            </div>
-            <div class="card color3">
-                <p>⚠️ <strong>Idée fausse</strong> : HTTPS ne dit <em>pas</em> que le site est honnête, il dit seulement que tu parles <em>vraiment</em> au serveur qui possède ce nom de domaine.</p>
-            </div>
-        </div>
-    </section>
-</section>
-
-<!-- ===================================================================== -->
-<!-- ===== CHAPITRE 11 : ROUTAGE et OSPF                              ===== -->
-<!-- ===================================================================== -->
-<section>
     <!-- Diapo : table de routage -->
     <section>
-        <h3>🧭 La table de routage</h3>
+        <h3>🗺️ La table de routage</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Définition</strong> : chaque machine (et chaque routeur) possède une <strong>table de routage</strong> qui dit, pour chaque destination, <em>par où passer</em>.</p>
-                <pre><code data-trim class="language-text">Destination       Masque   Passerelle    Interface
-192.168.1.0       /24      direct        eth0    ← mon LAN
-0.0.0.0           /0       192.168.1.1   eth0    ← défaut</code></pre>
+                <p><strong>📚</strong> Chaque routeur (et chaque PC) possède une <strong>table de routage</strong>.</p>
+                <pre><code data-trim class="language-text">Destination    Masque  Passerelle    Interface
+192.168.1.0    /24     direct        eth0    ← mon LAN
+82.64.0.0      /16     10.0.0.1      eth1    ← Free
+0.0.0.0        /0      192.168.1.1   eth0    ← défaut</code></pre>
             </div>
             <div class="card color2">
-                <p><strong>🧠 Lecture</strong> :</p>
+                <p><strong>🧠 Lecture</strong></p>
                 <ul>
-                    <li>🏠 Pour <code>192.168.1.42</code> → c'est mon LAN, j'envoie direct via le switch.</li>
-                    <li>🌍 Pour <code>142.250.74.46</code> (Google) → je passe par <code>192.168.1.1</code>, ma <strong>passerelle par défaut</strong>.</li>
+                    <li>🏠 IP locale → direct via le switch.</li>
+                    <li>🎯 IP avec préfixe connu → passerelle dédiée.</li>
+                    <li>🌍 Inconnu → <em>passerelle par défaut</em> (« je sais pas, à toi de jouer »).</li>
                 </ul>
             </div>
         </div>
@@ -1115,19 +765,15 @@ with urlopen("https://httpbin.org/get", context=ctx) as r:
 
     <!-- Diapo : hop by hop -->
     <section>
-        <h3>🦘 Le routage saut par saut (hop by hop)</h3>
+        <h3>🦘 Hop by hop : personne ne connaît tout</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>🧠 Idée clé</strong> : <em>aucun routeur ne connaît le chemin complet</em>.</p>
-                <ul>
-                    <li>🪪 Chaque routeur connaît ses <strong>voisins directs</strong>.</li>
-                    <li>🪧 Pour chaque destination, il sait juste « le prochain saut, c'est lui ».</li>
-                    <li>🤝 C'est l'<em>intelligence collective</em> qui amène ton paquet à bon port.</li>
-                </ul>
+                <p><strong>🧠 Idée fondamentale</strong> : <em>aucun routeur ne connaît le chemin complet</em>. Chacun ne connaît que <strong>ses voisins directs</strong>.</p>
+                <pre><code data-trim class="language-text">Ton PC ─→ Box ─→ FAI ─→ Backbone ─→ Datacenter ─→ Google
+       chaque flèche = un saut, un seul routeur regarde l'IP</code></pre>
             </div>
-            <div class="card color2">
-                <pre><code data-trim class="language-text">Ton PC ──→ Box ──→ FAI ──→ Backbone ──→ Datacenter ──→ Google
-        chaque flèche = un saut, un seul routeur regarde l'IP</code></pre>
+            <div class="card color4">
+                <p>💡 C'est l'<strong>intelligence collective</strong> de tous les routeurs qui amène ton paquet à bon port.</p>
             </div>
         </div>
     </section>
@@ -1140,12 +786,11 @@ with urlopen("https://httpbin.org/get", context=ctx) as r:
                 <p><strong>📚 TTL</strong> (Time To Live) = compteur dans chaque paquet IP.</p>
                 <ul>
                     <li>➖ Chaque routeur traversé <strong>décrémente</strong> le TTL.</li>
-                    <li>💥 Quand il atteint <strong>0</strong>, le paquet est <em>détruit</em>.</li>
-                    <li>🛡️ Évite qu'un paquet tourne en rond <em>à l'infini</em> en cas de boucle.</li>
+                    <li>💥 À <strong>0</strong>, le paquet est <em>détruit</em>.</li>
+                    <li>🛡️ Évite qu'un paquet tourne en rond <em>à l'infini</em>.</li>
                 </ul>
             </div>
             <div class="card color2">
-                <p><strong>🐍 Simuler l'acheminement avec TTL</strong></p>
                 <pre><code data-trim class="language-python">def acheminer(paquet, routeurs):
     for r in routeurs:
         paquet["ttl"] -= 1
@@ -1162,22 +807,22 @@ acheminer({"ttl": 3}, ["R1", "R2", "R3", "R4"])</code></pre>
 
     <!-- Diapo : OSPF principe -->
     <section>
-        <h3>🛰️ OSPF — Open Shortest Path First</h3>
+        <h3>🛰️ OSPF : construire la carte tout seul</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 OSPF</strong> est un protocole de <em>routage dynamique</em> : les routeurs se <strong>parlent entre eux</strong> pour construire leurs tables tout seuls.</p>
+                <p><strong>📚 OSPF</strong> (Open Shortest Path First) : un protocole où les routeurs <em>se parlent entre eux</em> pour construire leurs tables.</p>
                 <ol>
                     <li>👋 <strong>Hello</strong> : « qui est mon voisin ? ».</li>
-                    <li>📤 <strong>LSA</strong> (Link State Advertisement) : « voici mes connexions ».</li>
-                    <li>🗺️ Chaque routeur reconstitue la <strong>carte complète</strong> (LSDB).</li>
-                    <li>🧮 Il applique <strong>Dijkstra</strong> pour trouver les plus courts chemins.</li>
+                    <li>📤 <strong>LSA</strong> : « voici mes connexions et leur coût ».</li>
+                    <li>🗺️ Chaque routeur reconstitue la <strong>carte complète</strong>.</li>
+                    <li>🧮 Il applique <strong>Dijkstra</strong> pour le plus court chemin.</li>
                 </ol>
             </div>
             <div class="card color4">
-                <p>💡 <strong>OSPF vs BGP</strong> :</p>
+                <p><strong>⚖️ Le coût d'un arc</strong></p>
                 <ul>
-                    <li>🏢 <strong>OSPF</strong> : à l'<em>intérieur</em> d'un même opérateur ou entreprise.</li>
-                    <li>🌍 <strong>BGP</strong> : <em>entre</em> les grands réseaux (Free ↔ Google).</li>
+                    <li>📈 Plus le débit est <em>élevé</em>, plus le coût est <em>faible</em> (la fibre coûte 0,1 alors qu'un ADSL coûte 10).</li>
+                    <li>💸 Entre opérateurs, on intègre aussi le <em>coût financier</em> (peering gratuit vs transit payant).</li>
                 </ul>
             </div>
         </div>
@@ -1213,57 +858,622 @@ print(dijkstra(reseau, "R1"))
 # {'R1': 0, 'R2': 1, 'R3': 3, 'R4': 4}</code></pre>
             </div>
             <div class="card color4">
-                <p>💡 Quand un routeur tombe, les voisins n'entendent plus son <em>Hello</em> → ils envoient un nouveau LSA → tout le monde recalcule. <em>Internet survit.</em></p>
+                <p>💡 Quand un routeur tombe, ses voisins n'entendent plus son <em>Hello</em> → ils envoient un nouveau LSA → tout le monde recalcule. <em>Internet survit.</em></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : BGP -->
+    <section>
+        <h3>🌐 BGP : entre les AS</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 BGP</strong> (Border Gateway Protocol) : le protocole utilisé <em>entre</em> les AS (entre Free et Google, par exemple).</p>
+                <ul>
+                    <li>🤝 Chaque AS <em>annonce</em> les préfixes IP qu'il sait joindre.</li>
+                    <li>🤔 Pas d'algorithme magique : choix basé sur des <em>politiques</em> (coût, accords commerciaux, performance).</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <table>
+                    <tr><th></th><th>OSPF</th><th>BGP</th></tr>
+                    <tr><td>Périmètre</td><td>Intra-AS</td><td>Inter-AS</td></tr>
+                    <tr><td>Choix</td><td>Plus court chemin</td><td>Politiques</td></tr>
+                    <tr><td>Échelle</td><td>Entreprise / FAI</td><td>Internet mondial</td></tr>
+                </table>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 12 : VOYAGE D'UN PAQUET                           ===== -->
+<!-- ===== CHAPITRE 10 : ARP — DU MAC À L'IP                          ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : 5 étapes -->
+    <!-- Diapo : problème ARP -->
     <section>
-        <h3>🚀 De l'URL à la page web — les 5 étapes</h3>
+        <h3>🤝 ARP : faire le lien IP ↔ MAC</h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <p>Tu tapes <code>https://www.example.com/index.html</code>. Que se passe-t-il ?</p>
-                <pre><code data-trim class="language-text">1. DNS    : www.example.com → 93.184.216.34
-2. TCP    : SYN, SYN-ACK, ACK (handshake)
-3. TLS    : échange de certificats + clé chiffrée
-4. HTTP   : GET /index.html HTTP/1.1
-5. Réponse: 200 OK + HTML déchiffré + affichage</code></pre>
+            <div class="card color3">
+                <p><strong>❓ Problème</strong> : Paul veut envoyer un paquet à <code>192.168.1.42</code> dans son LAN. Mais le switch livre par <strong>MAC</strong>, pas par IP !</p>
+                <p>👉 Comment Paul trouve-t-il la MAC qui correspond à cette IP ?</p>
             </div>
-            <div class="card color4">
-                <p>⏱️ Tout cela en <strong>moins de 100 ms</strong> pour un serveur proche !</p>
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : <strong>ARP</strong> (Address Resolution Protocol) = le protocole qui demande « qui a cette IP ? » et reçoit en retour la MAC correspondante.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : qui fait quoi -->
+    <!-- Diapo : fonctionnement ARP -->
     <section>
-        <h3>🧭 Qui fait quoi dans le voyage ?</h3>
+        <h3>📣 ARP en action</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <pre><code data-trim class="language-text">1. Paul broadcast : "Qui a 192.168.1.42 ? Dites-le à Paul"
+2. Toutes les machines reçoivent.
+3. Seule la bonne répond : "C'est moi, MAC = 88:E9:FE:12:34:56"
+4. Paul stocke (IP → MAC) dans son cache ARP.
+5. Paul peut maintenant envoyer sa trame Ethernet.</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>📋 Le cache ARP</strong> évite de redemander à chaque paquet.</p>
+                <p>🐧 Sur Linux : <code>ip neigh</code> affiche la table ARP de ta machine.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 ARP n'existe <em>que</em> dans le LAN. Pour sortir, Paul envoie sa trame à la MAC du <em>routeur</em>, pas à celle du destinataire final.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 11 : LES PORTS                                    ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : ports -->
+    <section>
+        <h3>🚪 Les ports : plusieurs services par machine</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Problème</strong> : une même machine héberge souvent <em>plusieurs services</em> (web, mail, jeux…). L'IP toute seule ne suffit pas pour les distinguer.</p>
+                <p>👉 <strong>Solution</strong> : on ajoute un <strong>port</strong> = un numéro de <em>0 à 65535</em> qui identifie l'application.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Analogie</strong></p>
+                <ul>
+                    <li>🏢 <strong>IP</strong> = l'immeuble.</li>
+                    <li>🚪 <strong>Port</strong> = le numéro d'appartement.</li>
+                </ul>
+                <p>🆔 Une connexion = <code>(IP src, port src, IP dst, port dst)</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ports standards -->
+    <section>
+        <h3>📋 Ports standards à connaître</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <table>
-                    <tr><th>Question</th><th>Réponse</th></tr>
-                    <tr><td>🔪 Qui découpe le message ?</td><td><strong>TCP</strong> (Transport)</td></tr>
-                    <tr><td>🗺️ Qui choisit le chemin ?</td><td><strong>IP</strong> + les routeurs</td></tr>
-                    <tr><td>🧩 Qui recolle les morceaux ?</td><td><strong>TCP</strong> côté serveur</td></tr>
-                    <tr><td>📜 C'est quoi un protocole ?</td><td>Les <em>règles du jeu</em> que tous suivent</td></tr>
-                    <tr><td>🔀 Switch vs routeur ?</td><td>Switch = dans la salle, routeur = entre salles</td></tr>
+                    <tr><th>Port</th><th>Service</th><th>Port</th><th>Service</th></tr>
+                    <tr><td><code>20</code>/<code>21</code></td><td>FTP (fichiers)</td><td><code>53</code></td><td>DNS</td></tr>
+                    <tr><td><code>22</code></td><td>SSH (terminal sécurisé)</td><td><code>80</code></td><td>HTTP</td></tr>
+                    <tr><td><code>25</code></td><td>SMTP (envoi mail)</td><td><code>443</code></td><td>HTTPS</td></tr>
                 </table>
             </div>
-            <div class="card color3">
-                <p><strong>❓ Question éclair :</strong> quand Marie répond, quel chemin prend le paquet retour ? Est-ce <em>forcément</em> le même que l'aller ?</p>
+            <div class="card color4">
+                <p>💡 Les ports <strong>0–1023</strong> sont « privilégiés » (réservés aux services système). Les <strong>49152–65535</strong> sont les <em>éphémères</em>, attribués automatiquement à ton navigateur.</p>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 13 : CYBERSÉCURITÉ                                ===== -->
+<!-- ===== CHAPITRE 12 : TCP vs UDP                                   ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : acronymes -->
+    <section>
+        <h3>🔤 IP, TCP, UDP : que veulent dire ces sigles ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Sigle</th><th>Nom complet</th><th>En une phrase</th></tr>
+                    <tr>
+                        <td>🌐 <strong>IP</strong></td>
+                        <td>Internet Protocol</td>
+                        <td>Adresse + acheminement des paquets.</td>
+                    </tr>
+                    <tr>
+                        <td>🚚 <strong>TCP</strong></td>
+                        <td>Transmission Control Protocol</td>
+                        <td>Transport <em>fiable</em> : ordre + retransmission.</td>
+                    </tr>
+                    <tr>
+                        <td>⚡ <strong>UDP</strong></td>
+                        <td>User Datagram Protocol</td>
+                        <td>Transport <em>rapide</em> sans garantie.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pourquoi 2 protocoles de transport ?</strong></p>
+                <p>👉 Selon ce que tu fais : tu veux <em>tout</em> (TCP) ou tu veux <em>vite</em> (UDP).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : TCP handshake -->
+    <section>
+        <h3>🤝 TCP : la poignée de main en 3 temps</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Avant tout échange</strong>, TCP établit une <em>connexion</em>.</p>
+                <pre><code data-trim class="language-text">Client                          Serveur
+  │── SYN (je veux me connecter) ──→│
+  │←── SYN-ACK (d'accord) ──────────│
+  │── ACK (parfait, on commence) ──→│
+  │═════ échange de données ════════│</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>🧠 Pourquoi 3 fois ?</strong></p>
+                <ul>
+                    <li>1️⃣ Client : « tu m'entends ? ».</li>
+                    <li>2️⃣ Serveur : « oui, et toi ? ».</li>
+                    <li>3️⃣ Client : « oui, je commence ».</li>
+                </ul>
+                <p>👉 Les <em>deux sens</em> sont validés avant d'envoyer.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ACK et retransmission -->
+    <section>
+        <h3>📬 TCP : numéros, ACK et retransmission</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Trois super-pouvoirs de TCP</strong></p>
+                <ul>
+                    <li>🔢 <strong>Numéros de séquence</strong> sur chaque segment.</li>
+                    <li>✅ <strong>ACK</strong> : « j'ai bien reçu le n°3 ».</li>
+                    <li>🔁 <strong>Retransmission</strong> si pas d'ACK dans le délai.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🔧 Qui recolle les morceaux ?</strong></p>
+                <ul>
+                    <li>🚚 <strong>TCP lui-même</strong>, dans la <em>couche Transport</em>.</li>
+                    <li>📦 Les paquets arrivent dans le désordre → TCP les réordonne grâce aux numéros.</li>
+                    <li>📤 Une fois reconstitués, il les passe à l'application.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : UDP -->
+    <section>
+        <h3>⚡ UDP : envoyé, c'est fait</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 UDP</strong> envoie les paquets <em>sans</em> connexion, <em>sans</em> ACK, <em>sans</em> numéro de séquence.</p>
+                <ul>
+                    <li>🚀 Très rapide, en-tête minuscule.</li>
+                    <li>❌ Aucune garantie de réception ni d'ordre.</li>
+                    <li>🎯 C'est à <em>l'application</em> de gérer (ou d'ignorer) les pertes.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question piège fréquente :</strong></p>
+                <p>« Comment UDP réorganise-t-il les paquets ? »</p>
+                <p>👉 <strong>Il ne le fait pas !</strong> Il n'a même pas de numéro de séquence. Pour un appel vidéo, un paquet perdu = un pixel flou, on continue.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : comparaison TCP/UDP -->
+    <section>
+        <h3>⚖️ TCP vs UDP — le tableau</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <table>
+                    <tr><th>Critère</th><th>🚚 TCP</th><th>⚡ UDP</th></tr>
+                    <tr><td>Connexion</td><td>Oui (3-way handshake)</td><td>Non</td></tr>
+                    <tr><td>Fiabilité</td><td>ACK + retransmission</td><td>Aucune</td></tr>
+                    <tr><td>Ordre garanti</td><td>Oui</td><td>Non</td></tr>
+                    <tr><td>Vitesse</td><td>Plus lent</td><td>Plus rapide</td></tr>
+                    <tr><td>Usage</td><td>Web, mail, SSH</td><td>Streaming, jeux, DNS</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>🐍 En Python on choisit avec un argument</strong></p>
+                <pre><code data-trim class="language-python">import socket
+
+tcp = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 13 : LES MODÈLES OSI ET TCP/IP                    ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : pourquoi maintenant -->
+    <section>
+        <h3>🧭 Pourquoi parler des couches <em>maintenant</em> ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Tu viens de construire mentalement <em>toutes les briques</em> :</p>
+                <ul>
+                    <li>⚡ Bits, câble, carte réseau.</li>
+                    <li>🆔 MAC, Ethernet, switch.</li>
+                    <li>🌐 IP, routeur, NAT.</li>
+                    <li>🚪 Ports, TCP, UDP.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>👉 Les <strong>modèles en couches</strong> sont simplement la façon dont les informaticiens <em>rangent</em> tout ça pour en parler clairement.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : confusion modèle vs protocole -->
+    <section>
+        <h3>⚠️ « TCP/IP » : modèle ≠ protocoles</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>❓ Vrai ou faux ?</strong></p>
+                <ul>
+                    <li>🤔 « Le modèle TCP/IP <em>est</em> les protocoles TCP et IP. »</li>
+                    <li>🤔 « TCP et IP, c'est la même chose. »</li>
+                </ul>
+            </div>
+            <div class="card color1">
+                <p><strong>🧠 La réponse</strong></p>
+                <ul>
+                    <li>🏛️ <strong>Modèle TCP/IP</strong> = une <em>architecture</em> en 4 couches.</li>
+                    <li>📦 <strong>TCP</strong> et <strong>IP</strong> = deux <em>protocoles distincts</em> qui ont prêté leur nom au modèle.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : OSI -->
+    <section>
+        <h3>🧅 Le modèle OSI (7 couches)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>N°</th><th>Couche</th><th>Rôle</th><th>Ex.</th></tr>
+                    <tr><td>7</td><td>Application</td><td>Le contenu</td><td>HTTP, DNS</td></tr>
+                    <tr><td>6</td><td>Présentation</td><td>Format / chiffrement</td><td>UTF-8, TLS</td></tr>
+                    <tr><td>5</td><td>Session</td><td>Ouvre / ferme</td><td>RPC</td></tr>
+                    <tr><td>4</td><td>Transport</td><td>Découpe, fiabilité</td><td>TCP, UDP</td></tr>
+                    <tr><td>3</td><td>Réseau</td><td>Chemin entre réseaux</td><td>IP</td></tr>
+                    <tr><td>2</td><td>Liaison</td><td>Communication locale</td><td>Ethernet, Wi-Fi, MAC</td></tr>
+                    <tr><td>1</td><td>Physique</td><td>Signal sur câble / radio</td><td>Cuivre, fibre</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 En pratique, on parle <em>rarement</em> des couches 5 et 6 — fusionnées dans l'application.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : TCP/IP 4 couches -->
+    <section>
+        <h3>🔵 Le modèle TCP/IP (4 couches)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Version <em>pratique</em> et simplifiée d'OSI. C'est ce qu'on utilise vraiment sur Internet.</p>
+                <table>
+                    <tr><th>OSI</th><th>TCP/IP</th><th>Exemples</th></tr>
+                    <tr><td>7 + 6 + 5</td><td>📲 <strong>Application</strong></td><td>HTTP, DNS, SMTP</td></tr>
+                    <tr><td>4</td><td>🚚 <strong>Transport</strong></td><td>TCP, UDP</td></tr>
+                    <tr><td>3</td><td>🌐 <strong>Internet</strong></td><td>IP</td></tr>
+                    <tr><td>2 + 1</td><td>🔌 <strong>Accès réseau</strong></td><td>Ethernet, Wi-Fi</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : OSI sert à <em>raisonner</em>, TCP/IP est ce qui <em>fonctionne</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : vue d'ensemble -->
+    <section>
+        <h3>🗺️ Vue d'ensemble : une requête web</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">[Navigateur]            ← Application (HTTP)
+      ↓ TCP                ← Transport
+      ↓ IP                 ← Internet
+      ↓ Ethernet / Wi-Fi   ← Accès réseau
+      ↓
+   [Switch]                ← gère le LAN
+      ↓
+   [Routeur]               ← sort vers le WAN
+      ↓
+   [Internet]              ← série de routeurs
+      ↓
+   [Serveur]               ← répond avec la page</code></pre>
+            </div>
+            <div class="card color4">
+                <p>📌 <strong>Phrase mnémo</strong> : le <em>physique</em> porte <em>Ethernet</em>, qui porte <em>IP</em>, qui porte <em>TCP</em>, qui porte <em>HTTP</em>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 14 : DNS                                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : principe DNS -->
+    <section>
+        <h3>📖 DNS : l'annuaire d'Internet</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : le <strong>DNS</strong> (Domain Name System) traduit un nom lisible (<code>wikipedia.org</code>) en adresse IP (<code>91.198.174.192</code>).</p>
+                <ul>
+                    <li>🧠 Les humains retiennent des noms.</li>
+                    <li>🤖 Les machines travaillent avec des nombres.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-text">Navigateur          Résolveur DNS          Serveur autoritaire
+    │── "wikipedia.org ?" ─→│                       │
+    │                       │── "wikipedia.org ?" ─→│
+    │                       │←── 91.198.174.192 ────│
+    │←── 91.198.174.192 ────│</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : hiérarchie + Python -->
+    <section>
+        <h3>🌳 Hiérarchie DNS et résolution en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <pre><code data-trim class="language-text">.                      ← racine
+├── com, org, fr, io…  ← TLD
+│   └── wikipedia.org  ← domaine
+│       └── www        ← sous-domaine</code></pre>
+                <p>📦 Les réponses sont <strong>mises en cache</strong> pour éviter de tout rejouer.</p>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-python">import socket
+ip = socket.gethostbyname("www.python.org")
+print("python.org →", ip)</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Erreur fréquente</strong> : penser que <em>DNS = Internet</em>. Si le DNS tombe, les URL ne marchent plus, mais Internet (les IP directes) fonctionne encore.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 15 : HTTP/HTTPS — ET C'EST QUOI UN SERVICE ?      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : def service -->
+    <section>
+        <h3>🛎️ Qu'est-ce qu'un service ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : un <strong>service</strong> = une <em>application qui tourne sur l'infrastructure</em> et que tu peux utiliser.</p>
+                <p>👉 L'infrastructure (Internet) <em>transporte des bits</em>. Le service <em>donne du sens</em> à ces bits.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Analogie : le réseau routier</strong></p>
+                <ul>
+                    <li>🛣️ <strong>Infrastructure</strong> = les routes (Internet).</li>
+                    <li>🚛 <strong>Services</strong> = les véhicules qui roulent dessus :</li>
+                    <li>🚚 Camion de déménagement = Web (HTTP).</li>
+                    <li>📦 Camion La Poste = mail (SMTP).</li>
+                    <li>🚓 Voiture de police = SSH (admin distant).</li>
+                    <li>🚑 Ambulance = jeu en ligne (UDP rapide).</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : services d'Internet -->
+    <section>
+        <h3>🗂️ Internet héberge plein de services</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <pre><code data-trim class="language-text">INTERNET (infrastructure)
+├── Web        (HTTP / HTTPS)   ← navigateur
+├── Mail       (SMTP / IMAP)    ← Gmail, Outlook
+├── Streaming  (RTMP / WebRTC)  ← Netflix, Zoom
+├── Jeux       (UDP)            ← Fortnite, Minecraft
+├── SSH        (terminal distant)
+└── FTP        (transfert de fichiers)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : tous ces services <em>partagent</em> la même infrastructure. Sans Internet, aucun ne fonctionne. Sans le Web, les autres tournent toujours.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : c'est quoi le Web -->
+    <section>
+        <h3>🕸️ Le Web : un service parmi d'autres</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : le <strong>Web</strong> (World Wide Web) est un <em>service</em> inventé en <strong>1989</strong> par Tim Berners-Lee. Il repose sur 3 briques.</p>
+                <table>
+                    <tr><th>Brique</th><th>Rôle</th></tr>
+                    <tr><td>📡 <strong>HTTP / HTTPS</strong></td><td>Protocole navigateur ↔ serveur</td></tr>
+                    <tr><td>📄 <strong>HTML</strong></td><td>Format des pages</td></tr>
+                    <tr><td>🔗 <strong>URL</strong></td><td>Adresse d'une ressource</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Internet a <strong>~50 ans</strong>, le Web <strong>~35 ans</strong>. Il y a eu Internet <em>sans</em> Web (mail, FTP, Usenet…).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : requête HTTP -->
+    <section>
+        <h3>📨 Une requête HTTP, c'est du texte</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <pre><code data-trim class="language-text">GET /index.html HTTP/1.1
+Host: www.example.com
+User-Agent: Mozilla/5.0
+Accept: text/html</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>📋 Les verbes HTTP</strong></p>
+                <ul>
+                    <li>🔍 <code>GET</code> : récupérer une ressource.</li>
+                    <li>✉️ <code>POST</code> : envoyer des données.</li>
+                    <li>✏️ <code>PUT</code>/<code>PATCH</code> : modifier.</li>
+                    <li>🗑️ <code>DELETE</code> : supprimer.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : réponse HTTP -->
+    <section>
+        <h3>📬 La réponse HTTP et ses codes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <pre><code data-trim class="language-text">HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Content-Length: 1234
+
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;...</code></pre>
+            </div>
+            <div class="card color2">
+                <table>
+                    <tr><th>Code</th><th>Sens</th></tr>
+                    <tr><td>✅ 200</td><td>OK</td></tr>
+                    <tr><td>↪️ 301 / 302</td><td>Redirection</td></tr>
+                    <tr><td>🚫 403</td><td>Accès interdit</td></tr>
+                    <tr><td>❓ 404</td><td>Introuvable</td></tr>
+                    <tr><td>💥 500</td><td>Erreur serveur</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : HTTPS -->
+    <section>
+        <h3>🔒 HTTPS = HTTP + TLS</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 HTTPS</strong> ajoute une couche de chiffrement <strong>TLS</strong> (anciennement SSL) :</p>
+                <ol>
+                    <li>📜 Le serveur présente son <strong>certificat</strong>.</li>
+                    <li>🔍 Le client vérifie son authenticité.</li>
+                    <li>🔑 Ils négocient une <strong>clé de session</strong>.</li>
+                    <li>🔐 Tout est chiffré ensuite.</li>
+                </ol>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Idée fausse</strong> : HTTPS ne dit <em>pas</em> que le site est honnête, il dit seulement que tu parles vraiment au serveur qui possède ce nom de domaine.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 16 : INTERNET vs WEB vs ETHERNET                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : les 3 mots qui se ressemblent -->
+    <section>
+        <h3>🌀 Trois mots que tout le monde confond</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>❓ Vrai ou faux ?</strong></p>
+                <ul>
+                    <li>🤔 « J'ouvre Internet » = j'ouvre Chrome.</li>
+                    <li>🤔 « Mon câble Ethernet me connecte à Internet. »</li>
+                    <li>🤔 « Le Web est aussi vieux qu'Internet. »</li>
+                </ul>
+            </div>
+            <div class="card color1">
+                <p><strong>🧠 L'idée clé en une phrase</strong></p>
+                <ul>
+                    <li>🛣️ <strong>Internet</strong> = le réseau routier mondial (infrastructure).</li>
+                    <li>🚗 <strong>Web</strong> = un type de service qui roule dessus.</li>
+                    <li>🔌 <strong>Ethernet</strong> = le standard du bitume local.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Ethernet et standard -->
+    <section>
+        <h3>🔌 Ethernet : un standard local</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition de <em>standard</em></strong> : un <strong>standard</strong> = une <em>norme publique et partagée</em> qu'on suit pour être compatible avec les autres.</p>
+                <ul>
+                    <li>📜 Souvent rédigée par un organisme (IEEE pour Ethernet, IETF pour IP).</li>
+                    <li>🤝 Si tout le monde la respecte, tout le monde se parle.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>📚 Ethernet</strong> = le standard pour faire passer des bits sur un câble (ou en Wi-Fi) <em>à l'intérieur d'un bâtiment</em>.</p>
+                <ul>
+                    <li>🧵 Le <strong>câble Ethernet</strong> (RJ45) est le câble qui suit ce standard. On dit aussi simplement « câble réseau ».</li>
+                    <li>🧅 Couche <strong>2</strong> du modèle OSI.</li>
+                    <li>🏠 Ne sort <em>jamais</em> du bâtiment.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : intro deep/dark rapide -->
+    <section>
+        <h3>🧊 Au passage : surface, deep et dark web</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Puisqu'on parle du Web, deux mots qu'on entend tout le temps dans les médias :</p>
+                <ul>
+                    <li>🌊 <strong>Surface web</strong> : pages indexées par Google.</li>
+                    <li>🌑 <strong>Deep web</strong> : contenu <em>non indexé</em> mais accès normal (ENT, banque, ta boîte mail).</li>
+                    <li>🕳️ <strong>Dark web</strong> : sous-partie du deep web accessible via <em>Tor</em>, conçue pour l'anonymat.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : deep web ≠ dark web. La majeure partie du deep web est légale et banale.</p>
+                <p>👉 On y revient en détail au chapitre <em>Cybersécurité</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : synthèse anti-confusion -->
+    <section>
+        <h3>📌 Synthèse anti-confusion</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <table>
+                    <tr><th>Mot</th><th>Nature</th><th>Échelle</th><th>Exemple</th></tr>
+                    <tr><td>🌍 <strong>Internet</strong></td><td>Infrastructure</td><td>Planète</td><td>« Internet est tombé »</td></tr>
+                    <tr><td>🕸️ <strong>Web</strong></td><td>Service</td><td>Au-dessus d'Internet</td><td>« Je surfe sur le Web »</td></tr>
+                    <tr><td>🔌 <strong>Ethernet</strong></td><td>Standard / câblage local</td><td>Un bâtiment</td><td>« Branche le câble Ethernet »</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>🧠 Phrase mnémo</strong> : « Le <em>câble (Ethernet)</em> porte <em>IP</em>, qui voyage sur <em>Internet</em>, pour t'amener le <em>Web</em>. »</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 17 : CYBERSÉCURITÉ                                ===== -->
 <!-- ===================================================================== -->
 <section>
     <!-- Diapo : menaces -->
@@ -1281,7 +1491,7 @@ print(dijkstra(reseau, "R1"))
                 </table>
             </div>
             <div class="card color3">
-                <p><strong>❓ Question :</strong> tu te connectes au Wi-Fi gratuit d'un café. Quel risque concret ? Qu'est-ce qui te protège quand même ?</p>
+                <p><strong>❓ Question</strong> : tu te connectes au Wi-Fi gratuit d'un café. Quel risque concret ? Qu'est-ce qui te protège quand même ?</p>
             </div>
         </div>
     </section>
@@ -1317,38 +1527,37 @@ print(hacher("monMotDePasse123"))</code></pre>
         <h3>🧊 Surface web, deep web et dark web</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Trois niveaux d'Internet</strong> — souvent confondus dans les médias :</p>
                 <table>
                     <tr><th>Couche</th><th>Définition</th><th>Exemples</th></tr>
                     <tr>
                         <td>🌊 <strong>Surface web</strong></td>
-                        <td>Pages <em>indexées</em> par les moteurs de recherche (Google, Bing…).</td>
-                        <td>Wikipédia, YouTube, sites du lycée</td>
+                        <td>Pages <em>indexées</em> par Google, Bing…</td>
+                        <td>Wikipédia, YouTube</td>
                     </tr>
                     <tr>
-                        <td>🌑 <strong>Deep web</strong> (web profond)</td>
-                        <td>Contenu sur Internet mais <em>non indexé</em> — accès normal (login, URL directe).</td>
-                        <td>ENT Pronote, banque en ligne, boîte mail, Google Drive privé</td>
+                        <td>🌑 <strong>Deep web</strong></td>
+                        <td>Sur Internet mais <em>non indexé</em>, accès normal (login, URL directe).</td>
+                        <td>Pronote, banque, Drive privé</td>
                     </tr>
                     <tr>
-                        <td>🕳️ <strong>Dark web</strong> (web sombre)</td>
-                        <td>Partie du deep web accessible seulement via un logiciel spécial (<strong>Tor</strong>, I2P…).</td>
-                        <td>Sites <code>.onion</code>, forums anonymes</td>
+                        <td>🕳️ <strong>Dark web</strong></td>
+                        <td>Sous-partie accessible <em>seulement</em> via Tor.</td>
+                        <td>Sites <code>.onion</code></td>
                     </tr>
                 </table>
             </div>
             <div class="card color2">
-                <p><strong>💡 Analogie — l'iceberg</strong></p>
+                <p><strong>💡 Analogie de l'iceberg</strong></p>
                 <ul>
-                    <li>🌊 <strong>Surface</strong> = la pointe visible (~5 % du Web).</li>
-                    <li>🌑 <strong>Deep web</strong> = l'immense masse sous l'eau — surtout du contenu <em>légal et banal</em>.</li>
-                    <li>🕳️ <strong>Dark web</strong> = une petite zone au fond, conçue pour l'<strong>anonymat</strong>.</li>
+                    <li>🌊 Surface ≈ 5 % du Web.</li>
+                    <li>🌑 Deep web = la masse sous l'eau, légale.</li>
+                    <li>🕳️ Dark web = une petite zone tout au fond, conçue pour l'<strong>anonymat</strong>.</li>
                 </ul>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : deep vs dark — pièges -->
+    <!-- Diapo : pièges deep/dark -->
     <section>
         <h3>⚠️ Deep web ≠ dark web</h3>
         <div style="text-align: left;">
@@ -1356,27 +1565,26 @@ print(hacher("monMotDePasse123"))</code></pre>
                 <p><strong>📚 Le dark web en détail</strong></p>
                 <ul>
                     <li>🔐 Accès via <strong>Tor</strong> (The Onion Router) : trafic relayé et chiffré en couches.</li>
-                    <li>🎭 But : <em>anonymat</em> — pas illégal en soi (journalistes, lanceurs d'alerte…).</li>
-                    <li>⚠️ Mais aussi des marchés illégaux, malware, contenus criminels.</li>
+                    <li>🎭 But initial : anonymat (journalistes, lanceurs d'alerte, militants).</li>
+                    <li>⚠️ Aussi des marchés illégaux, malware, contenus criminels.</li>
                 </ul>
             </div>
             <div class="card color4">
-                <p><strong>💡 À retenir — les confusions à éviter</strong></p>
                 <ul>
-                    <li>❌ « Le deep web, c'est le dark web » → <strong>faux</strong>. Le dark web est une <em>petite partie</em> du deep web.</li>
-                    <li>❌ « Le deep web est illégal » → <strong>faux</strong>. Ton ENT et ta banque en ligne <em>sont</em> dans le deep web.</li>
-                    <li>✅ Le deep web = <em>non référencé</em>. Le dark web = <em>anonyme par conception</em>.</li>
+                    <li>❌ « Le deep web = le dark web » → <strong>faux</strong>.</li>
+                    <li>❌ « Le deep web est illégal » → <strong>faux</strong>. Ton ENT en fait partie.</li>
+                    <li>✅ Deep web = <em>non référencé</em>. Dark web = <em>anonyme par conception</em>.</li>
                 </ul>
             </div>
             <div class="card color3">
-                <p><strong>❓ Question :</strong> quand tu te connectes à Pronote, es-tu sur le surface web, le deep web ou le dark web ? Pourquoi ?</p>
+                <p><strong>❓ Question</strong> : quand tu te connectes à Pronote, es-tu sur le surface web, le deep web ou le dark web ?</p>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 14 : ATELIER POST-IT (PRATIQUE EN CLASSE)         ===== -->
+<!-- ===== CHAPITRE 18 : ATELIER POST-IT (PRATIQUE EN CLASSE)         ===== -->
 <!-- ===================================================================== -->
 <section>
     <!-- Diapo : intro atelier -->
@@ -1392,7 +1600,7 @@ print(hacher("monMotDePasse123"))</code></pre>
                     <li>👦 <strong>Paul</strong> (1) : expéditeur / client.</li>
                     <li>👧 <strong>Marie</strong> (1) : destinataire / serveur.</li>
                     <li>🧭 <strong>Routeurs</strong> (3 à 5) : Anna, Ben, Cam, Dora…</li>
-                    <li>🌪️ <strong>Le Chaos</strong> (1, optionnel) : intercepte des paquets.</li>
+                    <li>🌪️ <strong>Le Chaos</strong> (1, optionnel).</li>
                 </ul>
             </div>
         </div>
@@ -1406,7 +1614,7 @@ print(hacher("monMotDePasse123"))</code></pre>
                 <p><strong>📦 3 couleurs de post-it</strong></p>
                 <ul>
                     <li>🟡 <strong>Jaune</strong> : les données (le message découpé).</li>
-                    <li>🔵 <strong>Bleu</strong> : en-tête <strong>TCP</strong> (n° de séquence, ACK).</li>
+                    <li>🔵 <strong>Bleu</strong> : en-tête <strong>TCP</strong> (SEQ, ACK).</li>
                     <li>🟠 <strong>Orange</strong> : en-tête <strong>IP</strong> (source, destination).</li>
                 </ul>
             </div>
@@ -1431,12 +1639,12 @@ print(hacher("monMotDePasse123"))</code></pre>
 [Marie - Destinataire]               Rangée 4</code></pre>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Règle physique</strong> : un élève ne passe un post-it qu'à un <em>voisin direct</em> (rangée adjacente). Ça simule la topologie d'un vrai réseau.</p>
+                <p>💡 <strong>Règle physique</strong> : un élève ne passe un post-it qu'à un <em>voisin direct</em>. Ça simule la topologie d'un vrai réseau.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : format des post-it -->
+    <!-- Diapo : format post-it -->
     <section>
         <h3>📋 Format d'un paquet (3 post-it collés)</h3>
         <div style="text-align: left;">
@@ -1462,7 +1670,6 @@ print(hacher("monMotDePasse123"))</code></pre>
         <h3>🗺️ Construire les tables de routage</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>📚 Chaque routeur remplit sa fiche</strong>, librement, mais avec deux règles.</p>
                 <pre><code data-trim class="language-text">┌──────────────────────────────────┐
 │  Ma table de routage             │
 │  Mon nom : __________            │
@@ -1501,12 +1708,7 @@ print(hacher("monMotDePasse123"))</code></pre>
                 <p>Chaque élève ajoute librement des routes vers des copains qu'il connaît directement.</p>
             </div>
             <div class="card color3">
-                <p><strong>🧪 Étape 3 — Test oral de connectivité</strong> avant de démarrer :</p>
-                <ul>
-                    <li>« Paul, tu passes à qui ? » → « Anna. »</li>
-                    <li>« Anna, tu passes à qui ? » → « Cam. »</li>
-                    <li>« Cam, tu passes à qui ? » → « Marie. » ✅</li>
-                </ul>
+                <p><strong>🧪 Étape 3 — Test oral de connectivité</strong> avant de démarrer.</p>
             </div>
         </div>
     </section>
@@ -1521,7 +1723,7 @@ print(hacher("monMotDePasse123"))</code></pre>
                     <li>📤 Il les envoie <em>dans l'ordre</em> à Anna.</li>
                     <li>👀 Anna lit l'<em>orange (IP)</em>, consulte sa fiche, transmet.</li>
                     <li>🔁 Chaque routeur fait pareil jusqu'à Marie.</li>
-                    <li>📋 Marie pose les paquets sur sa table dans l'ordre des SEQ.</li>
+                    <li>📋 Marie pose les paquets dans l'ordre des SEQ.</li>
                     <li>✅ Marie renvoie un post-it <strong>ACK</strong> à Paul.</li>
                 </ol>
             </div>
@@ -1537,15 +1739,14 @@ print(hacher("monMotDePasse123"))</code></pre>
         <div style="text-align: left;">
             <div class="card color1">
                 <ol>
-                    <li>📤 Paul envoie les 5 paquets d'un coup, <em>sans attendre</em>.</li>
+                    <li>📤 Paul envoie les 5 paquets d'un coup, sans attendre.</li>
                     <li>🔀 Anna dispatche : impairs → Ben, pairs → Cam.</li>
                     <li>🐢 Ben attend 3 secondes avant de transmettre.</li>
                     <li>📬 Marie reçoit dans l'ordre <code>3, 1, 5, 2, 4</code>.</li>
                 </ol>
             </div>
             <div class="card color3">
-                <p>💬 <strong>Discussion</strong> : « Marie a reçu <code>3, 1, 5, 2, 4</code>. Qu'est-ce qu'elle fait ? »</p>
-                <p>👉 Elle utilise les <strong>numéros de séquence TCP</strong> pour les remettre dans l'ordre. C'est <em>la couche Transport</em> qui recolle.</p>
+                <p>💬 <strong>Discussion</strong> : Marie utilise les <strong>numéros de séquence TCP</strong> pour réordonner. C'est <em>la couche Transport</em> qui recolle.</p>
             </div>
         </div>
     </section>
@@ -1558,12 +1759,12 @@ print(hacher("monMotDePasse123"))</code></pre>
                 <ol>
                     <li>🌪️ Le Chaos (ou Ben « buggé ») garde un paquet dans sa poche.</li>
                     <li>⏱️ Marie attend… il manque le SEQ n°3.</li>
-                    <li>📤 Marie envoie un <strong>NACK</strong> : « il me manque le n°3 ».</li>
+                    <li>📤 Marie envoie un <strong>NACK</strong>.</li>
                     <li>🔁 Paul renvoie <em>uniquement</em> le paquet 3.</li>
                 </ol>
             </div>
             <div class="card color4">
-                <p>💡 <strong>À retenir</strong> : c'est exactement ce que TCP fait <em>automatiquement</em> dans la vraie vie. Tu n'as rien à programmer.</p>
+                <p>💡 C'est exactement ce que TCP fait <em>automatiquement</em>.</p>
             </div>
         </div>
     </section>
@@ -1574,14 +1775,14 @@ print(hacher("monMotDePasse123"))</code></pre>
         <div style="text-align: left;">
             <div class="card color1">
                 <ol>
-                    <li>✂️ On <strong>retire tous les post-it bleus</strong> (plus de SEQ, plus d'ACK).</li>
+                    <li>✂️ On <strong>retire tous les post-it bleus</strong>.</li>
                     <li>🌪️ Le Chaos « perd » encore un paquet.</li>
                     <li>🤷 Personne ne réclame, personne ne renvoie.</li>
                     <li>📭 Marie reçoit un message <em>incomplet</em>.</li>
                 </ol>
             </div>
             <div class="card color3">
-                <p>💬 <strong>Discussion</strong> : « C'est ce qui se passe en appel vidéo : une image floue, on passe à la suivante. Pourquoi ce serait <em>pire</em> avec TCP pour Zoom ? »</p>
+                <p>💬 « C'est ce qui se passe en appel vidéo : une image floue, on passe à la suivante. »</p>
             </div>
         </div>
     </section>
@@ -1592,44 +1793,44 @@ print(hacher("monMotDePasse123"))</code></pre>
         <div style="text-align: left;">
             <div class="card color1">
                 <ol>
-                    <li>💥 Le prof annonce : « <em>Ben est en panne, il quitte le réseau</em> ».</li>
-                    <li>📝 Tous les routeurs <em>raturent</em> Ben dans leurs tables.</li>
-                    <li>🧭 Ils choisissent un <em>nouveau voisin</em> pour les paquets qui passaient par lui.</li>
-                    <li>📤 Paul rejoue le scénario : les paquets arrivent quand même.</li>
+                    <li>💥 Le prof annonce : « Ben est en panne ».</li>
+                    <li>📝 Tous les routeurs raturent Ben dans leurs tables.</li>
+                    <li>🧭 Ils choisissent un nouveau voisin.</li>
+                    <li>📤 Paul rejoue : les paquets arrivent quand même.</li>
                 </ol>
             </div>
             <div class="card color4">
-                <p>💡 <strong>À retenir</strong> : c'est exactement ce que <strong>OSPF</strong> fait en quelques secondes sur Internet. Sans ça, Internet tomberait à la première panne.</p>
+                <p>💡 C'est exactement ce que <strong>OSPF</strong> fait en quelques secondes.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : questions de synthèse -->
+    <!-- Diapo : synthèse atelier -->
     <section>
         <h3>💬 Synthèse orale de l'atelier</h3>
         <div style="text-align: left;">
             <div class="card color3">
-                <p><strong>❓ Questions à faire répondre à toute la classe :</strong></p>
+                <p><strong>❓ À faire répondre à la classe :</strong></p>
                 <ul>
-                    <li>🔪 Qui découpe le message ? → <em>TCP</em></li>
+                    <li>🔪 Qui découpe ? → <em>TCP</em></li>
                     <li>🗺️ Qui choisit le chemin ? → <em>IP / les routeurs</em></li>
-                    <li>🧩 Qui recolle les morceaux ? → <em>TCP côté destinataire</em></li>
+                    <li>🧩 Qui recolle ? → <em>TCP côté destinataire</em></li>
                     <li>📜 Un protocole c'est ? → <em>Les règles du jeu</em></li>
-                    <li>🔀 Switch vs routeur ? → <em>Switch reste dans la salle, routeur traverse</em></li>
+                    <li>🔀 Switch vs routeur ? → <em>Switch dans la salle, routeur entre salles</em></li>
                 </ul>
             </div>
             <div class="card color4">
-                <p>📌 <strong>Trace écrite</strong> : chaque élève recopie sa <em>table de routage finale</em> dans son cahier. C'est le souvenir physique du graphe.</p>
+                <p>📌 <strong>Trace écrite</strong> : chaque élève recopie sa table de routage finale.</p>
             </div>
         </div>
     </section>
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== CHAPITRE 15 : OUTILS PRATIQUES + EXERCICES + SYNTHÈSE      ===== -->
+<!-- ===== CHAPITRE 19 : OUTILS PRATIQUES + MINI CLIENT/SERVEUR       ===== -->
 <!-- ===================================================================== -->
 <section>
-    <!-- Diapo : commandes réseau -->
+    <!-- Diapo : commandes -->
     <section>
         <h3>💻 Commandes réseau à connaître</h3>
         <div style="text-align: left;">
@@ -1637,19 +1838,20 @@ print(hacher("monMotDePasse123"))</code></pre>
                 <table>
                     <tr><th>Commande</th><th>Rôle</th><th>Exemple</th></tr>
                     <tr><td><code>ping</code></td><td>Tester si une machine répond</td><td><code>ping google.com</code></td></tr>
-                    <tr><td><code>traceroute</code></td><td>Voir les sauts (routeurs) jusqu'à une cible</td><td><code>traceroute wikipedia.org</code></td></tr>
+                    <tr><td><code>traceroute</code></td><td>Voir les routeurs traversés</td><td><code>traceroute wikipedia.org</code></td></tr>
                     <tr><td><code>ip a</code> / <code>ifconfig</code></td><td>Voir ses propres IPs</td><td><code>ip a</code></td></tr>
+                    <tr><td><code>ip neigh</code></td><td>Voir la table ARP locale</td><td><code>ip neigh</code></td></tr>
                     <tr><td><code>nslookup</code></td><td>Faire une requête DNS</td><td><code>nslookup python.org</code></td></tr>
                     <tr><td><code>ss</code> / <code>netstat</code></td><td>Lister les connexions ouvertes</td><td><code>ss -tnp</code></td></tr>
                 </table>
             </div>
             <div class="card color2">
-                <p><strong>💡 Sous Linux</strong> on préfère <code>ip a</code> et <code>ss</code> (modernes) à <code>ifconfig</code> et <code>netstat</code> (anciens, dépréciés).</p>
+                <p><strong>💡 Sous Linux</strong>, on préfère <code>ip</code> et <code>ss</code> (modernes) à <code>ifconfig</code> et <code>netstat</code>.</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : exemples de ping/traceroute -->
+    <!-- Diapo : traceroute -->
     <section>
         <h3>🔍 Exemple : un traceroute</h3>
         <div style="text-align: left;">
@@ -1662,12 +1864,12 @@ print(hacher("monMotDePasse123"))</code></pre>
  5  91.198.174.192    18.234 ms     ← serveur Wikipedia</code></pre>
             </div>
             <div class="card color4">
-                <p>💡 <strong>Astuce</strong> : <code>traceroute</code> utilise précisément le <strong>TTL</strong> pour découvrir chaque routeur. Il envoie un paquet avec TTL=1, puis TTL=2… et lit qui le détruit !</p>
+                <p>💡 <code>traceroute</code> utilise précisément le <strong>TTL</strong> pour découvrir chaque routeur. Il envoie un paquet avec TTL=1, puis TTL=2… et lit qui le détruit !</p>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : simulateurs de réseaux -->
+    <!-- Diapo : simulateurs -->
     <section>
         <h3>🧪 Simuler un réseau sur ordinateur</h3>
         <div style="text-align: left;">
@@ -1677,22 +1879,155 @@ print(hacher("monMotDePasse123"))</code></pre>
                     <tr>
                         <td>🎓 <strong>Filius</strong></td>
                         <td>Lycée NSI</td>
-                        <td>Conçu pour l'<em>enseignement</em>, visuel, léger, Linux OK</td>
+                        <td>Conçu pour l'enseignement, visuel, Linux OK</td>
                     </tr>
                     <tr>
                         <td>🏫 <strong>Packet Tracer</strong></td>
                         <td>Lycées / BTS</td>
-                        <td>Cisco, gratuit pour étudiants, riche</td>
+                        <td>Cisco, gratuit étudiants</td>
                     </tr>
                     <tr>
                         <td>💼 <strong>GNS3 / EVE-NG</strong></td>
                         <td>Pros</td>
-                        <td>Vraies images IOS, très réaliste mais lourd</td>
+                        <td>Très réaliste mais lourd</td>
                     </tr>
                 </table>
             </div>
             <div class="card color2">
-                <p><strong>👉 Pour ce cours</strong> : <strong>Filius</strong> est idéal. On peut y rejouer <em>visuellement</em> l'atelier post-it et voir les paquets circuler.</p>
+                <p><strong>👉 Pour ce cours</strong> : <strong>Filius</strong> permet de rejouer <em>visuellement</em> l'atelier post-it et de voir les paquets circuler.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : localhost -->
+    <section>
+        <h3>🪞 Avant le code : c'est quoi <code>localhost</code> ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : <code>localhost</code> = un nom spécial qui désigne <strong>ta propre machine</strong>. Il pointe toujours vers l'IP <code>127.0.0.1</code>.</p>
+                <ul>
+                    <li>🪞 Te parler à toi-même, comme dans un miroir.</li>
+                    <li>🚪 Aucun paquet ne quitte ton ordi — c'est une <em>boucle interne</em>.</li>
+                    <li>🧪 Parfait pour tester un client/serveur sur <em>une seule</em> machine.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🌐 Rappel : adresse IP</strong></p>
+                <ul>
+                    <li>🌐 <strong>IP</strong> = identifiant numérique d'une machine sur un réseau.</li>
+                    <li>🏠 IP <em>locale</em> : <code>192.168.x.x</code> dans ta maison.</li>
+                    <li>🌍 IP <em>publique</em> : <code>82.64.x.x</code> visible depuis Internet.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : mini serveur Python -->
+    <section>
+        <h3>🐍 Mini serveur et client en Python</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🖥️ Serveur (écoute)</strong></p>
+                    <pre><code data-trim class="language-python">import socket
+
+s = socket.socket()
+s.bind(("localhost", 5000))
+s.listen()
+print("En attente...")
+
+conn, addr = s.accept()
+msg = conn.recv(1024)
+print("Reçu :", msg.decode())
+conn.send(b"Bonjour client !")
+conn.close()</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>📲 Client (demande)</strong></p>
+                    <pre><code data-trim class="language-python">import socket
+
+c = socket.socket()
+c.connect(("localhost", 5000))
+c.send(b"Salut serveur !")
+
+rep = c.recv(1024)
+print("Reçu :", rep.decode())
+c.close()</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : le serveur <em>écoute</em> sur un port, le client <em>se connecte</em>. <em>Toute</em> communication réseau marche comme ça.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 2 Linux sur switch -->
+    <section>
+        <h3>🐧🐧 Faire parler 2 Linux sur le switch de ta box</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🎯 Étape 1 — Trouver l'IP du serveur</strong> sur le PC serveur :</p>
+                <pre><code data-trim class="language-bash">$ ip a | grep inet
+inet 192.168.1.42/24  ← l'IP à utiliser</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>✏️ Étape 2 — Remplacer <code>localhost</code> par cette IP.</strong></p>
+                <pre><code data-trim class="language-python"># Serveur (PC A, IP 192.168.1.42)
+s.bind(("0.0.0.0", 5000))   # accepte de toutes les IP
+
+# Client (PC B, sur le même switch)
+c.connect(("192.168.1.42", 5000))</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Pensez à</strong> :</p>
+                <ul>
+                    <li>🧱 Désactiver / autoriser le port dans le pare-feu (<code>sudo ufw allow 5000</code>).</li>
+                    <li>📶 Vérifier que les 2 PC sont sur le <em>même LAN</em> (<code>ping 192.168.1.42</code>).</li>
+                    <li>🔁 Sur Internet, il faudrait en plus passer le <em>NAT</em> de la box (redirection de port).</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 20 : SYNTHÈSE, EXERCICES, VOCABULAIRE             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : 5 étapes -->
+    <section>
+        <h3>🚀 De l'URL à la page web — les 5 étapes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Tu tapes <code>https://www.example.com/index.html</code>. Que se passe-t-il ?</p>
+                <pre><code data-trim class="language-text">1. DNS    : www.example.com → 93.184.216.34
+2. TCP    : SYN, SYN-ACK, ACK (handshake)
+3. TLS    : échange de certificats + clé chiffrée
+4. HTTP   : GET /index.html HTTP/1.1
+5. Réponse: 200 OK + HTML déchiffré + affichage</code></pre>
+            </div>
+            <div class="card color4">
+                <p>⏱️ Tout cela en <strong>moins de 100 ms</strong> pour un serveur proche !</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : qui fait quoi -->
+    <section>
+        <h3>🧭 Qui fait quoi dans le voyage ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Question</th><th>Réponse</th></tr>
+                    <tr><td>🔪 Qui découpe le message ?</td><td><strong>TCP</strong> (Transport)</td></tr>
+                    <tr><td>🗺️ Qui choisit le chemin ?</td><td><strong>IP</strong> + les routeurs</td></tr>
+                    <tr><td>🧩 Qui recolle les morceaux ?</td><td><strong>TCP</strong> côté serveur</td></tr>
+                    <tr><td>🆔 Qui livre dans le LAN ?</td><td><strong>Ethernet</strong> + ARP (IP → MAC)</td></tr>
+                    <tr><td>📖 Qui traduit nom ↔ IP ?</td><td><strong>DNS</strong></td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question éclair :</strong> quand Marie répond, est-ce <em>forcément</em> le même chemin que l'aller ?</p>
             </div>
         </div>
     </section>
@@ -1703,10 +2038,10 @@ print(hacher("monMotDePasse123"))</code></pre>
         <div style="text-align: left;">
             <div class="card color3">
                 <ol>
-                    <li>📏 <strong>Ex. 1</strong> — Classe du plus petit au plus grand : Internet, LAN maison, MAN, Bluetooth écouteurs.</li>
+                    <li>📏 <strong>Ex. 1</strong> — Classe du plus petit au plus grand : Internet, LAN maison, MAN, Bluetooth.</li>
                     <li>🔌 <strong>Ex. 2</strong> — Quel est le rôle du switch ? du routeur ? du modem ? du point d'accès Wi-Fi ?</li>
-                    <li>🌐 <strong>Ex. 3</strong> — <code>192.168.0.50/24</code> est-elle publique ou privée ? Combien de machines dans ce réseau ?</li>
-                    <li>⚖️ <strong>Ex. 4</strong> — TCP ou UDP pour télécharger un fichier ? Pour un appel vidéo ? Justifie.</li>
+                    <li>🌐 <strong>Ex. 3</strong> — <code>192.168.0.50/24</code> est-elle publique ou privée ? Combien de machines ?</li>
+                    <li>⚖️ <strong>Ex. 4</strong> — TCP ou UDP pour télécharger ? Pour un appel vidéo ? Justifie.</li>
                     <li>🕸️ <strong>Ex. 5</strong> — En 5 étapes, raconte ce qui se passe quand tu tapes une URL.</li>
                 </ol>
             </div>
@@ -1719,12 +2054,12 @@ print(hacher("monMotDePasse123"))</code></pre>
         <div style="text-align: left;">
             <div class="card color3">
                 <ol>
-                    <li>🧭 <strong>Ex. 6</strong> — Donne la table de routage de R2 dans :
+                    <li>🧭 <strong>Ex. 6</strong> — Donne la table de routage de R2 :
                         <pre><code data-trim class="language-text">192.168.1.0/24 ── R1 ── R2 ── R3 ── 10.0.0.0/8
                           │
                      172.16.0.0/12</code></pre>
                     </li>
-                    <li>🧮 <strong>Ex. 7</strong> — Trouve le plus court chemin de A à D avec Dijkstra :
+                    <li>🧮 <strong>Ex. 7</strong> — Plus court chemin de A à D (Dijkstra) :
                         <pre><code data-trim class="language-text">A ─(2)─ B ─(3)─ D
 │               │
 (5)            (1)
@@ -1732,30 +2067,37 @@ print(hacher("monMotDePasse123"))</code></pre>
 C ──────(2)─────┘</code></pre>
                     </li>
                     <li>🛡️ <strong>Ex. 8</strong> — Comment HTTPS protège-t-il d'une attaque MitM grâce aux certificats ?</li>
+                    <li>🤝 <strong>Ex. 9</strong> — Décris en 4 étapes ce que fait ARP quand ton PC veut joindre <code>192.168.1.10</code>.</li>
                 </ol>
             </div>
         </div>
     </section>
 
-    <!-- Diapo : vocabulaire de fin -->
+    <!-- Diapo : vocabulaire -->
     <section>
-        <h3>📚 Vocabulaire à maîtriser au bac</h3>
+        <h3>📚 Vocabulaire à maîtriser</h3>
         <div style="text-align: left;">
             <div class="card color1">
                 <table>
                     <tr><th>Terme</th><th>Définition courte</th></tr>
+                    <tr><td>🏗️ Infrastructure</td><td>Équipements + règles pour un service à grande échelle</td></tr>
+                    <tr><td>📜 Protocole</td><td>Règles partagées pour communiquer</td></tr>
+                    <tr><td>📐 Standard</td><td>Norme publique partagée (Ethernet, IP…)</td></tr>
+                    <tr><td>🛎️ Service</td><td>Application qui tourne sur l'infrastructure</td></tr>
                     <tr><td>📦 Paquet</td><td>Unité de données IP</td></tr>
-                    <tr><td>🌐 Adresse IP</td><td>Identifie une machine sur un réseau</td></tr>
+                    <tr><td>🌐 IP</td><td>Identifie une machine sur un réseau</td></tr>
                     <tr><td>🆔 MAC</td><td>Adresse physique de la carte réseau</td></tr>
-                    <tr><td>🎭 Masque / CIDR</td><td>Sépare partie réseau et partie machine</td></tr>
-                    <tr><td>🧭 NAT</td><td>Traduction privé ↔ public par le routeur</td></tr>
+                    <tr><td>🤝 ARP</td><td>Trouve la MAC d'une IP du LAN</td></tr>
+                    <tr><td>🏢 AS / FAI</td><td>Morceau d'Internet géré par une entité / opérateur d'accès</td></tr>
+                    <tr><td>🎭 CIDR</td><td>Sépare partie réseau et partie machine</td></tr>
+                    <tr><td>🧭 NAT</td><td>Traduction privé ↔ public</td></tr>
                     <tr><td>🚪 Port</td><td>Identifie une application sur la machine</td></tr>
                     <tr><td>📡 DNS</td><td>Traduit nom → IP</td></tr>
                     <tr><td>📦 Encapsulation</td><td>Ajout d'en-têtes à chaque couche</td></tr>
                     <tr><td>⏳ TTL</td><td>Compteur anti-boucle dans l'en-tête IP</td></tr>
                     <tr><td>🧮 Dijkstra</td><td>Plus court chemin (cœur d'OSPF)</td></tr>
                     <tr><td>🌑 Deep web</td><td>Contenu non indexé, accès normal (ENT, banque…)</td></tr>
-                    <tr><td>🕳️ Dark web</td><td>Partie anonyme du deep web (Tor, sites .onion)</td></tr>
+                    <tr><td>🕳️ Dark web</td><td>Partie anonyme via Tor (sites .onion)</td></tr>
                 </table>
             </div>
         </div>
@@ -1767,10 +2109,10 @@ C ──────(2)─────┘</code></pre>
         <div style="text-align: left;">
             <div class="card color4">
                 <ul>
-                    <li>🌍 <strong>Internet</strong> = infrastructure. 🕸️ <strong>Web</strong> = service. 🔌 <strong>Ethernet</strong> = câblage local.</li>
+                    <li>🌍 <strong>Internet</strong> = infrastructure. 🕸️ <strong>Web</strong> = service. 🔌 <strong>Ethernet</strong> = standard local (et le câble qui va avec).</li>
                     <li>🏛️ <strong>Modèle TCP/IP</strong> = architecture en 4 couches. 📦 <strong>TCP</strong> et <strong>IP</strong> = deux protocoles qui ont prêté leur nom.</li>
                     <li>🔀 <strong>Switch</strong> = couche 2, MAC, dans le LAN. 🧭 <strong>Routeur</strong> = couche 3, IP, entre LANs.</li>
-                    <li>🚚 <strong>TCP</strong> recolle, retransmet. ⚡ <strong>UDP</strong> envoie et oublie — il ne réorganise <em>rien</em>.</li>
+                    <li>🚚 <strong>TCP</strong> recolle, retransmet. ⚡ <strong>UDP</strong> envoie et oublie.</li>
                     <li>🤝 Chaque routeur connaît ses <em>voisins</em>, pas le chemin complet. Le graphe émerge.</li>
                 </ul>
             </div>
