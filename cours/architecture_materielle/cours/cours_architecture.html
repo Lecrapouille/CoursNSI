@@ -1,0 +1,2173 @@
+<!-- Cours Architecture matérielle — NSI Seconde → Terminale -->
+<!-- Fil rouge : construire CHIP-8, un mini-processeur de console rétro -->
+<!-- Plan : histoire → composants → booléen → Karnaugh → séquentiel → Von Neumann → émulateur Python -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 0 : OBJECTIFS — DU TRANSISTOR AU JEU VIDÉO        ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre et parcours -->
+    <section>
+        <h3>🖥️ Architecture des ordinateurs</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🔷 Seconde</strong></p>
+                    <ul>
+                        <li>📜 Histoire des machines à calculer</li>
+                        <li>🧩 Composants d'un PC (CPU, RAM, bus…)</li>
+                        <li>🔢 Binaire et algèbre de Boole</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🟢 Première</strong></p>
+                    <ul>
+                        <li>📊 Tableaux de Karnaugh</li>
+                        <li>⚡ Circuits séquentiels et bascules</li>
+                        <li>🔁 Compteurs et registres à décalage</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>🔴 Terminale</strong></p>
+                    <ul>
+                        <li>🏛️ Architecture de Von Neumann</li>
+                        <li>⚙️ ALU, bus, registres, cycle Fetch-Decode-Execute</li>
+                        <li>🐍 Assembleur + émulateur Python (console rétro)</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>🎮 Fil rouge : CHIP-8</strong></p>
+                    <ul>
+                        <li>🕹️ Mini-machine des années 1970 (Pong, Snake…)</li>
+                        <li>🔗 On la reconstruit brique par brique dans le cours</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : objectifs -->
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📌 Compétences visées</strong></p>
+                    <ul>
+                        <li>🔍 Identifier les composants matériels d'un ordinateur</li>
+                        <li>🧮 Manipuler l'algèbre de Boole et simplifier des fonctions</li>
+                        <li>💾 Comprendre comment un bit devient un processeur</li>
+                        <li>🏗️ Décrire l'architecture Von Neumann et le cycle d'instruction</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 À la fin du cours :</strong></p>
+                    <ul>
+                        <li>✅ Tu sauras lire un schéma de bascule RS, D ou JK</li>
+                        <li>✅ Tu sauras expliquer pourquoi ton PC a de la RAM <em>et</em> un SSD</li>
+                        <li>✅ Tu auras codé un émulateur CPU 8 bits en Python</li>
+                        <li>✅ Tu auras simulé une console rétro (balle rebondissante)</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Questions fil rouge :</strong></p>
+                <ul>
+                    <li>🤔 Comment des 0 et des 1 deviennent-ils une image à l'écran ?</li>
+                    <li>🤔 Pourquoi un processeur a-t-il besoin d'une <strong>horloge</strong> ?</li>
+                    <li>🤔 Quelle différence entre mémoire vive (RAM) et mémoire morte (ROM) ?</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : fil rouge CHIP-8 -->
+    <section>
+        <h3>🎮 Fil rouge — la machine CHIP-8</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 CHIP-8</strong> : petit langage machine inventé en 1977 pour des consoles « TV games ».</p>
+                <ul>
+                    <li>🧠 <strong>16 registres</strong> 8 bits (V0…VF)</li>
+                    <li>📍 Un registre <strong>I</strong> (adresse mémoire)</li>
+                    <li>⏱️ Un compteur de programme <strong>PC</strong></li>
+                    <li>🖼️ Un écran 64×32 pixels en noir et blanc</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Analogie gaming</strong></p>
+                <ul>
+                    <li>🎮 C'est comme un <strong>Game Boy ultra simplifié</strong> dans ta tête</li>
+                    <li>🏭 En entreprise : même principe que l'émulateur QEMU ou Docker pour tester du code</li>
+                    <li>🐍 On finira par l'émuler en Python — comme un dev retro-gaming</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Plan du cours</strong> : Transistor → Porte logique → Bascule → Registre → ALU → CPU → Assembleur → Émulateur</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : HISTOIRE DES ORDINATEURS (2nde)               ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📜 Chapitre 1 — Histoire des ordinateurs 🔷</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Objectif</strong> : comprendre <em>pourquoi</em> nos ordinateurs actuels ressemblent à ce qu'ils sont.</p>
+                <p>👉 Chaque invention répond à une limite de la précédente.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : machines mécaniques -->
+    <section>
+        <h3>⚙️ Avant l'électronique — machines mécaniques</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Date</th><th>Invention</th><th>Idée clé</th></tr>
+                    <tr>
+                        <td><strong>1642</strong></td>
+                        <td>🧮 <strong>Pascaline</strong> (Blaise Pascal)</td>
+                        <td>Addition par engrenages — 8 chiffres</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1801</strong></td>
+                        <td>🧵 <strong>Métier Jacquard</strong></td>
+                        <td>Cartes perforées = premier <em>programme</em> physique</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1822</strong></td>
+                        <td>🔧 <strong>Machine à différences</strong> (Babbage)</td>
+                        <td>Calcul automatique de tables mathématiques</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1843</strong></td>
+                        <td>👩‍💻 <strong>Ada Lovelace</strong></td>
+                        <td>Premier algorithme destiné à une machine</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1854</strong></td>
+                        <td>📐 <strong>Algèbre de Boole</strong> (George Boole)</td>
+                        <td>Fondement théorique de toute l'informatique numérique</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Métaphore lycée</strong> : la Pascaline, c'est la <strong>calculette</strong> de ton cartable — mais en bois et en métal !</p>
+                <p><strong>💼 Contexte pro</strong> : les cartes perforées Jacquard ont inspiré les premiers ordinateurs IBM (séries de cartes = programme).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Turing -->
+    <section>
+        <h3>🧠 1936 — La machine de Turing</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Machine de Turing</strong> : modèle <em>théorique</em> d'un ordinateur universel.</p>
+                <ul>
+                    <li>📜 Un <strong>ruban</strong> infini de cases (mémoire)</li>
+                    <li>✏️ Une <strong>tête de lecture/écriture</strong> (accès mémoire)</li>
+                    <li>📋 Un <strong>programme fini</strong> (table de transitions)</li>
+                </ul>
+                <p>👉 Thèse de Church-Turing : <em>tout algorithme calculable</em> peut s'exécuter sur une machine de Turing.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question classe</strong> : est-ce que ton smartphone est une « machine de Turing » ?</p>
+                <p>💡 <strong>Réponse</strong> : oui, en théorie — avec assez de mémoire et de temps, il peut simuler n'importe quel calcul.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ère électronique -->
+    <section>
+        <h3>⚡ L'ère électronique — de l'ENIAC au PC</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Date</th><th>Événement</th><th>Impact</th></tr>
+                    <tr>
+                        <td><strong>1937–45</strong></td>
+                        <td>💣 <strong>ENIAC</strong></td>
+                        <td>18 000 tubes à vide, 30 tonnes — premier calculateur électronique général</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1945</strong></td>
+                        <td>🏛️ <strong>Architecture Von Neumann</strong></td>
+                        <td>Programme stocké en mémoire — séparation CPU / mémoire / E/S</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1947</strong></td>
+                        <td>🔬 <strong>Transistor</strong> (Bell Labs)</td>
+                        <td>Remplace les tubes → miniaturisation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1958</strong></td>
+                        <td>🧩 <strong>Circuit intégré</strong> (Jack Kilby)</td>
+                        <td>Plusieurs transistors sur une même puce</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1971</strong></td>
+                        <td>💻 <strong>Intel 4004</strong></td>
+                        <td>Premier microprocesseur commercial (4 bits, 2 300 transistors)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>1981</strong></td>
+                        <td>🖥️ <strong>IBM PC</strong></td>
+                        <td>Standardisation de l'ordinateur personnel</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : loi de Moore -->
+    <section>
+        <h3>📈 Loi de Moore et miniaturisation</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📚 Loi de Moore (1965)</strong> : le nombre de transistors dans un circuit double tous les <strong>18 à 24 mois</strong>.</p>
+                    <table>
+                        <tr><th>Puce</th><th>Année</th><th>Transistors</th></tr>
+                        <tr><td>Intel 4004</td><td>1971</td><td style="color: blue;">2 300</td></tr>
+                        <tr><td>Pentium 4</td><td>2000</td><td style="color: blue;">42 millions</td></tr>
+                        <tr><td>Apple M3</td><td>2023</td><td style="color: blue;">25 milliards</td></tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <p><strong>💡 Conséquences</strong></p>
+                    <ul>
+                        <li>📉 Prix par transistor ÷ par millions</li>
+                        <li>⚡ Plus de transistors = plus de cœurs, plus de cache</li>
+                        <li>🔋 Mais aussi plus de chaleur à dissiper</li>
+                    </ul>
+                    <p><strong>⚠️ Limite actuelle</strong> (~2015+) : gravure ~3 nm, proche de la taille atomique → la loi ralentit.</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>🤔 Question</strong> : si les transistors ne peuvent plus rétrécir, comment continue-t-on à accélérer les processeurs ?</p>
+                <p>💡 Piste : parallélisme (multi-cœurs), GPU, ASIC, quantique…</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : synthèse chapitre 1 -->
+    <section>
+        <h3>📌 À retenir — Histoire 🔷</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>🧵 <strong>Programme</strong> = idée ancienne (cartes Jacquard → mémoire Von Neumann)</li>
+                    <li>🔬 <strong>Transistor</strong> = brique de base de tout circuit numérique moderne</li>
+                    <li>📈 <strong>Loi de Moore</strong> = miniaturisation exponentielle pendant ~50 ans</li>
+                    <li>🏛️ <strong>Von Neumann</strong> (1945) = modèle encore utilisé aujourd'hui</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : COMPOSANTS D'UN PC (2nde)                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🧩 Chapitre 2 — Composants d'un PC 🔷</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Objectif</strong> : savoir nommer et rôle de chaque pièce quand tu ouvres (virtuellement) un PC gamer ou un laptop de l'établissement.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : vue d'ensemble -->
+    <section>
+        <h3>🗺️ Vue d'ensemble — les grandes pièces</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Composant</th><th>Rôle</th><th>Analogie</th></tr>
+                    <tr>
+                        <td>🧠 <strong>CPU</strong></td>
+                        <td>Exécute les instructions, calcule</td>
+                        <td>Le cerveau du PC</td>
+                    </tr>
+                    <tr>
+                        <td>📋 <strong>RAM</strong></td>
+                        <td>Mémoire volatile, rapide</td>
+                        <td>Le bureau de travail (effacé à l'arrêt)</td>
+                    </tr>
+                    <tr>
+                        <td>💾 <strong>SSD / HDD</strong></td>
+                        <td>Stockage persistant</td>
+                        <td>L'armoire à dossiers</td>
+                    </tr>
+                    <tr>
+                        <td>🎨 <strong>GPU</strong></td>
+                        <td>Calcul graphique parallèle</td>
+                        <td>Le studio d'animation 3D</td>
+                    </tr>
+                    <tr>
+                        <td>🔌 <strong>Carte mère</strong></td>
+                        <td>Relie tout via des bus</td>
+                        <td>Le réseau routier de la ville</td>
+                    </tr>
+                    <tr>
+                        <td>⚡ <strong>Alimentation</strong></td>
+                        <td>Convertit 230 V → 12 V / 5 V</td>
+                        <td>La centrale électrique</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : CPU détail -->
+    <section>
+        <h3>🧠 Le processeur (CPU) en détail</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📚 Blocs internes</strong></p>
+                    <ul>
+                        <li>➕ <strong>ALU</strong> : Unité Arithmétique et Logique (+, −, AND, OR…)</li>
+                        <li>🎛️ <strong>UC</strong> : Unité de Contrôle — séquence fetch → decode → execute</li>
+                        <li>📦 <strong>Registres</strong> : mémoire interne ultra-rapide (0 cycle de latence)</li>
+                        <li>🗄️ <strong>Cache L1 / L2 / L3</strong> : mémoire tampon entre CPU et RAM</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>📊 Hiérarchie mémoire</strong> (rapide → lent, petit → grand)</p>
+                    <pre><code data-trim class="language-text">Registres  ← nanosecondes, octets
+Cache L1   ← ~1 ns, 32 Ko
+Cache L2   ← ~4 ns, 256 Ko
+Cache L3   ← ~10 ns, 8 Mo
+RAM        ← ~100 ns, 16 Go
+SSD        ← ~100 µs, 1 To</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>🤔 Question</strong> : pourquoi ne pas mettre 1 To de cache dans le CPU ?</p>
+                <p>💡 Coût, taille physique, chaleur — la hiérarchie est un compromis ingénierie.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : fréquence et cœurs -->
+    <section>
+        <h3>⏱️ Fréquence, cœurs et threads</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ul>
+                    <li>⏱️ <strong>Fréquence</strong> : cycles par seconde (ex. 3,5 GHz = 3,5 × 10⁹ cycles/s)</li>
+                    <li>🔢 <strong>Cœurs</strong> : plusieurs unités de calcul indépendantes sur une puce</li>
+                    <li>🧵 <strong>Hyper-threading</strong> : 1 cœur physique simule 2 threads logiques</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Analogie</strong> : un cœur = un cuisinier. 8 cœurs = 8 cuisiniers en parallèle dans la même cuisine (RAM partagée).</p>
+                <p><strong>🎮 Gaming</strong> : certains jeux utilisent 1–2 cœurs ; le rendu 3D profite du GPU.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : RAM -->
+    <section>
+        <h3>📋 La mémoire vive (RAM)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 RAM</strong> (Random Access Memory) : mémoire <strong>volatile</strong> — effacée à l'extinction.</p>
+                <table>
+                    <tr><th>Type</th><th>Caractéristique</th></tr>
+                    <tr><td>DDR4 / DDR5</td><td>Barrettes sur la carte mère, débit élevé</td></tr>
+                    <tr><td>SRAM</td><td>Dans le cache CPU — très rapide, très chère</td></tr>
+                    <tr><td>DRAM</td><td>Barrettes RAM — plus lente, moins chère</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>🐍 Lien Python</strong> : quand tu lances un script, le code et les variables vivent en RAM.</p>
+                <pre><code data-trim class="language-python">import sys
+data = [0] * 10_000_000   # ~40 Mo en RAM
+print(sys.getsizeof(data), "octets pour la liste seule")</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : stockage -->
+    <section>
+        <h3>💾 Stockage — SSD vs HDD</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th></th><th>SSD (NVMe)</th><th>HDD</th></tr>
+                    <tr><td>Technologie</td><td>Mémoire flash</td><td>Plateaux magnétiques</td></tr>
+                    <tr><td>Vitesse lecture</td><td>~3 000 Mo/s</td><td>~150 Mo/s</td></tr>
+                    <tr><td>Latence</td><td>~0,1 ms</td><td>~10 ms</td></tr>
+                    <tr><td>Fragilité</td><td>Résistant aux chocs</td><td>Sensible aux vibrations</td></tr>
+                    <tr><td>Prix / Go</td><td>Plus cher</td><td>Moins cher</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : le SSD accélère le <em>démarrage</em> et le chargement — pas les calculs eux-mêmes (rôle du CPU).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : GPU -->
+    <section>
+        <h3>🎨 GPU — processeur graphique</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📚 GPU</strong> : des <strong>milliers</strong> de petits cœurs parallèles optimisés pour le même calcul sur beaucoup de pixels.</p>
+                    <ul>
+                        <li>🖼️ Rendu 3D (Fortnite, Blender)</li>
+                        <li>🤖 IA / deep learning (entraînement de réseaux)</li>
+                        <li>⛏️ Calcul scientifique (simulations)</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>💡 CPU vs GPU</strong></p>
+                    <table>
+                        <tr><th>CPU</th><th>GPU</th></tr>
+                        <tr><td>Peu de cœurs, très rapides</td><td>Milliers de cœurs simples</td></tr>
+                        <tr><td>Logique complexe, branchements</td><td>Calculs identiques en masse</td></tr>
+                        <tr><td>OS, navigateur, Python</td><td>Shaders, matrices, pixels</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : bus -->
+    <section>
+        <h3>🚌 Bus et carte mère</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Bus</strong> : ensemble de lignes électriques qui transportent information entre composants.</p>
+                <table>
+                    <tr><th>Bus</th><th>Rôle</th><th>Exemple</th></tr>
+                    <tr>
+                        <td>📍 <strong>Adresses</strong></td>
+                        <td>Indique <em>où</em> lire/écrire</td>
+                        <td>16 bits → 65 536 adresses</td>
+                    </tr>
+                    <tr>
+                        <td>📦 <strong>Données</strong></td>
+                        <td>Transporte les octets</td>
+                        <td>64 bits = 8 octets/cycle</td>
+                    </tr>
+                    <tr>
+                        <td>🎛️ <strong>Contrôle</strong></td>
+                        <td>Signaux RD, WR, IRQ…</td>
+                        <td>« Je lis » ou « j'écris »</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>🔌 Standards modernes</strong> : PCIe (GPU, NVMe), SATA (HDD), USB (périphériques).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exercice composants -->
+    <section>
+        <h3>✏️ Exercice — identifier les composants</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Énoncé</strong> : pour chaque situation, quel composant est le goulot d'étranglement ?</p>
+                <table>
+                    <tr><th>Situation</th><th>Ton choix ?</th></tr>
+                    <tr><td>🎮 FPS qui lag en 4K ultra</td><td>GPU ? CPU ? RAM ?</td></tr>
+                    <tr><td>💻 50 onglets Chrome ouverts</td><td>RAM ? SSD ?</td></tr>
+                    <tr><td>⏳ Windows met 2 min à démarrer (vieux disque)</td><td>HDD → SSD ?</td></tr>
+                    <tr><td>🧮 Compilation d'un gros projet C++</td><td>CPU (multi-cœurs) ?</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : correction exercice -->
+    <section>
+        <h3>✅ Correction — composants</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table>
+                    <tr><th>Situation</th><th>Composant clé</th><th>Pourquoi</th></tr>
+                    <tr><td>🎮 FPS 4K</td><td><strong>GPU</strong></td><td>Rendu de millions de pixels/frame</td></tr>
+                    <tr><td>💻 50 onglets</td><td><strong>RAM</strong></td><td>Chaque onglet consomme de la mémoire vive</td></tr>
+                    <tr><td>⏳ Boot lent</td><td><strong>SSD</strong></td><td>Le disque magnétique est 100× plus lent</td></tr>
+                    <tr><td>🧮 Compilation</td><td><strong>CPU</strong></td><td>Calcul séquentiel/parallèle de code</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : synthèse chapitre 2 -->
+    <section>
+        <h3>📌 À retenir — Composants PC 🔷</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>🧠 <strong>CPU</strong> = ALU + UC + registres + cache</li>
+                    <li>📋 <strong>RAM</strong> = volatile, rapide ; <strong>SSD</strong> = persistant</li>
+                    <li>🎨 <strong>GPU</strong> = parallélisme massif pour pixels/matrices</li>
+                    <li>🚌 <strong>Bus</strong> = adresses + données + contrôle</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : BINAIRE ET TRANSISTOR (2nde)                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🔢 Chapitre 3 — Du bit à la porte logique 🔷</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Rappel</strong> : un ordinateur ne manipule que des <strong>0</strong> et des <strong>1</strong>. Mais comment fabrique-t-on un « 1 » en électronique ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : transistor -->
+    <section>
+        <h3>🔬 Le transistor — interrupteur nanoscopique</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Transistor</strong> : composant semi-conducteur qui agit comme un <strong>interrupteur commandé</strong>.</p>
+                <ul>
+                    <li>⚡ Tension haute sur la grille → courant passe → bit <strong>1</strong></li>
+                    <li>⚡ Tension basse → courant bloqué → bit <strong>0</strong></li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Échelle</strong> : un Apple M3 contient ~25 milliards de transistors. Chacun fait ~3 nm de large.</p>
+                <p><strong>🔗 Lien cours</strong> : plusieurs transistors câblés ensemble → une <strong>porte logique</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : codage tension -->
+    <section>
+        <h3>⚡ Codage binaire en tension (TTL)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Bit logique</th><th>Tension (TTL)</th><th>État</th></tr>
+                    <tr><td><strong>0</strong> (FAUX)</td><td>0 V à 0,8 V</td><td>BAS</td></tr>
+                    <tr><td><strong>1</strong> (VRAI)</td><td>2 V à 5 V</td><td>HAUT</td></tr>
+                </table>
+                <p>👉 Zone intermédiaire (0,8–2 V) = indéterminée → à éviter en conception.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>🐍 Simuler en Python</strong></p>
+                <pre><code data-trim class="language-python">def bit(tension: float) -> int:
+    """Convertit une tension en bit logique (TTL simplifié)."""
+    if tension &lt; 0.8:
+        return 0
+    if tension &gt; 2.0:
+        return 1
+    raise ValueError("zone indéterminée")
+
+print(bit(0.0), bit(3.3), bit(1.5))  # 0 1 ValueError</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : ALGÈBRE DE BOOLE (2nde / 1ère)              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🔣 Chapitre 4 — Algèbre de Boole 🔷 🟢</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Algèbre de Boole</strong> : mathématiques à deux valeurs {0, 1} — fondement de tous les circuits numériques.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : variables booléennes -->
+    <section>
+        <h3>0️⃣1️⃣ Variables et opérateurs de base</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Une variable booléenne <strong>A</strong> ne vaut que <strong>0</strong> (FAUX) ou <strong>1</strong> (VRAI).</p>
+                <table>
+                    <tr><th>Opérateur</th><th>Notation</th><th>Symbole porte</th><th>Signification</th></tr>
+                    <tr><td><strong>NOT</strong></td><td>¬A ou Ā</td><td>▷○</td><td>Inversion</td></tr>
+                    <tr><td><strong>AND</strong></td><td>A · B</td><td>D</td><td>ET logique</td></tr>
+                    <tr><td><strong>OR</strong></td><td>A + B</td><td>≥1</td><td>OU logique</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : tables NOT AND OR -->
+    <section>
+        <h3>📊 Tables de vérité — NOT, AND, OR</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>NOT</strong></p>
+                    <table>
+                        <tr><th>A</th><th>¬A</th></tr>
+                        <tr><td>0</td><td style="color: green;">1</td></tr>
+                        <tr><td>1</td><td>0</td></tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <p><strong>AND</strong> — 1 seulement si les deux valent 1</p>
+                    <table>
+                        <tr><th>A</th><th>B</th><th>A·B</th></tr>
+                        <tr><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>0</td><td>1</td><td>0</td></tr>
+                        <tr><td>1</td><td>0</td><td>0</td></tr>
+                        <tr><td>1</td><td>1</td><td style="color: green;">1</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="card color2">
+                <p><strong>OR</strong> — 1 dès qu'au moins une entrée vaut 1</p>
+                <table>
+                    <tr><th>A</th><th>B</th><th>A+B</th></tr>
+                    <tr><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>0</td><td>1</td><td style="color: green;">1</td></tr>
+                    <tr><td>1</td><td>0</td><td style="color: green;">1</td></tr>
+                    <tr><td>1</td><td>1</td><td style="color: green;">1</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : NAND NOR XOR -->
+    <section>
+        <h3>⭐ NAND, NOR, XOR</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>NAND</strong> = ¬(A·B)</p>
+                    <table>
+                        <tr><th>A</th><th>B</th><th>NAND</th></tr>
+                        <tr><td>0</td><td>0</td><td style="color: green;">1</td></tr>
+                        <tr><td>0</td><td>1</td><td style="color: green;">1</td></tr>
+                        <tr><td>1</td><td>0</td><td style="color: green;">1</td></tr>
+                        <tr><td>1</td><td>1</td><td>0</td></tr>
+                    </table>
+                    <p>⭐ Porte <strong>universelle</strong> : on peut construire TOUT avec des NAND.</p>
+                </div>
+                <div class="card color1">
+                    <p><strong>XOR</strong> = A ⊕ B — 1 si A ≠ B</p>
+                    <table>
+                        <tr><th>A</th><th>B</th><th>XOR</th></tr>
+                        <tr><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>0</td><td>1</td><td style="color: green;">1</td></tr>
+                        <tr><td>1</td><td>0</td><td style="color: green;">1</td></tr>
+                        <tr><td>1</td><td>1</td><td>0</td></tr>
+                    </table>
+                    <p>🔗 Utilisé dans les <strong>additionneurs</strong> binaires.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Python bool -->
+    <section>
+        <h3>🐍 Algèbre de Boole en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python"># Opérateurs Python : not, and, or
+A, B = 1, 0
+print(not A)       # 0 → False affiché
+print(A and B)     # 0
+print(A or B)      # 1
+
+# Opérateurs bit à bit : ~, &amp;, |, ^
+print(0b1100 &amp; 0b1010)   # 0b1000  (AND)
+print(0b1100 | 0b1010)   # 0b1110  (OR)
+print(0b1100 ^ 0b1010)   # 0b0110  (XOR)</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>🤔 Question</strong> : quelle différence entre <code>and</code> (logique) et <code>&amp;</code> (bit à bit) ?</p>
+                <p>💡 <code>and</code> travaille sur des booléens ; <code>&amp;</code> opère sur chaque bit des entiers.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : lois de Boole -->
+    <section>
+        <h3>📐 Lois de Boole</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>Propriétés fondamentales</strong></p>
+                    <ul>
+                        <li>Idempotence : \(A \cdot A = A\), \(A + A = A\)</li>
+                        <li>Neutre : \(A \cdot 1 = A\), \(A + 0 = A\)</li>
+                        <li>Absorbant : \(A \cdot 0 = 0\), \(A + 1 = 1\)</li>
+                        <li>Complément : \(A \cdot \bar{A} = 0\), \(A + \bar{A} = 1\)</li>
+                        <li>Double négation : \(\neg(\neg A) = A\)</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p><strong>Commutativité, associativité, distributivité</strong></p>
+                    <p>\[A \cdot (B + C) = A \cdot B + A \cdot C\]</p>
+                    <p>\[A + (B \cdot C) = (A + B) \cdot (A + C)\]</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : De Morgan -->
+    <section>
+        <h3>🔄 Théorèmes de De Morgan</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 De Morgan (1847)</strong> — règles incontournables au bac :</p>
+                <p>\[\neg(A \cdot B) = \bar{A} + \bar{B}\]</p>
+                <p>\[\neg(A + B) = \bar{A} \cdot \bar{B}\]</p>
+                <p>👉 Le complémentaire d'un AND est le OR des complémentaires (et réciproquement).</p>
+            </div>
+            <div class="card color2">
+                <p><strong>🐍 Vérification Python</strong></p>
+                <pre><code data-trim class="language-python">def de_morgan_and(a, b):
+    return (1 - a * b) == (1 - a) + (1 - b) - (1 - a) * (1 - b)
+
+for a in (0, 1):
+    for b in (0, 1):
+        assert de_morgan_and(a, b)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Permet de transformer des circuits NAND/NOR en AND/OR — utile en simplification.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : demi-additionneur -->
+    <section>
+        <h3>➕ Demi-additionneur (1 bit)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>Additionne deux bits A et B :</p>
+                    <table>
+                        <tr><th>A</th><th>B</th><th>Somme S</th><th>Retenue C</th></tr>
+                        <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>0</td><td>1</td><td style="color: green;">1</td><td>0</td></tr>
+                        <tr><td>1</td><td>0</td><td style="color: green;">1</td><td>0</td></tr>
+                        <tr><td>1</td><td>1</td><td>0</td><td style="color: green;">1</td></tr>
+                    </table>
+                    <p><strong>S = A ⊕ B</strong> &nbsp;|&nbsp; <strong>C = A · B</strong></p>
+                </div>
+                <div class="card color2">
+                    <pre><code data-trim class="language-python">def demi_additionneur(a: int, b: int) -> tuple[int, int]:
+    """Retourne (somme, retenue)."""
+    somme = a ^ b      # XOR
+    retenue = a &amp; b    # AND
+    return somme, retenue
+
+print(demi_additionneur(1, 1))  # (0, 1)</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : additionneur complet -->
+    <section>
+        <h3>➕ Additionneur complet (avec retenue entrante)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Additionneur complet</strong> : 3 entrées (A, B, C<sub>in</sub>) → 2 sorties (S, C<sub>out</sub>).</p>
+                <p>\[S = A \oplus B \oplus C_{in}\]</p>
+                <p>\[C_{out} = A \cdot B + A \cdot C_{in} + B \cdot C_{in}\]</p>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-python">def additionneur_complet(a, b, c_in):
+    s = a ^ b ^ c_in
+    c_out = (a &amp; b) | (a &amp; c_in) | (b &amp; c_in)
+    return s, c_out
+
+# Addition 1 + 1 + 1 = 11₂ → S=1, Cout=1
+print(additionneur_complet(1, 1, 1))</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exercice booléen -->
+    <section>
+        <h3>✏️ Exercice — simplifier une expression</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Énoncé</strong> : simplifier \(F = A \cdot B + A \cdot \bar{B} + \bar{A} \cdot B\)</p>
+                <p>🤔 Utilise distributivité et complémentarité.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : correction booléen -->
+    <section>
+        <h3>✅ Correction — simplification</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">F = A·B + A·B̄ + Ā·B
+  = A·(B + B̄) + Ā·B      ← factorisation
+  = A·1 + Ā·B
+  = A + Ā·B               ← neutre
+
+Ou par absorption : F = A + B</code></pre>
+                <p>✅ Résultat : <strong>F = A + B</strong></p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : TABLEAUX DE KARNAUGH (1ère)                 ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📊 Chapitre 5 — Tableaux de Karnaugh 🟢</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Tableau de Karnaugh</strong> (K-map) : méthode graphique pour <strong>simplifier</strong> une fonction booléenne sans algèbre laborieuse.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : principe -->
+    <section>
+        <h3>🎯 Principe — regrouper les 1 adjacents</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ul>
+                    <li>📐 Cases adjacentes ne diffèrent que d'<strong>1 bit</strong> (code de Gray)</li>
+                    <li>📦 Groupes de taille <strong>2<sup>n</sup></strong> : 1, 2, 4, 8…</li>
+                    <li>📏 Plus le groupe est grand → plus de variables disparaissent</li>
+                    <li>🎯 Objectif : <strong>minimum de groupes</strong>, les plus grands possible</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>💡 Analogie</strong> : comme regrouper des cases identiques au Sudoku — mais ici on efface des variables !</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Karnaugh 2 variables -->
+    <section>
+        <h3>📊 Karnaugh à 2 variables — exemple</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>F(A,B) = Ā·B + A·B</strong></p>
+                    <table>
+                        <tr><th>A</th><th>B</th><th>F</th></tr>
+                        <tr><td>0</td><td>0</td><td>0</td></tr>
+                        <tr><td>0</td><td>1</td><td style="color: green;">1</td></tr>
+                        <tr><td>1</td><td>0</td><td>0</td></tr>
+                        <tr><td>1</td><td>1</td><td style="color: green;">1</td></tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <p><strong>Tableau</strong> (lignes = B, colonnes = A)</p>
+                    <table>
+                        <tr><th></th><th>A=0</th><th>A=1</th></tr>
+                        <tr><th>B=0</th><td>0</td><td>0</td></tr>
+                        <tr><th>B=1</th><td style="color: green;">1</td><td style="color: green;">1</td></tr>
+                    </table>
+                    <p>✅ Groupe de 2 → A disparaît → <strong>F = B</strong></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Karnaugh 3 variables -->
+    <section>
+        <h3>📊 Karnaugh à 3 variables</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Ordre des colonnes en <strong>Gray</strong> : 00, 01, 11, 10 (pas 00, 01, 10, 11 !)</p>
+                <table>
+                    <tr><th></th><th>AB=00</th><th>AB=01</th><th>AB=11</th><th>AB=10</th></tr>
+                    <tr><th>C=0</th><td>0</td><td style="color: green;">1</td><td style="color: green;">1</td><td>0</td></tr>
+                    <tr><th>C=1</th><td>0</td><td style="color: green;">1</td><td style="color: green;">1</td><td>0</td></tr>
+                </table>
+                <p>Exemple : minterms m(1,3,5,7) → groupe vertical → <strong>F = B</strong></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Karnaugh 4 variables -->
+    <section>
+        <h3>📊 Karnaugh à 4 variables — wrap-around</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Astuce</strong> : le tableau « se torique » — les bords opposés sont adjacents.</p>
+                <table>
+                    <tr><th></th><th>CD=00</th><th>CD=01</th><th>CD=11</th><th>CD=10</th></tr>
+                    <tr><th>AB=00</th><td style="color: green;">1</td><td style="color: green;">1</td><td>0</td><td style="color: green;">1</td></tr>
+                    <tr><th>AB=01</th><td style="color: green;">1</td><td style="color: green;">1</td><td>0</td><td style="color: green;">1</td></tr>
+                    <tr><th>AB=11</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><th>AB=10</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                </table>
+                <p>F = m(0,1,2,4,5,6) → groupes → <strong>F = Ā·D̄ + Ā·B̄</strong> (forme minimale possible selon groupes)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : méthode pas à pas -->
+    <section>
+        <h3>📋 Méthode pas à pas</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ol>
+                    <li>1️⃣ Écrire la table de vérité ou la liste des minterms m(…)</li>
+                    <li>2️⃣ Placer les 1 dans le K-map (0 ailleurs)</li>
+                    <li>3️⃣ Former les plus grands groupes (2, 4, 8…) en utilisant le wrap-around</li>
+                    <li>4️⃣ Pour chaque groupe : noter les variables qui <em>ne changent pas</em></li>
+                    <li>5️⃣ OR des termes produits → forme simplifiée</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exercice Karnaugh -->
+    <section>
+        <h3>✏️ Exercice — Karnaugh 3 variables</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Énoncé</strong> : simplifier F = Σ m(0, 2, 4, 6) — c'est-à-dire F vaut 1 pour (A,B,C) = 000, 010, 100, 110.</p>
+                <p>🤔 Quelle variable disparaît dans le groupe ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : correction Karnaugh -->
+    <section>
+        <h3>✅ Correction — exercice Karnaugh</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>Les 4 minterms m(0,2,4,6) forment un <strong>groupe de 4</strong> : A et B parcourent toutes les combinaisons, seul <strong>C reste à 0</strong>.</p>
+                <p>✅ <strong>F = C̄</strong> (C complémenté — vrai quand C = 0)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : synthèse Karnaugh -->
+    <section>
+        <h3>📌 À retenir — Karnaugh 🟢</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>📊 K-map = simplification visuelle des fonctions booléennes</li>
+                    <li>🔄 Code Gray sur les axes — adjacence = 1 bit de différence</li>
+                    <li>📦 Groupes de 2<sup>n</sup> — wrap-around sur les bords</li>
+                    <li>⚡ Moins de portes = circuit plus rapide et moins cher</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : CIRCUITS COMBINATOIRES AVANCÉS (1ère)        ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🔀 Chapitre 6 — Circuits combinatoires 🟢</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Circuit combinatoire</strong> : la sortie dépend <em>uniquement</em> des entrées actuelles — pas de mémoire.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : MUX -->
+    <section>
+        <h3>🔀 Multiplexeur (MUX)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 MUX 2→1</strong> : sélectionne une entrée parmi deux selon S.</p>
+                <p>\[Y = \bar{S} \cdot I_0 + S \cdot I_1\]</p>
+                <table>
+                    <tr><th>S</th><th>Y</th></tr>
+                    <tr><td>0</td><td>I₀</td></tr>
+                    <tr><td>1</td><td>I₁</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Analogie</strong> : aiguillage de train — une voie sortante, deux voies entrantes.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : décodeur -->
+    <section>
+        <h3>📍 Décodeur n→2ⁿ</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Décodeur 2→4</strong> : 2 bits d'entrée → exactement <strong>une</strong> sortie active sur 4.</p>
+                <table>
+                    <tr><th>A</th><th>B</th><th>Y0</th><th>Y1</th><th>Y2</th><th>Y3</th></tr>
+                    <tr><td>0</td><td>0</td><td style="color: green;">1</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>0</td><td>1</td><td>0</td><td style="color: green;">1</td><td>0</td><td>0</td></tr>
+                    <tr><td>1</td><td>0</td><td>0</td><td>0</td><td style="color: green;">1</td><td>0</td></tr>
+                    <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td style="color: green;">1</td></tr>
+                </table>
+                <p>🔗 Utilisé pour sélectionner une ligne de mémoire (adressage).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : additionneur n bits -->
+    <section>
+        <h3>➕ Additionneur n bits — ripple carry</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>En chaînant n additionneurs complets, on additionne deux nombres de n bits :</p>
+                <pre><code data-trim class="language-text">  A3 A2 A1 A0
++ B3 B2 B1 B0
+─────────────
+  S3 S2 S1 S0   (+ retenue finale)
+
+C0=0 → [AC] → [AC] → [AC] → [AC] → Cout</code></pre>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-python">def add_binaire(a: int, b: int, n: int = 4) -> int:
+    masque = (1 &lt;&lt; n) - 1
+    return (a + b) &amp; masque  # retenue perdue au-delà de n bits
+
+print(bin(add_binaire(0b1111, 0b0001)))  # 0b0 → overflow 4 bits</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : LOGIQUE SÉQUENTIELLE (1ère / Tle)           ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>⏱️ Chapitre 7 — Logique séquentielle 🟢 🔴</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Logique séquentielle</strong> : la sortie dépend des entrées <em>et</em> de l'<strong>état passé</strong> — le circuit a une mémoire.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : combinatoire vs séquentiel -->
+    <section>
+        <h3>🔷 Combinatoire vs 🟢 Séquentiel</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>Combinatoire</strong></p>
+                    <ul>
+                        <li>📥 Sortie = f(entrées) instantanément</li>
+                        <li>🚫 Pas de mémoire</li>
+                        <li>🔧 Ex. : portes, MUX, additionneur</li>
+                    </ul>
+                    <pre><code data-trim class="language-text">Entrées → [ f ] → Sortie</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>Séquentiel</strong></p>
+                    <ul>
+                        <li>📥 Sortie = g(entrées, état)</li>
+                        <li>💾 Mémoire interne (bascules)</li>
+                        <li>🔧 Ex. : compteur, registre, CPU</li>
+                    </ul>
+                    <pre><code data-trim class="language-text">Entrées + État → [ g ] → Sortie + Nouvel état</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : retard propagation -->
+    <section>
+        <h3>⏳ Retard de propagation et glitches</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Retard de propagation</strong> : un signal met un temps fini (~ns) à traverser chaque porte.</p>
+                <ul>
+                    <li>⏱️ Temps de propagation typique : 1–10 ns par porte</li>
+                    <li>⚡ Dans un circuit combinatoire, les entrées n'arrivent pas toutes en même temps</li>
+                    <li>👻 <strong>Glitch</strong> : impulsion parasite transitoire sur la sortie</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>💡 Solution</strong> : synchroniser avec une <strong>horloge</strong> — on ne lit la sortie qu'au front montant, quand tout s'est stabilisé.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : horloge -->
+    <section>
+        <h3>⏰ Signal d'horloge (CLK)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Horloge</strong> : signal périodique carré qui cadence le circuit.</p>
+                <pre><code data-trim class="language-text">CLK :  _/‾\_/‾\_/‾\_/‾\_
+           ↑     ↑     ↑
+        front  front  front
+        montant</code></pre>
+                <ul>
+                    <li>📐 <strong>Fréquence</strong> f = 1/T (ex. 1 GHz → T = 1 ns)</li>
+                    <li>🎯 <strong>Front montant</strong> ↑ : moment où les bascules capturent leurs entrées</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Lien CHIP-8</strong> : le CPU exécute une instruction par cycle d'horloge (simplifié).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 8 : BASCULE RS ASYNCHRONE (1ère)                ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🔁 Chapitre 8 — Bascule RS asynchrone 🟢</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Bascule RS</strong> (Reset-Set) : le circuit mémoire le plus simple — stocke <strong>1 bit</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : table RS -->
+    <section>
+        <h3>📊 Table de fonctionnement RS (NOR)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>S</th><th>R</th><th>Q (après)</th><th>Action</th></tr>
+                    <tr><td>0</td><td>0</td><td>Q (inchangé)</td><td>💾 Mémoire</td></tr>
+                    <tr><td>0</td><td>1</td><td>0</td><td>🔄 Reset</td></tr>
+                    <tr><td>1</td><td>0</td><td>1</td><td>✅ Set</td></tr>
+                    <tr><td>1</td><td>1</td><td>⚠️ interdit</td><td>❌ Indéterminé</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ État interdit S=R=1</strong> : Q et Q̄ seraient tous deux à 0 — contradiction (Q̄ devrait être ¬Q).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : implémentation NOR -->
+    <section>
+        <h3>🔧 Implémentation à deux NOR</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Deux portes NOR en boucle croisée (cross-coupled) :</p>
+                <pre><code data-trim class="language-text">     S ──→ [NOR] ──→ Q
+              ↑         │
+              └─ Q̄ ─────┘
+
+     R ──→ [NOR] ──→ Q̄
+              ↑         │
+              └─ Q ─────┘</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>💡 Métaphore</strong> : deux interrupteurs qui se bloquent mutuellement — comme un relais qui maintient son propre état.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : simulation Python RS -->
+    <section>
+        <h3>🐍 Simuler une bascule RS en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">class BasculeRS:
+    def __init__(self):
+        self.q = 0
+        self.q_bar = 1
+
+    def nor(self, a, b):
+        return 1 - (a or b)
+
+    def tick(self, s, r):
+        if s == 1 and r == 1:
+            raise ValueError("état interdit S=R=1")
+        if s == 0 and r == 0:
+            return  # mémoire
+        q_new = self.nor(s, self.q_bar)
+        self.q_bar = self.nor(r, self.q)
+        self.q = q_new
+
+rs = BasculeRS()
+rs.tick(s=1, r=0); print(rs.q)  # 1
+rs.tick(s=0, r=0); print(rs.q)  # 1 (mémorisé)</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 9 : BASCULE RS SYNCHRONE ET D (1ère)            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>⏱️ Chapitre 9 — Bascules RS synchrone et D 🟢</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Bascule synchrone</strong> : les changements n'ont lieu qu'au <strong>front montant</strong> de CLK.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : RS synchrone -->
+    <section>
+        <h3>⏰ Bascule RS synchrone</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>On ajoute des portes AND contrôlées par CLK devant S et R :</p>
+                <ul>
+                    <li>⏱️ Si CLK = 0 → S et R bloqués → mémoire</li>
+                    <li>⏱️ Si CLK passe à 1 → S et R peuvent agir (si un seul est actif)</li>
+                </ul>
+                <p>👉 <strong>Design synchrone</strong> : tous les circuits changent d'état au même instant.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : bascule D -->
+    <section>
+        <h3>📥 Bascule D (Data)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>Résout l'état interdit de la RS en imposant <strong>R = ¬S</strong> via une entrée unique D.</p>
+                    <table>
+                        <tr><th>CLK</th><th>D</th><th>Q (après ↑)</th></tr>
+                        <tr><td>↑</td><td>0</td><td>0</td></tr>
+                        <tr><td>↑</td><td>1</td><td>1</td></tr>
+                        <tr><td>0 ou 1</td><td>X</td><td>Q (inchangé hors ↑)</td></tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <p><strong>💡 En résumé</strong> : Q <em>capture</em> D au front montant.</p>
+                    <p>C'est la bascule la plus utilisée en pratique (registres, mémoire SRAM).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Python bascule D -->
+    <section>
+        <h3>🐍 Bascule D en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">class BasculeD:
+    def __init__(self):
+        self.q = 0
+
+    def front_montant(self, clk_prev, clk, d):
+        if clk_prev == 0 and clk == 1:  # front montant
+            self.q = d
+        return self.q
+
+ff = BasculeD()
+clk = 0
+for d in [1, 1, 0, 1]:
+    clk_prev, clk = clk, 1 - clk  # alternance
+    print(ff.front_montant(clk_prev, clk, d), end=" ")
+# Q suit D à chaque front montant</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 10 : BASCULE JK (1ère)                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🔀 Chapitre 10 — Bascule JK 🟢</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Bascule JK</strong> : généralise la RS — le cas J=K=1 provoque un <strong>basculement</strong> (toggle).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : table JK -->
+    <section>
+        <h3>📊 Table de la bascule JK</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>J</th><th>K</th><th>Q+</th><th>Action</th></tr>
+                    <tr><td>0</td><td>0</td><td>Q</td><td>💾 Mémoire</td></tr>
+                    <tr><td>0</td><td>1</td><td>0</td><td>🔄 Reset</td></tr>
+                    <tr><td>1</td><td>0</td><td>1</td><td>✅ Set</td></tr>
+                    <tr><td>1</td><td>1</td><td>¬Q</td><td>🔁 <strong>Toggle</strong></td></tr>
+                </table>
+                <p>Équation caractéristique : <strong>Q+ = J·Q̄ + K̄·Q</strong></p>
+            </div>
+            <div class="card color2">
+                <p><strong>📚 Bascule T</strong> : cas particulier JK avec J = K = T. Si T=1 → toggle à chaque coup d'horloge.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exercice JK -->
+    <section>
+        <h3>✏️ Exercice — prédire Q</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🎯 Énoncé</strong> : Q vaut initialement 0. On applique successivement (J,K) = (1,0), (1,1), (1,1) aux fronts montants. Quelle est Q finale ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : correction JK -->
+    <section>
+        <h3>✅ Correction — bascule JK</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <ul>
+                    <li>1️⃣ (1,0) → Set → Q = <strong>1</strong></li>
+                    <li>2️⃣ (1,1) → Toggle → Q = <strong>0</strong></li>
+                    <li>3️⃣ (1,1) → Toggle → Q = <strong>1</strong></li>
+                </ul>
+                <p>✅ Q finale = <strong>1</strong></p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 11 : COMPTEURS (1ère)                           ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🔢 Chapitre 11 — Compteurs binaires 🟢</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Compteur</strong> : cascade de bascules T ou JK qui compte en binaire à chaque front d'horloge.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : compteur async -->
+    <section>
+        <h3>⏱️ Compteur asynchrone (ripple)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Chaque bit toggle quand le bit précédent passe de 1→0 :</p>
+                <table>
+                    <tr><th>Coups</th><th>Q3</th><th>Q2</th><th>Q1</th><th>Q0</th><th>Décimal</th></tr>
+                    <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>1</td><td>0</td><td>0</td><td>0</td><td style="color: green;">1</td><td>1</td></tr>
+                    <tr><td>2</td><td>0</td><td>0</td><td style="color: green;">1</td><td>0</td><td>2</td></tr>
+                    <tr><td>3</td><td>0</td><td>0</td><td style="color: green;">1</td><td style="color: green;">1</td><td>3</td></tr>
+                    <tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+                    <tr><td>15</td><td style="color: green;">1</td><td style="color: green;">1</td><td style="color: green;">1</td><td style="color: green;">1</td><td>15</td></tr>
+                    <tr><td>16</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0 (retour)</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Limite</strong> : retard cumulé (ripple) — pour haute fréquence, on préfère un compteur <strong>synchrone</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : compteur synchrone -->
+    <section>
+        <h3>⚡ Compteur synchrone</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Toutes les bascules reçoivent CLK en même temps. Logique combinatoire calcule J,K pour chaque étage :</p>
+                <ul>
+                    <li>Q0 toggle à chaque CLK → T=1 permanent</li>
+                    <li>Q1 toggle quand Q0=1</li>
+                    <li>Q2 toggle quand Q0=Q1=1</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-python">def compteur(n_bits: int, coups: int) -> int:
+    return coups % (1 &lt;&lt; n_bits)
+
+print(compteur(4, 17))  # 1 (17 mod 16)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : compteur modulo -->
+    <section>
+        <h3>🔄 Compteur modulo N</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Compteur qui revient à 0 après N−1 (ex. modulo 10 pour afficher des chiffres).</p>
+                <p>On détecte l'état N avec un décodeur et on applique un reset asynchrone.</p>
+            </div>
+            <div class="card color2">
+                <p><strong>🎮 Lien CHIP-8</strong> : le registre DT (delay timer) décrémente à 60 Hz — c'est un compteur !</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 12 : REGISTRES À DÉCALAGE (1ère)                ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📤 Chapitre 12 — Registres à décalage 🟢</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Registre à décalage</strong> : chaîne de bascules D — à chaque CLK, les bits <em>glissent</em> d'une position.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : types -->
+    <section>
+        <h3>📋 Les 4 configurations</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Type</th><th>Entrée</th><th>Sortie</th><th>Usage</th></tr>
+                    <tr><td><strong>SISO</strong></td><td>Série</td><td>Série</td><td>Retard, conversion</td></tr>
+                    <tr><td><strong>SIPO</strong></td><td>Série</td><td>Parallèle</td><td>UART réception</td></tr>
+                    <tr><td><strong>PISO</strong></td><td>Parallèle</td><td>Série</td><td>UART émission</td></tr>
+                    <tr><td><strong>PIPO</strong></td><td>Parallèle</td><td>Parallèle</td><td>Registre CPU</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exemple décalage -->
+    <section>
+        <h3>👀 Exemple — décalage série</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">class RegistreDecalage:
+    def __init__(self, n=4):
+        self.bits = [0] * n
+
+    def shift_in(self, bit):
+        self.bits = [bit] + self.bits[:-1]
+        return self.bits.copy()
+
+reg = RegistreDecalage(4)
+for b in [1, 0, 1, 1, 0]:
+    print(reg.shift_in(b))
+# [1,0,0,0] → [0,1,0,0] → [1,0,1,0] → ...</code></pre>
+            </div>
+            <div class="card color2">
+                <p><strong>💼 Pro</strong> : protocoles SPI, I²C, shift registers pour afficheurs LED.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 13 : ARCHITECTURE VON NEUMANN (Terminale)         ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🏛️ Chapitre 13 — Architecture Von Neumann 🔴</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Architecture Von Neumann (1945)</strong> : programme et données dans la <em>même</em> mémoire — modèle de quasi tous les ordinateurs actuels.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 4 composants -->
+    <section>
+        <h3>🧱 Les 4 composants fondamentaux</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Composant</th><th>Rôle</th><th>Exemple</th></tr>
+                    <tr>
+                        <td>🧠 <strong>UC / CPU</strong></td>
+                        <td>Exécute les instructions</td>
+                        <td>ALU + unité de contrôle + registres</td>
+                    </tr>
+                    <tr>
+                        <td>💾 <strong>Mémoire</strong></td>
+                        <td>Stocke programme ET données</td>
+                        <td>RAM, ROM, adressage linéaire</td>
+                    </tr>
+                    <tr>
+                        <td>🔌 <strong>E/S</strong></td>
+                        <td>Communique avec l'extérieur</td>
+                        <td>Clavier, écran, disque, réseau</td>
+                    </tr>
+                    <tr>
+                        <td>🚌 <strong>Bus</strong></td>
+                        <td>Relie les composants</td>
+                        <td>Adresses, données, contrôle</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : bus détaillé -->
+    <section>
+        <h3>🚌 Les trois bus</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📍 Bus d'adresses</strong> (unidirectionnel CPU → mémoire)</p>
+                    <ul>
+                        <li>Indique <em>quelle</em> case mémoire accéder</li>
+                        <li>n bits → 2<sup>n</sup> adresses</li>
+                        <li>Ex. 16 bits → 64 Ko adressables</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p><strong>📦 Bus de données</strong> (bidirectionnel)</p>
+                    <ul>
+                        <li>Transporte les octets lus/écrits</li>
+                        <li>8 bits = 1 octet/cycle</li>
+                        <li>64 bits sur PC modernes</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color1">
+                <p><strong>🎛️ Bus de contrôle</strong> : signaux RD (read), WR (write), CLK, IRQ (interruption)…</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : mémoire unifiée -->
+    <section>
+        <h3>💾 Mémoire unifiée — programme + données</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée clé Von Neumann</strong> : instructions et données partagent la même RAM.</p>
+                <pre><code data-trim class="language-text">@0000 : 0x01 05     ← instruction LDA #5
+@0001 : 0x04 03     ← instruction ADD #3
+@0002 : 0x03 10     ← instruction STA $10
+@0010 : 0x08        ← DONNÉE (résultat = 8)
+@0011 : 0x00        ← instruction suivante…</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>🤔 Question</strong> : pourquoi est-ce révolutionnaire ?</p>
+                <p>💡 Le programme devient <strong>modifiable</strong> — on peut charger un logiciel différent sans recâbler la machine (contrairement à l'ENIAC).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Harvard vs Von Neumann -->
+    <section>
+        <h3>⚖️ Von Neumann vs Harvard</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th></th><th>Von Neumann</th><th>Harvard</th></tr>
+                    <tr><td>Mémoire</td><td>Programme + données mélangés</td><td>Programme et données séparés</td></tr>
+                    <tr><td>Bus</td><td>Bus unique (partagé)</td><td>2 bus parallèles</td></tr>
+                    <tr><td>Avantage</td><td>Flexibilité, simplicité</td><td>Accès simultané, plus rapide</td></tr>
+                    <tr><td>Exemple</td><td>PC x86 (cache unifié)</td><td>AVR, PIC, DSP, NES</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Les processeurs modernes utilisent souvent Harvard <em>en interne</em> (cache séparé I/D) avec Von Neumann <em>visible</em> au programmeur.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ALU -->
+    <section>
+        <h3>➕ L'ALU — cœur arithmétique</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 ALU</strong> (Arithmetic Logic Unit) : effectue opérations sur des registres.</p>
+                <table>
+                    <tr><th>Opération</th><th>Exemple</th><th>Sorties</th></tr>
+                    <tr><td>Arithmétique</td><td>ADD, SUB, INC</td><td>Résultat + flags C,V</td></tr>
+                    <tr><td>Logique</td><td>AND, OR, XOR, NOT</td><td>Résultat + flag Z</td></tr>
+                    <tr><td>Décalage</td><td>SHL, SHR</td><td>Résultat + flag C</td></tr>
+                    <tr><td>Comparaison</td><td>CMP (soustraction sans stocker)</td><td>Flags Z,N,C,V</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : registres -->
+    <section>
+        <h3>📦 Registres du processeur</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Registre</th><th>Nom complet</th><th>Rôle</th></tr>
+                    <tr><td><strong>PC</strong></td><td>Program Counter</td><td>Adresse prochaine instruction</td></tr>
+                    <tr><td><strong>IR</strong></td><td>Instruction Register</td><td>Instruction en cours de décodage</td></tr>
+                    <tr><td><strong>MAR</strong></td><td>Memory Address Register</td><td>Adresse envoyée sur le bus adresses</td></tr>
+                    <tr><td><strong>MDR</strong></td><td>Memory Data Register</td><td>Donnée lue/écrite en mémoire</td></tr>
+                    <tr><td><strong>SP</strong></td><td>Stack Pointer</td><td>Sommet de la pile (LIFO)</td></tr>
+                    <tr><td><strong>ACC</strong></td><td>Accumulateur</td><td>Résultat principal des calculs</td></tr>
+                    <tr><td><strong>SR</strong></td><td>Status Register</td><td>Flags Z, N, C, V</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : flags -->
+    <section>
+        <h3>🚩 Registre d'état — les flags</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <ul>
+                        <li><strong style="color: green;">Z</strong> (Zero) : résultat = 0</li>
+                        <li><strong style="color: red;">N</strong> (Negative) : bit de poids fort = 1</li>
+                        <li><strong style="color: blue;">C</strong> (Carry) : retenue sortante</li>
+                        <li><strong style="color: purple;">V</strong> (oVerflow) : débordement en signé</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🔗 Sauts conditionnels</strong></p>
+                    <table>
+                        <tr><th>Instruction</th><th>Condition</th></tr>
+                        <tr><td>BEQ</td><td>Branch if Equal (Z=1)</td></tr>
+                        <tr><td>BNE</td><td>Branch if Not Equal (Z=0)</td></tr>
+                        <tr><td>BMI</td><td>Branch if Minus (N=1)</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 14 : CYCLE FETCH-DECODE-EXECUTE (Terminale)       ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🔄 Chapitre 14 — Cycle Fetch-Decode-Execute 🔴</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>Le CPU répète indéfiniment ce cycle — c'est le « battement de cœur » du processeur.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : les 3 étapes -->
+    <section>
+        <h3>1️⃣2️⃣3️⃣ Fetch — Decode — Execute</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>1. FETCH (Chercher)</strong></p>
+                <ul>
+                    <li>📍 MAR ← PC</li>
+                    <li>📦 MDR ← mem[MAR] ; IR ← MDR</li>
+                    <li>➕ PC ← PC + taille_instruction</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p><strong>2. DECODE (Décoder)</strong></p>
+                <ul>
+                    <li>🔍 L'UC lit l'<strong>opcode</strong> dans IR</li>
+                    <li>📋 Détermine opération et mode d'adressage</li>
+                </ul>
+            </div>
+            <div class="card color1">
+                <p><strong>3. EXECUTE (Exécuter)</strong></p>
+                <ul>
+                    <li>➕ ALU calcule, ou</li>
+                    <li>💾 accès mémoire (load/store), ou</li>
+                    <li>↩️ branchement (PC ← adresse)</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exemple trace -->
+    <section>
+        <h3>🔍 Trace d'exécution — LDA #5</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">Mémoire @0000 : 0x01 (LDA imm)
+Mémoire @0001 : 0x05 (opérande)
+
+FETCH  : MAR=0000, MDR=01, IR=01, PC=0002
+DECODE : opcode = LDA immédiate
+EXECUTE: ACC ← 05 (lu @0001), PC=0003
+
+État final : ACC=5, PC=3</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : microcode -->
+    <section>
+        <h3>⚙️ Microcode — sous le capot</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Microcode</strong> : séquence de micro-instructions internes au CPU pour réaliser chaque instruction machine.</p>
+                <pre><code data-trim class="language-text">Instruction LDA addr :
+  μ1 : MAR ← (IR opérande)
+  μ2 : MDR ← mem[MAR]
+  μ3 : ACC ← MDR
+  μ4 : fin</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 C'est invisible au programmeur — mais essentiel pour comprendre pourquoi certaines instructions sont plus lentes (plus de micro-ops).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 15 : ASSEMBLEUR (Terminale)                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📝 Chapitre 15 — Assembleur et jeu d'instructions 🔴</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Niveaux d'abstraction</strong> : Python → Assembleur → Code machine → Microcode → Transistors</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : niveaux -->
+    <section>
+        <h3>📊 Pyramide des langages</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <pre><code data-trim class="language-text">🐍 Python     print("Bonjour")           ← haut niveau
+📝 Assembleur  LDA #72 / STA $0200 / BRK  ← mnémoniques
+🔢 Machine     A9 48 8D 00 02 00        ← opcodes binaires
+⚙️ Microcode   signaux ALU, bus, registres ← interne CPU
+🔬 Transistors portes NAND…              ← matériel</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : jeu d'instructions -->
+    <section>
+        <h3>📋 Jeu d'instructions — CPU 8 bits fictif</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Mnémonique</th><th>Opcode</th><th>Description</th></tr>
+                    <tr><td><code>LDA #imm</code></td><td>0x01</td><td>ACC ← valeur immédiate</td></tr>
+                    <tr><td><code>LDA $addr</code></td><td>0x02</td><td>ACC ← mem[addr]</td></tr>
+                    <tr><td><code>STA $addr</code></td><td>0x03</td><td>mem[addr] ← ACC</td></tr>
+                    <tr><td><code>ADD #imm</code></td><td>0x04</td><td>ACC ← ACC + imm</td></tr>
+                    <tr><td><code>ADD $addr</code></td><td>0x05</td><td>ACC ← ACC + mem[addr]</td></tr>
+                    <tr><td><code>SUB #imm</code></td><td>0x06</td><td>ACC ← ACC − imm</td></tr>
+                    <tr><td><code>AND #imm</code></td><td>0x07</td><td>ACC ← ACC AND imm</td></tr>
+                    <tr><td><code>CMP #imm</code></td><td>0x09</td><td>Flags ← ACC − imm</td></tr>
+                    <tr><td><code>JMP $addr</code></td><td>0x0A</td><td>PC ← addr</td></tr>
+                    <tr><td><code>BEQ $addr</code></td><td>0x0B</td><td>Si Z=1 : PC ← addr</td></tr>
+                    <tr><td><code>BNE $addr</code></td><td>0x0C</td><td>Si Z=0 : PC ← addr</td></tr>
+                    <tr><td><code>HLT</code></td><td>0xFF</td><td>Arrêt</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exemple addition -->
+    <section>
+        <h3>📝 Exemple — calculer 5 + 3</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">; Calcul : ACC = 5 + 3, résultat en $10
+LDA  #5
+ADD  #3
+STA  $10
+HLT</code></pre>
+                </div>
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">; Code machine généré :
+01 05    ; LDA #5
+04 03    ; ADD #3
+03 10    ; STA $10
+FF       ; HLT</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : boucle -->
+    <section>
+        <h3>🔁 Exemple — boucle assembleur</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">; Compte de 0 à 4 (ACC), s'arrête à 5
+        LDA  #0
+LOOP:   ADD  #1
+        CMP  #5
+        BNE  LOOP
+        HLT</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>🤔 Question</strong> : combien d'instructions par tour de boucle ?</p>
+                <p>💡 3 (ADD, CMP, BNE) — le JMP implicite dans BNE relance LOOP.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 16 : ÉMULATEUR PYTHON (Terminale)               ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🐍 Chapitre 16 — Émulateur CPU 8 bits en Python 🔴</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Émulateur</strong> : programme qui simule le comportement d'un processeur — outil pédagogique et professionnel (QEMU, VirtualBox).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : classe CPU -->
+    <section>
+        <h3>🧠 Classe CPU — structure</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">class CPU:
+    """Émulateur d'un CPU 8 bits fictif."""
+    def __init__(self):
+        self.mem = [0] * 256
+        self.pc = 0
+        self.acc = 0
+        self.sp = 0xFF
+        self.flag_z = 0
+        self.flag_n = 0
+        self.flag_c = 0
+        self.halted = False
+
+    def _update_flags(self, val):
+        val &amp;= 0xFF
+        self.flag_z = 1 if val == 0 else 0
+        self.flag_n = 1 if val &amp; 0x80 else 0</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : step -->
+    <section>
+        <h3>⏭ Méthode step() — un cycle</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">    def step(self) -&gt; bool:
+        if self.halted:
+            return False
+        op = self.mem[self.pc]
+        self.pc += 1
+        if op == 0x01:      # LDA imm
+            self.acc = self.mem[self.pc]
+            self.pc += 1
+            self._update_flags(self.acc)
+        elif op == 0x04:   # ADD imm
+            val = self.mem[self.pc]
+            self.pc += 1
+            r = self.acc + val
+            self.flag_c = 1 if r &gt; 255 else 0
+            self.acc = r &amp; 0xFF
+            self._update_flags(self.acc)
+        elif op == 0x0B:   # BEQ
+            addr = self.mem[self.pc]
+            self.pc += 1
+            if self.flag_z:
+                self.pc = addr
+        elif op == 0xFF:   # HLT
+            self.halted = True
+            return False
+        return True</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : assembleur Python -->
+    <section>
+        <h3>🔧 Mini-assembleur en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">def assemble(source: str) -&gt; list[int]:
+    labels = {}
+    lines = [l.split(";")[0].strip() for l in source.splitlines()]
+    addr = 0
+    for line in lines:
+        if not line:
+            continue
+        if line.endswith(":"):
+            labels[line[:-1].upper()] = addr
+            continue
+        addr += 2 if line.split()[0].upper() != "HLT" else 1
+
+    bytes_out = []
+    for line in lines:
+        if not line or line.endswith(":"):
+            continue
+        mn, *args = line.replace(":", " ").split()
+        mn = mn.upper()
+        arg = args[0] if args else ""
+        if arg.startswith("#"):
+            val = int(arg[1:])
+        elif arg.startswith("$"):
+            val = int(arg[1:], 16)
+        else:
+            val = labels.get(arg.upper(), int(arg or 0))
+        if mn == "LDA" and arg.startswith("#"):
+            bytes_out.extend([0x01, val])
+        elif mn == "ADD" and arg.startswith("#"):
+            bytes_out.extend([0x04, val])
+        elif mn == "STA":
+            bytes_out.extend([0x03, val])
+        elif mn == "HLT":
+            bytes_out.append(0xFF)
+    return bytes_out</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exécution complète -->
+    <section>
+        <h3>▶ Exécuter un programme</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">prog = """
+LDA #5
+ADD #3
+STA $10
+HLT
+"""
+cpu = CPU()
+code = assemble(prog)
+cpu.mem[:len(code)] = code
+while cpu.step():
+    pass
+print(f"ACC={cpu.acc}, mem[$10]={cpu.mem[0x10]}")
+# ACC=8, mem[$10]=8</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>✏️ Exercice</strong> : modifier le programme pour stocker le résultat en $20 et ajouter une boucle de 1 à 10.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : écran mémoire -->
+    <section>
+        <h3>🖼️ Écran virtuel — mémoire mappée</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>On réserve la zone <strong>$80–$FF</strong> pour un écran 16×8 pixels (1 octet = 1 pixel).</p>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-python">def afficher_ecran(cpu, largeur=16):
+    for y in range(8):
+        ligne = ""
+        for x in range(largeur):
+            v = cpu.mem[0x80 + y * largeur + x]
+            ligne += "██" if v else "  "
+        print(ligne)
+
+cpu.mem[0x80] = 255  # pixel allumé
+afficher_ecran(cpu)</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 17 : CONSOLE RÉTRO (Terminale)                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🕹️ Chapitre 17 — Émulateur de console rétro 🔴</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Console 8 bits</strong> (NES, Atari, CHIP-8) : CPU + PPU + APU + ROM + RAM sur un bus.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : archi console -->
+    <section>
+        <h3>🎮 Architecture d'une console rétro</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Composant</th><th>Rôle</th><th>Exemple NES</th></tr>
+                    <tr><td><strong>CPU</strong></td><td>Logique du jeu</td><td>MOS 6502 @ 1,79 MHz</td></tr>
+                    <tr><td><strong>PPU</strong></td><td>Image, sprites, fond</td><td>256×240 px, 64 sprites</td></tr>
+                    <tr><td><strong>APU</strong></td><td>Son</td><td>5 canaux (pulse, triangle…)</td></tr>
+                    <tr><td><strong>PRG-ROM</strong></td><td>Code du jeu</td><td>Cartouche 32–512 Ko</td></tr>
+                    <tr><td><strong>CHR-ROM</strong></td><td>Tuiles graphiques</td><td>8×8 pixels par tuile</td></tr>
+                    <tr><td><strong>RAM</strong></td><td>Variables, état</td><td>2 Ko</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : CHIP-8 -->
+    <section>
+        <h3>🎯 CHIP-8 — notre fil rouge</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📚 Spécifications CHIP-8</strong></p>
+                    <ul>
+                        <li>4096 octets RAM (0x000–0xFFF)</li>
+                        <li>16 registres V0–VF (8 bits)</li>
+                        <li>PC, I, SP</li>
+                        <li>Écran 64×32 monochrome</li>
+                        <li>~35 opcodes</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🐍 squelette émulateur</strong></p>
+                    <pre><code data-trim class="language-python">class Chip8:
+    def __init__(self):
+        self.mem = [0] * 4096
+        self.V = [0] * 16
+        self.pc = 0x200
+        self.I = 0
+        self.display = [[0]*64 for _ in range(32)]
+
+    def fetch(self):
+        op = (self.mem[self.pc] &lt;&lt; 8) | self.mem[self.pc+1]
+        self.pc += 2
+        return op</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : balle rebondissante -->
+    <section>
+        <h3>⚽ Démo — balle rebondissante (Python + pygame)</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python"># pip install pygame — mini-console rétro
+import pygame
+pygame.init()
+ecran = pygame.display.set_mode((256, 200))
+x, y, dx, dy = 128, 100, 2, 1
+clock = pygame.time.Clock()
+while True:
+    for e in pygame.event.get():
+        if e.type == pygame.QUIT:
+            pygame.quit(); raise SystemExit
+    x += dx; y += dy
+    if x &lt;= 5 or x &gt;= 250: dx = -dx
+    if y &lt;= 5 or y &gt;= 190: dy = -dy
+    ecran.fill((0, 0, 20))
+    pygame.draw.circle(ecran, (100, 200, 255), (x, y), 8)
+    pygame.display.flip()
+    clock.tick(60)  # 60 FPS comme la NES</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 La physique (position, vitesse) vit en RAM — le CPU la met à jour 60 fois/seconde, le PPU affiche.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : registres 6502 -->
+    <section>
+        <h3>📦 Registres du 6502 (référence)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr><th>Registre</th><th>Rôle</th></tr>
+                    <tr><td><strong>A</strong></td><td>Accumulateur (8 bits)</td></tr>
+                    <tr><td><strong>X, Y</strong></td><td>Index (adressage indirect)</td></tr>
+                    <tr><td><strong>PC</strong></td><td>Program Counter (16 bits)</td></tr>
+                    <tr><td><strong>SP</strong></td><td>Stack Pointer (pile en $0100–$01FF)</td></tr>
+                    <tr><td><strong>P</strong></td><td>Status (flags Z,N,C,V,D,I)</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>✏️ Projet NSI</strong> : étendre l'émulateur CPU 8 bits avec un affichage pygame et une manette clavier (Z= haut, S=bas…).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 18 : SYNTHÈSE FINALE                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🏁 Synthèse — du transistor au jeu vidéo</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <pre><code data-trim class="language-text">Transistor → Porte NAND → Circuit combinatoire
+    → Bascule RS/D/JK → Registre / Compteur
+    → ALU + Bus → CPU Von Neumann
+    → Assembleur → Émulateur Python → Console rétro</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🔷 Seconde</strong></p>
+                    <ul>
+                        <li>📜 Histoire · 🧩 Composants PC</li>
+                        <li>🔢 Binaire · 🔣 Algèbre de Boole</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🟢 Première</strong></p>
+                    <ul>
+                        <li>📊 Karnaugh · ⏱️ Séquentiel</li>
+                        <li>🔁 Bascules · Compteurs · Registres</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>🔴 Terminale</strong> : Von Neumann · FDE · Assembleur · Émulateur · CHIP-8</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : pièges bac -->
+    <section>
+        <h3>⚠️ Pièges à éviter au bac</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <table>
+                    <tr><th>Piège</th><th>Correction</th></tr>
+                    <tr><td>Confondre RAM et ROM</td><td>RAM = volatile ; ROM = persistant au boot</td></tr>
+                    <tr><td>RS avec S=R=1 autorisé</td><td>État interdit — utiliser bascule D</td></tr>
+                    <tr><td>K-map sans code Gray</td><td>Colonnes en 00, 01, 11, 10</td></tr>
+                    <tr><td>Harvard = Von Neumann</td><td>Harvard sépare programme et données</td></tr>
+                    <tr><td>Confondre PC et ACC</td><td>PC = adresse instruction ; ACC = résultat calcul</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ressources -->
+    <section>
+        <h3>📚 Pour aller plus loin</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <ul>
+                    <li>🌐 <strong>Nand2Tetrais</strong> (coursera) — construire un ordinateur de A à Z</li>
+                    <li>🐍 Projet : émulateur CHIP-8 complet (~200 lignes Python)</li>
+                    <li>🔧 Simulateur de circuits : Logisim Evolution, Digital</li>
+                    <li>📖 « Code » de Charles Petzold — histoire accessible du bit au processeur</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>🎮 <strong>Félicitations !</strong> Tu as parcouru toute la chaîne — de Boole au jeu vidéo. Prochaine étape : coder ton émulateur CHIP-8 en projet NSI.</p>
+            </div>
+        </div>
+    </section>
+</section>

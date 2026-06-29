@@ -1,0 +1,2296 @@
+<!-- Cours NSI Terminale : Mise au point de logiciel -->
+<!-- Histoire des bugs · Tolérance aux pannes · Tests · Mocks · Doc · Preuve formelle -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : OBJECTIFS                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🐛 Comprendre les bugs</strong></p>
+                    <ul>
+                        <li>📖 D'où vient le mot « <strong>bug</strong> ».</li>
+                        <li>🚀 Pourquoi <strong>Ariane 5</strong> a explosé en 1996.</li>
+                        <li>💣 Pourquoi <strong>zéro bug</strong> est un chimère.</li>
+                        <li>🛡️ Comment l'industrie <strong>vit avec</strong> les bugs.</li>
+                        <!-- dans les <strong>systèmes critiques</strong> : redondance, vote, POST.</li> -->
+                        <li>🧯 Prévenir, mettre au point et <strong>tester</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>🧪 En NSI : Maîtriser la mise au point</strong></p>
+                    <ul>
+                        <li>✅ Connaître les <strong>types de tests</strong><!-- (unitaire, intégration…). --></li>
+                        <li>🎭 Savoir <strong>mocker</strong> une dépendance<!-- (input, capteur…). --></li>
+                        <li>📊 Mesurer une <strong>couverture de code</strong>.</li>
+                        <li>📜 Documenter avec <strong>docstrings</strong>.</li>
+                        <li>🧮 Avoir une idée de la <strong>preuve formelle</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Questions fil rouge :</strong></p>
+                <ul>
+                    <li>🤔 Un programme qui « marche » : comment <em>en être sûr</em> ?</li>
+                    <li>🤔 Que fait un avion quand <strong>deux ordinateurs ne sont pas d'accord</strong> ?</li>
+                    <li>🤔 Peut-on un jour écrire un logiciel <strong>sans aucun bug</strong> ?</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : UNE BRÈVE HISTOIRE DES BUGS                   ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Le premier bug -->
+    <section>
+        <h3>🦋 1947 : le premier « bug » de l'histoire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Le <strong>9 septembre 1947</strong>, l'équipe de <strong>Grace
+                        Hopper</strong> travaille sur le calculateur <em>Mark II</em> à Harvard.</p>
+                <ul>
+                    <li>🐛 Le calculateur se met à donner de mauvais résultats.</li>
+                    <li>🔍 En ouvrant un relais, ils trouvent un véritable <strong>papillon de nuit</strong> coincé
+                        entre deux contacts.</li>
+                    <li>📓 Journal de bord avec la mention : <em>« First actual case of bug being found. »</em></li>
+                    <li>🔄 Aujourd'hui on distingue aussi les bugs <strong>logiciels</strong> (erreur dans le code) et de <strong>conception</strong> (mauvaise idée dès le départ).</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color4">
+                    <p><strong>💡 Le mot existait déjà</strong></p>
+                    <ul>
+                        <li>⚡ <strong>Edison</strong> parlait déjà de « bugs » dans ses télégraphes (1878).</li>
+                        <li>📓 Mais c'est cet épisode qui rend le mot <em>célèbre en informatique</em>.</li>
+                        <li>🧹 D'où le verbe <strong><code>debug</code></strong> : « enlever les insectes ».</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p><strong>❓ Pose-toi la question :</strong></p>
+                    <p>Aujourd'hui, un bug n'est presque jamais un vrai insecte. C'est quoi alors, dans <em>ton</em>
+                        code ?</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Définition d'un bug -->
+    <section>
+        <h3>🔍 Un bug, c'est quoi exactement ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Bug :</strong> est un écart entre le <em>comportement réel</em> du programme et son
+                    <em>comportement attendu</em>.</p>
+            </div>
+            <div class="card color1" style="font-size: 80%;">
+      
+                <table>
+                    <tr>
+                        <th>Origine</th>
+                        <th>Exemple</th>
+                        <th>Pourquoi</th>
+                    </tr>
+                    <tr>
+                        <td>📝 <strong>Spécification</strong> fausse</td>
+                        <td>« L'appli doit marcher <em>sans Internet</em> et se synchroniser <em>en temps réel</em> »</td>
+                        <td>Demande contradictoire dès le cahier des charges : aucun code ne pourra la satisfaire.</td>
+                    </tr>
+                    <tr>
+                        <td>🧠 <strong>Conception</strong> bancale</td>
+                        <td>Notes de <strong>toute l'école</strong> dans une seule liste Python pour chercher un élève</td>
+                        <td>Parcourir des milliers d'entrées à chaque requête : trop lent, ne tiendra pas la charge si l'école grossit.</td>
+                    </tr>
+                    <tr>
+                        <td>⌨️ <strong>Implémentation</strong> fautive</td>
+                        <td>Condition <code>&gt;</code> au lieu de <code>&gt;=</code></td>
+                        <td>Le cas limite (égalité) est ignoré : résultat faux sur certaines valeurs.</td>
+                    </tr>
+                    <tr>
+                        <td>🔧 <strong>Environnement</strong></td>
+                        <td>Version de Python différente, fichier manquant, mémoire pleine</td>
+                        <td>Testé sur une machine, exécuté sur une autre : conditions d'exécution non maîtrisées.</td>
+                    </tr>
+                    <tr>
+                        <td>👤 Valeur <strong>utilisateur</strong> inattendue</td>
+                        <td><code>"un"</code> au lieu de <code>1</code>, <code>-1</code> au lieu d'une valeur positive</td>
+                        <td>Pas de validation des entrées : le code suppose des données « propres ».</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 À retenir :</strong> un bug n'est pas forcément un « code qui plante » (un programme qui
+                    s'arrête brutalement). C'est parfois un résultat <em>silencieusement faux</em>… ce qui est
+                    <strong>pire</strong> car <em>on ne sait pas qu'il y a un problème</em>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Ariane 5 - contexte -->
+    <section>
+        <h3>🚀 Ariane 5, vol 501 : 4 juin 1996</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📅 Le contexte</strong></p>
+                    <ul>
+                        <li>🇪🇺 Lanceur européen, <strong>10 ans</strong> de développement.</li>
+                        <li>💶 Coût du programme : <strong>~7 milliards $</strong>.</li>
+                        <li>🛰️ Premier vol : 4 satellites scientifiques (mission Cluster) à bord.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>💥 Le drame</strong></p>
+                    <ul>
+                        <li>⏱️ <strong>37 secondes</strong> après le décollage.</li>
+                        <li>🔥 La fusée part en travers, se disloque, est <strong>détruite par sécurité</strong>.</li>
+                        <li>💸 Perte estimée : <strong>~500 M$</strong> de matériel.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>📚 La cause ?</strong> Pas un boulon, pas un fil… <em>17 lignes</em> de logiciel hérité
+                    d'Ariane 4. On va voir lesquelles.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Ariane 5 - chronologie -->
+    <section>
+        <h3>⏱️ Crash de l'Ariane 5 : chronologie du vol 501 : 4 juin 1996</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🚀 T+0s</strong> : allumage des moteurs. Les deux <strong>Systèmes de Guidage
+                        Inertiel</strong> (principal et secours) mesurent rotations et accélérations de la fusée.
+                </p>
+            </div>
+            <div class="card color3">
+                <p><strong>💥 T+37s</strong> : les fortes accélérations provoquent un <strong>dépassement
+                        d'entier</strong> dans le calculateur du SIG principal → il se met <em>aussitôt hors
+                        service</em>.</p>
+                <ul>
+                    <li>🔁 Le SIG de <strong>secours</strong>, identique, subit la même avarie à la <strong>même
+                            seconde</strong>.</li>
+                    <li>🎛️ Le pilote automatique, privé de leurs données, ne peut plus contrôler la fusée.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>🌀 T+40s</strong> : le pilote automatique démarre. Il interprète mal le signal de panne des
+                    deux SIG et ordonne une <strong>violente correction de trajectoire</strong>.</p>
+                <ul>
+                    <li>🔥 Tuyères des accélérateurs à poudre (EAP) et du moteur central braquées <strong>en
+                            butée</strong> → virage serré violent.</li>
+                    <li>💨 Dérapage important ; les boosters latéraux sont <strong>arrachés</strong> par le courant
+                        d'air décentré.</li>
+                    <li>☠️ <strong>Autodestruction préventive</strong> déclenchée ; le contrôle au sol commande aussi la
+                        destruction, mais la fusée a déjà explosé.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Ariane 5 - cause technique -->
+    <section>
+        <h3>🧮 Ariane 5 : le bug en détail</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>🔬 Ce qui s'est réellement passé</strong> (rapport d'enquête ESA) :</p>
+                <ul>
+                    <li>📦 Code d'Ariane 4 réutilisé : fonction d'<strong>alignement de
+                            plateforme</strong> (calibrage au sol, inutile en vol).</li>
+                    <li>📐 Elle convertissait la <strong>vitesse horizontale</strong> (<code>float</code> 64 bits) en
+                        entier signé <strong>16 bits</strong>.</li>
+                    <li>⏱️ À <strong>T+37 s</strong>, la valeur dépasse <strong>32 767</strong> → exception
+                        <code>DATA_CONVERSION_ERROR</code> <em>non rattrapée</em>.
+                    </li>
+                    <li>💀 L'OS du SIG considère l'erreur comme <strong>fatale</strong> → arrêt du calculateur. Les deux
+                        SIG (même logiciel) tombent ensemble.</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-python"># Simulation pédagogique du vol 501 (Ariane 5)
+
+def float64_vers_int16(valeur: float) -&gt; int:
+    """Comme le SIG : int16 signé, max 32 767."""
+    entier = int(valeur)
+    if entier &gt; 32_767 or entier &lt; -32_768:
+        raise OverflowError("DATA_CONVERSION_ERROR")
+    return entier
+
+class SIG:
+    def __init__(self, nom: str):
+        self.nom = nom
+        self.actif = True
+
+    def cycle_vol(self, t: int, vitesse_horiz: float) -&gt; None:
+        # Code d'alignement Ariane 4 : toujours exécuté, même en vol
+        float64_vers_int16(vitesse_horiz)
+
+def simuler_vol_501():
+    sig_a = SIG("SIG principal")
+    sig_b = SIG("SIG secours")
+    for t in range(41):
+        # Vitesse horizontale : sous la limite jusqu'à T+36, dépasse à T+37
+        v = 890.0 * t
+        for sig in (sig_a, sig_b):
+            if not sig.actif:
+                continue
+            try:
+                sig.cycle_vol(t, v)
+            except OverflowError:
+                sig.actif = False
+                print(f"T+{t}s : {sig.nom} HS")
+        if not sig_a.actif and not sig_b.actif:
+            print("T+37s : pilote auto aveugle → échec inéluctable")
+            break
+
+simuler_vol_501()</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>🚨 Aggravants</strong></p>
+                    <ul>
+                        <li>♻️ « Ça marchait sur Ariane 4 » : mais trajectoire et accélérations différentes.</li>
+                        <li>🧪 Calcul <strong>inutile en vol</strong> : personne n'a désactivé le module avant le
+                            lancement.</li>
+                        <li>🔁 Deux SIG <strong>identiques</strong> → un seul bug, deux crashs simultanés.</li>
+                        <li>🎛️ Le pilote auto interprète mal la panne double → correction violente à T+40 s.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Leçons d'Ariane 5 -->
+    <section>
+        <h3>📚 Ce qu'on a appris d'Ariane 5</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Leçon</th>
+                        <th>Application</th>
+                    </tr>
+                    <tr>
+                        <td>♻️ <strong>Tester le code réutilisé</strong></td>
+                        <td>Un code « OK » ailleurs n'est pas « OK » partout.</td>
+                    </tr>
+                    <tr>
+                        <td>📏 <strong>Vérifier les bornes</strong></td>
+                        <td>Connaître le domaine de chaque variable.</td>
+                    </tr>
+                    <tr>
+                        <td>🛑 <strong>Couper le code inutile</strong></td>
+                        <td>Pas de calcul sans usage en vol.</td>
+                    </tr>
+                    <tr>
+                        <td>🧯 <strong>Gérer les exceptions</strong></td>
+                        <td>Ne jamais laisser remonter une erreur jusqu'au crash.</td>
+                    </tr>
+                    <tr>
+                        <td>🔁 <strong>Diversifier la redondance</strong></td>
+                        <td>Deux ordinateurs identiques = un seul bug, deux fois.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Citation</strong> (rapport officiel) : <em>« The internal SRI software exception was
+                        caused during execution of a data conversion from 64-bit floating point to 16-bit signed integer
+                        value. »</em></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Autres catastrophes -->
+    <section>
+        <h3>☠️ D'autres bugs qui ont marqué l'histoire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Année</th>
+                        <th>Système</th>
+                        <th>Conséquence</th>
+                    </tr>
+                    <tr>
+                        <td>1969</td>
+                        <td>🌙 <strong>Apollo 11</strong> (<em>Eagle</em>)</td>
+                        <td>Ordonnanceur de guidage <strong>saturé</strong> en descente (alarmes 1202/1201) : sans la
+                            tolérance aux pannes du logiciel de Margaret Hamilton, crash possible.</td>
+                    </tr>
+                    <tr>
+                        <td>1985-87</td>
+                        <td>🏥 <strong>Therac-25</strong></td>
+                        <td><strong>Race condition</strong> : surdoses mortelles de radiothérapie (≥ 3 morts).</td>
+                    </tr>
+                    <tr>
+                        <td>1991</td>
+                        <td>🚀 <strong>Patriot</strong> (Guerre du Golfe)</td>
+                        <td>Erreur d'horloge <strong>cumulative</strong> : missile Scud raté, 28 morts.</td>
+                    </tr>
+                    <tr>
+                        <td>1999</td>
+                        <td>🛰️ <strong>Mars Climate Orbiter</strong></td>
+                        <td><strong>Mélange d'unités</strong> impériales / métriques : sonde perdue.</td>
+                    </tr>
+                    <tr>
+                        <td>2012</td>
+                        <td>💸 <strong>Knight Capital</strong></td>
+                        <td>Mauvais <strong>déploiement</strong> : 440 M$ perdus en 45 minutes.</td>
+                    </tr>
+                    <tr>
+                        <td>2014</td>
+                        <td>🔐 <strong>Heartbleed</strong> (OpenSSL)</td>
+                        <td>Lecture mémoire <strong>hors borne</strong> : mots de passe du monde entier exposés.</td>
+                    </tr>
+                    <tr>
+                        <td>2018-19</td>
+                        <td>✈️ <strong>Boeing 737 MAX</strong></td>
+                        <td>MCAS basé sur <strong>un seul</strong> capteur : 346 morts.</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Un sujet toujours d'actualité -->
+    <section>
+        <h3>🌍 Et aujourd'hui ?</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <p><strong>💡 Constat :</strong> les bugs tuent des gens, ruinent des entreprises, exposent des données
+                    personnelles,
+                    des personnes sont pénalement sanctionnées. Ce ne sont pas que des affaires de geeks qui râlent
+                    devant leur écran
+                    quand <em>Cyberpunk 2077</em> est sorti non finalisé. La société a été directement impactée (perte
+                    de profit,
+                    licenciement de personnels, etc.).</p>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 État de l'art</strong> : malgré 70 ans de recherche, écrire un logiciel <em>sans bug</em>
+                    reste un problème <strong>ouvert</strong>.</p>
+                <ul>
+                    <li>📈 Le code grossit : <strong>millions de lignes</strong> dans un OS, une voiture, un avion :
+                        contre ~<strong>42 000 lignes</strong> pour tout le logiciel embarqué d'<strong>Apollo
+                            11</strong>.</li>
+                    <li>🤝 Code <strong>multi-équipes, multi-pays</strong>, écrit sur des <strong>années</strong>.</li>
+                    <li>♻️ Beaucoup de <strong>bibliothèques tierces</strong> que personne ne relit vraiment (cf.
+                        <em>Log4Shell</em>, <em>left-pad</em>…).
+                    </li>
+                    <li>🤖 L'<strong>IA</strong> et les <strong>concurrences</strong> (threads) créent de nouveaux types
+                        de bugs imprévisibles.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pose-toi la question :</strong> ton téléphone fait tourner ~<strong>500 millions de
+                        lignes</strong> de code écrites par des milliers d'inconnus. Tu lui confies ta vie privée.
+                    Quelle est la <strong>probabilité</strong> qu'il soit 100 % sans bug ?</p>
+                <p>👉 <em>Réponse</em> : 0. La question n'est pas « zéro bug », c'est <strong>vivre avec</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : POURQUOI EST-CE SI DUR ?                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Combinatoire -->
+    <section>
+        <h3>💣 L'explosion combinatoire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : tester « tous les cas » est <em>physiquement impossible</em>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-python">def additionne(a: int, b: int) -&gt; int:
+    return a + b
+
+# Sur 32 bits : 2**32 valeurs pour a
+# Sur 32 bits : 2**32 valeurs pour b
+# Total = 2**64 ≈ 1,8 × 10¹⁹ tests
+# À 1 µs par test : ~580 000 ans 😱</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Conséquence</strong></p>
+                    <ul>
+                        <li>🎯 On <strong>choisit</strong> les tests les plus pertinents (valeurs limites, cas piégeux).
+                        </li>
+                        <li>🧠 La <strong>preuve</strong> mathématique devient parfois la seule solution.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Le problème de l'arrêt -->
+    <section>
+        <h3>🛑 Le problème de l'arrêt (Turing, 1936)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Théorème</strong> : il <strong>n'existe pas</strong> de programme universel capable de
+                    dire, pour <em>n'importe quel autre programme</em>, s'il va s'arrêter ou tourner indéfiniment.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>🔍 Traduction concrète</strong> : on ne peut <em>pas</em> écrire un « super-anti-bug » qui
+                    détecte automatiquement <strong>tous</strong> les bugs des autres programmes.</p>
+                <ul>
+                    <li>🤖 Un <strong>linter</strong> (<em>analyseur statique</em> : pylint, ruff…) repère erreurs de
+                        syntaxe et mauvaises pratiques <em>avant</em> l'exécution → détecte beaucoup, pas tout.</li>
+                    <li>🧪 Une suite de tests vérifie certains cas → pas tous.</li>
+                    <li>🧮 Une preuve formelle garantit une propriété → pas le programme entier.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Conséquence philosophique :</strong> il y aura <em>toujours</em> des bugs. Le métier est
+                    de <strong>les rendre rares, isolables et survivables</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Heisenbug / race conditions -->
+    <section>
+        <h3>👻 Heisenbug, race conditions et autres fantômes</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Famille</th>
+                        <th>Description</th>
+                    </tr>
+                    <tr>
+                        <td>👻 <strong>Heisenbug</strong></td>
+                        <td>Disparaît dès qu'on essaie de l'observer (ajout d'un <code>print</code>, lancement en
+                            debug…).</td>
+                    </tr>
+                    <tr>
+                        <td>🏁 <strong>Race condition</strong></td>
+                        <td>Deux processus accèdent à la même ressource ; l'ordre change le résultat (cf. Therac-25).
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>💤 <strong>Deadlock</strong></td>
+                        <td>Deux processus s'attendent l'un l'autre, plus rien n'avance.</td>
+                    </tr>
+                    <tr>
+                        <td>🐌 <strong>Bug de performance</strong></td>
+                        <td>Code « juste » mais trop lent en production (10 k utilisateurs).</td>
+                    </tr>
+                    <tr>
+                        <td>🕳️ <strong>Memory leak</strong></td>
+                        <td>Mémoire jamais libérée → plantage au bout de 3 jours d'uptime.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question :</strong> pourquoi un <em>print</em> peut-il faire disparaître un bug ? 🤔 Indice
+                    : il ralentit le programme et change la fenêtre temporelle.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : VIVRE AVEC LES BUGS : REDONDANCE ET VOTE      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Pourquoi la redondance -->
+    <section>
+        <h3>🛡️ La redondance dans les systèmes critiques</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : puisqu'on ne peut pas garantir <em>0 bug</em>, on duplique : si une partie
+                    tombe, une autre prend le relais.</p>
+            </div>
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Domaine</th>
+                        <th>Exemple de redondance</th>
+                    </tr>
+                    <tr>
+                        <td>✈️ Avion (A380)</td>
+                        <td>3 ordinateurs de vol, 3 centrales inertielles, 3 hydrauliques.</td>
+                    </tr>
+                    <tr>
+                        <td>🚀 Fusée</td>
+                        <td>Ordinateurs principaux + secours, parfois conçus par <em>équipes différentes</em>.</td>
+                    </tr>
+                    <tr>
+                        <td>🏥 Hôpital</td>
+                        <td>Générateurs de secours, double alimentation, doubles capteurs.</td>
+                    </tr>
+                    <tr>
+                        <td>🌐 Serveur</td>
+                        <td><strong>RAID</strong> (<em>Redundant Array of Independent Disks</em> : disques en miroir ou
+                            parité), load-balancer, plusieurs datacenters.</td>
+                    </tr>
+                    <tr>
+                        <td>🚗 Voiture autonome</td>
+                        <td>Capteurs caméra + radar + lidar + ultrasons.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Maxime aéronautique</strong> : <em>« Two is one, one is none »</em>. Un seul équipement =
+                    aucun, car il peut tomber sans préavis.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 2 centrales inertielles - le dilemme -->
+    <section>
+        <h3>🧭 Cas d'école : 2 centrales inertielles</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Rappel</strong> : une <strong>centrale inertielle</strong> mesure l'attitude (tangage,
+                    roulis, lacet) d'un avion. Sans elle, pas de pilote automatique.</p>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Pose-toi la question :</strong></p>
+                <ul>
+                    <li>🎛️ Centrale A dit : <em>« l'avion pointe vers le haut »</em>.</li>
+                    <li>🎛️ Centrale B dit : <em>« l'avion pointe vers le bas »</em>.</li>
+                    <li>🤔 Qui a raison ? Qui a tort ?</li>
+                </ul>
+                <p>👉 <strong>On ne sait pas.</strong> Avec deux capteurs, on détecte un désaccord mais on ne peut pas
+                    <em>trancher</em>.
+                </p>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Verdict :</strong> 2 centrales détectent la panne, mais <em>ne savent pas laquelle</em>
+                    est en panne. C'est insuffisant pour piloter en aveugle.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 3 centrales - le vote -->
+    <section>
+        <h3>🗳️ Avec 3 centrales : le vote majoritaire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Principe</strong> : on duplique <strong>en triple</strong> et on prend la valeur de la
+                    <em>majorité</em>. Une panne unique est masquée.
+                </p>
+                <ul>
+                    <li>🅰️ Centrale A : <em>« haut »</em></li>
+                    <li>🅱️ Centrale B : <em>« haut »</em></li>
+                    <li>🇨 Centrale C : <em>« bas »</em></li>
+                    <li>✅ Résultat retenu : <strong>« haut »</strong> (2 contre 1). C est suspectée → alerte au sol.
+                    </li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Nom du procédé :</strong> <em>Triple Modular Redundancy</em> (TMR). Utilisé sur la navette
+                    spatiale, certaines centrales nucléaires, beaucoup de satellites.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Code vote majoritaire -->
+    <section>
+        <h3>🗳️ Code Python : vote majoritaire</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-python">from collections import Counter
+
+def vote_majoritaire(valeurs: list) -&gt; object:
+    """Renvoie la valeur qui apparaît le plus souvent.
+
+    Lève ValueError si pas de majorité claire.
+    """
+    if not valeurs:
+        raise ValueError("Aucune valeur à comparer")
+    compte = Counter(valeurs)
+    gagnant, occurrences = compte.most_common(1)[0]
+    if occurrences &lt;= len(valeurs) // 2:
+        raise ValueError("Pas de majorité")
+    return gagnant</code></pre>
+                </div>
+                <div class="card color3">
+                    <pre><code data-trim class="language-python"># Cas nominal : 2 contre 1
+assert vote_majoritaire(["haut", "haut", "bas"]) == "haut"
+
+# Unanimité
+assert vote_majoritaire(["nord", "nord", "nord"]) == "nord"
+
+# Impasse : 3 avis différents
+try:
+    vote_majoritaire(["haut", "bas", "milieu"])
+except ValueError:
+    print("Mode dégradé : pilote prévenu")</code></pre>
+                    <p><strong>⚠️ Limite :</strong> sans majorité, on lève une exception et on bascule en <strong>mode
+                            dégradé</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Moyenne avec capteurs analogiques -->
+    <section>
+        <h3>📊 Capteurs analogiques : la moyenne (filtrée)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : pour une <em>valeur continue</em> (altitude, température), on ne « vote »
+                    pas, on <strong>moyenne</strong>. On exclut d'abord les <strong>aberrants</strong>
+                    (<em>outliers</em>).</p>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-python">def moyenne_robuste(mesures: list[float],
+                    tolerance: float = 5.0) -&gt; float:
+    """Moyenne ignorant les capteurs éloignés de la médiane."""
+    if not mesures:
+        raise ValueError("Aucune mesure")
+    mesures_triees = sorted(mesures)
+    mediane = mesures_triees[len(mesures) // 2]
+    valides = [m for m in mesures if abs(m - mediane) &lt;= tolerance]
+    return sum(valides) / len(valides)
+
+# Trois altimètres : un est en panne (valeur aberrante)
+assert moyenne_robuste([1000.0, 1002.0, 9999.0]) == 1001.0</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Astuce :</strong> en industrie on combine <em>vote</em> (pour signaler la panne)
+                    <em>et</em> <em>moyenne robuste</em> (pour la valeur affichée).
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Limites de la redondance -->
+    <section>
+        <h3>⚠️ Quand la redondance ne suffit pas</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Limite</th>
+                        <th>Conséquence</th>
+                    </tr>
+                    <tr>
+                        <td>🪞 <strong>Bugs identiques</strong></td>
+                        <td>3 copies du même code = 3 fois le même bug (cas Ariane 5).</td>
+                    </tr>
+                    <tr>
+                        <td>🌩️ <strong>Pannes corrélées</strong></td>
+                        <td>Foudre, surtension, panne de clim → tout tombe ensemble.</td>
+                    </tr>
+                    <tr>
+                        <td>💰 <strong>Coût</strong></td>
+                        <td>×3 le matériel, ×3 la maintenance, ×3 les bogues.</td>
+                    </tr>
+                    <tr>
+                        <td>🎭 <strong>Vote sur consensus faux</strong></td>
+                        <td>3 capteurs lisent un thermomètre cassé → tous se trompent <em>ensemble</em>.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Parade industrielle</strong> : <strong>diversification</strong>. Ex. sur Airbus, le
+                    calculateur principal et celui de secours sont écrits par <em>équipes différentes</em>, dans
+                    <em>langages différents</em>, sur <em>hardware différents</em>.
+                </p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : AUTRES PARADES (POST, WATCHDOG, …)            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : POST -->
+    <section>
+        <h3>🔌 POST : Power-On Self Test</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : <strong>POST</strong> = batterie de tests automatiques exécutée
+                    <em>à la mise sous tension</em>, avant que le système ne soit autorisé à fonctionner.
+                </p>
+                <ul>
+                    <li>💻 <strong>PC (BIOS/UEFI)</strong> : checksum CMOS, test RAM (patterns
+                        <code>0xAA</code>/<code>0x55</code>),
+                        détection CPU et périphériques. Échec → codes bips (ex. 1 long + 2 courts = carte graphique).
+                    </li>
+                    <li>✈️ <strong>Avion (BIT)</strong> : auto-test des calculateurs de vol, alignement des centrales
+                        inertielles (~8 min au sol), balayage des gouvernes, pression hydraulique des circuits 1 et 2.
+                        Capteur mort → message <strong>ECAM/FAULT</strong>, décollage interdit.</li>
+                    <li>🚀 <strong>Fusée (ex. Ariane)</strong> : alignement SIG, test télémétrie sol↔fusée, pressions
+                        des réservoirs, vérification du système d'autodestruction (FTS). Voyant rouge →
+                        <strong>compte à rebours stoppé</strong>.
+                    </li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-python">def post_calculateur_vol(calc) -&gt; bool:
+    """POST type avionique : inspiré du BIT embarqué."""
+    tests = [
+        ("CRC firmware",       calc.crc_firmware_ok()),
+        ("RAM (pattern)",      calc.test_ram_marchante()),
+        ("Bus capteurs",       calc.ping_bus_capteurs()),
+        ("Altimètres",         calc.ecart_altimetres() &lt;= 50),
+        ("Gouvernes neutres",  abs(calc.pos_gouverne("aileron")) &lt; 0.5),
+        ("Hydraulique",        calc.pression(1) &gt; 280 and calc.pression(2) &gt; 280),
+        ("Watchdog",           calc.self_test_watchdog()),
+    ]
+    for nom, ok in tests:
+        if not ok:
+            calc.signaler_ecam(f"POST ECHEC : {nom}")
+            return False
+    return True</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Watchdog -->
+    <section>
+        <h3>🐕 Le watchdog (« chien de garde »)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : compteur matériel (ou logiciel) qui <strong>redémarre</strong> le
+                    système si le programme ne signale pas régulièrement « je suis vivant ».</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🔧 Embarqué</strong> (carte avionique, sonde…)</p>
+                    <pre><code data-trim class="language-python">while True:
+    lire_capteurs()
+    calculer_commande()
+    envoyer_commande()
+    watchdog.kick()    # « je suis vivant »
+    time.sleep(0.01)
+# Boucle bloquée &gt; 1 s → reset matériel</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Pourquoi ?</strong></p>
+                    <ul>
+                        <li>🕸️ Sortir d'une <strong>boucle infinie</strong> non prévue.</li>
+                        <li>💥 Récupérer d'un <strong>crash</strong> du logiciel embarqué.</li>
+                        <li>📡 Indispensable sur sondes spatiales (pas de SAV à 200 M km !).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>🐧 Linux : systemd (par service)</strong></p>
+                    <pre><code class="language-ini"># /etc/systemd/system/mon_serveur.service
+[Service]
+Type=notify
+WatchdogSec=30
+ExecStart=/usr/bin/python3 serveur.py</code></pre>
+                    <p>Le service doit envoyer <code>WATCHDOG=1</code> avant 30 s, sinon systemd le
+                        <strong>relance</strong>.</p>
+                </div>
+                <div class="card color3">
+                    <pre><code data-trim class="language-python">import systemd.daemon
+
+while True:
+    traiter_requetes()
+    systemd.daemon.notify("WATCHDOG=1")
+    time.sleep(5)</code></pre>
+                    <p>🖥️ <strong>Watchdog matériel</strong> : <code>RuntimeWatchdogSec=60</code> dans
+                        <code>/etc/systemd/system.conf</code> → redémarre toute la machine si le noyau freeze.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Autres techniques -->
+    <section>
+        <h3>🧰 D'autres techniques pour « vivre avec »</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Technique</th>
+                        <th>But</th>
+                        <th>Exemple</th>
+                    </tr>
+                    <tr>
+                        <td>📦 <strong>Sandbox</strong></td>
+                        <td>Isoler un bug pour qu'il ne contamine pas le reste</td>
+                        <td>Onglet navigateur, conteneur Docker</td>
+                    </tr>
+                    <tr>
+                        <td>🛡️ <strong>Fail-safe defaults</strong></td>
+                        <td>Si une partie meurt, on bascule dans un état <em>sûr</em></td>
+                        <td>Feu rouge si contrôleur HS</td>
+                    </tr>
+                    <tr>
+                        <td>🪵 <strong>Logging / audit</strong></td>
+                        <td>Garder une trace pour comprendre <em>après coup</em></td>
+                        <td>Boîte noire d'avion, logs serveur</td>
+                    </tr>
+                    <tr>
+                        <td>🚦 <strong>Circuit breaker</strong></td>
+                        <td>Couper temporairement un service défaillant</td>
+                        <td>Netflix, Amazon : pattern de microservices</td>
+                    </tr>
+                    <tr>
+                        <td>♻️ <strong>Idempotence</strong></td>
+                        <td>Pouvoir rejouer une opération sans danger</td>
+                        <td>Bouton « payer » qu'on clique 2 fois</td>
+                    </tr>
+                    <tr>
+                        <td>🧯 <strong>Graceful degradation</strong></td>
+                        <td>Continuer à servir une version dégradée</td>
+                        <td>Vidéo en 240p si réseau faible</td>
+                    </tr>
+                    <tr>
+                        <td>🔄 <strong>Rollback automatique</strong></td>
+                        <td>Revenir à la version précédente si KO</td>
+                        <td>Déploiement « canary », Kubernetes</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Programmation défensive -->
+    <section>
+        <h3>🛡️ La programmation défensive</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : écrire chaque fonction comme si <em>l'appelant</em> allait lui passer des
+                    saletés.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Naïf</strong></p>
+                    <pre><code data-trim class="language-python">def diviser(a, b):
+    return a / b
+
+diviser(10, 0)
+# 💥 ZeroDivisionError
+# au pire moment</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Défensif</strong></p>
+                    <pre><code data-trim class="language-python">def diviser(a: float, b: float) -&gt; float:
+    if b == 0:
+        raise ValueError("b doit être non nul")
+    return a / b</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Règle d'or :</strong> <em>« Échouer tôt, échouer fort »</em> (<em>fail fast</em>). Mieux
+                    vaut un crash explicite à la 1ʳᵉ ligne qu'une donnée corrompue qui se propage.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : BONNES PRATIQUES (LA PRÉVENTION)              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : KISS -->
+    <section>
+        <h3>🪶 KISS : « Keep It Simple, Stupid »</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Principe</strong> (US Navy, 1960) : entre deux solutions qui marchent, choisis
+                    <strong>toujours la plus simple</strong>. Un code « malin » est un bug en sursis.
+                </p>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Sur-ingénierie</strong></p>
+                    <pre><code data-trim class="language-python">def est_pair(n):
+    return (n &amp; 1) == 0     # bit manip</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Simple</strong></p>
+                    <pre><code data-trim class="language-python">def est_pair(n):
+    return n % 2 == 0</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Conséquence directe sur les bugs :</strong> moins de lignes = moins de cachettes pour un
+                    bug. Un code <em>évident</em> se relit sans piège.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : SRP -->
+    <section>
+        <h3>🎯 Une fonction = une idée (SRP)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 <em>Single Responsibility Principle</em></strong> : chaque fonction fait <strong>une seule
+                        chose</strong> et la fait bien. Sinon : 3 fonctions cachées dans une.</p>
+                <ul>
+                    <li>📏 Test rapide : tu décris ta fonction <strong>sans « et »</strong> ni « puis ».</li>
+                    <li>📜 Docstring qui s'étire sur 5 lignes ? Découpe.</li>
+                    <li>📐 La fonction dépasse l'écran ? Découpe.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Bénéfice pour la mise au point :</strong> une petite fonction est <strong>testable
+                        seule</strong>, <strong>réutilisable</strong>, <strong>nommable</strong>. Et un bug y est
+                    trouvable en quelques secondes.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Avant / après découpage -->
+    <section>
+        <h3>🧩 Avant / après : découper une « fonction monstre »</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>❌ Tout en un</strong></p>
+                    <pre><code data-trim class="language-python">def traiter_bulletin(eleve):
+    """Calcule la moyenne, détermine
+    la mention, formate puis enregistre."""
+    notes = eleve["notes"]
+    coefs = eleve["coefs"]
+    total = sum(n*c for n,c in zip(notes,coefs))
+    moy = total / sum(coefs)
+    if   moy &gt;= 16: mention = "TB"
+    elif moy &gt;= 14: mention = "B"
+    elif moy &gt;= 12: mention = "AB"
+    elif moy &gt;= 10: mention = "P"
+    else:           mention = "R"
+    with open(f"{eleve['nom']}.txt", "w") as f:
+        f.write(f"{eleve['nom']}: {moy:.2f}")
+    return mention</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>✅ Découpée</strong></p>
+                    <pre><code data-trim class="language-python">def moyenne_ponderee(notes, coefs):
+    return sum(n*c for n,c in zip(notes,coefs)) / sum(coefs)
+
+def mention(moy):
+    seuils = [(16,"TB"),(14,"B"),(12,"AB"),(10,"P")]
+    for s, m in seuils:
+        if moy &gt;= s: return m
+    return "R"
+
+def sauvegarder(chemin, texte):
+    with open(chemin, "w") as f:
+        f.write(texte)</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Chaque petite fonction est testable indépendamment :</strong> 3 tests unitaires, 0 fichier
+                    à créer pour <code>mention()</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Nommage -->
+    <section>
+        <h3>🏷️ Nommer juste : 90 % du métier</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><em>« Il n'y a que deux choses difficiles en informatique : l'invalidation de cache, et nommer les
+                        choses. »</em> : Phil Karlton</p>
+            </div>
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Convention Python (PEP 8)</th>
+                        <th>Exemple</th>
+                    </tr>
+                    <tr>
+                        <td>Variable / fonction</td>
+                        <td><code>snake_case</code></td>
+                        <td><code>moyenne_eleve</code></td>
+                    </tr>
+                    <tr>
+                        <td>Classe</td>
+                        <td><code>CamelCase</code></td>
+                        <td><code>CompteBancaire</code></td>
+                    </tr>
+                    <tr>
+                        <td>Constante</td>
+                        <td><code>MAJUSCULES</code></td>
+                        <td><code>TAILLE_MAX = 100</code></td>
+                    </tr>
+                    <tr>
+                        <td>Booléen</td>
+                        <td>commence par <code>est_</code>, <code>a_</code></td>
+                        <td><code>est_majeur</code></td>
+                    </tr>
+                    <tr>
+                        <td>Liste</td>
+                        <td>pluriel</td>
+                        <td><code>eleves</code></td>
+                    </tr>
+                    <tr>
+                        <td>Élément de boucle</td>
+                        <td>singulier</td>
+                        <td><code>for eleve in eleves</code></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Rapport avec les bugs :</strong> beaucoup de bugs viennent d'un <code>data2</code> mélangé
+                    avec un <code>data</code>. Bien nommer, c'est <em>moins de confusion en relecture</em>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Visibilité -->
+    <section>
+        <h3>🔓 Public / protégé / privé en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Rappel</strong> : Python n'a pas de mot-clé <code>private</code>. Il utilise des
+                    <strong>conventions</strong> de nommage.
+                </p>
+                <table>
+                    <tr>
+                        <th>Préfixe</th>
+                        <th>Niveau</th>
+                        <th>Signification</th>
+                    </tr>
+                    <tr>
+                        <td><code>nom</code></td>
+                        <td>🌍 public</td>
+                        <td>API officielle, utilisable partout</td>
+                    </tr>
+                    <tr>
+                        <td><code>_nom</code></td>
+                        <td>🛡️ protégé (convention)</td>
+                        <td>« Détail interne, ne pas utiliser de l'extérieur »</td>
+                    </tr>
+                    <tr>
+                        <td><code>__nom</code></td>
+                        <td>🔒 privé (<em>name mangling</em>)</td>
+                        <td>Renommé en <code>_Classe__nom</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>__nom__</code></td>
+                        <td>✨ dunder</td>
+                        <td>Méthode magique (<code>__init__</code>, <code>__str__</code>)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Lien avec la mise au point :</strong> séparer <em>ce qui est testable depuis
+                        l'extérieur</em> de <em>ce qui est interne</em> évite que les tests dépendent de détails
+                    d'implémentation (fragiles).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : MISE AU POINT : LE RÉGULATEUR PID             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Le problème -->
+    <section>
+        <h3>🌡️ Un cas concret : réguler une grandeur</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Problème</strong> : maintenir une grandeur (température, vitesse, altitude) à une
+                    <strong>consigne</strong>, malgré des perturbations.
+                </p>
+                <ul>
+                    <li>🌡️ Thermostat : consigne <strong>19 °C</strong>, mesure réelle 17 °C.</li>
+                    <li>🚗 Régulateur de vitesse : consigne <strong>110 km/h</strong>, observation 105 km/h.</li>
+                    <li>✈️ Pilote automatique : consigne <strong>FL350</strong> (35 000 ft), observation 34 800 ft.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question :</strong> on fait quoi avec l'écart ? Mettre le chauffage <em>à fond</em> ? Très
+                    peu ? Combien de temps ? On <strong>tâtonne</strong> ou il y a une méthode ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : PID définition -->
+    <section>
+        <h3>🎚️ Le PID en 3 lettres</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 PID</strong> = somme de <strong>3</strong> termes calculés sur l'<em>erreur</em> (consigne
+                    − observation) :</p>
+                <ul>
+                    <li>🅿️ <strong>P</strong> (proportionnel) : <em>réaction immédiate</em> à l'écart actuel.</li>
+                    <li>🅸 <strong>I</strong> (intégral) : <em>mémoire</em> des écarts passés, corrige les biais lents.
+                    </li>
+                    <li>🅳 <strong>D</strong> (dérivée) : <em>anticipation</em> sur la vitesse de variation (calmer les
+                        oscillations).</li>
+                </ul>
+                <p>\[ commande = K_p \cdot e + K_i \cdot \int e\,dt + K_d \cdot \tfrac{de}{dt} \]</p>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Au lycée</strong> on se contente souvent du <strong>PI</strong> (sans le D) : déjà très
+                    utile et plus stable à régler.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Classe Regulateur -->
+    <section>
+        <h3>🧱 Une classe <code>Regulateur</code> en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">class Regulateur:
+    """Régulateur PI (sans dérivée pour simplifier)."""
+
+    def __init__(self, kp: float, ki: float):
+        self.kp = kp                # gain proportionnel
+        self.ki = ki                # gain intégral
+        self._integrale = 0.0       # mémoire interne
+
+    def update(self, consigne: float, observation: float) -&gt; float:
+        """Renvoie la commande à appliquer au système."""
+        erreur = consigne - observation
+        self._integrale += erreur
+        return self.kp * erreur + self.ki * self._integrale
+
+    def reset(self) -&gt; None:
+        """Vide la mémoire : utile entre deux phases de vol."""
+        self._integrale = 0.0</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 À noter :</strong> <code>_integrale</code> commence par <code>_</code> car c'est un
+                    <em>détail interne</em> (cf. visibilité). On expose <code>update()</code> et <code>reset()</code>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Simulation thermostat -->
+    <section>
+        <h3>🔁 Simuler le thermostat en boucle</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">regulateur = Regulateur(kp=0.5, ki=0.05)
+temperature = 15.0          # observation initiale
+consigne    = 19.0
+historique  = []
+
+for tick in range(50):
+    chauffage = regulateur.update(consigne, temperature)
+    chauffage = max(0, min(chauffage, 5))   # saturé entre 0 et 5
+    temperature += 0.3 * chauffage - 0.1    # perte permanente
+    historique.append(temperature)
+
+print(f"Stabilisé autour de {temperature:.2f} °C")</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>🎯 Mise au point :</strong> on règle <code>kp</code> et <code>ki</code> en observant
+                    <code>historique</code>. Trop de <code>kp</code> ? Le système <em>oscille</em>. Trop peu ? Il
+                    <em>traîne</em>. Pas de <code>ki</code> ? Il reste un <em>écart permanent</em>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Méthode de réglage -->
+    <section>
+        <h3>🎛️ Comment régler <code>kp</code> et <code>ki</code> ? (méthode pas-à-pas)</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p><strong>🛠️ Méthode simplifiée (inspirée Ziegler-Nichols)</strong></p>
+                <ol>
+                    <li>🅿️ Mettre <code>ki = 0</code>. Augmenter <code>kp</code> jusqu'à voir des <strong>oscillations
+                            stables</strong>.</li>
+                    <li>📐 Noter cette valeur <code>kp_critique</code>.</li>
+                    <li>📉 Redescendre à <code>kp ≈ 0,45 × kp_critique</code>.</li>
+                    <li>🅸 Augmenter <code>ki</code> doucement pour <strong>annuler l'erreur résiduelle</strong>.</li>
+                    <li>📈 Tracer la courbe à chaque essai : c'est <strong>visuel</strong>, pas mathématique.</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 C'est ça « mettre au point » :</strong> alterner <em>code → exécution → mesure →
+                        ajustement</em>. La mise au point d'un PID résume la mise au point d'un logiciel :
+                    <strong>boucle de feedback</strong>.
+                </p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 8 : LES TYPES DE TESTS                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Pyramide des tests -->
+    <section>
+        <h3>🔺 La pyramide des tests</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Idée</strong> : plus on monte, plus c'est <em>lent</em>, <em>fragile</em>,
+                    <em>coûteux</em>. On a donc <strong>beaucoup</strong> en bas, <strong>peu</strong> en haut.
+                </p>
+                <table>
+                    <tr>
+                        <th>Niveau</th>
+                        <th>Quoi</th>
+                        <th>Combien</th>
+                        <th>Vitesse</th>
+                    </tr>
+                    <tr>
+                        <td>🧪 <strong>Unitaire</strong></td>
+                        <td>1 fonction isolée</td>
+                        <td>1000+</td>
+                        <td>⚡ ms</td>
+                    </tr>
+                    <tr>
+                        <td>🔗 <strong>Intégration</strong></td>
+                        <td>Plusieurs modules ensemble</td>
+                        <td>100</td>
+                        <td>🚶 s</td>
+                    </tr>
+                    <tr>
+                        <td>🧬 <strong>Système</strong></td>
+                        <td>L'appli complète, base de données comprise</td>
+                        <td>10-30</td>
+                        <td>🐢 minutes</td>
+                    </tr>
+                    <tr>
+                        <td>🌐 <strong>End-to-end (E2E)</strong></td>
+                        <td>Clic-clic dans un navigateur réel</td>
+                        <td>5-15</td>
+                        <td>🦥 dizaines de minutes</td>
+                    </tr>
+                    <tr>
+                        <td>👤 <strong>Acceptation</strong></td>
+                        <td>Le client valide « ça correspond bien »</td>
+                        <td>quelques</td>
+                        <td>📅 jours</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Maxime :</strong> <em>« 1000 tests unitaires + 100 d'intégration + 10 E2E »</em> est mieux
+                    que « 10 énormes tests qui font tout ».</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Test unitaire -->
+    <section>
+        <h3>🧪 Le test unitaire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : test qui vérifie <strong>une seule fonction</strong> (ou méthode),
+                    <strong>isolée</strong> du reste (pas de fichier, pas de réseau, pas de base).
+                </p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🐍 Exemple</strong></p>
+                    <pre><code data-trim class="language-python">def test_mention_TB():
+    assert mention(17) == "TB"
+
+def test_mention_R():
+    assert mention(5) == "R"
+
+def test_mention_AB_borne():
+    assert mention(12) == "AB"   # borne
+    assert mention(11.99) == "P" # juste en dessous</code></pre>
+                </div>
+                <div class="card color4">
+                    <p><strong>💡 Pattern AAA</strong></p>
+                    <ul>
+                        <li>🅰️ <strong>Arrange</strong> : prépare les données.</li>
+                        <li>🅰️ <strong>Act</strong> : appelle la fonction.</li>
+                        <li>🅰️ <strong>Assert</strong> : vérifie le résultat.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Test intégration -->
+    <section>
+        <h3>🔗 Le test d'intégration</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : on teste plusieurs modules <strong>ensemble</strong>, sur leur
+                    <em>interface réelle</em>. On vérifie que <strong>ça se branche</strong>.
+                </p>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-python">def test_pipeline_bulletin(tmp_path):
+    eleve = {"nom": "Léa",
+             "notes": [12, 14, 18],
+             "coefs": [1, 2, 3]}
+    moy   = moyenne_ponderee(eleve["notes"], eleve["coefs"])
+    note  = mention(moy)
+    fichier = tmp_path / f"{eleve['nom']}.txt"
+    sauvegarder(fichier, f"{eleve['nom']}: {moy:.2f} ({note})")
+    assert fichier.read_text() == "Léa: 15.67 (B)"</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Différence avec un unitaire :</strong> on touche <strong>plusieurs fonctions</strong> + un
+                    <em>vrai fichier</em>. Plus lent, mais on attrape les bugs « ça compile mais ça ne s'emboîte pas ».
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : TDD -->
+    <section>
+        <h3>♻️ Le cycle TDD : Red → Green → Refactor</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 TDD</strong> = <em>Test Driven Development</em>. On écrit le <strong>test
+                        d'abord</strong>, le code après.</p>
+                <ol>
+                    <li>🔴 <strong>Red</strong> : écrire un test qui <em>échoue</em> (la fonction n'existe pas encore).
+                    </li>
+                    <li>🟢 <strong>Green</strong> : écrire le <strong>minimum</strong> de code pour le faire passer.
+                    </li>
+                    <li>🛠️ <strong>Refactor</strong> : nettoyer sans casser les tests.</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Bénéfice :</strong> le code <em>naît testable</em>. La spécification est <em>vivante</em>
+                    sous forme de tests.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 9 : TESTS UNITAIRES : OUTILS                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : assert -->
+    <section>
+        <h3>✅ Le mot-clé <code>assert</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : <code>assert condition</code> ne fait rien si <code>condition</code>
+                    est vraie. Si elle est <strong>fausse</strong>, Python lève <code>AssertionError</code>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-python">def carre(n):
+    return n * n
+
+assert carre(3) == 9      # ✅
+assert carre(0) == 0      # ✅
+assert carre(-2) == 4     # ✅
+assert carre(2) == 5      # 💥 AssertionError</code></pre>
+                </div>
+                <div class="card color3">
+                    <p><strong>⚠️ Attention</strong></p>
+                    <ul>
+                        <li>🚫 <code>assert</code> est <em>désactivé</em> avec <code>python -O</code>.</li>
+                        <li>🎯 Donc <code>assert</code> = <strong>tests</strong>, pas validation de saisie utilisateur
+                            en production.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : unittest -->
+    <section>
+        <h3>🏛️ <code>unittest</code> : le framework standard</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Avantage</strong> : livré avec Python (stdlib), pas d'installation. Format reconnu au bac
+                    NSI.</p>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-python"># test_notes.py
+import unittest
+from notes import calculer_moyenne
+
+class TestMoyenne(unittest.TestCase):
+
+    def test_trois_notes_egales(self):
+        self.assertEqual(calculer_moyenne([10, 10, 10]), 10)
+
+    def test_liste_vide_leve_erreur(self):
+        with self.assertRaises(ValueError):
+            calculer_moyenne([])
+
+    def test_moyenne_decimale(self):
+        self.assertAlmostEqual(calculer_moyenne([1, 2]), 1.5)
+
+if __name__ == "__main__":
+    unittest.main()</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Méthodes unittest -->
+    <section>
+        <h3>🛠️ Les <code>assert*</code> utiles de <code>unittest</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Méthode</th>
+                        <th>Vérifie que…</th>
+                    </tr>
+                    <tr>
+                        <td><code>assertEqual(a, b)</code></td>
+                        <td><code>a == b</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>assertNotEqual(a, b)</code></td>
+                        <td><code>a != b</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>assertTrue(x)</code></td>
+                        <td><code>bool(x) is True</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>assertFalse(x)</code></td>
+                        <td><code>bool(x) is False</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>assertIn(elem, conteneur)</code></td>
+                        <td><code>elem in conteneur</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>assertAlmostEqual(a, b)</code></td>
+                        <td>égalité approchée (pour <code>float</code>)</td>
+                    </tr>
+                    <tr>
+                        <td><code>assertRaises(Erreur)</code></td>
+                        <td>l'appel lève une exception</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-bash">python test_notes.py        # lancement direct
+python -m unittest          # auto-découverte
+python -m unittest -v       # verbeux</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : pytest -->
+    <section>
+        <h3>🚀 <code>pytest</code> : la version moderne</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Avantages</strong> sur <code>unittest</code> :</p>
+                <ul>
+                    <li>📏 Tests = simples <strong>fonctions</strong>, plus de classe obligatoire.</li>
+                    <li>✅ <code>assert</code> natif Python.</li>
+                    <li>🎨 Messages d'erreur très lisibles.</li>
+                    <li>📦 Énorme écosystème (<code>pytest-cov</code>, <code>pytest-mock</code>…).</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>📝 <code>test_notes.py</code></strong></p>
+                    <pre><code data-trim class="language-python">import pytest
+from notes import calculer_moyenne
+
+def test_notes_egales():
+    assert calculer_moyenne([10, 10]) == 10
+
+def test_liste_vide():
+    with pytest.raises(ValueError):
+        calculer_moyenne([])</code></pre>
+                </div>
+                <div class="card color2">
+                    <p><strong>🚀 Lancer</strong></p>
+                    <pre><code data-trim class="language-bash">pip install pytest
+pytest                # auto-découverte
+pytest -v             # verbeux
+pytest -k decim       # filtrage par nom</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Sortie pytest -->
+    <section>
+        <h3>🎨 Sortie <code>pytest</code> en cas d'échec</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <pre><code data-trim class="language-text">FAILED test_notes.py::test_decimale - assert 1.4 == 1.5
+
+&gt;       assert calculer_moyenne([1, 2]) == 1.5
+E       assert 1.4 == 1.5
+E         + where 1.4 = calculer_moyenne([1, 2])
+
+================ 1 failed, 2 passed in 0.05s ================</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Tu vois directement :</strong></p>
+                <ul>
+                    <li>📍 Fichier + nom du test.</li>
+                    <li>🧮 Valeur <em>attendue</em> vs <em>obtenue</em>.</li>
+                    <li>🔍 Variables intermédiaires.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 10 : LES MOCKS                                    ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Pourquoi mocker -->
+    <section>
+        <h3>🎭 Pourquoi mocker ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Mock</strong> = « doublure » : on remplace temporairement une dépendance (capteur,
+                    fichier, réseau, <code>input()</code>) par un <strong>faux</strong> contrôlé.</p>
+            </div>
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Cas</th>
+                        <th>Problème sans mock</th>
+                        <th>Solution mock</th>
+                    </tr>
+                    <tr>
+                        <td>⌨️ Code avec <code>input()</code></td>
+                        <td>Le test attend une saisie</td>
+                        <td>On <em>simule</em> l'utilisateur</td>
+                    </tr>
+                    <tr>
+                        <td>🌐 Appel HTTP</td>
+                        <td>Internet, lenteur, panne</td>
+                        <td>On <em>simule</em> la réponse</td>
+                    </tr>
+                    <tr>
+                        <td>🌡️ Capteur matériel</td>
+                        <td>Pas de carte sur la table de TP</td>
+                        <td>On <em>simule</em> 21.5 °C</td>
+                    </tr>
+                    <tr>
+                        <td>🎲 <code>random</code> / <code>time</code></td>
+                        <td>Résultat <em>imprévisible</em></td>
+                        <td>On <em>force</em> la valeur</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Principe :</strong> un bon test unitaire est <strong>déterministe</strong>,
+                    <strong>rapide</strong> et <strong>indépendant</strong> du monde extérieur.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Le module à tester -->
+    <section>
+        <h3>📝 Le code à tester (avec <code>input()</code>)</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python"># calculatrice.py
+def demander_et_additionner():
+    """Demande deux nombres à l'utilisateur et renvoie leur somme."""
+    a = int(input("Premier nombre : "))
+    b = int(input("Deuxième nombre : "))
+    return a + b</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Problème :</strong> comment tester cette fonction <em>automatiquement</em> ? Si on lance
+                    les tests, ils <strong>se bloquent</strong> en attente d'une saisie clavier. 😩</p>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Solution :</strong> remplacer <code>builtins.input</code> par une fonction qui renvoie des
+                    valeurs choisies. C'est exactement le rôle des mocks.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : unittest.mock.patch -->
+    <section>
+        <h3>🔧 <code>unittest.mock.patch</code> : la lib standard</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python"># test_calculatrice.py
+from unittest.mock import patch
+import calculatrice
+
+def test_demander_et_additionner():
+    # On remplace input() le temps du with
+    with patch("builtins.input", side_effect=["3", "5"]):
+        resultat = calculatrice.demander_et_additionner()
+    assert resultat == 8</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 À retenir</strong></p>
+                <ul>
+                    <li>🎯 <code>patch("builtins.input", ...)</code> : remplace <code>input</code> dans <em>tout le
+                            module</em>.</li>
+                    <li>🔁 <code>side_effect=[v1, v2, …]</code> : à chaque appel, retourne la valeur suivante.</li>
+                    <li>♻️ Sortie du <code>with</code> → le <em>vrai</em> <code>input</code> est restauré
+                        <strong>automatiquement</strong>.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : monkeypatch -->
+    <section>
+        <h3>🐒 <code>monkeypatch</code> : la version pytest</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python"># test_calculatrice.py  (pytest)
+import calculatrice
+
+def test_demander_et_additionner(monkeypatch):
+    valeurs = iter(["3", "5"])
+    monkeypatch.setattr("builtins.input", lambda _: next(valeurs))
+    assert calculatrice.demander_et_additionner() == 8</code></pre>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 Différence</strong></p>
+                <ul>
+                    <li>💉 <code>monkeypatch</code> est <strong>injecté</strong> par pytest comme paramètre du test.
+                    </li>
+                    <li>♻️ Restauration <em>automatique</em> en fin de test.</li>
+                    <li>🧰 Plus léger que <code>unittest.mock</code>, mais <em>moins puissant</em> (pas d'espionnage des
+                        appels).</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Mocker une méthode d'objet -->
+    <section>
+        <h3>🌡️ Mocker un capteur matériel</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python"># thermometre.py
+class Thermometre:
+    def lire(self) -&gt; float:
+        return self._lecture_materielle()   # 21.5 réel
+    def _lecture_materielle(self) -&gt; float:
+        ...   # accès matériel
+
+def alerte_si_chaud(thermo):
+    return "chaud" if thermo.lire() &gt; 30 else "normal"</code></pre>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-python"># test_thermometre.py
+from unittest.mock import patch
+from thermometre import Thermometre, alerte_si_chaud
+
+def test_alerte_chaud():
+    t = Thermometre()
+    with patch.object(t, "lire", return_value=35.0):
+        assert alerte_si_chaud(t) == "chaud"
+
+def test_alerte_normal():
+    t = Thermometre()
+    with patch.object(t, "lire", return_value=22.0):
+        assert alerte_si_chaud(t) == "normal"</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : comparaison patch vs monkeypatch -->
+    <section>
+        <h3>⚖️ <code>patch</code> vs <code>monkeypatch</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Critère</th>
+                        <th><code>monkeypatch</code> (pytest)</th>
+                        <th><code>patch</code> (<code>unittest.mock</code>)</th>
+                    </tr>
+                    <tr>
+                        <td>Syntaxe</td>
+                        <td>fixture injectée</td>
+                        <td><code>with patch(...)</code> ou décorateur</td>
+                    </tr>
+                    <tr>
+                        <td>Restauration auto</td>
+                        <td>oui, en fin de test</td>
+                        <td>oui, en sortie du <code>with</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>side_effect</code></td>
+                        <td>à faire à la main avec <code>iter()</code></td>
+                        <td>natif</td>
+                    </tr>
+                    <tr>
+                        <td>Espionner les appels</td>
+                        <td>non</td>
+                        <td>oui (<code>assert_called_once_with</code>…)</td>
+                    </tr>
+                    <tr>
+                        <td>Dans la stdlib</td>
+                        <td>non (pytest)</td>
+                        <td>oui</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 En pratique :</strong> <code>monkeypatch</code> suffit pour les <em>remplacements
+                        simples</em>. On bascule sur <code>unittest.mock</code> dès qu'on veut <em>vérifier</em> avec
+                    quels arguments la fonction a été appelée.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 11 : AVANTAGES, LIMITES, COUVERTURE               ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Avantages des tests -->
+    <section>
+        <h3>✅ Les avantages des tests unitaires</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Avantage</th>
+                        <th>Détail</th>
+                    </tr>
+                    <tr>
+                        <td>🛡️ <strong>Filet de sécurité</strong></td>
+                        <td>Refactor sans peur, les tests veillent.</td>
+                    </tr>
+                    <tr>
+                        <td>📜 <strong>Documentation vivante</strong></td>
+                        <td>Un test lit comme un exemple d'usage.</td>
+                    </tr>
+                    <tr>
+                        <td>🎯 <strong>Détection précoce</strong></td>
+                        <td>Bugs trouvés <em>avant</em> le commit, pas en prod.</td>
+                    </tr>
+                    <tr>
+                        <td>🧠 <strong>Force la conception</strong></td>
+                        <td>Code testable = code modulaire et propre.</td>
+                    </tr>
+                    <tr>
+                        <td>🤝 <strong>Confiance pour l'équipe</strong></td>
+                        <td>Reprise du code d'un·e camarade sans flipper.</td>
+                    </tr>
+                    <tr>
+                        <td>⚡ <strong>Rapide</strong></td>
+                        <td>Une seconde pour 1000 tests = feedback immédiat.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Maxime :</strong> <em>« Le code non testé est du code cassé »</em>. L'expérience te le
+                    confirmera.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Inconvénients des tests -->
+    <section>
+        <h3>⚠️ Les limites : pourquoi tester n'est pas magique</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Limite</th>
+                        <th>Risque</th>
+                    </tr>
+                    <tr>
+                        <td>🕰️ <strong>Coût d'écriture</strong></td>
+                        <td>Souvent autant de code de test que de code « métier ».</td>
+                    </tr>
+                    <tr>
+                        <td>🧱 <strong>Maintenance</strong></td>
+                        <td>Si la fonction change, ses tests doivent suivre.</td>
+                    </tr>
+                    <tr>
+                        <td>🪞 <strong>Tautologie</strong></td>
+                        <td>Test = re-écriture du code → ne prouve rien.</td>
+                    </tr>
+                    <tr>
+                        <td>🔍 <strong>Faux sens de sécurité</strong></td>
+                        <td>1000 tests qui passent = 0 garantie sur ce qui n'est <em>pas</em> testé.</td>
+                    </tr>
+                    <tr>
+                        <td>🎭 <strong>Sur-mocking</strong></td>
+                        <td>Tout mocker = on ne teste plus rien de réel.</td>
+                    </tr>
+                    <tr>
+                        <td>💥 <strong>Flaky tests</strong></td>
+                        <td>Tests instables → on les ignore → ils ne servent plus.</td>
+                    </tr>
+                    <tr>
+                        <td>🎨 <strong>UI difficile</strong></td>
+                        <td>Tester l'apparence d'un bouton est un autre métier.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Le « bon ratio » :</strong> en industrie on cible souvent <strong>80 %</strong> de
+                    couverture, pas 100 %. Au-delà, le coût explose pour un gain marginal.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Couverture définition -->
+    <section>
+        <h3>📊 La couverture de code (<em>code coverage</em>)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : pourcentage de <strong>lignes</strong> (ou de
+                    <strong>branches</strong>) exécutées au moins une fois par les tests.
+                </p>
+                <ul>
+                    <li>📉 <strong>0 %</strong> : aucun test ne touche ton code.</li>
+                    <li>📈 <strong>80 %</strong> : 4 lignes sur 5 sont testées.</li>
+                    <li>🎯 <strong>100 %</strong> : chaque ligne est visitée : pas forcément <em>juste</em>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-bash">pip install coverage
+coverage run -m pytest
+coverage report
+coverage html       # ouvre htmlcov/index.html</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>⚠️ Piège célèbre :</strong> 100 % de couverture <em>ne prouve pas</em> l'absence de bugs.
+                    Chaque ligne s'exécute, mais le <em>raisonnement</em> peut rester faux.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Combien viser -->
+    <section>
+        <h3>🎯 Quel objectif de couverture viser ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Couverture</th>
+                        <th>Verdict</th>
+                    </tr>
+                    <tr>
+                        <td>&lt; 50 %</td>
+                        <td>🚨 Insuffisant : code fragile</td>
+                    </tr>
+                    <tr>
+                        <td>50-70 %</td>
+                        <td>🤔 Améliorable</td>
+                    </tr>
+                    <tr>
+                        <td>70-85 %</td>
+                        <td>✅ Bon, ratio coût/bénéfice typique</td>
+                    </tr>
+                    <tr>
+                        <td>85-95 %</td>
+                        <td>🌟 Excellent</td>
+                    </tr>
+                    <tr>
+                        <td>100 %</td>
+                        <td>🏆 Idéal mais cher : viser surtout 100 % du <em>cœur critique</em></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Conseil :</strong> ne teste pas la fonction d'<em>affichage</em> à 100 %, teste à 100 % la
+                    fonction qui <em>calcule le prix</em>. Priorise par risque.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 12 : DOCUMENTATION                                ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Docstring -->
+    <section>
+        <h3>📜 Les docstrings en Python</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Définition</strong> : chaîne placée en <em>première instruction</em> d'un module, d'une
+                    fonction ou d'une classe. Accessible par <code>help()</code> et <code>__doc__</code>.</p>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-python">def calculer_moyenne(notes: list[float]) -&gt; float:
+    """Moyenne arithmétique d'une liste de notes.
+
+    Args:
+        notes: liste non vide de réels entre 0 et 20.
+
+    Returns:
+        Moyenne en réel, dans [0, 20].
+
+    Raises:
+        ValueError: si la liste est vide.
+
+    Example:
+        &gt;&gt;&gt; calculer_moyenne([10, 12, 14])
+        12.0
+    """
+    if not notes:
+        raise ValueError("Liste vide")
+    return sum(notes) / len(notes)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Avantages docstrings -->
+    <section>
+        <h3>✅ Pourquoi documenter <em>dans le code</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Avantage</th>
+                        <th>Effet</th>
+                    </tr>
+                    <tr>
+                        <td>📍 <strong>Au plus près du code</strong></td>
+                        <td>Pas de fichier séparé à chercher.</td>
+                    </tr>
+                    <tr>
+                        <td>♻️ <strong>Mise à jour facile</strong></td>
+                        <td>On change la fonction, on change la docstring au même endroit.</td>
+                    </tr>
+                    <tr>
+                        <td>🐍 <strong>Intégrée à Python</strong></td>
+                        <td><code>help()</code>, <code>pydoc</code>, IDE, hors-ligne.</td>
+                    </tr>
+                    <tr>
+                        <td>🧪 <strong>Testable</strong></td>
+                        <td>Les exemples peuvent être lancés via <code>doctest</code>.</td>
+                    </tr>
+                    <tr>
+                        <td>👀 <strong>Visible à l'écriture</strong></td>
+                        <td>Le développeur la voit forcément.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Idée puissante :</strong> avec <code>doctest</code>, l'exemple donné dans la docstring
+                    devient un <em>vrai test</em> :</p>
+                <pre><code data-trim class="language-bash">python -m doctest calcul.py -v</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Limites des docstrings -->
+    <section>
+        <h3>⚠️ Limites des docstrings</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Limite</th>
+                        <th>Conséquence</th>
+                    </tr>
+                    <tr>
+                        <td>🕰️ <strong>Risque de mensonge</strong></td>
+                        <td>Si la doc ne suit pas le code, elle <em>induit en erreur</em> (pire que pas de doc).</td>
+                    </tr>
+                    <tr>
+                        <td>🗺️ <strong>Vue locale</strong></td>
+                        <td>On documente <em>une fonction</em>, pas l'<em>architecture globale</em>.</td>
+                    </tr>
+                    <tr>
+                        <td>🤝 <strong>Pas pour le client</strong></td>
+                        <td>Un non-développeur ne lit pas un fichier <code>.py</code>.</td>
+                    </tr>
+                    <tr>
+                        <td>📐 <strong>Pas de spécification formelle</strong></td>
+                        <td>Texte libre, pas de schéma vérifiable.</td>
+                    </tr>
+                    <tr>
+                        <td>🧩 <strong>Pas de vue système</strong></td>
+                        <td>Difficile d'y dessiner « ce module appelle celui-ci ».</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Question :</strong> pourquoi un architecte logiciel veut une <em>spécification</em> en plus
+                    des docstrings ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Docstring vs UML / spec -->
+    <section>
+        <h3>🏛️ Docstring vs spécification (UML, exigences…)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Docstring</th>
+                        <th>Spécification (UML, exigences, contrats)</th>
+                    </tr>
+                    <tr>
+                        <td>📍 Granularité</td>
+                        <td>1 fonction</td>
+                        <td>tout le système</td>
+                    </tr>
+                    <tr>
+                        <td>👤 Public</td>
+                        <td>développeur</td>
+                        <td>client + équipe + auditeur</td>
+                    </tr>
+                    <tr>
+                        <td>🕰️ Moment</td>
+                        <td><em>pendant</em> l'écriture</td>
+                        <td><em>avant</em> l'écriture</td>
+                    </tr>
+                    <tr>
+                        <td>🔒 Contrat</td>
+                        <td>indicatif</td>
+                        <td>engageant (juridique parfois)</td>
+                    </tr>
+                    <tr>
+                        <td>📊 Format</td>
+                        <td>texte libre</td>
+                        <td>diagramme + propriétés vérifiables</td>
+                    </tr>
+                    <tr>
+                        <td>🔧 Vérifiable auto</td>
+                        <td>non (sauf doctest)</td>
+                        <td>parfois (preuve formelle, contrats Eiffel/JML)</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Verdict :</strong> docstring et spécification ne s'opposent pas, elles se
+                    <strong>complètent</strong>. Spec en amont pour « quoi », docstring dans le code pour « comment ».
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Doc offline -->
+    <section>
+        <h3>📚 Lire la doc sans Internet</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">help(print)                  # aide d'une fonction
+help(list.append)             # aide d'une méthode
+
+import math
+help(math)                    # doc du module
+print(math.sqrt.__doc__)      # docstring brute
+
+dir(math)                     # tout ce qu'offre le module
+[x for x in dir(math) if not x.startswith("_")]</code></pre>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-bash"># pydoc en console
+python -m pydoc math
+python -m pydoc list
+
+# Site local complet
+python -m pydoc -p 8000
+# → http://localhost:8000
+
+# Chercher partout
+python -m pydoc -k regular</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Sans Internet :</strong> <code>python -m pydoc -p 8000</code> = toute la doc de
+                    <em>tous</em> les modules installés, formatée comme un site.
+                </p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 13 : VERS LA PREUVE FORMELLE                       ==== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : Idée -->
+    <section>
+        <h3>🧮 Tester ne suffit pas : prouver</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p><strong>📚 Citation</strong> (E. Dijkstra) :</p>
+                <p><em>« Le test peut montrer la présence de bugs, jamais leur absence. »</em></p>
+            </div>
+            <div class="card color1">
+                <p><strong>📚 Preuve formelle</strong> : démonstration <strong>mathématique</strong> qu'un programme
+                    respecte sa spécification, pour <em>toutes</em> les entrées possibles. Plus rien à tester sur ces
+                    propriétés.</p>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Idée centrale :</strong> on raisonne sur le code <em>comme sur un théorème</em>.
+                    Pré-conditions → post-conditions, invariants, etc.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Exemple de contrat -->
+    <section>
+        <h3>📜 Exemple : contrat sur une fonction</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-python">def racine_entiere(n: int) -&gt; int:
+    """Renvoie ⌊√n⌋ pour n ≥ 0.
+
+    Pré-condition  : n &gt;= 0
+    Post-condition : 0 &lt;= resultat
+                     et resultat**2 &lt;= n
+                     et (resultat + 1)**2 &gt; n
+    """
+    assert n &gt;= 0                          # pré
+    r = 0
+    while (r + 1) ** 2 &lt;= n:
+        r += 1
+    assert r * r &lt;= n &lt; (r + 1) ** 2       # post
+    return r</code></pre>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Idée :</strong> les <code>assert</code> deviennent un <em>contrat</em>. Un outil de preuve
+                    essaie de démontrer que la post-condition <em>tient toujours</em> si la pré-condition tient.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Outils -->
+    <section>
+        <h3>🔬 Outils et succès réels</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Outil</th>
+                        <th>Langage</th>
+                        <th>À quoi ça sert</th>
+                    </tr>
+                    <tr>
+                        <td>🧪 <strong>Coq</strong></td>
+                        <td>Coq / Gallina</td>
+                        <td>Prouver des théorèmes et des programmes</td>
+                    </tr>
+                    <tr>
+                        <td>🔎 <strong>Why3 / Frama-C</strong></td>
+                        <td>C annoté</td>
+                        <td>Vérifier du logiciel embarqué</td>
+                    </tr>
+                    <tr>
+                        <td>📐 <strong>TLA+</strong> (Lamport)</td>
+                        <td>spec abstraite</td>
+                        <td>Modéliser des protocoles distribués</td>
+                    </tr>
+                    <tr>
+                        <td>🧠 <strong>SPARK</strong></td>
+                        <td>sous-ensemble d'Ada</td>
+                        <td>Critique : avionique, ferroviaire</td>
+                    </tr>
+                    <tr>
+                        <td>🧬 <strong>Dafny / Lean</strong></td>
+                        <td>langages dédiés</td>
+                        <td>Recherche, enseignement</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p><strong>🏆 Succès marquants</strong></p>
+                <ul>
+                    <li>🧱 <strong>seL4</strong> : noyau OS dont chaque ligne est <em>prouvée</em>.</li>
+                    <li>✈️ <strong>CompCert</strong> : compilateur C dont chaque optimisation est prouvée.</li>
+                    <li>🚇 <strong>Méteor / Ligne 14 (Paris)</strong> : logiciel de pilotage prouvé en méthode B.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : Pourquoi pas partout -->
+    <section>
+        <h3>⚖️ Pourquoi la preuve n'est pas partout ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table>
+                    <tr>
+                        <th>Frein</th>
+                        <th>Conséquence</th>
+                    </tr>
+                    <tr>
+                        <td>💸 <strong>Coût</strong></td>
+                        <td>5 à 10 fois plus cher qu'un développement classique.</td>
+                    </tr>
+                    <tr>
+                        <td>🧠 <strong>Expertise rare</strong></td>
+                        <td>Demande des logiciens-programmeurs.</td>
+                    </tr>
+                    <tr>
+                        <td>📐 <strong>Limité aux propriétés clés</strong></td>
+                        <td>On prouve une propriété précise, pas « ça marche bien ».</td>
+                    </tr>
+                    <tr>
+                        <td>🌍 <strong>Spec elle-même fausse</strong></td>
+                        <td>Un programme prouvé conforme à une spec <em>fausse</em>… reste faux.</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p><strong>💡 Conclusion :</strong> on prouve <em>là où la vie est en jeu</em> (avionique, médical,
+                    ferroviaire, nucléaire). Pour le reste, tests + revues + monitoring restent la norme.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 14 : SYNTHÈSE                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📌 À retenir : vivre avec les bugs</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🦋 Histoire & nature</strong></p>
+                    <ul>
+                        <li>Premier bug : papillon, 1947, Mark II.</li>
+                        <li>Ariane 5 : overflow 64→16 bits, 17 lignes.</li>
+                        <li>0 bug est <em>impossible</em> (Turing, combinatoire).</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>🛡️ Vivre avec</strong></p>
+                    <ul>
+                        <li>Redondance : 3 capteurs → vote majoritaire.</li>
+                        <li>Moyenne robuste pour valeurs continues.</li>
+                        <li>POST + watchdog + fail-safe defaults.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p><strong>🧪 Mettre au point</strong></p>
+                    <ul>
+                        <li>Régulateur PID : boucle code → mesure → ajuste.</li>
+                        <li>Tests unitaires (assert, unittest, pytest).</li>
+                        <li>Mocks pour <code>input()</code>, capteurs, réseau.</li>
+                        <li>Couverture : viser 80 % du cœur métier.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>📜 Communiquer</strong></p>
+                    <ul>
+                        <li>Docstrings = doc <em>au plus près</em> du code.</li>
+                        <li>Spec / UML = vue système, contrat client.</li>
+                        <li>Preuve formelle = mathématiquement sans bug, sur des propriétés ciblées.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <aside class="notes">
+            En TP, faire dérouler en classe la mise au point d'un PI sur une simulation simple. Faire écrire un mock
+            pour une fonction qui appelle <code>input()</code>. Discuter du choix « 80 % de couverture, pas 100 % » avec
+            les élèves.
+        </aside>
+    </section>
+</section>
