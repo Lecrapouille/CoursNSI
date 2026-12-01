@@ -59,7 +59,8 @@
                     <li>🔍 En ouvrant un relais, ils trouvent un véritable <strong>papillon de nuit</strong> coincé
                         entre deux contacts.</li>
                     <li>📓 Journal de bord avec la mention : <em>« First actual case of bug being found. »</em></li>
-                    <li>🔄 Aujourd'hui on distingue aussi les bugs <strong>logiciels</strong> (erreur dans le code) et de <strong>conception</strong> (mauvaise idée dès le départ).</li>
+                    <li>🔄 Aujourd'hui on distingue aussi les bugs <strong>logiciels</strong> (erreur dans le code) et
+                        de <strong>conception</strong> (mauvaise idée dès le départ).</li>
                 </ul>
             </div>
             <div class="grid-container">
@@ -86,10 +87,11 @@
         <div style="text-align: left;">
             <div class="card color1">
                 <p><strong>📚 Bug :</strong> est un écart entre le <em>comportement réel</em> du programme et son
-                    <em>comportement attendu</em>.</p>
+                    <em>comportement attendu</em>.
+                </p>
             </div>
             <div class="card color1" style="font-size: 80%;">
-      
+
                 <table>
                     <tr>
                         <th>Origine</th>
@@ -98,13 +100,16 @@
                     </tr>
                     <tr>
                         <td>📝 <strong>Spécification</strong> fausse</td>
-                        <td>« L'appli doit marcher <em>sans Internet</em> et se synchroniser <em>en temps réel</em> »</td>
+                        <td>« L'appli doit marcher <em>sans Internet</em> et se synchroniser <em>en temps réel</em> »
+                        </td>
                         <td>Demande contradictoire dès le cahier des charges : aucun code ne pourra la satisfaire.</td>
                     </tr>
                     <tr>
                         <td>🧠 <strong>Conception</strong> bancale</td>
-                        <td>Notes de <strong>toute l'école</strong> dans une seule liste Python pour chercher un élève</td>
-                        <td>Parcourir des milliers d'entrées à chaque requête : trop lent, ne tiendra pas la charge si l'école grossit.</td>
+                        <td>Notes de <strong>toute l'école</strong> dans une seule liste Python pour chercher un élève
+                        </td>
+                        <td>Parcourir des milliers d'entrées à chaque requête : trop lent, ne tiendra pas la charge si
+                            l'école grossit.</td>
                     </tr>
                     <tr>
                         <td>⌨️ <strong>Implémentation</strong> fautive</td>
@@ -118,7 +123,8 @@
                     </tr>
                     <tr>
                         <td>👤 Valeur <strong>utilisateur</strong> inattendue</td>
-                        <td><code>"un"</code> au lieu de <code>1</code>, <code>-1</code> au lieu d'une valeur positive</td>
+                        <td><code>"un"</code> au lieu de <code>1</code>, <code>-1</code> au lieu d'une valeur positive
+                        </td>
                         <td>Pas de validation des entrées : le code suppose des données « propres ».</td>
                     </tr>
                 </table>
@@ -132,43 +138,13 @@
         </div>
     </section>
 
-    <!-- Diapo : Ariane 5 - contexte -->
-    <section>
-        <h3>🚀 Ariane 5, vol 501 : 4 juin 1996</h3>
-        <div style="text-align: left;">
-            <div class="grid-container">
-                <div class="card color1">
-                    <p><strong>📅 Le contexte</strong></p>
-                    <ul>
-                        <li>🇪🇺 Lanceur européen, <strong>10 ans</strong> de développement.</li>
-                        <li>💶 Coût du programme : <strong>~7 milliards $</strong>.</li>
-                        <li>🛰️ Premier vol : 4 satellites scientifiques (mission Cluster) à bord.</li>
-                    </ul>
-                </div>
-                <div class="card color2">
-                    <p><strong>💥 Le drame</strong></p>
-                    <ul>
-                        <li>⏱️ <strong>37 secondes</strong> après le décollage.</li>
-                        <li>🔥 La fusée part en travers, se disloque, est <strong>détruite par sécurité</strong>.</li>
-                        <li>💸 Perte estimée : <strong>~500 M$</strong> de matériel.</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="card color3">
-                <p><strong>📚 La cause ?</strong> Pas un boulon, pas un fil… <em>17 lignes</em> de logiciel hérité
-                    d'Ariane 4. On va voir lesquelles.</p>
-            </div>
-        </div>
-    </section>
-
     <!-- Diapo : Ariane 5 - chronologie -->
     <section>
-        <h3>⏱️ Crash de l'Ariane 5 : chronologie du vol 501 : 4 juin 1996</h3>
+        <h3>🚀 Ariane 5, vol 501 — chronologie</h3>
         <div style="text-align: left;">
             <div class="card color1">
-                <p><strong>🚀 T+0s</strong> : allumage des moteurs. Les deux <strong>Systèmes de Guidage
-                        Inertiel</strong> (principal et secours) mesurent rotations et accélérations de la fusée.
-                </p>
+                <p><strong>⏱️ T+0s</strong> : allumage des moteurs. Les deux <strong>Systèmes de Guidage
+                        Inertiel</strong> (principal et secours) mesurent rotations et accélérations de la fusée.</p>
             </div>
             <div class="card color3">
                 <p><strong>💥 T+37s</strong> : les fortes accélérations provoquent un <strong>dépassement
@@ -197,25 +173,49 @@
 
     <!-- Diapo : Ariane 5 - cause technique -->
     <section>
-        <h3>🧮 Ariane 5 : le bug en détail</h3>
+        <h3>🧮 Ariane 5 — le bug en détail</h3>
         <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>📅 Le contexte</strong></p>
+                    <ul>
+                        <li>🚀 <strong>Ariane 4</strong> (1988–2003) : prédécesseur fiable, trajectoire et
+                            accélérations <em>plus modestes</em>.</li>
+                        <li>🆕 <strong>Ariane 5</strong> (vol 501, juin 1996) : lanceur plus puissant — le logiciel
+                            du SIG est <em>repris tel quel</em> d'Ariane 4.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p><strong>💥 Le drame</strong></p>
+                    <ul>
+                        <li>🇪🇺 Programme : <strong>10 ans</strong> de dev., <strong>~7 Md$</strong>, premier vol
+                            Cluster (4 satellites perdus).</li>
+                        <li>💸 <strong>~500 M$</strong> de matériel détruit en 40 secondes.</li>
+                        <li>📚 Pas un souci de boulon mais <em>17 lignes</em> de code hérité d'Ariane 4.</li>
+                    </ul>
+                </div>
+            </div>
             <div class="card color1">
-                <p><strong>🔬 Ce qui s'est réellement passé</strong> (rapport d'enquête ESA) :</p>
+                <p><strong>🔬 Rapport ESA</strong> — le mécanisme technique :</p>
                 <ul>
-                    <li>📦 Code d'Ariane 4 réutilisé : fonction d'<strong>alignement de
-                            plateforme</strong> (calibrage au sol, inutile en vol).</li>
-                    <li>📐 Elle convertissait la <strong>vitesse horizontale</strong> (<code>float</code> 64 bits) en
-                        entier signé <strong>16 bits</strong>.</li>
-                    <li>⏱️ À <strong>T+37 s</strong>, la valeur dépasse <strong>32 767</strong> → exception
-                        <code>DATA_CONVERSION_ERROR</code> <em>non rattrapée</em>.
-                    </li>
-                    <li>💀 L'OS du SIG considère l'erreur comme <strong>fatale</strong> → arrêt du calculateur. Les deux
-                        SIG (même logiciel) tombent ensemble.</li>
+                    <li>📦 Code <strong>Ada</strong> d'<strong>alignement de plateforme</strong> (calibrage au sol,
+                        jamais désactivé en vol).</li>
+                    <li>📐 Conversion <code>float</code> 64 bits → entier signé 16 bits (vitesse horizontale) ;
+                        plafond <strong>32 767</strong>.</li>
+                    <li>💥 Exception <code>DATA_CONVERSION_ERROR</code> non rattrapée → l'OS arrête le calculateur.</li>
+                    <li>♻️ Réutilisation aveugle d'Ariane 4 · 🧪 calcul inutile laissé actif au lancement.</li>
                 </ul>
             </div>
-            <div class="grid-container">
+        </div>
+    </section>
+
+    <!-- Diapo : Ariane 5 - simulation -->
+    <section>
+        <section>
+            <h3>🧮 Simulation — le SIG</h3>
+            <div style="text-align: left;">
                 <div class="card color2">
-                    <pre><code data-trim class="language-python"># Simulation pédagogique du vol 501 (Ariane 5)
+                    <pre style="max-height: none; overflow: visible; margin: 0;"><code data-trim class="language-python"># Système de Guidage Inertiel (simulation pédagogique)
 
 def float64_vers_int16(valeur: float) -&gt; int:
     """Comme le SIG : int16 signé, max 32 767."""
@@ -231,40 +231,33 @@ class SIG:
 
     def cycle_vol(self, t: int, vitesse_horiz: float) -&gt; None:
         # Code d'alignement Ariane 4 : toujours exécuté, même en vol
-        float64_vers_int16(vitesse_horiz)
-
-def simuler_vol_501():
-    sig_a = SIG("SIG principal")
-    sig_b = SIG("SIG secours")
-    for t in range(41):
-        # Vitesse horizontale : sous la limite jusqu'à T+36, dépasse à T+37
-        v = 890.0 * t
-        for sig in (sig_a, sig_b):
-            if not sig.actif:
-                continue
-            try:
-                sig.cycle_vol(t, v)
-            except OverflowError:
-                sig.actif = False
-                print(f"T+{t}s : {sig.nom} HS")
-        if not sig_a.actif and not sig_b.actif:
-            print("T+37s : pilote auto aveugle → échec inéluctable")
-            break
-
-simuler_vol_501()</code></pre>
-                </div>
-                <div class="card color3">
-                    <p><strong>🚨 Aggravants</strong></p>
-                    <ul>
-                        <li>♻️ « Ça marchait sur Ariane 4 » : mais trajectoire et accélérations différentes.</li>
-                        <li>🧪 Calcul <strong>inutile en vol</strong> : personne n'a désactivé le module avant le
-                            lancement.</li>
-                        <li>🔁 Deux SIG <strong>identiques</strong> → un seul bug, deux crashs simultanés.</li>
-                        <li>🎛️ Le pilote auto interprète mal la panne double → correction violente à T+40 s.</li>
-                    </ul>
+        float64_vers_int16(vitesse_horiz)</code></pre>
                 </div>
             </div>
-        </div>
+        </section>
+        <section>
+            <h3>🧮 Simulation — le vol 501</h3>
+            <div style="text-align: left;">
+                <div class="card color2">
+                    <pre style="max-height: none; overflow: visible; margin: 0;"><code data-trim class="language-python">sig_a = SIG("SIG principal")
+sig_b = SIG("SIG secours")
+for t in range(41):
+    # Vitesse horizontale : sous la limite jusqu'à T+36
+    v = 890.0 * t
+    for sig in (sig_a, sig_b):
+        if not sig.actif:
+            continue
+        try:
+            sig.cycle_vol(t, v)
+        except OverflowError:
+            sig.actif = False
+            print(f"T+{t}s : {sig.nom} HS")
+    if not sig_a.actif and not sig_b.actif:
+        print(f"T+{t}s : pilote auto aveugle → échec inéluctable")
+        break</code></pre>
+                </div>
+            </div>
+        </section>
     </section>
 
     <!-- Diapo : Leçons d'Ariane 5 -->
@@ -787,7 +780,8 @@ Type=notify
 WatchdogSec=30
 ExecStart=/usr/bin/python3 serveur.py</code></pre>
                     <p>Le service doit envoyer <code>WATCHDOG=1</code> avant 30 s, sinon systemd le
-                        <strong>relance</strong>.</p>
+                        <strong>relance</strong>.
+                    </p>
                 </div>
                 <div class="card color3">
                     <pre><code data-trim class="language-python">import systemd.daemon
