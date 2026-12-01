@@ -1,0 +1,1069 @@
+<!-- Cours C++ moderne : Multithread, atomiques et modèle mémoire -->
+<!-- Threads · Data race · std::atomic · happens-before · memory_order · volatile · lock-free · wait-free -->
+<!-- Exemples compilables : cours/cpp_moderne/exemples/ (make && ./03_publication) -->
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 0 : PAGE DE TITRE & OBJECTIFS                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre -->
+    <section>
+        <h2>🧵 C++ moderne : multithread &amp; modèle mémoire</h2>
+        <h4>« Le code ne s'exécute pas dans l'ordre où tu l'as écrit »</h4>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🎓 <strong>Niveau</strong> : post-bac (prépa, BUT, école d'ingénieur) — hors programme NSI.</p>
+                    <p>⚙️ <strong>Norme</strong> : C++20 (<code>std::jthread</code>), compilé avec GCC ou Clang.</p>
+                </div>
+                <div class="card color3">
+                    <p>📋 <strong>Prérequis</strong></p>
+                    <ul>
+                        <li>🧠 Bases du C++ : fonctions, références, lambdas.</li>
+                        <li>⚡ Cours <em>Processus Unix</em> : processus, ordonnanceur.</li>
+                        <li>🖥️ Cours <em>Architecture matérielle</em> : CPU, cache, RAM.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : objectifs -->
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🧵 Comprendre</strong></p>
+                    <ul>
+                        <li>💥 Ce qu'est un <strong>data race</strong> et pourquoi c'est un comportement indéfini.</li>
+                        <li>🔀 Pourquoi compilateur <strong>et</strong> CPU réordonnent ton code.</li>
+                        <li>🔗 Les relations <strong>sequenced-before</strong>, <strong>synchronizes-with</strong>, <strong>happens-before</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>🛠️ Savoir expliquer</strong></p>
+                    <ul>
+                        <li>📬 Pourquoi la <strong>publication release/acquire</strong> fonctionne.</li>
+                        <li>🎚️ Les 5 ordres : <code>relaxed</code>, <code>acquire</code>, <code>release</code>, <code>acq_rel</code>, <code>seq_cst</code>.</li>
+                        <li>🚫 Pourquoi <code>volatile</code> ≠ <code>std::atomic</code>.</li>
+                        <li>🔒 Pourquoi atomique ≠ lock-free ≠ wait-free.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Questions fil rouge</strong></p>
+                <ul>
+                    <li>🤔 Un thread écrit <code>data = 42</code> puis lève un drapeau : l'autre thread voit-il forcément 42 ?</li>
+                    <li>🤔 Mon programme faux donne le bon résultat : est-il correct ?</li>
+                    <li>🤔 <code>std::atomic</code> utilise-t-il un verrou ?</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : THREADS ET DATA RACES                         ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : thread -->
+    <section>
+        <h3>🧵 Thread : plusieurs fils d'exécution, une seule mémoire</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📚 <strong>Thread</strong> : fil d'exécution à l'intérieur d'un processus.</p>
+                    <ul>
+                        <li>🧠 Tous les threads d'un processus <strong>partagent la mémoire</strong> (variables globales, tas).</li>
+                        <li>📚 Chaque thread a sa <strong>propre pile</strong> et ses registres.</li>
+                        <li>⚡ Sur un multi-cœur, ils s'exécutent <strong>vraiment en même temps</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p>💻 <strong>C++20 : <code>std::jthread</code></strong></p>
+                    <pre><code data-trim class="language-cpp">#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    std::jthread t([] {
+        std::cout &lt;&lt; "Bonjour du thread\n";
+    });
+    std::cout &lt;&lt; "Bonjour du main\n";
+} // ~jthread() appelle join() automatiquement</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Processus vs thread</strong> : deux processus ont des mémoires <em>isolées</em> ; deux threads se partagent <em>la même</em>. C'est ce qui les rend rapides… et dangereux.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : data race -->
+    <section>
+        <h3>💥 Le data race</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Data race</strong> (norme C++) : deux threads accèdent au <strong>même emplacement mémoire</strong>,</p>
+                <ul>
+                    <li>✍️ au moins un des deux accès est une <strong>écriture</strong>,</li>
+                    <li>⚛️ au moins un des deux n'est <strong>pas atomique</strong>,</li>
+                    <li>🔗 et aucun n'<strong>arrive-avant</strong> (<em>happens-before</em>) l'autre.</li>
+                </ul>
+                <p>☠️ Conséquence : <strong>comportement indéfini</strong> (UB), pour <em>tout</em> le programme.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp">int compteur = 0; // partagé
+
+void travailler()
+{
+    for (int i = 0; i &lt; 1'000'000; ++i)
+        ++compteur; // load ; add ; store
+}
+// 2 threads lancent travailler()</code></pre>
+                </div>
+                <div class="card color3">
+                    <p>🧪 <code>g++ -O0</code>, 3 exécutions :</p>
+                    <pre><code data-trim class="language-text">compteur = 1177056
+compteur = 1192314
+compteur = 1176797   (attendu 2000000)</code></pre>
+                    <p>🔍 Deux threads lisent la même valeur, ajoutent 1, écrivent : <strong>un incrément est perdu</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : -O2 cache le bug -->
+    <section>
+        <h3>🎭 « Mais chez moi ça marche ! »</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🧪 Même code, <code>g++ -O2</code> :</p>
+                    <pre><code data-trim class="language-text">compteur = 2000000 (attendu 2000000)</code></pre>
+                    <p>🔬 L'assembleur généré pour <code>travailler()</code> :</p>
+                    <pre><code data-trim class="language-x86asm">addl    $1000000, compteur(%rip)
+ret</code></pre>
+                </div>
+                <div class="card color1">
+                    <p>📚 <strong>Règle du « as-if »</strong> : le compilateur peut transformer ton code comme il veut tant qu'un programme <strong>mono-thread</strong> ne voit pas la différence.</p>
+                    <ul>
+                        <li>🔁 Ici : boucle remplacée par une seule addition.</li>
+                        <li>🎲 La course existe toujours (<code>addl</code> sans <code>lock</code> n'est pas atomique) : elle est juste devenue <strong>rare</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>À retenir</strong> : un programme multithread faux peut donner le bon résultat 10 000 fois de suite. <strong>Tester ne prouve pas l'absence de data race</strong> → raisonner avec le modèle mémoire et utiliser <code>-fsanitize=thread</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : trois sources de réordonnancement -->
+    <section>
+        <h3>🔀 Trois couches qui réordonnent ta mémoire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Couche</th><th>Ce qu'elle fait</th><th>Exemple</th></tr>
+                    <tr><td>🛠️ <strong>Compilateur</strong></td><td>Réordonne, fusionne, supprime, met en registre</td><td><code>while (!flag);</code> → <code>if (!flag) for(;;);</code></td></tr>
+                    <tr><td>🧠 <strong>CPU</strong></td><td>Exécution dans le désordre, <em>store buffer</em></td><td>Une écriture reste invisible quelques cycles aux autres cœurs</td></tr>
+                    <tr><td>🗄️ <strong>Caches</strong></td><td>Propagation des écritures entre cœurs</td><td>ARM / POWER : deux cœurs voient deux écritures dans un ordre différent</td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🏁 <strong>x86-64</strong> : modèle « fort » (TSO). Seul réordonnancement visible : une <strong>écriture</strong> suivie d'une <strong>lecture</strong> d'une autre adresse.</p>
+                </div>
+                <div class="card color3">
+                    <p>📱 <strong>ARM, RISC-V, POWER</strong> : modèles « faibles ». Presque tout peut être réordonné → les bugs sortent sur téléphone, pas sur ton PC.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Le <strong>modèle mémoire C++</strong> est un contrat abstrait au-dessus de tout cela : tu exprimes l'ordre voulu, le compilateur émet les bonnes instructions pour chaque CPU.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : deux outils -->
+    <section>
+        <h3>🧰 Deux familles d'outils pour s'en sortir</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🔒 <strong>Mutex</strong> : <code>std::mutex</code>, <code>std::scoped_lock</code></p>
+                    <pre><code data-trim class="language-cpp">std::mutex m;
+int compteur = 0;
+
+void incrementer()
+{
+    std::scoped_lock verrou(m);
+    ++compteur; // section critique
+}</code></pre>
+                    <p>✅ Simple, protège des invariants sur <strong>plusieurs</strong> variables.</p>
+                </div>
+                <div class="card color1">
+                    <p>⚛️ <strong>Atomiques</strong> : <code>std::atomic&lt;T&gt;</code></p>
+                    <pre><code data-trim class="language-cpp">std::atomic&lt;int&gt; compteur{0};
+
+void incrementer()
+{
+    compteur.fetch_add(1); // indivisible
+}</code></pre>
+                    <p>⚡ Pas de section critique, mais il faut choisir un <strong>ordre mémoire</strong>.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Le reste du cours porte sur les <strong>atomiques</strong>. En pratique : <strong>mutex par défaut</strong>, atomiques quand on sait pourquoi.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : std::atomic ET HAPPENS-BEFORE                 ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : std::atomic -->
+    <section>
+        <h3>⚛️ Ce que garantit <code>std::atomic&lt;T&gt;</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ul>
+                    <li>🧱 <strong>Indivisibilité</strong> : aucune lecture ne voit une valeur « à moitié écrite ».</li>
+                    <li>🚫 <strong>Pas de data race</strong> entre accès atomiques au même objet.</li>
+                    <li>📜 <strong>Ordre de modification</strong> : toutes les écritures d'<em>une</em> variable atomique forment une suite unique que tous les threads observent dans le même sens.</li>
+                    <li>🎚️ Chaque opération accepte un <strong><code>std::memory_order</code></strong> (défaut : <code>seq_cst</code>) qui règle ce qu'elle garantit sur les <em>autres</em> accès mémoire.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <table style="width: 100%;">
+                    <tr><th>Catégorie</th><th>Opérations</th></tr>
+                    <tr><td>📖 Lecture</td><td><code>load()</code></td></tr>
+                    <tr><td>✍️ Écriture</td><td><code>store()</code></td></tr>
+                    <tr><td>🔄 Lecture-modification-écriture (RMW)</td><td><code>exchange()</code>, <code>compare_exchange_weak/strong()</code>, <code>fetch_add()</code>, <code>fetch_sub()</code>, <code>fetch_or()</code>…</td></tr>
+                    <tr><td>⏳ Attente (C++20)</td><td><code>wait()</code>, <code>notify_one()</code>, <code>notify_all()</code></td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <code>x++</code>, <code>x = 3</code>, <code>int v = x</code> sur un atomique utilisent <code>seq_cst</code> <strong>implicitement</strong>. Écrire <code>x.load(...)</code> / <code>x.store(...)</code> rend l'ordre visible à la relecture.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : relations -->
+    <section>
+        <h3>🔗 Trois relations pour raisonner</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Relation</th><th>Entre</th><th>Signification</th></tr>
+                    <tr><td>➡️ <strong>sequenced-before</strong></td><td>2 opérations du <em>même</em> thread</td><td>A est écrite avant B dans le code (ordre du programme)</td></tr>
+                    <tr><td>🤝 <strong>synchronizes-with</strong></td><td>2 opérations de threads <em>différents</em></td><td>Un <code>store</code> <em>release</em> et un <code>load</code> <em>acquire</em> <strong>qui lit la valeur écrite</strong> (aussi : <code>unlock</code> → <code>lock</code>, fin de thread → <code>join</code>)</td></tr>
+                    <tr><td>⏩ <strong>happens-before</strong></td><td>N'importe lesquelles</td><td>Chaîne de sequenced-before et de synchronizes-with</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>🎯 <strong>Le théorème qui compte</strong> : si l'écriture W <em>happens-before</em> la lecture R (et aucune autre écriture ne s'intercale), alors R <strong>voit</strong> la valeur de W et il n'y a <strong>pas de data race</strong>.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 Tout le jeu : <strong>construire une chaîne happens-before</strong> entre l'écriture d'une donnée et sa lecture dans un autre thread.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : LA PUBLICATION UNIQUE                         ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : le code -->
+    <section>
+        <h3>📬 Le scénario : publier une donnée</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp">std::atomic&lt;bool&gt; ready{false};
+int data = 0;                                 // variable ORDINAIRE
+
+// Thread producteur
+data = 42;                                    // (1)
+ready.store(true, std::memory_order_release); // (2)
+
+// Thread consommateur
+if (ready.load(std::memory_order_acquire))    // (3)
+{
+    assert(data == 42);                       // (4) jamais déclenché
+}</code></pre>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ À la classe</strong></p>
+                <ul>
+                    <li>🤔 <code>data</code> n'est pas atomique : y a-t-il un data race entre (1) et (4) ?</li>
+                    <li>🤔 Le CPU pourrait-il rendre (2) visible <em>avant</em> (1) ?</li>
+                    <li>🤔 Que se passe-t-il si <code>ready</code> vaut encore <code>false</code> ?</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : la chaîne -->
+    <section>
+        <h3>⛓️ Pourquoi ça marche : la chaîne happens-before</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">  Thread producteur                       Thread consommateur
+  ─────────────────                       ───────────────────
+  (1) data = 42
+       │ sequenced-before
+       ▼
+  (2) ready.store(true, release) ──synchronizes-with──▶ (3) ready.load(acquire) lit true
+                                                             │ sequenced-before
+                                                             ▼
+                                                        (4) lecture de data
+
+  ⇒  (1) happens-before (4)   ⇒   (4) lit 42,  pas de data race</code></pre>
+            </div>
+            <div class="card color1">
+                <ol>
+                    <li>➡️ (1) est <strong>sequenced-before</strong> (2) : même thread, ordre du code.</li>
+                    <li>🤝 (2) est un <strong>store release</strong>, (3) un <strong>load acquire</strong> sur la <em>même</em> variable, et (3) <strong>lit la valeur écrite par</strong> (2) → (2) <strong>synchronizes-with</strong> (3).</li>
+                    <li>➡️ (3) est <strong>sequenced-before</strong> (4).</li>
+                    <li>⏩ Par transitivité : (1) <strong>happens-before</strong> (4). La lecture voit 42 et il n'y a pas de data race sur <code>data</code>.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : barrières à sens unique -->
+    <section>
+        <h3>🚧 Ce que release et acquire interdisent</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📤 <strong>Store release</strong> (2)</p>
+                    <p>Aucune lecture ni écriture <strong>placée avant</strong> dans le code ne peut être déplacée <strong>après</strong>.</p>
+                    <p>➡️ <code>data = 42</code> ne peut pas « glisser » sous <code>ready.store</code>.</p>
+                    <p>🧳 « Tout ce que j'ai fait avant part <strong>avec</strong> le drapeau. »</p>
+                </div>
+                <div class="card color1">
+                    <p>📥 <strong>Load acquire</strong> (3)</p>
+                    <p>Aucune lecture ni écriture <strong>placée après</strong> dans le code ne peut être déplacée <strong>avant</strong>.</p>
+                    <p>➡️ La lecture de <code>data</code> ne peut pas « remonter » au-dessus de <code>ready.load</code>.</p>
+                    <p>📦 « Je ne regarde rien avant d'avoir reçu le drapeau. »</p>
+                </div>
+            </div>
+            <div class="card color2">
+                <p>🔬 <strong>Ce que ça coûte</strong> (GCC/Clang) :</p>
+                <table style="width: 100%;">
+                    <tr><th></th><th>x86-64</th><th>ARMv8 (AArch64)</th></tr>
+                    <tr><td>store release</td><td><code>mov</code> (gratuit)</td><td><code>stlr</code></td></tr>
+                    <tr><td>load acquire</td><td><code>mov</code> (gratuit)</td><td><code>ldar</code></td></tr>
+                    <tr><td>store seq_cst</td><td><code>xchg</code> (barrière complète)</td><td><code>stlr</code></td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Sur x86, release/acquire ne changent rien pour le CPU mais <strong>interdisent au compilateur</strong> de réordonner. Le code reste nécessaire.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : limites -->
+    <section>
+        <h3>⚠️ Les limites du scénario</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ul>
+                    <li>🚪 <strong>Si (3) lit <code>false</code></strong> : aucune synchronisation. Lire <code>data</code> dans ce cas serait un <strong>data race</strong> → c'est pour cela que la lecture est <em>dans</em> le <code>if</code>.</li>
+                    <li>1️⃣ <strong>Publication unique</strong> : si le producteur réécrit <code>data</code> après (2), cette écriture n'est ordonnée par rien avec (4) → data race.</li>
+                    <li>🎯 <strong>Même variable</strong> : un release sur <code>ready</code> et un acquire sur <code>autre_flag</code> ne synchronisent rien.</li>
+                    <li>🔁 En pratique, le consommateur attend : <code>while (!ready.load(std::memory_order_acquire)) {}</code> ou, en C++20, <code>ready.wait(false, std::memory_order_acquire);</code></li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>🧪 <strong>Version complète et compilable</strong> : <code>exemples/03_publication.cpp</code></p>
+                <pre><code data-trim class="language-bash">g++ -std=c++20 -O2 -pthread 03_publication.cpp -o publication
+./publication          # data = 42</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : avec relaxed -->
+    <section>
+        <h3>💣 Et avec <code>memory_order_relaxed</code> ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp">// Producteur
+data = 42;
+ready.store(true, std::memory_order_relaxed);
+
+// Consommateur
+if (ready.load(std::memory_order_relaxed))
+    assert(data == 42); // 💥 peut échouer</code></pre>
+                </div>
+                <div class="card color1">
+                    <ul>
+                        <li>⚛️ <code>ready</code> reste atomique : pas de valeur déchirée.</li>
+                        <li>🚫 Mais <strong>aucun synchronizes-with</strong> → pas de happens-before entre (1) et (4).</li>
+                        <li>☠️ Accès concurrents non ordonnés à <code>data</code> → <strong>data race → UB</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>🔍 <strong>Concrètement</strong> : sur ARM, le cœur du consommateur peut voir <code>ready == true</code> puis <code>data == 0</code>. Sur x86, le compilateur peut déplacer <code>data = 42</code> après le store.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 Ce n'est pas « parfois 0, parfois 42 » : c'est un <strong>comportement indéfini</strong>. Le compilateur a le droit de supposer qu'il n'arrive jamais.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : LES CINQ ORDRES MÉMOIRE                       ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : tableau récapitulatif -->
+    <section>
+        <h3>🎚️ Les cinq ordres mémoire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Ordre</th><th>Signification</th><th>S'applique à</th><th>Usage type</th></tr>
+                    <tr><td><code>relaxed</code></td><td>Atomicité <strong>sans</strong> synchronisation des autres accès mémoire</td><td>tout</td><td>Compteurs, statistiques</td></tr>
+                    <tr><td><code>acquire</code></td><td>Contraintes d'ordonnancement pour les opérations <strong>suivantes</strong></td><td>lectures, RMW</td><td>Recevoir une publication, prendre un verrou</td></tr>
+                    <tr><td><code>release</code></td><td>Contraintes d'ordonnancement pour les opérations <strong>précédentes</strong></td><td>écritures, RMW</td><td>Publier une donnée, rendre un verrou</td></tr>
+                    <tr><td><code>acq_rel</code></td><td><strong>Combinaison</strong> des deux</td><td>RMW uniquement</td><td>Comptage de références, files lock-free</td></tr>
+                    <tr><td><code>seq_cst</code></td><td>Ordonnancement <strong>séquentiellement cohérent</strong> des opérations concernées</td><td>tout (défaut)</td><td>Quand on hésite, algorithmes à plusieurs drapeaux</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Combinaisons interdites</strong> (précondition violée → UB) : <code>store(…, acquire)</code>, <code>store(…, acq_rel)</code>, <code>load(…, release)</code>, <code>load(…, acq_rel)</code>.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 <code>memory_order_consume</code> existe aussi : jamais implémenté autrement que comme <code>acquire</code>, il est <strong>déprécié en C++26</strong>. Ne l'utilise pas.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : relaxed -->
+    <section>
+        <h3>🐢 <code>relaxed</code> : atomique, sans plus</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>✅ <strong>Garantit</strong></p>
+                    <ul>
+                        <li>🧱 Indivisibilité de l'opération.</li>
+                        <li>📜 Cohérence : un ordre de modification unique <strong>pour cette variable</strong>.</li>
+                    </ul>
+                    <p>❌ <strong>Ne garantit pas</strong></p>
+                    <ul>
+                        <li>🔀 Aucun ordre avec les <strong>autres</strong> variables.</li>
+                        <li>🤝 Aucun synchronizes-with.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p>🎯 <strong>Le bon usage : un compteur</strong></p>
+                    <pre><code data-trim class="language-cpp">std::atomic&lt;int&gt; compteur{0};
+
+void travailler()
+{
+    for (int i = 0; i &lt; 1'000'000; ++i)
+        compteur.fetch_add(1,
+            std::memory_order_relaxed);
+}
+
+int main()
+{
+    {
+        std::jthread t1(travailler);
+        std::jthread t2(travailler);
+    } // join() : synchronise !
+    std::cout &lt;&lt; compteur.load(
+        std::memory_order_relaxed);
+}   // toujours 2000000</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Ça marche car personne ne lit le compteur <em>pour décider</em> d'accéder à autre chose, et le <code>join()</code> fournit la synchronisation finale.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : acq_rel -->
+    <section>
+        <h3>🔄 <code>acq_rel</code> : pour les lectures-modifications-écritures</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Une opération RMW (<code>fetch_sub</code>, <code>exchange</code>, <code>compare_exchange</code>…) <strong>lit et écrit</strong> : elle peut être <em>acquire</em> pour sa lecture et <em>release</em> pour son écriture.</p>
+            </div>
+            <div class="card color2">
+                <p>🎯 <strong>Exemple : compteur de références</strong> (esprit de <code>std::shared_ptr</code>)</p>
+                <pre><code data-trim class="language-cpp">void relacher(Objet* obj)
+{
+    // release : mes écritures dans *obj sont publiées avant ma décrémentation
+    // acquire : si je suis le dernier, je vois les écritures des autres threads
+    if (obj-&gt;refs.fetch_sub(1, std::memory_order_acq_rel) == 1)
+        delete obj; // aucun autre thread n'utilise plus obj
+}</code></pre>
+            </div>
+            <div class="card color3">
+                <p>🔍 <strong>Sans le release</strong> : l'écriture d'un thread dans <code>*obj</code> pourrait arriver <em>après</em> le <code>delete</code> d'un autre. <strong>Sans l'acquire</strong> : le destructeur pourrait lire des données pas encore visibles.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : spinlock -->
+    <section>
+        <h3>🔐 acquire + release : un verrou maison</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp">class Spinlock
+{
+public:
+    void lock()
+    {
+        while (m_pris.exchange(true, std::memory_order_acquire)) // prendre
+            while (m_pris.load(std::memory_order_relaxed))      // attendre sans écrire
+                ;
+    }
+    void unlock() { m_pris.store(false, std::memory_order_release); } // rendre
+
+private:
+    std::atomic&lt;bool&gt; m_pris{false};
+};</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🔑 <code>lock()</code> en <strong>acquire</strong> : rien de la section critique ne remonte avant la prise du verrou.</p>
+                </div>
+                <div class="card color1">
+                    <p>🚪 <code>unlock()</code> en <strong>release</strong> : rien de la section critique ne descend après la libération.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 C'est exactement la sémantique de <code>std::mutex</code> : un <code>unlock()</code> <strong>synchronizes-with</strong> le <code>lock()</code> suivant. Les mots « acquire / release » viennent de là.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : seq_cst -->
+    <section>
+        <h3>🌍 <code>seq_cst</code> : un seul ordre pour tout le monde</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 En plus d'acquire/release, toutes les opérations <code>seq_cst</code> forment un <strong>ordre total unique</strong> sur lequel <strong>tous les threads sont d'accord</strong>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🧪 <strong>Store buffering</strong> (<code>x</code>, <code>y</code> atomiques à 0)</p>
+                    <pre><code data-trim class="language-cpp">// Thread A            // Thread B
+x.store(1, ORD);       y.store(1, ORD);
+r1 = y.load(ORD);      r2 = x.load(ORD);</code></pre>
+                    <p>❓ Peut-on obtenir <code>r1 == 0 &amp;&amp; r2 == 0</code> ?</p>
+                </div>
+                <div class="card color3">
+                    <table style="width: 100%;">
+                        <tr><th>ORD</th><th><code>r1 == r2 == 0</code></th></tr>
+                        <tr><td>release / acquire</td><td>✅ possible</td></tr>
+                        <tr><td><code>seq_cst</code></td><td>❌ impossible</td></tr>
+                    </table>
+                    <p>🧪 <code>exemples/04_store_buffering.cpp</code>, x86-64, 200 000 essais :</p>
+                    <ul>
+                        <li>release/acquire : <strong>549</strong> fois</li>
+                        <li>seq_cst : <strong>0</strong> fois</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Ici aucun thread ne lit l'écriture de l'autre → pas de synchronizes-with. Chaque store dort dans le <em>store buffer</em> de son cœur pendant que le load part. Seul <code>seq_cst</code> (<code>xchg</code>/<code>mfence</code> sur x86) l'interdit.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : choisir -->
+    <section>
+        <h3>🧭 Comment choisir son ordre mémoire</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ol>
+                    <li>🔒 Un <strong>mutex</strong> suffit-il ? → utilise un mutex.</li>
+                    <li>🌍 Tu hésites ? → <strong><code>seq_cst</code></strong> (le défaut), correct dans plus de cas.</li>
+                    <li>📬 Une variable sert de <strong>drapeau</strong> pour publier d'autres données ? → <strong><code>release</code></strong> côté écriture, <strong><code>acquire</code></strong> côté lecture.</li>
+                    <li>🔄 Opération RMW qui reçoit <strong>et</strong> publie ? → <strong><code>acq_rel</code></strong>.</li>
+                    <li>🐢 La valeur ne sert qu'à elle-même (compteur, statistique) ? → <strong><code>relaxed</code></strong>.</li>
+                    <li>✍️ Toujours <strong>commenter</strong> la paire release ↔ acquire qui synchronise.</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>💡 Affaiblir un ordre est une <strong>optimisation</strong> : elle se mesure (profileur) et se justifie (chaîne happens-before écrite noir sur blanc).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : volatile N'EST PAS atomic                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : à quoi sert volatile -->
+    <section>
+        <h3>🌫️ À quoi sert vraiment <code>volatile</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong><code>volatile</code></strong> dit au compilateur : « chaque accès à cette variable est un <strong>effet observable</strong> ; ne le supprime pas, ne le fusionne pas, ne le réordonne pas avec les autres accès <code>volatile</code> ».</p>
+            </div>
+            <div class="card color2">
+                <p>🎯 <strong>Usages légitimes</strong></p>
+                <ul>
+                    <li>🔌 <strong>Registres matériels</strong> mappés en mémoire (MMIO) en embarqué : lire un registre de statut, écrire dans un port.</li>
+                    <li>📨 Variable <code>volatile std::sig_atomic_t</code> modifiée par un <strong>gestionnaire de signal</strong> (même thread).</li>
+                    <li>🦘 Variables locales modifiées entre <code>setjmp</code> et <code>longjmp</code>.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <code>volatile</code> parle au <strong>compilateur</strong> de la relation entre ton programme et le <strong>matériel</strong>. Il ne dit <strong>rien</strong> sur les autres threads.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : trois raisons -->
+    <section>
+        <h3>🚫 Trois raisons pour lesquelles <code>volatile</code> ne remplace pas <code>std::atomic</code></h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ol>
+                    <li>🧱 <strong>Pas d'atomicité</strong> : <code>v++</code> reste <em>lire ; ajouter ; écrire</em>. Un <code>volatile uint64_t</code> sur un CPU 32 bits peut être lu « à moitié écrit » (<em>tearing</em>).</li>
+                    <li>🔀 <strong>Pas d'ordre avec les accès ordinaires</strong> : le compilateur peut déplacer <code>data = 42</code> (non volatile) après <code>ready = true</code> (volatile). Et il n'émet <strong>aucune barrière CPU</strong> : sur ARM, l'autre cœur peut voir les écritures dans le désordre.</li>
+                    <li>☠️ <strong>Toujours un data race</strong> : pour la norme, des accès concurrents à un <code>volatile</code> non atomique sont un <strong>comportement indéfini</strong>.</li>
+                </ol>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🧪 <code>exemples/05_volatile.cpp</code>, 2 threads × 1 000 000 :</p>
+                    <pre><code data-trim class="language-cpp">volatile int compteur = 0;
+// ...
+compteur = compteur + 1;</code></pre>
+                    <pre><code data-trim class="language-text">compteur = 1029834 (attendu 2000000)</code></pre>
+                </div>
+                <div class="card color4">
+                    <p>💡 <strong>Source de confusion</strong> : en <strong>Java</strong> et <strong>C#</strong>, <code>volatile</code> <em>a</em> une sémantique acquire/release. MSVC l'imite avec <code>/volatile:ms</code> (non portable, désactivé sur ARM). En C++ standard : <strong>non</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : drapeau d'arrêt -->
+    <section>
+        <h3>🛑 Le drapeau d'arrêt : version fausse, version juste</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>❌ <strong>Faux</strong> (souvent vu dans du vieux code)</p>
+                    <pre><code data-trim class="language-cpp">volatile bool stop = false;
+Resultat resultat;
+
+void travailleur()
+{
+    while (!stop) { /* ... */ }
+    utiliser(resultat); // 💥
+}
+
+void chef()
+{
+    resultat = calculer();
+    stop = true;
+}</code></pre>
+                    <p>🔍 Le <code>while</code> se termine bien (volatile force la relecture), mais <code>resultat</code> peut être lu avant d'être écrit.</p>
+                </div>
+                <div class="card color2">
+                    <p>✅ <strong>Juste</strong></p>
+                    <pre><code data-trim class="language-cpp">std::atomic&lt;bool&gt; stop{false};
+Resultat resultat;
+
+void travailleur()
+{
+    while (!stop.load(std::memory_order_acquire))
+        { /* ... */ }
+    utiliser(resultat); // ✅ voit calculer()
+}
+
+void chef()
+{
+    resultat = calculer();
+    stop.store(true, std::memory_order_release);
+}</code></pre>
+                    <p>🔗 C'est encore la publication release/acquire.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 En C++20, pour arrêter un thread : <code>std::jthread</code> + <code>std::stop_token</code>, qui fait tout cela pour toi.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : ATOMIQUE N'EST PAS LOCK-FREE                  ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : définition -->
+    <section>
+        <h3>🔓 Atomique ne veut pas dire « sans verrou »</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <code>std::atomic&lt;T&gt;</code> accepte <strong>n'importe quel</strong> type <code>T</code> trivialement copiable, y compris une structure de 64 octets.</p>
+                <ul>
+                    <li>⚙️ Si le CPU a une instruction atomique de cette taille → <strong>lock-free</strong> (<code>lock xadd</code>, <code>cmpxchg</code>, <code>ldadd</code>…).</li>
+                    <li>🔒 Sinon, la bibliothèque (<code>libatomic</code>) protège l'objet avec un <strong>verrou interne</strong> caché, pris dans une table de verrous indexée par l'adresse.</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp">struct Petit { int a; int b; };   //  8 o
+struct Moyen { long a; long b; }; // 16 o
+struct Gros  { int t[16]; };      // 64 o
+
+std::atomic&lt;Gros&gt; g{};
+std::cout &lt;&lt; g.is_lock_free();
+std::cout &lt;&lt; std::atomic&lt;Gros&gt;
+             ::is_always_lock_free;</code></pre>
+                    <p>🔗 Lier avec <code>-latomic</code></p>
+                </div>
+                <div class="card color2">
+                    <p>🧪 GCC 16, x86-64 :</p>
+                    <pre><code data-trim class="language-text">atomic&lt;int&gt;   : true
+atomic&lt;Petit&gt; : true
+atomic&lt;Moyen&gt; : false
+atomic&lt;Gros&gt;  : false</code></pre>
+                    <p>🤔 16 octets : x86-64 a <code>cmpxchg16b</code>, mais GCC renvoie <code>false</code> car une simple <em>lecture</em> devrait alors écrire.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : conséquences -->
+    <section>
+        <h3>⚠️ Pourquoi c'est important</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <table style="width: 100%;">
+                    <tr><th>Situation</th><th>Problème si l'atomique cache un verrou</th></tr>
+                    <tr><td>📨 Gestionnaire de <strong>signal</strong></td><td>Le signal interrompt le thread qui <em>tient</em> le verrou → <strong>interblocage</strong></td></tr>
+                    <tr><td>🧩 <strong>Mémoire partagée</strong> entre processus</td><td>Le verrou est dans la mémoire du processus, pas dans le segment partagé → <strong>aucune protection</strong></td></tr>
+                    <tr><td>⏱️ <strong>Temps réel</strong></td><td>Un thread peu prioritaire qui tient le verrou bloque un thread prioritaire → <strong>inversion de priorité</strong></td></tr>
+                    <tr><td>🚀 <strong>Performance</strong></td><td>Tu payes un verrou en croyant l'éviter</td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🛡️ <strong>Garanties de la norme</strong></p>
+                    <ul>
+                        <li>✅ <code>std::atomic_flag</code> : le <strong>seul</strong> type garanti lock-free.</li>
+                        <li>✅ C++20 : <code>std::atomic_signed_lock_free</code> et <code>std::atomic_unsigned_lock_free</code>.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p>💡 <strong>Réflexe</strong> : si ton code <em>compte</em> sur l'absence de verrou, vérifie-le à la compilation :</p>
+                    <pre><code data-trim class="language-cpp">static_assert(
+  std::atomic&lt;T&gt;::is_always_lock_free);</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 7 : LOCK-FREE N'EST PAS WAIT-FREE                 ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : garanties de progression -->
+    <section>
+        <h3>📈 Les garanties de progression</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Niveau</th><th>Garantie</th><th>Si un thread est suspendu…</th></tr>
+                    <tr><td>🔒 <strong>Bloquant</strong></td><td>Aucune</td><td>…en tenant le verrou, <strong>tout le monde</strong> attend</td></tr>
+                    <tr><td>🚧 <strong>Obstruction-free</strong></td><td>Un thread <strong>seul</strong> finit en un nombre fini d'étapes</td><td>…les autres progressent ; en concurrence, possible blocage mutuel (<em>livelock</em>)</td></tr>
+                    <tr><td>🔓 <strong>Lock-free</strong></td><td>À tout moment, <strong>au moins un</strong> thread finit en un nombre fini d'étapes</td><td>…le <strong>système</strong> progresse, mais un thread donné peut <strong>attendre indéfiniment</strong></td></tr>
+                    <tr><td>⏱️ <strong>Wait-free</strong></td><td><strong>Chaque</strong> thread finit en un nombre <strong>borné</strong> de ses propres étapes</td><td>…aucun thread n'est jamais affamé</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Chaque ligne implique celle du dessus : wait-free ⇒ lock-free ⇒ obstruction-free. <strong>La réciproque est fausse.</strong></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : boucle CAS -->
+    <section>
+        <h3>🔁 La boucle CAS : lock-free, pas wait-free</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp">std::atomic&lt;int&gt; maximum{0};
+
+void mettre_a_jour_max(int valeur)
+{
+    int courant = maximum.load(std::memory_order_relaxed);
+    while (courant &lt; valeur &amp;&amp;
+           !maximum.compare_exchange_weak(courant, valeur,
+                                          std::memory_order_relaxed))
+    {
+        // échec : un autre thread a modifié maximum entre-temps,
+        // 'courant' contient la nouvelle valeur -> on réessaie
+    }
+}</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🔓 <strong>Lock-free</strong> : si mon CAS échoue, c'est qu'un <strong>autre</strong> CAS a réussi. Le système progresse toujours, et aucun thread suspendu ne bloque les autres.</p>
+                </div>
+                <div class="card color3">
+                    <p>⏱️ <strong>Pas wait-free</strong> : un thread malchanceux peut voir son CAS échouer <strong>à chaque tour</strong>, si d'autres modifient sans cesse la variable. Le nombre d'essais n'est <strong>pas borné</strong> → famine possible.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : nuances -->
+    <section>
+        <h3>🔬 Nuances à connaître</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ul>
+                    <li>⚙️ <strong><code>fetch_add</code> sur x86-64</strong> = une instruction <code>lock xadd</code> : le matériel la termine en temps borné → <strong>wait-free</strong>.</li>
+                    <li>🔁 <strong>Le même <code>fetch_add</code> sur ARMv8.0</strong> (sans extension LSE) est compilé en boucle <code>ldxr</code>/<code>stxr</code> qui peut échouer et recommencer → lock-free seulement.</li>
+                    <li>🏷️ <strong>Deux sens du mot</strong> : <code>is_lock_free()</code> dit qu'une <em>opération</em> n'utilise pas de verrou ; « algorithme lock-free » est une propriété de <em>progression</em> de toute la structure (pile, file…).</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>🐌 <strong>Lock-free ≠ rapide</strong> : sous forte contention, une boucle CAS peut être plus lente qu'un bon mutex (trafic de cache, tentatives ratées).</p>
+                </div>
+                <div class="card color4">
+                    <p>💡 <strong>Pourquoi on veut du lock-free</strong> : tolérance aux threads suspendus, signaux, temps réel. Le <strong>wait-free</strong> est recherché quand il faut une <strong>borne</strong> de temps (audio, avionique).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 8 : EXERCICES                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : exercice 1 -->
+    <section>
+        <h3>✏️ Exercice 1 : publication cassée</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <pre><code data-trim class="language-cpp">std::atomic&lt;bool&gt; ready{false};
+std::string message;
+
+void producteur()
+{
+    ready.store(true, std::memory_order_release);
+    message = "bonjour";
+}
+
+void consommateur()
+{
+    while (!ready.load(std::memory_order_acquire)) {}
+    std::cout &lt;&lt; message;
+}</code></pre>
+                <ol>
+                    <li>🔍 Ce code est-il correct ? Justifie avec la relation happens-before.</li>
+                    <li>🛠️ Corrige-le.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : correction 1 -->
+    <section>
+        <h3>✅ Correction 1</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <ul>
+                    <li>❌ <strong>Incorrect</strong> : l'écriture de <code>message</code> est <em>après</em> le store release. Le release ne protège que ce qui le <strong>précède</strong>.</li>
+                    <li>🔗 On a bien store → synchronizes-with → load, mais <code>message = …</code> n'est <strong>pas</strong> sequenced-before le store → pas de happens-before vers la lecture.</li>
+                    <li>☠️ Écriture et lecture concurrentes de <code>message</code> → <strong>data race</strong>, avec en prime une <code>std::string</code> en cours de construction.</li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>🛠️ <strong>Correction</strong> : inverser les deux lignes du producteur — <strong>d'abord la donnée, ensuite le drapeau</strong>.</p>
+                <pre><code data-trim class="language-cpp">message = "bonjour";
+ready.store(true, std::memory_order_release);</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exercice 2 -->
+    <section>
+        <h3>✏️ Exercice 2 : choisis l'ordre mémoire</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>Pour chaque situation, donne l'ordre <strong>le plus faible correct</strong> :</p>
+                <ol>
+                    <li>📊 Compter le nombre de requêtes servies, affiché à la fin après <code>join()</code>.</li>
+                    <li>🔑 L'<code>exchange</code> qui prend un spinlock.</li>
+                    <li>🚪 Le <code>store</code> qui le relâche.</li>
+                    <li>🗑️ Le <code>fetch_sub</code> d'un compteur de références qui peut mener à <code>delete</code>.</li>
+                    <li>🧮 Deux drapeaux <code>x</code> et <code>y</code> : chaque thread lève le sien puis lit celui de l'autre, et il ne faut <strong>jamais</strong> que les deux lisent 0 (algorithme de Dekker).</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : correction 2 -->
+    <section>
+        <h3>✅ Correction 2</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table style="width: 100%;">
+                    <tr><th>#</th><th>Ordre</th><th>Pourquoi</th></tr>
+                    <tr><td>1</td><td><code>relaxed</code></td><td>La valeur ne publie rien ; le <code>join()</code> synchronise</td></tr>
+                    <tr><td>2</td><td><code>acquire</code></td><td>La section critique ne doit pas remonter avant la prise</td></tr>
+                    <tr><td>3</td><td><code>release</code></td><td>La section critique doit être visible avant la libération</td></tr>
+                    <tr><td>4</td><td><code>acq_rel</code></td><td>Publier ses écritures <em>et</em> voir celles des autres avant le <code>delete</code></td></tr>
+                    <tr><td>5</td><td><code>seq_cst</code></td><td>C'est le <em>store buffering</em> : acquire/release autorise <code>0, 0</code></td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Pour (4), on voit aussi <code>fetch_sub(release)</code> suivi, dans la branche <code>== 1</code>, de <code>std::atomic_thread_fence(std::memory_order_acquire)</code> : on ne paie l'acquire que pour le dernier.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : exercice 3 -->
+    <section>
+        <h3>✏️ Exercice 3 : vrai ou faux ?</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ol>
+                    <li>🌫️ <code>volatile int</code> suffit pour un compteur partagé si on ne fait que des <code>++</code>.</li>
+                    <li>🏁 Sur x86, <code>relaxed</code> et <code>acquire</code> donnent le même code machine, donc on peut écrire <code>relaxed</code> partout.</li>
+                    <li>🔓 <code>std::atomic&lt;std::array&lt;int, 32&gt;&gt;</code> est forcément lock-free.</li>
+                    <li>⏱️ Un algorithme sans aucun mutex est wait-free.</li>
+                    <li>🧪 Mon programme a passé 1 000 tests : il n'a pas de data race.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : correction 3 -->
+    <section>
+        <h3>✅ Correction 3 : tout est faux</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <ol>
+                    <li>❌ <code>++</code> sur un <code>volatile</code> reste <em>lire ; ajouter ; écrire</em> → incréments perdus, et data race (UB).</li>
+                    <li>❌ Le modèle mémoire contraint aussi le <strong>compilateur</strong>, qui réordonne même sur x86. Et le code tournera un jour sur ARM.</li>
+                    <li>❌ 128 octets : aucune instruction matérielle → <code>libatomic</code> utilise un <strong>verrou interne</strong>.</li>
+                    <li>❌ Sans mutex, il peut rester une boucle CAS (lock-free, famine possible), voire une attente active (bloquante !).</li>
+                    <li>❌ Le data race peut ne jamais se manifester sur ta machine, avec ton compilateur, à ton niveau d'optimisation (souviens-toi de <code>addl $1000000</code>).</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 9 : SYNTHÈSE                                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : à retenir -->
+    <section>
+        <h3>📌 À retenir</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>💥 <strong>Data race = UB</strong>. Compilateur, CPU et caches réordonnent ; un test réussi ne prouve rien.</li>
+                    <li>⛓️ Un accès est sûr s'il existe une chaîne <strong>happens-before</strong> depuis l'écriture.</li>
+                    <li>📬 <strong>release</strong> (écriture) + <strong>acquire</strong> (lecture qui voit cette écriture) = <strong>synchronizes-with</strong> : tout ce qui précède le release est visible après l'acquire.</li>
+                    <li>🎚️ <code>relaxed</code> : atomique seul · <code>acq_rel</code> : pour les RMW · <code>seq_cst</code> : en plus, un ordre global unique.</li>
+                    <li>🌫️ <code>volatile</code> : pour le matériel, <strong>jamais</strong> pour les threads.</li>
+                    <li>🔒 <code>std::atomic&lt;T&gt;</code> peut cacher un verrou → <code>is_always_lock_free</code>.</li>
+                    <li>🔁 Lock-free : <strong>quelqu'un</strong> progresse. Wait-free : <strong>tout le monde</strong> progresse, en temps borné.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : outils -->
+    <section>
+        <h3>🧰 Outils pour traquer les bugs de concurrence</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-bash"># ThreadSanitizer : détecte les data races à l'exécution
+g++ -std=c++20 -g -O1 -fsanitize=thread data_race.cpp -o data_race
+./data_race          # WARNING: ThreadSanitizer: data race ...
+
+# Exemples du cours
+cd cours/cpp_moderne/exemples
+make                 # compile tout
+make tsan EX=01_data_race</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <ul>
+                        <li>🔬 <strong>Compiler Explorer</strong> (godbolt.org) : comparer le code x86 / ARM de chaque ordre.</li>
+                        <li>🧮 <strong>CppMem</strong> : énumère toutes les exécutions permises par le modèle mémoire sur un petit programme.</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p>⚠️ Sous Fedora, ThreadSanitizer demande le paquet <code>libtsan</code>. Sans lui : <em>« ne peut pas trouver libtsan.so »</em>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : que faire après -->
+    <section>
+        <h3>🚀 Que faire après ce cours ?</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ul>
+                    <li>📦 Écrire une <strong>file SPSC</strong> (un producteur, un consommateur) lock-free sur un tampon circulaire, avec seulement acquire/release.</li>
+                    <li>🔍 La passer sous <strong>ThreadSanitizer</strong>, puis la comparer en performance à une file protégée par <code>std::mutex</code>.</li>
+                    <li>📱 Compiler les exemples pour <strong>ARM</strong> (Raspberry Pi, Mac M1…) et relancer <code>04_store_buffering</code> avec <code>relaxed</code>.</li>
+                    <li>🧱 Étudier la <strong>pile de Treiber</strong> et le problème <strong>ABA</strong>.</li>
+                    <li>🦀 Comparer avec <strong>Rust</strong> : mêmes ordres mémoire, mais le compilateur refuse les data races.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : bibliographie -->
+    <section>
+        <h3>📚 Bibliographie</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ul>
+                    <li>📘 Anthony Williams, <em>C++ Concurrency in Action</em>, 2ᵉ éd., Manning, 2019 — chap. 5 (modèle mémoire) et 7 (structures lock-free).</li>
+                    <li>📗 Mara Bos, <em>Rust Atomics and Locks</em>, O'Reilly, 2023 — le même modèle mémoire, très bien expliqué, avec le code machine x86 et ARM (lisible en ligne gratuitement).</li>
+                    <li>📕 Maurice Herlihy, Nir Shavit, <em>The Art of Multiprocessor Programming</em>, 2ᵉ éd., 2020 — garanties de progression.</li>
+                    <li>🎥 Herb Sutter, <em>atomic&lt;&gt; Weapons</em>, C++ and Beyond 2012 — conférence de référence.</li>
+                    <li>📄 Hans-J. Boehm, <em>Threads Cannot Be Implemented as a Library</em>, PLDI 2005.</li>
+                    <li>🌐 cppreference.com : pages <code>std::memory_order</code> et <code>std::atomic</code>.</li>
+                    <li>🌐 Jeff Preshing, blog <em>preshing.com</em> : série d'articles sur acquire/release.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : blague -->
+    <section>
+        <h3>😄 Pour finir</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <p>🧑‍💻 Un développeur a un problème. Il se dit : « Je vais utiliser des threads. »</p>
+                <p>🧵 problèmes. deux a il Maintenant</p>
+            </div>
+        </div>
+    </section>
+</section>
