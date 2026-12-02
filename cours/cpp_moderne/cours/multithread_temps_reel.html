@@ -1,0 +1,2761 @@
+<!-- Cours C++ moderne : Multithread et temps réel — Linux, QNX, FreeRTOS -->
+<!-- API std::thread/mutex · notions temps réel · Linux PREEMPT_RT · inversion de priorité · FreeRTOS · QNX -->
+<!-- Exemples compilables : cours/cpp_moderne/exemples/ (make) -->
+<!-- Pour aller plus loin (modèle mémoire détaillé) : multithread_memoire.html -->
+
+<!-- ===================================================================== -->
+<!-- ===== TITRE & OBJECTIFS                                             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h2>🧵 C++ multithread &amp; temps réel</h2>
+        <h4>Linux · QNX · FreeRTOS</h4>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🎓 <strong>Niveau</strong> : post-bac (prépa, BUT, école d'ingénieur).</p>
+                    <p>⚙️ <strong>Norme</strong> : C++20, GCC ou Clang, Linux.</p>
+                </div>
+                <div class="card color3">
+                    <p>📋 <strong>Prérequis</strong></p>
+                    <ul>
+                        <li>🧠 Bases du C++ : fonctions, classes, lambdas.</li>
+                        <li>⚡ Cours <em>Processus Unix</em>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🧵 Programmer en multithread</strong></p>
+                    <ul>
+                        <li>🚀 Créer et arrêter un thread.</li>
+                        <li>🔒 Protéger des données : <strong>mutex</strong>, <strong>atomique</strong>.</li>
+                        <li>📨 Faire communiquer deux threads.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>⏱️ Programmer en temps réel</strong></p>
+                    <ul>
+                        <li>📏 Échéance, latence, gigue, WCET.</li>
+                        <li>🐧 Linux temps réel : <code>SCHED_FIFO</code>, PREEMPT_RT.</li>
+                        <li>🔄 L'<strong>inversion de priorité</strong>.</li>
+                        <li>⚖️ Comparer avec <strong>FreeRTOS</strong> et <strong>QNX</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Fil rouge</strong> : un robot asservit ses moteurs <strong>1000 fois par seconde</strong> pendant qu'une caméra détecte des objets et qu'une interface affiche son état. Comment organiser tout ça sans jamais rater un cycle moteur ?</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : plan -->
+    <section>
+        <h3>🗺️ Plan du cours</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🧵 Multithread</strong></p>
+                    <ol>
+                        <li>📦 Processus et threads</li>
+                        <li>🧑‍💻 Programmer avec des threads en C++</li>
+                        <li>🎛️ L'ordonnancement : qui tourne, et quand ?</li>
+                    </ol>
+                </div>
+                <div class="card color4">
+                    <p><strong>⏱️ Temps réel</strong></p>
+                    <ol start="4">
+                        <li>⏱️ Le temps réel : la théorie</li>
+                        <li>🐧 Linux temps réel</li>
+                        <li>🔄 L'inversion de priorité</li>
+                        <li>🏗️ Communiquer entre temps réel et non temps réel</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p><strong>🌍 Ailleurs que sous Linux</strong></p>
+                    <ol start="8">
+                        <li>🔌 FreeRTOS</li>
+                        <li>🚗 QNX</li>
+                        <li>⚖️ Comparatif</li>
+                    </ol>
+                </div>
+                <div class="card color3">
+                    <p><strong>🏁 Pour finir</strong></p>
+                    <ol start="11">
+                        <li>✏️ Exercices</li>
+                        <li>📌 Synthèse</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== PROCESSUS ET THREADS                                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 1 -->
+    <section>
+        <h2>📦 Chapitre 1 — Processus et threads</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : rien encore : on part de zéro.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : qu'est-ce qui s'exécute vraiment sur la machine : un programme, un processus, un thread ? Comment en créer plusieurs ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : programme vs processus -->
+    <section>
+        <h3>📄 Programme ≠ processus</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📄 <strong>Programme</strong> = un <strong>fichier</strong> sur le disque</p>
+                    <ul>
+                        <li>🧱 Des instructions machine + des données initiales (format ELF sous Linux).</li>
+                        <li>😴 Tout seul, il ne fait <strong>rien</strong>.</li>
+                        <li>🍳 Comme une <strong>recette</strong> dans un livre.</li>
+                    </ul>
+                    <pre><code data-trim class="language-bash">ls -l /usr/bin/python3     # un programme</code></pre>
+                </div>
+                <div class="card color2">
+                    <p>⚡ <strong>Processus</strong> = un programme <strong>en cours d'exécution</strong></p>
+                    <ul>
+                        <li>🧠 Chargé en mémoire, avec <strong>sa propre mémoire</strong> isolée des autres.</li>
+                        <li>🆔 Un identifiant (<strong>PID</strong>), des fichiers ouverts, des droits.</li>
+                        <li>🧵 Au moins un <strong>thread</strong> qui exécute les instructions.</li>
+                        <li>👨‍🍳 Comme un <strong>cuisinier</strong> qui suit la recette.</li>
+                    </ul>
+                    <pre><code data-trim class="language-bash">python3 &amp; python3 &amp;        # 1 programme → 2 processus
+ps -C python3              # deux PID différents</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Un même programme peut donner <strong>plusieurs processus</strong>, chacun avec sa mémoire : modifier une variable dans l'un ne change rien dans l'autre.</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 👶 Créer un processus : fork() -->
+    <section>
+        <h3>👶 Créer un processus : <code>fork()</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp" style="max-height: none;">int compteur = 10;
+std::printf("avant fork : je suis %d\n", getpid());
+std::fflush(stdout);         // vider le tampon AVANT de le dupliquer
+
+pid_t pid = fork();          // une seule ligne… deux processus en ressortent
+
+if (pid == 0)                // ---- FILS : fork() a renvoyé 0
+{
+    compteur += 1;           // modifie SA copie
+    std::printf("fils : PID=%d, PPID=%d, compteur=%d\n", getpid(), getppid(), compteur);
+    return 0;
+}
+// ---- PÈRE : fork() a renvoyé le PID du fils
+int statut;
+waitpid(pid, &amp;statut, 0);    // attendre la fin du fils
+std::printf("père : fils %d fini (code %d), compteur=%d\n", pid, WEXITSTATUS(statut), compteur);</code></pre>
+            </div>
+            <div class="card color1">
+                    <ul>
+                        <li>🧬 Le fils est une <strong>copie</strong> du père : même code, mêmes variables… mais <strong>mémoire séparée</strong> (11 chez le fils, 10 chez le père).</li>
+                        <li>🔀 <code>fork()</code> renvoie <strong>0</strong> au fils, le <strong>PID du fils</strong> au père, <strong>−1</strong> en cas d'erreur.</li>
+                        <li>🧟 Sans <code>waitpid</code>, le fils terminé reste <strong>zombie</strong>.</li>
+                    </ul>
+                </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 🔍 fork() : ce qui se passe en mémoire -->
+    <section>
+        <h3>🔍 <code>fork()</code> : ce qui se passe en mémoire</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">  avant fork               après fork
+  ┌───────────────────┐    ┌───────────────────┐   ┌───────────────────┐
+  │ père   PID 927239 │    │ père   PID 927239 │   │ fils   PID 927240 │
+  │ compteur = 10     │ ─▶ │ compteur = 10     │   │ compteur = 10 → 11│
+  │                   │    │ fork() a renvoyé  │   │ fork() a renvoyé 0│
+  └───────────────────┘    │ 927240            │   └───────────────────┘
+                           └───────────────────┘   copie de la mémoire du père</code></pre>
+            </div>
+            <div class="card color2">
+                    <p>🧪 <code>exemples/18_fork.cpp</code></p>
+                    <pre><code data-trim class="language-text">avant fork : je suis 927239
+fils : PID=927240, PPID=927239, compteur=11
+père : fils 927240 fini (code 0), compteur=10</code></pre>
+                </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Sans <code>fflush</code></strong>, le texte encore dans le tampon de <code>printf</code> est copié avec le reste : « avant fork » s'affiche <strong>deux fois</strong> quand la sortie va dans un tube ou un fichier.</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🚰 Faire parler deux processus : fork() + pipe() -->
+    <section>
+        <h3>🚰 Faire parler deux processus : <code>fork()</code> + <code>pipe()</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Les mémoires sont séparées : pour échanger des données, il faut passer par le <strong>noyau</strong>. Le <strong>tube</strong> (<em>pipe</em>) est un tuyau à sens unique : on écrit d'un côté, on lit de l'autre.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>👶 <strong>Création + fils (écrivain)</strong></p>
+                    <pre><code data-trim class="language-cpp">int tube[2];        // [0] : lecture, [1] : écriture
+pipe(tube);         // AVANT fork : le fils en hérite
+
+pid_t pid = fork();
+if (pid == 0)       // ---- FILS
+{
+    close(tube[0]); // il ne lit pas
+    write(tube[1], "position = 42 mm", 17);
+    close(tube[1]); // "j'ai fini d'écrire"
+    return 0;
+}</code></pre>
+                </div>
+                <div class="card color2">
+                    <p>👨 <strong>Père (lecteur)</strong></p>
+                    <pre><code data-trim class="language-cpp">close(tube[1]);     // il n'écrit pas
+char tampon[64] = {};
+// read() BLOQUE jusqu'à l'arrivée des données
+ssize_t n = read(tube[0], tampon,
+                 sizeof tampon - 1);
+close(tube[0]);
+waitpid(pid, nullptr, 0);</code></pre>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🧪 <code>exemples/19_fork_tube.cpp</code></p>
+                    <pre><code data-trim class="language-text">père : reçu 17 octets du fils 927247 : "position = 42 mm"</code></pre>
+                </div>
+                <div class="card color3">
+                    <p>⚠️ <strong>Toujours fermer les bouts inutiles</strong> : <code>read()</code> ne renvoie « fin de données » que lorsque <strong>tous</strong> les bouts d'écriture sont fermés, y compris celui du père.</p>
+                </div>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🐚 La même chose en bash -->
+    <section>
+        <h3>🐚 La même chose en bash</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-bash">echo "mon PID : $$"
+
+# fork sans exec : un sous-shell est une COPIE du shell
+compteur=10
+( compteur=11; echo "sous-shell : PID=$BASHPID compteur=$compteur" )
+echo "après : compteur=$compteur"          # toujours 10 : mémoire séparée
+
+# fork + exec en arrière-plan, puis waitpid
+sleep 5 &amp;
+echo "PID du fils : $!"
+wait $!                                     # attendre le fils
+echo "code de sortie : $?"
+
+# pipe + 2 × fork + exec : la sortie de gauche devient l'entrée de droite
+echo "position = 42 mm" | wc -c             # 17</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 🔗 Ce que bash fait en coulisses -->
+    <section>
+        <h3>🔗 Ce que bash fait en coulisses</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.9em;">
+                    <tr><th>Bash</th><th>Appels système correspondants</th></tr>
+                    <tr><td><code>( … )</code></td><td><code>fork()</code> : copie du shell</td></tr>
+                    <tr><td><code>commande</code></td><td><code>fork()</code> puis <code>exec()</code> dans le fils (remplacer la copie par un autre programme), puis <code>waitpid()</code></td></tr>
+                    <tr><td><code>commande &amp;</code> · <code>$!</code> · <code>wait</code></td><td><code>fork()</code> + <code>exec()</code> sans attendre · PID du fils · <code>waitpid()</code></td></tr>
+                    <tr><td><code>a | b</code></td><td><code>pipe()</code>, deux <code>fork()</code>, <code>dup2()</code> pour brancher le tube sur la sortie de <code>a</code> et l'entrée de <code>b</code>, deux <code>exec()</code></td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong><code>exec()</code></strong> (ex. <code>execlp("ls", "ls", "-l", nullptr)</code>) ne crée pas de processus : il <strong>remplace</strong> le programme du processus courant. <code>fork</code> + <code>exec</code> = « lancer un autre programme ».</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🧵 Processus, thread, tâche -->
+    <section>
+        <h3>🧵 Processus, thread, tâche</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                    <p>📦 <strong>Processus</strong> : le conteneur (mémoire, fichiers, droits).</p>
+                    <p>🧵 <strong>Thread</strong> : un fil d'exécution <em>dans</em> un processus. Les threads d'un processus <strong>partagent la mémoire</strong> ; chacun a sa <strong>pile</strong> et ses registres. C'est le thread que l'ordonnanceur fait tourner.</p>
+                    <p>🎯 <strong>Tâche</strong> : nom donné au thread dans les RTOS (FreeRTOS). Souvent pas de processus du tout : une seule application, toutes les tâches partagent la mémoire.</p>
+                </div>
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th></th><th>Mémoire</th><th>Créer</th><th>Communiquer</th></tr>
+                    <tr><td>📦 Processus</td><td>Isolée</td><td>Lent (<code>fork</code>, ~100 µs)</td><td>Tubes, sockets, mémoire partagée</td></tr>
+                    <tr><td>🧵 Thread</td><td>Partagée</td><td>Rapide (~10 µs)</td><td>Variables communes (+ synchronisation !)</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Partager la mémoire rend les threads <strong>rapides</strong> (pas de copie)… et <strong>dangereux</strong> (deux threads peuvent écrire en même temps).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ⚖️ Concurrence ≠ parallélisme -->
+    <section>
+        <h3>⚖️ Concurrence ≠ parallélisme</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                    <p>⚖️ <strong>Concurrence ≠ parallélisme</strong></p>
+                    <ul>
+                        <li>🔀 <strong>Concurrence</strong> : plusieurs tâches <em>en cours</em> ; un seul cœur peut les alterner.</li>
+                        <li>⚡ <strong>Parallélisme</strong> : plusieurs tâches exécutées <em>au même instant</em> sur plusieurs cœurs.</li>
+                    </ul>
+                    <p>🍳 Un cuisinier qui alterne 3 plats = concurrence. Trois cuisiniers = parallélisme.</p>
+                </div>
+            <div class="card color2">
+                <p>🧪 Deux tâches A et B, de 4 ms chacune</p>
+                <pre><code data-trim class="language-text">1 cœur  (concurrence) : A  A  B  B  A  A  B  B      → les deux finissent vers 8 ms
+2 cœurs (parallélisme) : cœur 0 : A  A  A  A        → les deux finissent à 4 ms
+                         cœur 1 : B  B  B  B</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Sur un seul cœur, plusieurs threads ne vont <strong>pas plus vite</strong> : ils permettent de <strong>ne pas attendre</strong> (pendant qu'un thread attend le réseau, un autre calcule). Le gain de vitesse vient des <strong>cœurs</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== PROGRAMMER AVEC DES THREADS EN C++                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 2 -->
+    <section>
+        <h2>🧑‍💻 Chapitre 2 — Programmer avec des threads en C++</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : un processus peut contenir plusieurs threads, qui <strong>partagent la même mémoire</strong>.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : comment créer et arrêter des threads en C++, et comment les empêcher de se marcher dessus quand ils touchent les mêmes données ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : créer un thread -->
+    <section>
+        <h3>🚀 Créer un thread : <code>std::thread</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp" style="max-height: none;">#include &lt;thread&gt;
+
+void saluer(const std::string&amp; nom, int fois);
+void doubler(int&amp; x) { x *= 2; }
+
+int main()
+{
+    std::thread t1(saluer, "Alice", 2);       // fonction + arguments (copiés)
+
+    int valeur = 21;
+    std::thread t2(doubler, std::ref(valeur)); // référence : std::ref obligatoire
+
+    std::thread t3([&amp;valeur] { ++valeur; });  // lambda
+
+    t1.join(); t2.join(); t3.join();           // attendre la fin
+}</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>⏳ <code>join()</code> : attend la fin du thread.</p>
+                    <p>🪂 <code>detach()</code> : le thread vit sa vie seul. À éviter : plus moyen de savoir quand il finit.</p>
+                </div>
+                <div class="card color3">
+                    <p>⚠️ Détruire un <code>std::thread</code> ni joint ni détaché appelle <strong><code>std::terminate()</code></strong> : le programme s'arrête net.</p>
+                </div>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🛑 C++20 : std::jthread et l'arrêt propre -->
+    <section>
+        <h3>🛑 C++20 : <code>std::jthread</code> et l'arrêt propre</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp">std::jthread capteur([](std::stop_token st) { // jthread fournit st tout seul
+    while (!st.stop_requested())     // "m'a-t-on demandé de m'arrêter ?"
+    {
+        lire_capteur();
+        std::this_thread::sleep_for(10ms); // l'arrêt peut attendre la fin de ce sommeil
+    }
+});
+
+capteur.request_stop();  // lève le drapeau d'arrêt (n'attend pas)
+capteur.join();          // attend que le thread ait vu le drapeau et soit sorti
+// sans ces deux lignes, ~jthread() fait exactement la même chose</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📚 <strong>Le mécanisme</strong> : un <code>jthread</code> contient une <strong><code>std::stop_source</code></strong> (la télécommande). Si la fonction prend un <strong><code>std::stop_token</code></strong> en premier paramètre, <code>jthread</code> le lui passe : c'est le récepteur.</p>
+                    <p>🚩 <code>request_stop()</code> ne fait que <strong>lever un drapeau</strong>. Le thread n'est <strong>pas interrompu</strong> : il s'arrête quand il <em>regarde</em> le drapeau.</p>
+                </div>
+                <div class="card color1">
+                    <table style="width: 100%; font-size: 0.85em;">
+                        <tr><th></th><th><code>std::thread</code></th><th><code>std::jthread</code></th></tr>
+                        <tr><td>Destruction sans <code>join</code></td><td>💥 <code>terminate()</code></td><td>✅ arrêt + <code>join</code></td></tr>
+                        <tr><td>Demande d'arrêt</td><td>❌ à coder (<code>atomic&lt;bool&gt;</code>)</td><td>✅ <code>stop_token</code></td></tr>
+                        <tr><td>Exception avant <code>join</code></td><td>💥 <code>terminate()</code></td><td>✅ RAII</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : jthread qui attend -->
+    <section>
+        <h3>😴 Arrêter un thread qui <em>attend</em></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🤔 Un thread endormi dans <code>cv.wait()</code> ne regarde pas le drapeau : il dormirait pour toujours. Deux outils C++20 le réveillent.</p>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp" style="max-height: none;">std::mutex m;
+std::condition_variable_any cv;      // _any : sait attendre un stop_token
+std::queue&lt;Commande&gt; file;
+
+std::jthread executeur([&amp;](std::stop_token st) {
+    while (true)
+    {
+        std::unique_lock l(m);
+        // se réveille si la file n'est plus vide OU si l'arrêt est demandé
+        if (!cv.wait(l, st, [&amp;] { return !file.empty(); }))
+            return;                  // false : arrêt demandé, file vide
+        Commande c = file.front(); file.pop();
+        l.unlock();
+        executer(c);
+    }
+});</code></pre>
+            </div>
+            <div class="card color2">
+                <p>📞 <strong><code>std::stop_callback</code></strong> : appelle une fonction au moment du <code>request_stop()</code>, par exemple pour débloquer une lecture réseau.</p>
+                <pre><code data-trim class="language-cpp" style="max-height: none;">std::stop_callback cb(st, [&amp;] { socket.close(); }); // le recv() bloquant échoue et rend la main</code></pre>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : data race -->
+    <section>
+        <h3>💥 Le problème : deux threads, une variable</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp">int compteur = 0;
+
+void travailler()
+{
+    for (int i = 0; i &lt; 1'000'000; ++i)
+        ++compteur;
+}
+// 2 threads lancent travailler()</code></pre>
+                    <p>🧪 Résultat : <strong>≈ 1 180 000</strong> au lieu de 2 000 000.</p>
+                </div>
+                <div class="card color1">
+                    <p>🔍 <code>++compteur</code> = 3 étapes :</p>
+                    <ol>
+                        <li>📖 lire la valeur (ex. 5)</li>
+                        <li>➕ calculer 6</li>
+                        <li>✍️ écrire 6</li>
+                    </ol>
+                    <p>Si deux threads lisent 5 en même temps, ils écrivent tous les deux 6 : <strong>un incrément est perdu</strong>.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>📚 <strong>Data race</strong> : deux threads accèdent à la même variable, dont au moins une écriture, sans synchronisation. En C++, c'est un <strong>comportement indéfini</strong> : le programme peut faire n'importe quoi, y compris « marcher » sur ta machine.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : race condition -->
+    <section>
+        <h3>🏦 Race condition : même sans data race</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>❌ <strong>Vérifier, puis agir</strong></p>
+                    <pre><code data-trim class="language-cpp">std::atomic&lt;int&gt; solde{100};
+
+bool retirer(int montant)
+{
+    if (solde.load() &gt;= montant)    // 1. vérifier
+    {
+        solde.fetch_sub(montant);   // 2. agir
+        return true;
+    }
+    return false;
+}
+// Thread A : retirer(80)   Thread B : retirer(80)</code></pre>
+                    <p>🎬 A lit 100 ≥ 80 ✅ — B lit 100 ≥ 80 ✅ — A retire → 20 — B retire → <strong>−60</strong> 💸</p>
+                </div>
+                <div class="card color2">
+                    <p>✅ <strong>Vérifier et agir d'un seul coup</strong> (<em>compare-and-swap</em>)</p>
+                    <pre><code data-trim class="language-cpp">bool retirer(int montant)
+{
+    int courant = solde.load();
+    while (courant &gt;= montant)
+        // "si solde vaut encore courant,
+        //  remplace-le par courant - montant"
+        if (solde.compare_exchange_weak(
+                courant, courant - montant))
+            return true;
+    // en cas d'échec, courant est rechargé
+    return false;
+}</code></pre>
+                    <p>🔒 Ou plus simple : un <code>std::mutex</code> autour du <code>if</code>.</p>
+                </div>
+            </div>
+            <div class="card color1">
+                <p>📚 <strong>Race condition</strong> : le résultat dépend de l'ordre d'exécution des threads. Chaque accès est atomique, il n'y a <strong>pas de data race</strong>… mais la <strong>séquence</strong> ne l'est pas. 🧪 <code>exemples/14_race_condition.cpp</code> : solde négatif <strong>25 fois sur 10 000</strong>, puis <strong>0</strong> avec la version CAS.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : mutex -->
+    <section>
+        <h3>🔒 Le mutex : un seul thread à la fois</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp">#include &lt;mutex&gt;
+
+std::mutex m;
+int compteur = 0;
+
+void incrementer()
+{
+    std::lock_guard verrou(m); // lock()
+    ++compteur;                // section critique
+}                              // unlock() automatique</code></pre>
+                </div>
+                <div class="card color1">
+                    <p>🚻 <strong>Mutex</strong> (<em>mutual exclusion</em>) : comme la clé des toilettes d'un café. Qui l'a entre ; les autres <strong>attendent</strong>.</p>
+                    <p>🧹 On ne fait <strong>jamais</strong> <code>m.lock()</code> / <code>m.unlock()</code> à la main : une exception ou un <code>return</code> oublierait le <code>unlock()</code>. On utilise un <strong>verrou RAII</strong>.</p>
+                </div>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Verrou</th><th>Quand l'utiliser</th></tr>
+                    <tr><td><code>std::lock_guard</code></td><td>Cas simple : un mutex, verrouillé jusqu'à la fin du bloc</td></tr>
+                    <tr><td><code>std::scoped_lock</code></td><td>Comme <code>lock_guard</code>, mais accepte <strong>plusieurs</strong> mutex sans interblocage</td></tr>
+                    <tr><td><code>std::unique_lock</code></td><td>Verrou « souple » : voir la diapo suivante</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : comment marche un mutex -->
+    <section>
+        <h3>⚙️ Comment marche un mutex sous Linux ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Un <code>std::mutex</code> (= <code>pthread_mutex_t</code>) est un <strong>entier atomique</strong> + un appel système <strong><code>futex</code></strong> (<em>fast userspace mutex</em>) pour dormir.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🟢 <strong>Chemin rapide</strong> : le mutex est libre</p>
+                    <ol>
+                        <li>⚛️ Une instruction atomique : « si 0 (libre), mets 1 (pris) ».</li>
+                        <li>✅ Réussi : on entre. <strong>Pas d'appel au noyau</strong>.</li>
+                    </ol>
+                    <p>⏱️ Quelques nanosecondes.</p>
+                </div>
+                <div class="card color3">
+                    <p>🔴 <strong>Chemin lent</strong> : le mutex est pris</p>
+                    <ol>
+                        <li>✍️ On note « des threads attendent » (valeur 2).</li>
+                        <li>😴 <code>futex(WAIT)</code> : le noyau <strong>endort</strong> le thread.</li>
+                        <li>🔓 Le détenteur fait <code>unlock()</code> et voit le 2 → <code>futex(WAKE)</code>.</li>
+                        <li>⏰ Le noyau réveille un thread, qui doit être <strong>ré-ordonnancé</strong>.</li>
+                    </ol>
+                    <p>⏱️ Appels système + changements de contexte : plusieurs <strong>microsecondes</strong>, parfois beaucoup plus.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Un mutex n'est donc pas lent en soi. Ce qui coûte, c'est l'<strong>attente</strong> : on ne sait pas <em>combien de temps</em> le détenteur va garder la clé.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : mutex en pseudo-code -->
+    <section>
+        <h3>📝 Un mutex en pseudo-code</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>🔢 Un entier <code>etat</code> : <strong>0</strong> = libre, <strong>1</strong> = pris, <strong>2</strong> = pris <em>et</em> des threads dorment en attendant.</p>
+                <pre><code data-trim class="language-text">lock():
+    si CAS(etat, 0 → 1) réussit :         // libre ? je le prends (1 instruction atomique)
+        retourner                          // ✅ chemin rapide : pas d'appel au noyau
+    tant que exchange(etat, 2) ≠ 0 :       // je signale "quelqu'un attend" (2)…
+        futex_wait(&amp;etat, 2)               // …et je dors tant que etat vaut 2
+    // sorti de la boucle : exchange a lu 0, le mutex était libre, je l'ai pris (avec 2)
+
+unlock():
+    si exchange(etat, 0) == 2 :            // je le libère ; quelqu'un attendait ?
+        futex_wake(&amp;etat, 1)               // réveiller UN thread endormi</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>⚛️ <strong>CAS(x, a → b)</strong> (<em>compare-and-swap</em>) : « si x vaut a, mets b », en <strong>une</strong> instruction indivisible. Renvoie si ça a marché.</p>
+                    <p>🔁 <strong>exchange(x, v)</strong> : « mets v dans x et donne-moi l'ancienne valeur », indivisible aussi.</p>
+                </div>
+                <div class="card color1">
+                    <p>😴 <strong>futex_wait(&amp;x, v)</strong> : le noyau endort le thread <strong>si</strong> x vaut encore v (sinon retour immédiat : pas de réveil perdu).</p>
+                    <p>⏰ <strong>futex_wake(&amp;x, n)</strong> : réveiller n threads endormis sur x.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Un mutex est donc <strong>construit avec des atomiques</strong>, plus l'aide du noyau pour dormir. Les atomiques sont la brique de base de toute la synchronisation. (D'après U. Drepper, <em>Futexes Are Tricky</em>.)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : unique_lock -->
+    <section>
+        <h3>🔓 <code>std::unique_lock</code> : quand l'utiliser ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <code>unique_lock</code> = <code>lock_guard</code> qui sait aussi <strong>déverrouiller</strong>, <strong>reverrouiller</strong>, <strong>essayer</strong>, <strong>reporter</strong> et <strong>se déplacer</strong>. Un peu plus lourd : à n'utiliser que si on en a besoin.</p>
+            </div>
+            <div class="card color2">
+                <table style="width: 100%; font-size: 0.8em;">
+                    <tr><th>Besoin</th><th>Code</th></tr>
+                    <tr><td>😴 Attendre une <code>condition_variable</code> (elle doit relâcher puis reprendre le mutex)</td><td><code>std::unique_lock l(m); cv.wait(l, pred);</code></td></tr>
+                    <tr><td>✂️ Relâcher <strong>avant la fin du bloc</strong> pour un long traitement</td><td><code>auto c = file.front(); l.unlock(); traiter(c);</code></td></tr>
+                    <tr><td>🤞 <strong>Essayer</strong> sans attendre</td><td><code>std::unique_lock l(m, std::try_to_lock); if (l.owns_lock()) …</code></td></tr>
+                    <tr><td>⏲️ Attendre <strong>au plus</strong> un certain temps (<code>std::timed_mutex</code>)</td><td><code>std::unique_lock l(tm, 2ms); if (!l) …</code></td></tr>
+                    <tr><td>🎁 <strong>Rendre</strong> un verrou depuis une fonction</td><td><code>std::unique_lock&lt;std::mutex&gt; prendre() { std::unique_lock l(m); return l; }</code></td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Règle : <code>scoped_lock</code> par défaut ; <code>unique_lock</code> dès qu'il y a une <code>condition_variable</code> ou un <code>unlock()</code> en cours de route.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : deadlock -->
+    <section>
+        <h3>🔁 L'interblocage (deadlock)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>❌ <strong>Deux mutex pris dans un ordre différent</strong></p>
+                    <pre><code data-trim class="language-cpp">std::mutex bras, camera;
+
+void saisir()   // thread A
+{
+    std::lock_guard l1(bras);
+    std::lock_guard l2(camera); // attend B
+}
+
+void calibrer() // thread B
+{
+    std::lock_guard l1(camera);
+    std::lock_guard l2(bras);   // attend A
+}</code></pre>
+                    <p>🧊 A tient <code>bras</code> et attend <code>camera</code> ; B tient <code>camera</code> et attend <code>bras</code>. Les deux attendent pour toujours.</p>
+                </div>
+                <div class="card color2">
+                    <p>✅ <strong>Solution 1</strong> : toujours prendre les mutex dans le <strong>même ordre</strong> partout.</p>
+                    <p>✅ <strong>Solution 2</strong> : les prendre <strong>ensemble</strong>.</p>
+                    <pre><code data-trim class="language-cpp">void saisir()
+{
+    std::scoped_lock l(bras, camera);
+}
+
+void calibrer()
+{
+    std::scoped_lock l(camera, bras); // OK
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : condition_variable -->
+    <section>
+        <h3>📨 Attendre un événement : <code>std::condition_variable</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp" style="max-height: none;">std::mutex m;
+std::condition_variable cv;
+std::queue&lt;Commande&gt; file;
+
+void producteur(Commande c)
+{
+    { std::lock_guard l(m); file.push(c); }
+    cv.notify_one();                              // réveiller un consommateur
+}
+
+void consommateur()
+{
+    std::unique_lock l(m);
+    cv.wait(l, [] { return !file.empty(); });     // dort SANS consommer de CPU
+    Commande c = file.front(); file.pop();
+    l.unlock();
+    executer(c);                                  // traiter hors du mutex
+}</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>😴 <code>wait()</code> <strong>relâche</strong> le mutex, dort, puis le <strong>reprend</strong> au réveil.</p>
+                </div>
+                <div class="card color3">
+                    <p>⚠️ Toujours donner une <strong>condition</strong> (la lambda) : un thread peut être réveillé sans raison (<em>spurious wakeup</em>).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : boîte à outils -->
+    <section>
+        <h3>🧰 Les autres outils de la bibliothèque standard</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Outil</th><th>Depuis</th><th>Rôle</th><th>Image</th></tr>
+                    <tr><td><code>std::counting_semaphore</code></td><td>C++20</td><td>N jetons : au plus N threads passent</td><td>🅿️ Parking de N places</td></tr>
+                    <tr><td><code>std::latch</code></td><td>C++20</td><td>Attendre que N événements aient eu lieu (une fois)</td><td>🚦 Départ quand tout le monde est prêt</td></tr>
+                    <tr><td><code>std::barrier</code></td><td>C++20</td><td>Point de rendez-vous réutilisable à chaque étape</td><td>🔁 On s'attend à chaque étape</td></tr>
+                    <tr><td><code>std::async</code> / <code>std::future</code></td><td>C++11</td><td>Lancer un calcul et récupérer son résultat plus tard</td><td>🎟️ Ticket de retrait</td></tr>
+                    <tr><td><code>std::atomic&lt;T&gt;</code></td><td>C++11</td><td>Variable lue/écrite de façon indivisible, sans mutex</td><td>⚛️ Compteur, drapeau</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp">std::future&lt;Image&gt; f = std::async(std::launch::async, detecter_objets, photo);
+// ... faire autre chose pendant ce temps ...
+Image resultat = f.get(); // attend si ce n'est pas fini</code></pre>
+            </div>
+        </div>
+    </section>    <!-- Diapo : ⚛️ std::atomic : load, store et compagnie -->
+    <section>
+        <h3>⚛️ <code>std::atomic</code> : <code>load</code>, <code>store</code> et compagnie</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Une variable <code>std::atomic&lt;T&gt;</code> est lue et écrite par une <strong>instruction indivisible du processeur</strong> : aucun thread ne voit jamais une valeur « à moitié écrite », et aucun incrément n'est perdu. Les raccourcis (<code>=</code>, <code>+=</code>, <code>++</code>) utilisent l'ordre mémoire le plus strict, <code>seq_cst</code>.</p>
+                <table style="width: 100%; font-size: 0.9em;">
+                    <tr><th>Opération</th><th>Effet</th><th>Équivalent « raccourci »</th></tr>
+                    <tr><td><code>x.store(v)</code></td><td>Écrire <code>v</code></td><td><code>x = v;</code></td></tr>
+                    <tr><td><code>x.load()</code></td><td>Lire la valeur</td><td><code>int v = x;</code></td></tr>
+                    <tr><td><code>x.fetch_add(n)</code></td><td>Ajouter <code>n</code> d'un seul coup, renvoie l'<strong>ancienne</strong> valeur</td><td><code>x += n</code> fait la même addition mais renvoie la <strong>nouvelle</strong> valeur</td></tr>
+                    <tr><td><code>x.fetch_add(1)</code></td><td>Cas particulier n = 1</td><td><code>x++</code> (renvoie l'ancienne), <code>++x</code> (renvoie la nouvelle)</td></tr>
+                    <tr><td><code>x.exchange(v)</code></td><td>Écrire <code>v</code>, renvoie l'ancienne valeur</td><td>—</td></tr>
+                    <tr><td><code>x.compare_exchange_weak(attendu, v)</code></td><td>Si <code>x == attendu</code>, écrire <code>v</code></td><td>—</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 🧪 std::atomic : le compteur corrigé -->
+    <section>
+        <h3>🧪 <code>std::atomic</code> : le compteur corrigé</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp">std::atomic&lt;int&gt; compteur{0};
+
+void travailler()
+{
+    for (int i = 0; i &lt; 1'000'000; ++i)
+        compteur.fetch_add(1);   // une seule instruction : lock xadd (x86)
+}
+
+int main()
+{
+    { std::jthread t1(travailler), t2(travailler); } // 2 threads, puis join()
+    std::cout &lt;&lt; compteur.load(); // 2 000 000, à chaque exécution
+}</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Comparé à la diapo « Le problème : deux threads, une variable » : seule la déclaration et le <code>++</code> ont changé, et le résultat est juste à chaque exécution.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : atomique en pseudo-code -->
+    <section>
+        <h3>🔬 Comment le processeur rend une opération atomique</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🏁 <strong>x86</strong> : préfixe <code>lock</code></p>
+                    <pre><code data-trim class="language-text">fetch_add(x, n):            // lock xadd
+    réserver la ligne de cache de x
+      (les autres cœurs ne peuvent ni lire
+       ni écrire x pendant ce temps)
+    ancien = x
+    x = ancien + n
+    libérer la ligne de cache
+    retourner ancien</code></pre>
+                </div>
+                <div class="card color2">
+                    <p>📱 <strong>ARM</strong> (sans extension LSE) : boucle « surveiller puis écrire »</p>
+                    <pre><code data-trim class="language-text">fetch_add(x, n):
+    répéter :
+        ancien = load_exclusive(x)  // ldxr : lire ET surveiller x
+        ok = store_exclusive(x, ancien + n)
+                                    // stxr : échoue si quelqu'un
+                                    // a écrit x entre-temps
+    jusqu'à ok
+    retourner ancien</code></pre>
+                </div>
+            </div>
+            <div class="card color2">
+                <p>⚖️ <strong>compare_exchange</strong> : ce bloc s'exécute comme <strong>une seule</strong> instruction (<code>lock cmpxchg</code> sur x86)</p>
+                <pre><code data-trim class="language-text">compare_exchange(x, attendu, nouveau):
+    si x == attendu :  x = nouveau ;  retourner vrai
+    sinon :            attendu = x ;  retourner faux     // attendu reçoit la valeur actuelle</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Piège</strong> : <code>x = x + 1;</code> sur un <code>std::atomic</code> compile, mais fait un <code>load</code> <strong>puis</strong> un <code>store</code> séparés. Un autre thread peut écrire entre les deux : <strong>pas atomique</strong>. Écrire <code>x += 1</code>, <code>++x</code> ou <code>x.fetch_add(1)</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : memory order -->
+    <section>
+        <h3>📬 <code>memory_order_release</code> et <code>memory_order_acquire</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp">std::atomic&lt;bool&gt; ready{false};
+int data = 0;                 // PAS atomique
+
+// Thread producteur
+data = 42;                                    // (1)
+ready.store(true, std::memory_order_release); // (2)
+
+// Thread consommateur
+if (ready.load(std::memory_order_acquire))    // (3)
+    assert(data == 42);                       // (4) garanti</code></pre>
+                </div>
+                <div class="card color3">
+                    <p>❓ <strong>Pourquoi il faut le préciser ?</strong> Pour le compilateur et le processeur, (1) et (2) sont <strong>indépendantes</strong> : ils ont le droit de les <strong>échanger</strong> pour aller plus vite. Le consommateur verrait alors <code>ready == true</code> mais <code>data == 0</code>.</p>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📤 <strong><code>release</code></strong> (sur un <code>store</code>) : aucune lecture/écriture placée <strong>avant</strong> ne peut passer après.</p>
+                    <p>📦 « Je ferme le colis : tout ce que j'ai écrit avant est dedans. »</p>
+                </div>
+                <div class="card color1">
+                    <p>📥 <strong><code>acquire</code></strong> (sur un <code>load</code>) : aucune lecture/écriture placée <strong>après</strong> ne peut passer avant.</p>
+                    <p>📬 « J'ouvre le colis avant de regarder ce qu'il contient. »</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Un <code>store(release)</code> lu par un <code>load(acquire)</code> = un <strong>rendez-vous</strong> : tout ce que le producteur a écrit avant (2) est visible par le consommateur après (3). Sans précision, l'ordre est <code>seq_cst</code> (le plus strict, toujours correct). Avec <code>memory_order_relaxed</code>, seule la variable atomique elle-même est protégée. Détails : <code>multithread_memoire.html</code>.</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🤔 Release/acquire, une sorte de condition_variable ? -->
+    <section>
+        <h3>🤔 Release/acquire, une sorte de <code>condition_variable</code> ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>❌ <strong>Non : release/acquire ne fait jamais attendre.</strong> Le <code>load</code> lit la valeur <em>du moment</em> et repart aussitôt. La seule chose garantie : <strong>si</strong> il lit la valeur écrite par le <code>store</code>, alors il voit aussi tout ce qui a été écrit <strong>avant</strong> ce <code>store</code>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🕐 <strong>Cas 1 : le consommateur lit trop tôt</strong></p>
+                    <pre><code data-trim class="language-text">Producteur              Consommateur
+                        ready.load → false
+                        (n'entre pas dans le if,
+                         n'attend PAS, continue)
+data = 42
+ready.store(true)</code></pre>
+                </div>
+                <div class="card color2">
+                    <p>🕑 <strong>Cas 2 : le consommateur lit après</strong></p>
+                    <pre><code data-trim class="language-text">Producteur              Consommateur
+data = 42
+ready.store(true) ────▶ ready.load → true
+                        data vaut 42 ✅
+                        (garanti par release/acquire)</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ⏳ Attendre avec un atomique -->
+    <section>
+        <h3>⏳ Attendre avec un atomique</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th></th><th><code>condition_variable</code></th><th><code>store(release)</code> / <code>load(acquire)</code></th></tr>
+                    <tr><td>Fait attendre ?</td><td>✅ le thread <strong>dort</strong> jusqu'au <code>notify</code></td><td>❌ jamais</td></tr>
+                    <tr><td>Rôle</td><td>« Réveille-moi quand c'est prêt »</td><td>« Si tu vois le drapeau, tu vois aussi les données »</td></tr>
+                    <tr><td>Coût</td><td>Mutex + appels système</td><td>Une lecture / écriture mémoire</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>⏳ <strong>Pour attendre avec un atomique</strong>, il faut l'ajouter soi-même :</p>
+                <pre><code data-trim class="language-cpp">while (!ready.load(std::memory_order_acquire)) {}   // attente active : brûle le CPU
+ready.wait(false, std::memory_order_acquire);         // C++20 : dort tant que ready == false
+// … et côté producteur, après le store : ready.notify_one();</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Release/acquire, c'est la <strong>règle d'ordre</strong> que les outils d'attente utilisent en interne : <code>mutex.unlock()</code> fait un release, <code>mutex.lock()</code> un acquire. C'est pour cela que ce qui est écrit sous un mutex est visible par le prochain thread qui le prend.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : ⚖️ Mutex ou atomique ? -->
+    <section>
+        <h3>⚖️ Mutex ou atomique ?</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>🧪 <code>exemples/15_mutex_vs_atomic.cpp</code> : 10 millions d'incréments, PC 16 cœurs.</p>
+                <table style="width: 100%; text-align: center;">
+                    <tr><th></th><th>🔒 mutex</th><th>⚛️ atomique</th></tr>
+                    <tr><td>1 thread (aucune attente)</td><td>8,6 ns</td><td>3,7 ns</td></tr>
+                    <tr><td>4 threads en concurrence</td><td>36 ns</td><td>8,5 ns</td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>🏋️ <strong>Pourquoi le mutex est « lourd »</strong></p>
+                    <ul>
+                        <li>😴 En cas de concurrence, il <strong>endort</strong> le thread (appel système, changement de contexte).</li>
+                        <li>⏳ La durée d'attente dépend du <strong>détenteur</strong> : <strong>imprévisible</strong>.</li>
+                        <li>🔄 Il peut causer l'<strong>inversion de priorité</strong> (chapitre 6).</li>
+                        <li>🚫 Interdit dans une <strong>interruption</strong> ou un <strong>gestionnaire de signal</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p>⚛️ <strong>Quand prendre un atomique</strong></p>
+                    <ul>
+                        <li>📊 Compteur, statistique.</li>
+                        <li>🚩 Drapeau : arrêt, « donnée prête ».</li>
+                        <li>📬 Publier <strong>une</strong> valeur, un indice de file.</li>
+                    </ul>
+                    <p>💡 Un atomique ne dort jamais, mais ne protège qu'<strong>une</strong> variable.</p>
+                    <p>🔒 <strong>Quand garder le mutex</strong> : plusieurs variables à modifier <strong>ensemble</strong> (une file, une structure, un solde + un historique).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== L'ORDONNANCEMENT                                              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 3 -->
+    <section>
+        <h2>🎛️ Chapitre 3 — L'ordonnancement</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : on sait créer des threads et les synchroniser. Mais il y a souvent <strong>plus de threads que de cœurs</strong> : ton PC en fait tourner des milliers sur 8 ou 16 cœurs.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : qui décide quel thread s'exécute, quand, et pendant combien de temps ? Et selon quels critères ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : états et ordonnanceur -->
+    <section>
+        <h3>🚦 Les états d'une tâche et l'ordonnanceur</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">              choisie par l'ordonnanceur
+   ┌────────┐ ─────────────────────────▶ ┌──────────┐
+   │ PRÊTE  │                            │ EN COURS │ ──▶ terminée
+   └────────┘ ◀───────────────────────── └──────────┘
+        ▲      préemptée (plus prioritaire     │
+        │      arrivée, ou quantum épuisé)     │ attend : sommeil, mutex,
+        │                                      │ disque, réseau, capteur…
+        │          ┌──────────┐                │
+        └───────── │ BLOQUÉE  │ ◀──────────────┘
+      événement    └──────────┘
+      arrivé</code></pre>
+            </div>
+            <div class="card color1">
+                <p>📚 <strong>Ordonnanceur</strong> (<em>scheduler</em>) : la partie du noyau qui choisit, parmi les tâches <strong>prêtes</strong>, laquelle s'exécute sur chaque cœur, et pour combien de temps. Il est appelé à chaque <strong>tic d'horloge</strong>, à chaque blocage et à chaque réveil d'une tâche.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 Sur un cœur, une seule tâche est <strong>en cours</strong> à la fois. Toutes les autres attendent, prêtes ou bloquées : l'impression de simultanéité vient de la <strong>vitesse</strong> des alternances.</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🔄 Le changement de contexte -->
+    <section>
+        <h3>🔄 Le changement de contexte</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                    <p>🤔 <strong>Pourquoi sauvegarder les registres ?</strong> Le processeur n'a <strong>qu'un seul jeu</strong> de registres par cœur. La tâche B va les écraser. Pour que A reprenne <strong>exactement</strong> où elle en était, il faut les mettre de côté.</p>
+                    <table style="width: 100%;">
+                        <tr><th>Registre</th><th>Ce qu'il contient</th><th>Si on l'oublie…</th></tr>
+                        <tr><td>📍 <strong>PC</strong> (compteur ordinal)</td><td>Adresse de la prochaine instruction</td><td>A ne sait plus <strong>où</strong> elle en était</td></tr>
+                        <tr><td>📚 <strong>SP</strong> (pointeur de pile)</td><td>Le sommet de <strong>la pile de A</strong></td><td>A perd ses variables locales et ses retours de fonction</td></tr>
+                        <tr><td>🧮 Registres généraux</td><td>Calculs en cours (ex. le <code>i</code> d'une boucle)</td><td>A reprend avec des valeurs de B</td></tr>
+                        <tr><td>🚩 Drapeaux</td><td>Résultat de la dernière comparaison</td><td>Un <code>if</code> prend la mauvaise branche</td></tr>
+                    </table>
+                </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 📚 Et la pile ? Le bloc de contrôle de tâche -->
+    <section>
+        <h3>📚 Et la pile ? Le bloc de contrôle de tâche</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                    <p>📚 <strong>Et la pile ?</strong> Elle n'est <strong>pas copiée</strong> : chaque tâche a <strong>sa propre pile</strong>, qui reste en mémoire. Sauvegarder le <strong>pointeur</strong> SP suffit pour la retrouver.</p>
+                    <pre><code data-trim class="language-text">  Bloc de contrôle (TCB)        Mémoire
+  ┌───────────────────┐       ┌───────────┐
+  │ tâche A           │       │ pile de A │◀─┐
+  │ PC, SP, regs ─────┼───────┼───────────┼──┘
+  │ état, priorité    │       │ pile de B │
+  └───────────────────┘       └───────────┘</code></pre>
+                    <ol>
+                        <li>💾 Sauver les registres de A dans <strong>son</strong> TCB.</li>
+                        <li>🧠 Choisir la tâche suivante (B).</li>
+                        <li>📂 Recharger les registres de B, dont SP et PC.</li>
+                    </ol>
+                </div>
+            <div class="card color4">
+                <p>💡 Entre deux <strong>threads</strong> du même processus : ~1 à 5 µs. Entre deux <strong>processus</strong>, il faut en plus changer d'espace mémoire (tables de pages) et les caches se vident : <strong>plus cher</strong>. C'est du temps CPU qui ne sert à aucune tâche.</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🤝 Coopératif ou préemptif ? -->
+    <section>
+        <h3>🤝 Coopératif ou préemptif ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🤝 <strong>Coopératif</strong> : une tâche garde le CPU jusqu'à ce qu'elle le <strong>rende elle-même</strong> : fin de son travail, attente, ou « je rends la main » explicite (<code>yield</code> en Python, <code>co_await</code> en C++20 : exemples dans les deux diapos suivantes).</p>
+                    <ul>
+                        <li>✅ Pas d'interruption au milieu d'un calcul → <strong>pas de data race</strong> entre deux passages de main, pas besoin de mutex.</li>
+                        <li>✅ Très léger, très prévisible.</li>
+                        <li>❌ Une tâche qui boucle ou calcule longtemps <strong>bloque tout le monde</strong>.</li>
+                        <li>❌ La latence = la plus longue durée entre deux passages de main.</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p>✋ <strong>Préemptif</strong> : le noyau peut <strong>retirer</strong> le CPU à tout moment (tic d'horloge, tâche plus prioritaire réveillée).</p>
+                    <ul>
+                        <li>✅ Une tâche urgente passe <strong>immédiatement</strong>.</li>
+                        <li>✅ Une tâche boguée ne fige pas le système.</li>
+                        <li>❌ Interruption n'importe où → il faut <strong>synchroniser</strong> (mutex, atomiques).</li>
+                    </ul>
+                    <p>🐧 Linux, QNX, FreeRTOS (par défaut) sont préemptifs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 🎯 Où trouve-t-on du coopératif aujourd'hui ? -->
+    <section>
+        <h3>🎯 Où trouve-t-on du coopératif aujourd'hui ?</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                
+                <ul>
+                    <li>🔌 <strong>Microcontrôleurs simples</strong> : la « super-boucle » Arduino (<code>loop()</code> appelle chaque tâche à tour de rôle), FreeRTOS avec <code>configUSE_PREEMPTION = 0</code>.</li>
+                    <li>🌐 <strong>Boucles d'événements</strong> : JavaScript, Python <code>asyncio</code>, coroutines C++20 (<code>co_await</code>) : des milliers de tâches d'entrées/sorties dans <strong>un seul</strong> thread.</li>
+                    <li>✈️ <strong>Systèmes critiques</strong> : un exécutif cyclique est coopératif ; il est plus facile à certifier.</li>
+                    <li>🕰️ Historique : Windows 3.1, Mac OS jusqu'à la version 9.</li>
+                </ul>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong><code>std::this_thread::yield()</code> n'est pas du coopératif</strong> : dans un système préemptif, c'est un simple conseil au noyau (« fais passer les autres threads prêts »). Le noyau peut de toute façon t'interrompre n'importe quand.</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🐍 Le coopératif en pratique : yield et la super-boucle -->
+    <section>
+        <h3>🐍 Le coopératif en pratique : <code>yield</code> et la super-boucle</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🐍 <strong>Python</strong> : <code>yield</code> suspend la fonction et rend la main (<code>exemples/20_cooperatif.py</code>)</p>
+                    <pre><code data-trim class="language-python" style="max-height: none;">def tache(nom, n):
+    for i in range(n):
+        print(f"{nom} : étape {i}")
+        yield              # « je rends la main »
+
+file = [tache("A", 3), tache("B", 2)]
+while file:                # ordonnanceur tourniquet
+    t = file.pop(0)
+    try:
+        next(t)            # reprendre t jusqu'au yield suivant
+        file.append(t)     # pas finie : en fin de file
+    except StopIteration:
+        pass               # finie</code></pre>
+                    <pre><code data-trim class="language-text" style="max-height: none;">A : étape 0
+B : étape 0
+A : étape 1
+B : étape 1
+A : étape 2</code></pre>
+                </div>
+                <div class="card color2">
+                    <p>🔌 <strong>C++ sur microcontrôleur</strong> : la « super-boucle » Arduino. Chaque tâche fait un petit morceau de travail puis <strong>revient</strong> (c'est son <code>yield</code>).</p>
+                    <pre><code data-trim class="language-cpp" style="max-height: none;">void loop()   // appelée en boucle, pour toujours
+{
+    static uint32_t t_led = 0, t_capteur = 0;
+    uint32_t maintenant = millis();
+    if (maintenant - t_led &gt;= 500)       // tâche 1 : 2 Hz
+    {
+        t_led = maintenant;
+        basculer_led();
+    }
+    if (maintenant - t_capteur &gt;= 10)    // tâche 2 : 100 Hz
+    {
+        t_capteur = maintenant;
+        lire_capteur();
+    }
+}</code></pre>
+                    <p>⚠️ Si <code>lire_capteur()</code> met 50 ms, la LED est en retard : personne ne l'interrompt.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : 🔁 Le coopératif en C++20 : les coroutines -->
+    <section>
+        <h3>🔁 Le coopératif en C++20 : les coroutines</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Une <strong>coroutine</strong> est une fonction qui peut se <strong>suspendre</strong> (<code>co_await</code>, <code>co_yield</code>) puis <strong>reprendre</strong> plus tard là où elle s'était arrêtée. Ses variables locales sont conservées dans un bloc alloué à part, pas sur la pile.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp">// Type de retour d'une coroutine : 10 lignes
+// de "plomberie" (voir 21_coroutines.cpp)
+struct Tache { /* promise_type… */
+               std::coroutine_handle&lt;&gt; handle; };
+
+std::suspend_always suspend;
+
+Tache tache(std::string nom, int n)
+{
+    for (int i = 0; i &lt; n; ++i)
+    {
+        std::cout &lt;&lt; nom &lt;&lt; " : étape " &lt;&lt; i &lt;&lt; '\n';
+        co_await suspend;   // = yield en Python
+    }
+}</code></pre>
+                </div>
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp">std::deque&lt;std::coroutine_handle&lt;&gt;&gt; file{
+    tache("A", 3).handle, tache("B", 2).handle};
+
+while (!file.empty())   // ordonnanceur tourniquet
+{
+    auto t = file.front();
+    file.pop_front();
+    t.resume();         // jusqu'au prochain co_await
+    if (t.done())
+        t.destroy();    // finie
+    else
+        file.push_back(t);
+}</code></pre>
+                    <p>🧪 <code>exemples/21_coroutines.cpp</code> : même sortie que Python (A, B, A, B, A), dans <strong>un seul thread</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ⚖️ Coroutine ou thread ? -->
+    <section>
+        <h3>⚖️ Coroutine ou thread ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.9em;">
+                    <tr><th></th><th>🧵 Thread</th><th>🔁 Coroutine</th></tr>
+                    <tr><td>Qui décide de changer ?</td><td>Le noyau (préemptif)</td><td>La coroutine elle-même (<code>co_await</code>)</td></tr>
+                    <tr><td>Mémoire</td><td>Une pile entière (8 Mio réservés par défaut sous Linux)</td><td>Un bloc d'état de quelques centaines d'octets</td></tr>
+                    <tr><td>Changement</td><td>Changement de contexte : ~µs</td><td>Un appel de fonction : ~ns</td></tr>
+                    <tr><td>Plusieurs cœurs ?</td><td>✅ oui</td><td>❌ non (un seul thread)</td></tr>
+                    <tr><td>Data race ?</td><td>⚠️ possible partout</td><td>✅ impossible entre deux <code>co_await</code></td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                    <p>💡 <strong>Usage typique</strong> : des milliers de connexions réseau ou de dialogues avec des capteurs, chacun écrit comme une fonction simple, sans un thread (et une pile) par connexion. Bibliothèques : Asio, cppcoro, <code>std::generator</code> (C++23).</p>
+                </div>
+            <div class="card color3">
+                    <p>⚠️ <strong>Temps réel</strong> : chaque coroutine alloue son état (souvent sur le tas) à sa création. On les crée à l'initialisation, ou on fournit un allocateur.</p>
+                </div>
+        </div>
+    </section>
+    <!-- Diapo : 🗂️ Les différentes sortes de tâches -->
+    <section>
+        <h3>🗂️ Les différentes sortes de tâches</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>⏰ <strong>Selon le moment où elles se réveillent</strong></p>
+                <table style="width: 100%;">
+                    <tr><th>Type</th><th>Réveil</th><th>Exemple sur un robot</th></tr>
+                    <tr><td>🔁 <strong>Périodique</strong></td><td>À intervalle fixe T</td><td>Asservissement moteur toutes les 1 ms</td></tr>
+                    <tr><td>⚡ <strong>Sporadique</strong></td><td>Sur événement, mais avec un écart <strong>minimal</strong> garanti entre deux réveils</td><td>Bouton d'arrêt d'urgence, interruption d'un encodeur</td></tr>
+                    <tr><td>🎲 <strong>Apériodique</strong></td><td>Sur événement, sans garantie</td><td>Commande reçue du réseau, clic dans l'interface</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 🧮 Que font-elles, et sont-elles pressées ? -->
+    <section>
+        <h3>🧮 Que font-elles, et sont-elles pressées ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🧮 <strong>Selon ce qu'elles font</strong></p>
+                    <ul>
+                        <li>🔥 <strong>Liée au calcul</strong> (<em>CPU-bound</em>) : utilise le CPU sans arrêt (vision, planification).</li>
+                        <li>💤 <strong>Liée aux entrées/sorties</strong> (<em>I/O-bound</em>) : passe son temps <strong>bloquée</strong> à attendre (réseau, disque, capteur).</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p>⏱️ <strong>Selon leurs contraintes de temps</strong></p>
+                    <ul>
+                        <li>🔴 <strong>Temps réel</strong> : une échéance à respecter (moteur, sécurité).</li>
+                        <li>🟢 <strong>Non temps réel</strong> : « le plus vite possible », sans échéance (journal, interface, IA).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Un bon ordonnanceur doit servir vite les tâches <strong>temps réel</strong>, laisser tourner les tâches de <strong>calcul</strong> sans affamer les autres, et réveiller rapidement les tâches d'<strong>entrées/sorties</strong>. Aucune politique ne fait tout : d'où plusieurs politiques.</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🎛️ Les politiques d'ordonnancement : panorama -->
+    <section>
+        <h3>🎛️ Les politiques d'ordonnancement : panorama</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.85em;">
+                    <tr><th>Politique</th><th>Qui passe en premier ?</th><th>Image</th><th>Point faible</th></tr>
+                    <tr><td>🚶 <strong>FIFO</strong></td><td>Premier arrivé, premier servi, jusqu'à ce qu'il ait fini</td><td>File à la boulangerie</td><td>Une tâche longue bloque toutes les autres</td></tr>
+                    <tr><td>🔄 <strong>Tourniquet</strong> (<em>round robin</em>)</td><td>Chacun son tour, pendant un <strong>quantum</strong> (ex. 10 ms)</td><td>Tour de parole</td><td>Ignore l'urgence</td></tr>
+                    <tr><td>🏆 <strong>Priorités fixes</strong></td><td>La plus prioritaire prête, toujours</td><td>Ambulance au feu rouge</td><td>Les faibles priorités peuvent être <strong>affamées</strong></td></tr>
+                    <tr><td>⚖️ <strong>Équitable</strong> (<em>fair</em>)</td><td>Celle qui a <strong>le moins</strong> profité du CPU</td><td>Partager une pizza</td><td>Aucune échéance garantie</td></tr>
+                    <tr><td>⏰ <strong>Par échéance</strong> (EDF)</td><td>Celle dont l'échéance est la plus proche</td><td>Réviser d'abord l'examen de demain</td><td>Plus complexe ; s'effondre en surcharge</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>🐧 <strong>Linux</strong> : <code>SCHED_OTHER</code> (équitable) par défaut, <code>SCHED_FIFO</code> / <code>SCHED_RR</code> (priorités), <code>SCHED_DEADLINE</code> (échéance). 🔌 <strong>FreeRTOS</strong> : priorités + tourniquet. 💡 Les diapos suivantes les comparent sur un <strong>exemple chiffré</strong>.</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🧮 L'exemple fil rouge -->
+    <section>
+        <h3>🧮 L'exemple fil rouge</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📋 <strong>Exemple fil rouge</strong> : 3 tâches sur <strong>un seul cœur</strong>, temps en ms.</p>
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>Tâche</th><th>Arrivée</th><th>Durée de calcul</th><th>Priorité*</th><th>Échéance*</th></tr>
+                    <tr><td>P1 (trajectoire)</td><td>0</td><td>8</td><td>2</td><td>16</td></tr>
+                    <tr><td>P2 (journal)</td><td>1</td><td>4</td><td>1</td><td>7</td></tr>
+                    <tr><td>P3 (arrêt d'urgence)</td><td>2</td><td>2</td><td>3 (haute)</td><td>5</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>* La priorité et l'échéance ne servent qu'aux dernières politiques (priorités, EDF).</p>
+                <p>💡 Dans les chronogrammes : <strong>█</strong> la tâche s'exécute, <strong>░</strong> elle est prête mais attend, <strong>·</strong> elle n'est pas arrivée ou est terminée.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 📏 Les indicateurs pour comparer -->
+    <section>
+        <h3>📏 Les indicateurs pour comparer</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Indicateur</th><th>Formule</th><th>Ce qu'il mesure</th></tr>
+                    <tr><td>⏳ <strong>Temps de séjour</strong></td><td>fin − arrivée</td><td>Combien de temps la tâche est restée dans le système</td></tr>
+                    <tr><td>🪑 <strong>Temps d'attente</strong></td><td>séjour − durée de calcul</td><td>Le temps passé <strong>prête</strong> mais sans CPU</td></tr>
+                    <tr><td>⚡ <strong>Temps de réponse</strong></td><td>premier passage − arrivée</td><td>Combien de temps avant que la tâche « réagisse » (important pour l'interactif)</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : FIFO -->
+    <section>
+        <h3>🚶 FIFO : premier arrivé, premier servi</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">temps  0  1  2  3  4  5  6  7  8  9  10 11 12 13 14
+P1     █  █  █  █  █  █  █  █  ·  ·  ·  ·  ·  ·
+P2     ·  ░  ░  ░  ░  ░  ░  ░  █  █  █  █  ·  ·
+P3     ·  ·  ░  ░  ░  ░  ░  ░  ░  ░  ░  ░  █  █</code></pre>
+            </div>
+            <div class="card color2">
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>Tâche</th><th>Arrivée</th><th>Début</th><th>Fin</th><th>Séjour</th><th>Attente</th><th>Réponse</th></tr>
+                    <tr><td>P1</td><td>0</td><td>0</td><td>8</td><td>8 − 0 = 8</td><td>8 − 8 = 0</td><td>0</td></tr>
+                    <tr><td>P2</td><td>1</td><td>8</td><td>12</td><td>12 − 1 = 11</td><td>11 − 4 = 7</td><td>7</td></tr>
+                    <tr><td>P3</td><td>2</td><td>12</td><td>14</td><td>14 − 2 = 12</td><td>12 − 2 = 10</td><td>10</td></tr>
+                    <tr><td colspan="4"><strong>Moyenne</strong></td><td><strong>31 / 3 ≈ 10,3</strong></td><td><strong>17 / 3 ≈ 5,7</strong></td><td><strong>5,7</strong></td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>🐢 <strong>Effet convoi</strong> : P3 ne calcule que 2 ms mais en attend <strong>10</strong>, coincée derrière la longue P1. Comme une voiture derrière un camion.</p>
+                </div>
+                <div class="card color1">
+                    <p>✅ Seulement <strong>2 changements de contexte</strong> : très peu de temps perdu. Bien pour des calculs en lot, mauvais pour l'interactif.</p>
+                </div>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🔄 Tourniquet (round robin), quantum = 2 ms -->
+    <section>
+        <h3>🔄 Tourniquet (round robin), quantum = 2 ms</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Chaque tâche tourne au plus un <strong>quantum</strong>, puis retourne <strong>en fin de file</strong>. Une tâche qui arrive pendant le quantum entre dans la file <strong>avant</strong> celle qui vient d'être interrompue.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">temps  0  1  2  3  4  5  6  7  8  9  10 11 12 13 14
+P1     █  █  ░  ░  ░  ░  █  █  ░  ░  █  █  █  █
+P2     ·  ░  █  █  ░  ░  ░  ░  █  █  ·  ·  ·  ·
+P3     ·  ·  ░  ░  █  █  ·  ·  ·  ·  ·  ·  ·  ·</code></pre>
+                </div>
+                <div class="card color2">
+                    <table style="width: 100%;">
+                        <tr><th>t</th><th>File d'attente après</th></tr>
+                        <tr><td>0–2</td><td>P1 tourne ; arrivent P2, P3 → [P2, P3, P1]</td></tr>
+                        <tr><td>2–4</td><td>P2 tourne → [P3, P1, P2]</td></tr>
+                        <tr><td>4–6</td><td>P3 tourne et <strong>finit</strong> → [P1, P2]</td></tr>
+                        <tr><td>6–8</td><td>P1 tourne → [P2, P1]</td></tr>
+                        <tr><td>8–10</td><td>P2 tourne et <strong>finit</strong> → [P1]</td></tr>
+                        <tr><td>10–14</td><td>P1 seule, finit à 14</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 🧮 Tourniquet : les calculs -->
+    <section>
+        <h3>🧮 Tourniquet : les calculs</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>Tâche</th><th>Arrivée</th><th>Début</th><th>Fin</th><th>Séjour</th><th>Attente</th><th>Réponse</th></tr>
+                    <tr><td>P1</td><td>0</td><td>0</td><td>14</td><td>14</td><td>14 − 8 = 6</td><td>0</td></tr>
+                    <tr><td>P2</td><td>1</td><td>2</td><td>10</td><td>9</td><td>9 − 4 = 5</td><td>1</td></tr>
+                    <tr><td>P3</td><td>2</td><td>4</td><td>6</td><td>4</td><td>4 − 2 = 2</td><td>2</td></tr>
+                    <tr><td colspan="4"><strong>Moyenne</strong></td><td><strong>27 / 3 = 9</strong></td><td><strong>13 / 3 ≈ 4,3</strong></td><td><strong>1</strong></td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Par rapport à FIFO : la petite P3 finit à 6 au lieu de 14, la réponse moyenne passe de 5,7 à <strong>1 ms</strong>. En échange : <strong>5 changements de contexte</strong> au lieu de 2, et P1 finit plus tard.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : quantum -->
+    <section>
+        <h3>⚖️ Choisir la taille du quantum</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>🧪 Même exemple, en supposant qu'un changement de contexte coûte <strong>0,1 ms</strong> :</p>
+                <table style="width: 100%; text-align: center; font-size: 0.85em;">
+                    <tr><th>Politique</th><th>Séjour moyen</th><th>Attente moyenne</th><th>Réponse moyenne</th><th>Changements</th><th>Temps perdu</th></tr>
+                    <tr><td>Tourniquet q = 1</td><td>9,3</td><td>4,7</td><td><strong>0,3</strong></td><td>10</td><td style="color: red;">1,0 ms (7 %)</td></tr>
+                    <tr><td>Tourniquet q = 2</td><td><strong>9,0</strong></td><td><strong>4,3</strong></td><td>1,0</td><td>5</td><td>0,5 ms</td></tr>
+                    <tr><td>Tourniquet q = 4</td><td>9,7</td><td>5,0</td><td>3,0</td><td>3</td><td>0,3 ms</td></tr>
+                    <tr><td>FIFO (q = ∞)</td><td>10,3</td><td>5,7</td><td>5,7</td><td>2</td><td><strong>0,2 ms</strong></td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>📉 <strong>Quantum trop petit</strong> : très réactif, mais le CPU passe son temps à changer de tâche au lieu de calculer.</p>
+                    <p>📈 <strong>Quantum trop grand</strong> : on retombe sur FIFO et son effet convoi.</p>
+                </div>
+                <div class="card color1">
+                    <p>🐧 <code>SCHED_RR</code> sous Linux : 100 ms par défaut (<code>/proc/sys/kernel/sched_rr_timeslice_ms</code>).</p>
+                    <p>🔌 FreeRTOS : un tic, souvent 1 ms, entre tâches de même priorité.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Aucune des deux ne connaît l'<strong>urgence</strong> : P3 est l'arrêt d'urgence du robot, et pourtant elle attend son tour. Les diapos suivantes testent sur le même exemple des politiques qui regardent la <strong>durée</strong>, la <strong>priorité</strong> ou l'<strong>échéance</strong>.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : SJF / SRTF -->
+    <section>
+        <h3>🏃 Le plus court d'abord : SJF et SRTF</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>⏳ <strong>SJF</strong> (<em>Shortest Job First</em>) : quand le CPU se libère, on prend la tâche <strong>la plus courte</strong>. Non préemptif.</p>
+                    <pre><code data-trim class="language-text">temps  0  1  2  3  4  5  6  7  8  9  10 11 12 13 14
+P1     █  █  █  █  █  █  █  █  ·  ·  ·  ·  ·  ·
+P2     ·  ░  ░  ░  ░  ░  ░  ░  ░  ░  █  █  █  █
+P3     ·  ·  ░  ░  ░  ░  ░  ░  █  █  ·  ·  ·  ·</code></pre>
+                    <p>À 8, P3 (2 ms) passe avant P2 (4 ms). Mais P1 était seule à 0 : elle garde le CPU 8 ms.</p>
+                </div>
+                <div class="card color2">
+                    <p>✂️ <strong>SRTF</strong> (<em>Shortest Remaining Time First</em>) : version <strong>préemptive</strong>. Une tâche qui arrive avec un <strong>reste plus court</strong> prend la main.</p>
+                    <pre><code data-trim class="language-text">temps  0  1  2  3  4  5  6  7  8  9  10 11 12 13 14
+P1     █  ░  ░  ░  ░  ░  ░  █  █  █  █  █  █  █
+P2     ·  █  ░  ░  █  █  █  ·  ·  ·  ·  ·  ·  ·
+P3     ·  ·  █  █  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·</code></pre>
+                    <p>À 1, P2 (4) &lt; reste de P1 (7) → P2. À 2, P3 (2) &lt; reste de P2 (3) → P3.</p>
+                </div>
+            </div>
+            <div class="card color2">
+                <table style="width: 100%; text-align: center;">
+                    <tr><th></th><th>Séjour P1 / P2 / P3</th><th>Séjour moyen</th><th>Attente moyenne</th><th>Réponse moyenne</th></tr>
+                    <tr><td>SJF</td><td>8 / 13 / 8</td><td>29 / 3 ≈ 9,7</td><td>5,0</td><td>5,0</td></tr>
+                    <tr><td>SRTF</td><td>14 / 6 / 2</td><td><strong>22 / 3 ≈ 7,3</strong></td><td><strong>2,7</strong></td><td><strong>0</strong></td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>⚠️ SRTF donne la <strong>meilleure attente moyenne possible</strong>… mais il faut connaître la durée des tâches <strong>à l'avance</strong> (rarement possible), et une longue tâche peut être <strong>affamée</strong> si des courtes arrivent sans cesse.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : 🏆 Priorités préemptives -->
+    <section>
+        <h3>🏆 Priorités préemptives</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Chaque tâche reçoit une <strong>priorité</strong> ; la plus prioritaire prête s'exécute et <strong>interrompt</strong> les autres. Ici on choisit selon l'« importance » : P3 = arrêt d'urgence (3, haute), P1 = trajectoire (2), P2 = journal (1, basse).</p>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-text">temps  0  1  2  3  4  5  6  7  8  9  10 11 12 13 14
+P1     █  █  ░  ░  █  █  █  █  █  █  ·  ·  ·  ·        priorité 2
+P2     ·  ░  ░  ░  ░  ░  ░  ░  ░  ░  █  █  █  █        priorité 1
+P3     ·  ·  █  █  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·        priorité 3</code></pre>
+                <p>À 1, P2 arrive mais est moins prioritaire que P1 : elle attend. À 2, P3 <strong>interrompt</strong> P1 immédiatement (réponse = 0).</p>
+                <p>🏁 Fins : P1 à 10 ✅ (échéance 16) · P2 à <strong>14 ❌</strong> (échéance 7) · P3 à 4 ✅ (échéance 5).</p>
+            </div>
+            <div class="card color4">
+                <p>💡 Le résultat dépend <strong>entièrement</strong> du choix des priorités. L'« importance » n'est pas le bon critère : P2 a une échéance proche (7) mais la priorité la plus basse. Avec <strong>P3 &gt; P2 &gt; P1</strong> (échéance la plus courte d'abord : <em>Deadline Monotonic</em>), toutes les échéances sont tenues. C'est le cœur du temps réel (chapitre 4).</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : ⏰ EDF : la plus proche échéance d'abord -->
+    <section>
+        <h3>⏰ EDF : la plus proche échéance d'abord</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>EDF</strong> (<em>Earliest Deadline First</em>) : à chaque instant, on exécute la tâche dont l'<strong>échéance</strong> est la plus proche. La priorité change donc au fil du temps : c'est une priorité <strong>dynamique</strong>.</p>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-text">temps  0  1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16
+P1     █  ░  ░  ░  ░  ░  ░  █  █  █  █  █  █  █              échéance 16
+P2     ·  █  ░  ░  █  █  █  ·  ·  ·  ·  ·  ·  ·              échéance 7
+P3     ·  ·  █  █  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·              échéance 5</code></pre>
+                <ul>
+                    <li>⏱️ 1 : P2 (échéance 7) &lt; P1 (16) → P2 prend la main.</li>
+                    <li>⏱️ 2 : P3 (5) &lt; P2 (7) → P3. Elle finit à 4 ✅</li>
+                    <li>⏱️ 4 : P2 reprend, finit à 7 ✅ (juste à temps). P1 finit à 14 ✅</li>
+                    <li>🔎 Même chronogramme que SRTF, par coïncidence : ici, les plus courtes ont aussi les échéances les plus proches.</li>
+                </ul>
+            </div>
+            <div class="grid-container">
+                <div class="card color4">
+                    <p>💡 Sur <strong>un</strong> cœur, EDF est <strong>optimal</strong> : s'il existe un ordre qui tient toutes les échéances, EDF le trouve, jusqu'à 100 % d'utilisation. Linux le propose avec <code>SCHED_DEADLINE</code>.</p>
+                </div>
+                <div class="card color3">
+                    <p>⚠️ En <strong>surcharge</strong> (U &gt; 100 %), EDF peut rater <em>toutes</em> les échéances en cascade, alors que les priorités fixes sacrifient seulement les tâches les moins prioritaires.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : bilan des politiques -->
+    <section>
+        <h3>📊 Bilan : 7 politiques, le même exemple</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>Politique</th><th>Séjour moyen</th><th>Attente moyenne</th><th>Réponse moyenne</th><th>Changements de contexte</th><th>Échéances tenues</th></tr>
+                    <tr><td>🚶 FIFO</td><td>10,3</td><td>5,7</td><td>5,7</td><td>2</td><td>1 / 3</td></tr>
+                    <tr><td>⏳ SJF</td><td>9,7</td><td>5,0</td><td>5,0</td><td>2</td><td>1 / 3</td></tr>
+                    <tr><td>🔄 Tourniquet q = 2</td><td>9,0</td><td>4,3</td><td>1,0</td><td>5</td><td>1 / 3</td></tr>
+                    <tr><td>⚖️ ≈ Équitable (tourniquet q = 1)</td><td>9,3</td><td>4,7</td><td>0,3</td><td>10</td><td>1 / 3</td></tr>
+                    <tr><td>🏆 Priorités P3 &gt; P1 &gt; P2</td><td>8,3</td><td>3,7</td><td>3,0</td><td>3</td><td>2 / 3</td></tr>
+                    <tr><td>✂️ SRTF</td><td><strong>7,3</strong></td><td><strong>2,7</strong></td><td><strong>0</strong></td><td>4</td><td><strong>3 / 3</strong></td></tr>
+                    <tr><td>⏰ EDF</td><td><strong>7,3</strong></td><td><strong>2,7</strong></td><td><strong>0</strong></td><td>4</td><td><strong>3 / 3</strong></td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🎯 <strong>Chaque politique optimise autre chose</strong> : FIFO le peu de changements, le tourniquet la réactivité, l'équitable le partage, SRTF l'attente moyenne, EDF les échéances.</p>
+                </div>
+                <div class="card color4">
+                    <p>💡 Un ordinateur de bureau veut de la <strong>réactivité</strong> et de l'<strong>équité</strong> (Linux : équitable). Un robot veut tenir ses <strong>échéances</strong> : priorités bien choisies ou EDF. C'est le sujet du chapitre suivant.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== LE TEMPS RÉEL                                                 ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 4 -->
+    <section>
+        <h2>⏱️ Chapitre 4 — Le temps réel</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : les politiques classiques optimisent des <strong>moyennes</strong> (attente, réactivité). Le bilan a montré que seules les priorités bien choisies et EDF tiennent les échéances.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : comment <strong>garantir</strong> qu'une tâche finit toujours avant son échéance, même dans le pire cas ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : définition -->
+    <section>
+        <h3>⏱️ Temps réel ≠ rapide</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Un système <strong>temps réel</strong> doit fournir sa réponse <strong>avant une échéance</strong> (<em>deadline</em>). Ce qui compte, c'est le <strong>pire cas</strong>, pas la moyenne.</p>
+            </div>
+            <div class="card color2">
+                <p>🤖 Boucle moteur à 1 kHz → échéance de <strong>1 ms</strong> à chaque cycle.</p>
+                <table style="width: 100%; text-align: center;">
+                    <tr><th></th><th>Cycle 1</th><th>Cycle 2</th><th>Cycle 3</th><th>Cycle 4</th><th>Moyenne</th><th>Verdict</th></tr>
+                    <tr><td>🐇 Programme A</td><td>0,1 ms</td><td>0,1 ms</td><td style="color: red;">1,7 ms</td><td>0,1 ms</td><td>0,5 ms</td><td>❌ échéance ratée</td></tr>
+                    <tr><td>🐢 Programme B</td><td>0,7 ms</td><td>0,7 ms</td><td>0,7 ms</td><td>0,7 ms</td><td>0,7 ms</td><td>✅ temps réel</td></tr>
+                </table>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Type</th><th>Si l'échéance est ratée…</th><th>Exemple</th></tr>
+                    <tr><td>🔴 <strong>Dur</strong> (<em>hard</em>)</td><td>Défaillance du système</td><td>Airbag, freinage, commande moteur</td></tr>
+                    <tr><td>🟠 <strong>Ferme</strong> (<em>firm</em>)</td><td>Le résultat tardif ne sert plus à rien</td><td>Image vidéo arrivée trop tard</td></tr>
+                    <tr><td>🟢 <strong>Souple</strong> (<em>soft</em>)</td><td>Qualité dégradée, mais acceptable</td><td>Interface graphique, jeu vidéo</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : vocabulaire -->
+    <section>
+        <h3>📏 Le vocabulaire du temps réel</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Terme</th><th>Définition</th><th>Exemple (boucle à 1 kHz)</th></tr>
+                    <tr><td>🔁 <strong>Période</strong></td><td>Intervalle entre deux activations</td><td>1 ms</td></tr>
+                    <tr><td>🏁 <strong>Échéance</strong></td><td>Date limite pour finir le travail</td><td>Fin de la période</td></tr>
+                    <tr><td>⌛ <strong>WCET</strong></td><td><em>Worst-Case Execution Time</em> : durée d'exécution maximale</td><td>0,3 ms</td></tr>
+                    <tr><td>🐌 <strong>Latence</strong></td><td>Délai entre l'événement et le début du traitement</td><td>Réveil 40 µs en retard</td></tr>
+                    <tr><td>〰️ <strong>Gigue</strong> (<em>jitter</em>)</td><td>Variation de cette latence d'un cycle à l'autre</td><td>Entre 5 et 40 µs</td></tr>
+                    <tr><td>💥 <strong>Overrun</strong></td><td>Dépassement de l'échéance</td><td>Cycle de 1,2 ms</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : modéliser une tâche -->
+    <section>
+        <h3>📐 Décrire une tâche : T, C et U</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🔁 <strong>T, la période</strong> : la tâche se réveille toutes les T. Ex. T = 1 ms.</p>
+                    <p>⌛ <strong>C, le WCET</strong> : le temps de calcul <strong>dans le pire cas</strong> pour un réveil.</p>
+                    <p>🍕 <strong>U = C / T, l'utilisation</strong> : la part du processeur que la tâche consomme. C = 0,2 ms toutes les T = 1 ms → elle occupe le CPU <strong>20 %</strong> du temps.</p>
+                </div>
+                <div class="card color2">
+                    <p>🧪 <strong>Trouver C</strong> : on mesure 5 exécutions</p>
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Exécution</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+                        <tr><td>Durée (µs)</td><td>150</td><td>180</td><td>165</td><td style="color: red;">210</td><td>145</td></tr>
+                    </table>
+                    <ul>
+                        <li>📊 Moyenne : 170 µs → <strong>inutile</strong> ici.</li>
+                        <li>📈 Maximum mesuré : 210 µs.</li>
+                        <li>⚠️ WCET : <strong>au moins</strong> 210 µs. Un cas rare, un défaut de cache ou une interruption peut faire pire → on prend une <strong>marge</strong> (ex. C = 300 µs).</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Plusieurs tâches sur un cœur : on additionne. \(U = \sum C_i / T_i\). Si <strong>U &gt; 100 %</strong>, le processeur n'a physiquement pas le temps : des échéances seront ratées, quel que soit l'ordonnanceur.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : rate monotonic -->
+    <section>
+        <h3>🏆 Priorités fixes : Rate Monotonic</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Rappel (chapitre 3) : à tout instant, la tâche prête <strong>la plus prioritaire</strong> s'exécute et <strong>interrompt</strong> les autres. Toute la question est de <strong>bien choisir</strong> les priorités. <strong>Rate Monotonic</strong> : on donne la priorité la plus <strong>haute</strong> à la tâche la plus <strong>fréquente</strong> (T la plus petite).</p>
+            </div>
+            <div class="card color2">
+                <p>🧪 A : T = 4, C = 1 (U = 25 %, priorité haute) · B : T = 6, C = 3 (U = 50 %, priorité basse) · total 75 %</p>
+                <pre><code data-trim class="language-text">temps   0  1  2  3  4  5  6  7  8  9  10 11 12
+A       █  ·  ·  ·  █  ·  ·  ·  █  ·  ·  ·  █      A se réveille à 0, 4, 8, 12
+B       ·  █  █  █  ·  ·  █  █  ·  █  ·  ·  ·      B se réveille à 0, 6, 12
+                                ▲
+                                à 8, A interrompt B ; B finit à 10, avant son échéance 12 ✅</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Théorème (Liu &amp; Layland, 1973) : avec n tâches indépendantes, Rate Monotonic tient <strong>toutes</strong> les échéances si \(U \le n(2^{1/n}-1)\) : <strong>83 %</strong> pour 2 tâches, <strong>78 %</strong> pour 3, <strong>69 %</strong> quand n est grand. Au-delà, il faut une analyse plus fine.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : autres méthodes -->
+    <section>
+        <h3>🗂️ Les autres méthodes d'ordonnancement</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.75em;">
+                    <tr><th>Méthode</th><th>Principe</th><th>Temps réel ?</th><th>Où la trouver</th></tr>
+                    <tr><td>📅 <strong>Exécutif cyclique</strong></td><td>Une table fixe, calculée à l'avance : « de 0 à 1 ms A, puis B… »</td><td>✅ dur, très prévisible</td><td>Avionique, petits automates</td></tr>
+                    <tr><td>🏆 <strong>Rate Monotonic</strong></td><td>Priorité fixe : la plus fréquente d'abord</td><td>✅ jusqu'à ~69–83 %</td><td>FreeRTOS, QNX, Linux <code>SCHED_FIFO</code> (c'est <strong>toi</strong> qui choisis les priorités)</td></tr>
+                    <tr><td>🏁 <strong>Deadline Monotonic</strong></td><td>Priorité fixe : l'échéance la plus courte d'abord (si D &lt; T)</td><td>✅</td><td>Idem</td></tr>
+                    <tr><td>⏰ <strong>EDF</strong> (<em>Earliest Deadline First</em>)</td><td>Priorité <strong>dynamique</strong> : celle dont l'échéance est la plus proche</td><td>✅ jusqu'à <strong>100 %</strong></td><td>Linux <code>SCHED_DEADLINE</code></td></tr>
+                    <tr><td>🔄 <strong>Tourniquet</strong> (<em>round robin</em>)</td><td>Chacun son tour, pendant un quantum</td><td>⚠️ à priorité égale seulement</td><td>Linux <code>SCHED_RR</code>, FreeRTOS</td></tr>
+                    <tr><td>⚖️ <strong>Équitable</strong> (<em>fair</em>)</td><td>Chacun reçoit une part du CPU proportionnelle à son poids (<code>nice</code>)</td><td>❌ aucune échéance garantie</td><td>Linux <code>SCHED_OTHER</code> (CFS, puis EEVDF depuis 6.6)</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Linux par défaut est « fair »</strong>, pas « monotonic » : il partage équitablement pour que le PC reste fluide, sans notion d'échéance. Pour du temps réel, on passe les threads critiques en <code>SCHED_FIFO</code> (priorités fixes) ou <code>SCHED_DEADLINE</code> (EDF).</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : interdits -->
+    <section>
+        <h3>🚫 Ce qu'on ne fait pas dans une boucle temps réel</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <table style="width: 100%;">
+                    <tr><th>Opération</th><th>Pourquoi c'est dangereux</th><th>À la place</th></tr>
+                    <tr><td><code>new</code>, <code>malloc</code>, <code>push_back</code></td><td>Durée imprévisible, verrou caché</td><td>Tout <strong>préallouer</strong> (<code>reserve</code>, <code>std::array</code>, pool)</td></tr>
+                    <tr><td><code>printf</code>, <code>std::cout</code>, fichiers</td><td>Entrées/sorties bloquantes</td><td>File vers un thread de <strong>journalisation</strong></td></tr>
+                    <tr><td>Mutex ordinaire</td><td>Attente, inversion de priorité</td><td>Mutex à héritage de priorité, file sans verrou</td></tr>
+                    <tr><td>Exceptions</td><td>Durée difficile à borner</td><td>Codes de retour</td></tr>
+                    <tr><td>Boucle sans borne</td><td>Échéance ratée</td><td>Nombre maximal d'itérations</td></tr>
+                    <tr><td>Défaut de page</td><td>Le noyau va chercher la page : pause</td><td><code>mlockall()</code> au démarrage</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Trois phases</strong> : 🏗️ <strong>initialisation</strong> (tout est permis : allouer, ouvrir, créer) → 🔁 <strong>boucle RT</strong> (lire capteurs → calculer → écrire moteurs → dormir) → 🧹 <strong>arrêt</strong> (tout est permis).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== LINUX TEMPS RÉEL                                              ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 5 -->
+    <section>
+        <h2>🐧 Chapitre 5 — Linux temps réel</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : on connaît la théorie : priorités fixes ou échéances, WCET, utilisation, et ce qu'il faut éviter dans une boucle temps réel.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : comment appliquer tout cela <strong>concrètement</strong> sous Linux, avec nos <code>std::jthread</code> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : PREEMPT_RT -->
+    <section>
+        <h3>🐧 Linux est-il temps réel ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🖥️ <strong>Linux classique</strong> : optimisé pour le <strong>débit</strong> moyen. Certaines parties du noyau ne peuvent pas être interrompues → latences de pire cas de l'ordre de la <strong>milliseconde</strong>.</p>
+                </div>
+                <div class="card color2">
+                    <p>⚡ <strong>PREEMPT_RT</strong> : rend <strong>presque tout</strong> le noyau préemptible, traite les interruptions dans des threads, ajoute l'héritage de priorité aux verrous du noyau → latences de quelques <strong>dizaines de µs</strong>.</p>
+                    <p>📅 Intégré au noyau officiel depuis <strong>Linux 6.12</strong> (2024), mais il faut un noyau <em>compilé</em> avec.</p>
+                    <pre><code data-trim class="language-bash">uname -v    # contient "PREEMPT_RT" ?</code></pre>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>📋 <strong>Un noyau RT ne suffit pas : ton programme doit suivre 5 règles</strong>, détaillées dans les diapos suivantes.</p>
+                <ol>
+                    <li>🏆 Threads critiques en <code>SCHED_FIFO</code> avec une priorité choisie → <em>Politiques d'ordonnancement</em>, <em>SCHED_FIFO en détail</em>.</li>
+                    <li>🔁 Boucle à <strong>échéance absolue</strong> sur une horloge monotone → <em>Boucle périodique</em>, <em>Horloges</em>.</li>
+                    <li>🔒 Mémoire verrouillée : <code>mlockall</code> → <em>Défauts de page</em>.</li>
+                    <li>🚫 Rien de bloquant dans la boucle → <em>Ce qu'on ne fait pas…</em> (chapitre 4).</li>
+                    <li>🔄 Mutex à héritage de priorité ou files non bloquantes → chapitres 6 et 7.</li>
+                </ol>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🧩 RTAI et Xenomai : l'approche « double noyau » -->
+    <section>
+        <h3>🧩 RTAI et Xenomai : l'approche « double noyau »</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>⚡ <strong>PREEMPT_RT</strong> : <strong>un seul noyau</strong>. On rend Linux lui-même préemptible.</p>
+                    <pre><code data-trim class="language-text">┌──────────────────────────────┐
+│ tâches RT  +  tâches Linux   │
+├──────────────────────────────┤
+│ noyau Linux préemptible      │
+├──────────────────────────────┤
+│ matériel                     │
+└──────────────────────────────┘</code></pre>
+                </div>
+                <div class="card color1">
+                    <p>🧩 <strong>RTAI</strong> (Politecnico di Milano, 1999) et <strong>Xenomai</strong> : <strong>deux noyaux</strong>. Un petit noyau temps réel passe <strong>sous</strong> Linux ; Linux n'est plus que sa tâche la <strong>moins</strong> prioritaire.</p>
+                    <pre><code data-trim class="language-text">┌───────────────┬──────────────┐
+│ tâches Linux  │              │
+├───────────────┤  tâches RT   │
+│ noyau Linux   │              │
+│ (= tâche de   │              │
+│  plus basse   │              │
+│  priorité)    │              │
+├───────────────┴──────────────┤
+│ micro-noyau RT + I-pipe      │ ◀ reçoit les interruptions en premier
+├──────────────────────────────┤
+│ matériel                     │
+└──────────────────────────────┘</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Le double noyau a longtemps été <strong>la</strong> solution pour le temps réel dur sous Linux (machines-outils avec LinuxCNC, robotique). Depuis que PREEMPT_RT est dans le noyau officiel, on le réserve aux besoins de latence de <strong>quelques microsecondes</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ⚖️ PREEMPT_RT ou double noyau ? -->
+    <section>
+        <h3>⚖️ PREEMPT_RT ou double noyau ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.85em;">
+                    <tr><th></th><th>⚡ PREEMPT_RT</th><th>🧩 RTAI / Xenomai</th></tr>
+                    <tr><td><strong>Pire latence</strong>*</td><td>~ 10–100 µs</td><td>~ quelques µs</td></tr>
+                    <tr><td><strong>API</strong></td><td>POSIX standard, <code>std::thread</code></td><td>API propre (<code>rt_task_*</code>) ; Xenomai offre aussi une couche POSIX</td></tr>
+                    <tr><td><strong>Appel système Linux dans une tâche RT</strong></td><td>✅ normal</td><td>⚠️ la tâche <strong>quitte</strong> le temps réel le temps de l'appel</td></tr>
+                    <tr><td><strong>Pilotes</strong></td><td>✅ tous ceux de Linux</td><td>⚠️ pilotes spéciaux (RTnet, Comedi…)</td></tr>
+                    <tr><td><strong>Noyaux supportés</strong></td><td>✅ officiel depuis Linux 6.12</td><td>⚠️ correctif externe, en retard sur les versions de Linux</td></tr>
+                    <tr><td><strong>Priorités</strong></td><td>1…99, <strong>plus grand</strong> = plus prioritaire</td><td>RTAI : <strong>0</strong> = la plus haute (piège !)</td></tr>
+                </table>
+                <p style="font-size: 0.7em;">* ordres de grandeur, à mesurer sur le matériel.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 🧩 Programmer avec RTAI -->
+    <section>
+        <h3>🧩 Programmer avec RTAI</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>🔎 <strong>Esquisse RTAI</strong> (API LXRT, espace utilisateur ; non compilée ici) :</p>
+                <pre><code data-trim class="language-c">RT_TASK* t = rt_task_init_schmod(nam2num("MOTEUR"), 0, 0, 0, SCHED_FIFO, 0x1);
+mlockall(MCL_CURRENT | MCL_FUTURE);
+rt_set_oneshot_mode();
+start_rt_timer(0);
+RTIME periode = nano2count(1000000);                 /* 1 ms */
+rt_make_hard_real_time();                            /* passer sous le noyau RTAI */
+rt_task_make_periodic(t, rt_get_time() + periode, periode);
+while (actif) { cycle(); rt_task_wait_period(); }
+rt_make_soft_real_time();                            /* revenir sous Linux */
+rt_task_delete(t);</code></pre>
+            </div>
+            <div class="card color1">
+                <p>📚 <code>rt_make_hard_real_time()</code> fait passer la tâche sous le contrôle du <strong>noyau RTAI</strong> : à partir de là, elle n'est plus ordonnancée par Linux. Un <code>printf</code> ou une lecture de fichier la ferait <strong>repasser</strong> sous Linux et perdre ses garanties.</p>
+            </div>
+            <div class="card color3">
+                <p>⚠️ Priorités RTAI : <strong>0 = la plus haute</strong>, à l'inverse de <code>SCHED_FIFO</code>. Les périodes se donnent en « tics » du timer RTAI (<code>nano2count</code>).</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : 📋 Les politiques d'ordonnancement Linux -->
+    <section>
+        <h3>📋 Les politiques d'ordonnancement Linux</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <table style="width: 100%;">
+                        <tr><th>Politique</th><th>Réglage</th><th>Fonctionnement</th></tr>
+                        <tr><td><code>SCHED_DEADLINE</code></td><td>budget, échéance, période</td><td>EDF : le noyau garantit le budget</td></tr>
+                        <tr><td><code>SCHED_FIFO</code> ⭐</td><td>priorité 1…99</td><td>Priorités fixes, pas de quantum</td></tr>
+                        <tr><td><code>SCHED_RR</code></td><td>priorité 1…99</td><td>Comme FIFO + tourniquet à priorité égale</td></tr>
+                        <tr><td><code>SCHED_OTHER</code></td><td><code>nice</code> −20…19</td><td>Défaut : partage équitable</td></tr>
+                        <tr><td><code>SCHED_IDLE</code></td><td>—</td><td>Seulement quand rien d'autre ne tourne</td></tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">  + prioritaire
+  ▲  SCHED_DEADLINE
+  │  SCHED_FIFO / RR    99  (le plus fort)
+  │                      …
+  │                       1  (le plus faible)
+  │  SCHED_OTHER   nice -20  (gros poids)
+  │                       0  (défaut)
+  │                      19  (« gentil »)
+  ▼  SCHED_IDLE
+  − prioritaire</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 🔢 Priorités temps réel et nice -->
+    <section>
+        <h3>🔢 Priorités temps réel et <code>nice</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🏆 <strong>Priorité RT</strong> : <strong>plus grand = plus prioritaire</strong>. Un thread FIFO de priorité <strong>1</strong> passe <strong>toujours</strong> devant n'importe quel thread <code>SCHED_OTHER</code>, même <code>nice -20</code>.</p>
+                </div>
+                <div class="card color1">
+                    <p>😇 <strong><code>nice</code></strong> : ne joue qu'<strong>entre</strong> threads <code>SCHED_OTHER</code>. <strong>Plus grand = plus « gentil »</strong> = moins de CPU. Un cran ≈ 10 % de CPU en plus ou en moins. Ce n'est <strong>pas</strong> une priorité stricte : un thread <code>nice 19</code> tourne quand même un peu.</p>
+                </div>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-bash">nice -n 10 ./calcul_long                   # lancer en "gentil" (baisser : pas besoin de root)
+sudo chrt -f 80 ./robot                    # lancer en SCHED_FIFO priorité 80
+ps -eLo pid,tid,cls,rtprio,ni,comm         # politique (cls), priorité RT, nice de chaque thread
+ulimit -r                                  # priorité RT max autorisée sans root</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Piège</strong> : <code>top</code> affiche une colonne <code>PR</code> à une autre échelle (20 + nice pour les threads normaux, valeur négative ou <code>rt</code> pour les threads temps réel). Utilise <code>ps … rtprio,ni</code>. Garde les priorités 90–99 pour le système.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : SCHED_FIFO -->
+    <section>
+        <h3>🥇 <code>SCHED_FIFO</code> en détail</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Les 3 règles</strong></p>
+                <ol>
+                    <li>🏆 Le thread prêt de <strong>plus haute priorité</strong> s'exécute, immédiatement (il préempte les autres).</li>
+                    <li>⏱️ <strong>Pas de quantum</strong> : il garde le CPU jusqu'à ce qu'il <strong>se bloque</strong> (sommeil, mutex, entrée/sortie), appelle <code>sched_yield()</code>, ou qu'un thread plus prioritaire arrive.</li>
+                    <li>🚶 À priorité <strong>égale</strong> : premier arrivé, premier servi (<em>First In, First Out</em>). Un thread préempté reste <strong>en tête</strong> de sa file ; un thread qui se réveille va <strong>en queue</strong>.</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p>🧪 A : FIFO 80 · B et C : FIFO 50 · tous sur le même cœur</p>
+                <pre><code data-trim class="language-text">temps   0  1  2  3  4  5  6  7  8  9
+A (80)  ·  ·  █  █  ·  ·  ·  ·  ·  ·     A se réveille à 2, se rendort à 4
+B (50)  █  █  ·  ·  █  █  ·  ·  ·  ·     préempté à 2, REPREND à 4 (tête de file), se bloque à 6
+C (50)  ·  ·  ·  ·  ·  ·  █  █  █  █     prêt depuis 0, n'a la main qu'à 6 : pas de quantum !</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🔄 Avec <strong><code>SCHED_RR</code></strong>, B et C auraient alterné toutes les 100 ms (quantum par défaut).</p>
+                </div>
+                <div class="card color3">
+                    <p>⚠️ Un thread FIFO qui boucle sans jamais dormir <strong>bloque son cœur</strong>. Garde-fou de Linux : par défaut, les threads RT n'ont droit qu'à 95 % du temps (<code>/proc/sys/kernel/sched_rt_runtime_us</code>).</p>
+                </div>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🚧 Peut-on régler finement un std::jthread ? -->
+    <section>
+        <h3>🚧 Peut-on régler finement un <code>std::jthread</code> ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 Non : la norme C++ ne connaît ni priorité, ni politique d'ordonnancement, ni cœur CPU, ni taille de pile. Il faut passer par l'API C POSIX, via <strong><code>native_handle()</code></strong> (un <code>pthread_t</code> sous Linux et QNX).</p>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.8em;">
+                    <tr><th>Réglage</th><th><code>std::jthread</code></th><th>API C POSIX</th></tr>
+                    <tr><td>🏷️ Nom (visible dans <code>top -H</code>, <code>gdb</code>)</td><td>❌ → <code>pthread_setname_np(native_handle(), …)</code></td><td><code>pthread_setname_np</code></td></tr>
+                    <tr><td>🏆 Politique + priorité</td><td>⚠️ <strong>après</strong> le démarrage, via <code>native_handle()</code></td><td>✅ <strong>avant</strong> : <code>pthread_attr_setschedpolicy</code>, <code>…setschedparam</code></td></tr>
+                    <tr><td>📌 Cœur CPU (affinité)</td><td>⚠️ après, via <code>pthread_setaffinity_np</code></td><td>✅ avant : <code>pthread_attr_setaffinity_np</code></td></tr>
+                    <tr><td>📏 Taille de pile</td><td>❌ impossible</td><td>✅ <code>pthread_attr_setstacksize</code></td></tr>
+                    <tr><td>🧱 Pile en mémoire préallouée</td><td>❌ impossible</td><td>✅ <code>pthread_attr_setstack</code></td></tr>
+                    <tr><td>🛑 Arrêt</td><td>✅ <code>stop_token</code> (coopératif)</td><td>⚠️ <code>pthread_cancel</code> (brutal, dangereux en C++)</td></tr>
+                    <tr><td>🧹 RAII, exceptions, lambdas</td><td>✅</td><td>❌ fonction <code>void* f(void*)</code></td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : API C -->
+    <section>
+        <h3>🔧 Les API C pour régler un thread</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp" style="max-height: none;">std::latch configure{1};
+std::jthread moteur([&amp;] { configure.wait(); boucle_moteur(); }); // attend le feu vert
+pthread_t h = moteur.native_handle();
+pthread_setname_np(h, "moteur");             // 1. nom (15 caractères max)
+cpu_set_t cpus;                              // 2. n'utiliser que le CPU 1
+CPU_ZERO(&amp;cpus);
+CPU_SET(1, &amp;cpus);
+pthread_setaffinity_np(h, sizeof cpus, &amp;cpus);
+sched_param p{};                             // 3. SCHED_FIFO, priorité 80
+p.sched_priority = 80;
+if (int err = pthread_setschedparam(h, SCHED_FIFO, &amp;p))
+    std::cerr &lt;&lt; std::strerror(err) &lt;&lt; '\n'; // EPERM sans droits
+configure.count_down();                      // 4. feu vert</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🚦 <strong>Pourquoi le <code>latch</code> ?</strong> Le thread démarre <em>avant</em> d'être configuré. Sans lui, il commencerait sa boucle en priorité normale, sur n'importe quel cœur.</p>
+                </div>
+                <div class="card color2">
+                    <p>🧪 <code>exemples/16_configurer_thread.cpp</code> sans root :</p>
+                    <pre><code data-trim class="language-text">SCHED_FIFO : Operation not permitted
+priorités SCHED_FIFO : 1 à 99
+moteur : nom=moteur politique=SCHED_OTHER cpu=1</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <code>std::jthread</code> + <code>native_handle()</code> pour la priorité, le nom et l'affinité ; <code>pthread_create</code> avec attributs pour maîtriser la <strong>pile</strong>. Les fonctions <code>pthread_*</code> <strong>renvoient</strong> leur code d'erreur : on teste la valeur de retour, pas <code>errno</code>. Les fonctions <code>…_np</code> (<em>non portable</em>) sont propres à Linux.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : boucle périodique -->
+    <section>
+        <h3>🔁 Écrire une boucle périodique</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>❌ <strong>Dérive</strong></p>
+                    <pre><code data-trim class="language-cpp">while (actif)
+{
+    cycle();              // 0,3 ms
+    sleep_for(1ms);       // + 1 ms
+}   // période réelle : 1,3 ms !</code></pre>
+                    <p>⏳ Le temps de calcul <strong>s'ajoute</strong> à l'attente et les retards s'accumulent.</p>
+                </div>
+                <div class="card color2">
+                    <p>✅ <strong>Échéance absolue</strong></p>
+                    <pre><code data-trim class="language-cpp">using namespace std::chrono;
+auto prochain = steady_clock::now();
+while (actif)
+{
+    prochain += 1ms;
+    cycle();
+    if (steady_clock::now() &gt; prochain)
+        ++echeances_ratees;   // overrun
+    std::this_thread::sleep_until(prochain);
+}</code></pre>
+                    <p>🎯 On vise une <strong>date</strong>, pas une durée : un retard n'est pas reporté sur les cycles suivants.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Si le cycle déborde</strong> (overrun), il faut décider : rattraper les cycles manqués, les sauter, se recaler sur maintenant, passer en mode dégradé, ou arrêter le robot proprement.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : horloges -->
+    <section>
+        <h3>🕰️ Quelle horloge choisir ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>C++ (<code>std::chrono</code>)</th><th>POSIX (<code>clock_gettime</code>)</th><th>Ce qu'elle mesure</th><th>Usage</th></tr>
+                    <tr><td><code>system_clock</code></td><td><code>CLOCK_REALTIME</code></td><td>L'heure du calendrier. Peut <strong>sauter</strong> en avant ou en arrière (NTP, réglage manuel)</td><td>Horodater un journal</td></tr>
+                    <tr><td><code>steady_clock</code> ⭐</td><td><code>CLOCK_MONOTONIC</code> ⭐</td><td>Temps écoulé depuis le démarrage. <strong>Ne recule jamais</strong></td><td>Périodes, durées, échéances</td></tr>
+                    <tr><td><code>high_resolution_clock</code></td><td>—</td><td>Simple alias de l'une des deux précédentes</td><td>À éviter : on ne sait pas laquelle</td></tr>
+                </table>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Piège de vocabulaire</strong> : <code>CLOCK_REALTIME</code> veut dire « heure réelle du calendrier », <strong>pas</strong> « temps réel ». Pour le temps réel, on utilise <code>CLOCK_MONOTONIC</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ⏱️ Les autres horloges POSIX -->
+    <section>
+        <h3>⏱️ Les autres horloges POSIX</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%;">
+                    <tr><th>Horloge</th><th>Ce qu'elle mesure</th><th>Usage</th></tr>
+                    <tr><td><code>CLOCK_MONOTONIC_RAW</code></td><td>Monotone, sans correction NTP</td><td>Mesures matérielles fines</td></tr>
+                    <tr><td><code>CLOCK_BOOTTIME</code></td><td>Monotone, compte aussi la mise en veille</td><td>Délais « réels » sur portable</td></tr>
+                    <tr><td><code>CLOCK_THREAD_CPUTIME_ID</code></td><td>Temps CPU consommé par <strong>ce</strong> thread</td><td>Estimer le C (WCET) d'un cycle</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>🧪 <strong>Mesurer le C (WCET) d'un cycle</strong> : temps CPU <em>réellement consommé</em>, sans compter les moments où le thread a été préempté</p>
+                <pre><code data-trim class="language-cpp">timespec t0, t1;
+clock_gettime(CLOCK_THREAD_CPUTIME_ID, &amp;t0);
+cycle();
+clock_gettime(CLOCK_THREAD_CPUTIME_ID, &amp;t1);
+long ns = (t1.tv_sec - t0.tv_sec) * 1'000'000'000L + (t1.tv_nsec - t0.tv_nsec);</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 <code>CLOCK_MONOTONIC</code> mesure le temps <strong>écoulé</strong> (préemptions comprises) : c'est lui qui compte pour l'échéance. <code>CLOCK_THREAD_CPUTIME_ID</code> mesure le <strong>travail</strong> : c'est lui qui sert à estimer C.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : version POSIX -->
+    <section>
+        <h3>🐧 La boucle en version POSIX</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp" style="max-height: none;">timespec prochain;                              // { tv_sec, tv_nsec }
+clock_gettime(CLOCK_MONOTONIC, &amp;prochain);       // date de départ
+
+while (actif)
+{
+    prochain.tv_nsec += 1'000'000;               // + 1 ms
+    if (prochain.tv_nsec &gt;= 1'000'000'000)       // normaliser :
+    {                                            // tv_nsec doit rester &lt; 1 s
+        prochain.tv_nsec -= 1'000'000'000;
+        ++prochain.tv_sec;
+    }
+    // dormir JUSQU'À la date "prochain" (TIMER_ABSTIME = date absolue)
+    while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &amp;prochain, nullptr) == EINTR)
+        ;                                        // réveillé par un signal : on se rendort
+    cycle();
+}</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🤔 <strong>Pourquoi pas <code>sleep_until</code> ?</strong> Dans libstdc++ (GCC), <code>sleep_until</code> lit l'heure, calcule une <strong>durée</strong>, puis dort cette durée. Si le thread est interrompu <em>entre</em> les deux, il dort trop longtemps.</p>
+                </div>
+                <div class="card color1">
+                    <p>✅ Avec <code>TIMER_ABSTIME</code>, c'est le <strong>noyau</strong> qui compare avec la date : aucun trou. Et l'on choisit explicitement l'horloge.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Exemple complet : <code>exemples/11_tache_periodique_rt.cpp</code> (avec <code>SCHED_FIFO</code>, <code>mlockall</code> et mesure du pire retard).</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 📄 Le défaut de page -->
+    <section>
+        <h3>📄 Le défaut de page</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📚 <strong>Mémoire virtuelle</strong> : ton programme voit des adresses « virtuelles » découpées en <strong>pages</strong> de 4 Kio. Le noyau associe chaque page à de la vraie RAM… <strong>seulement quand on y touche</strong>.</p>
+                    <p>💥 <strong>Défaut de page</strong> (<em>page fault</em>) : le processeur accède à une page pas encore en RAM → il <strong>s'arrête</strong>, le noyau trouve une page libre (ou la relit depuis le disque si elle était en <em>swap</em>), puis le programme reprend.</p>
+                    <ul>
+                        <li>🟡 <strong>Mineur</strong> : page neuve ou en cache → quelques µs.</li>
+                        <li>🔴 <strong>Majeur</strong> : lecture disque → des <strong>millisecondes</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p>🧪 <code>exemples/17_defauts_de_page.cpp</code></p>
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Toucher 256 Mio</th><th>Défauts</th><th>Durée</th></tr>
+                        <tr><td>1er passage</td><td>65 539</td><td>34 ms</td></tr>
+                        <tr><td>2e passage</td><td>0</td><td>0,5 ms</td></tr>
+                    </table>
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Toucher 1 Mio neuf</th><th>Défauts</th><th>Durée</th></tr>
+                        <tr><td>sans <code>mlockall</code></td><td>255</td><td>112 µs</td></tr>
+                        <tr><td>avec <code>mlockall</code></td><td>0</td><td>1 µs</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 🔒 mlockall : garder la mémoire en RAM -->
+    <section>
+        <h3>🔒 <code>mlockall</code> : garder la mémoire en RAM</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp">mlockall(MCL_CURRENT | MCL_FUTURE);
+// MCL_CURRENT : charge et verrouille en RAM toutes les pages déjà utilisées
+// MCL_FUTURE  : les pages allouées plus tard seront chargées DÈS l'allocation
+// => jamais de swap, et plus de défaut de page pendant la boucle</code></pre>
+            </div>
+            <div class="card color2">
+                <p>🔥 <strong>Préchauffer la pile</strong> : la toucher une fois au démarrage, pour que ses pages soient déjà en RAM</p>
+                <pre><code data-trim class="language-cpp">void prechauffer_pile()
+{
+    volatile char pile[256 * 1024];          // 256 Kio de la pile du thread
+    for (std::size_t i = 0; i &lt; sizeof pile; i += 4096)
+        pile[i] = 0;                         // un octet par page de 4 Kio
+}</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ Sans root, la mémoire verrouillable est limitée (<code>ulimit -l</code>, souvent 8 Mio) : au-delà, <code>malloc</code> échoue. On l'augmente dans <code>/etc/security/limits.conf</code> ou avec <code>LimitMEMLOCK=</code> (systemd).</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : recette -->
+    <section>
+        <h3>📝 Recette d'un programme temps réel sous Linux</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ol>
+                    <li>🔒 <code>mlockall(MCL_CURRENT | MCL_FUTURE)</code> : la mémoire reste en RAM, aucun défaut de page.</li>
+                    <li>📦 <strong>Préallouer</strong> tout (buffers, files, objets) et toucher la pile une fois.</li>
+                    <li>🧵 Créer le thread en <code>SCHED_FIFO</code> avec une pile de taille fixe (<code>pthread_attr_setstacksize</code>).</li>
+                    <li>📌 Optionnel : l'épingler sur un cœur (<code>pthread_setaffinity_np</code>, <code>taskset</code>).</li>
+                    <li>🔁 Boucle à <strong>échéance absolue</strong>, sans allocation ni entrée/sortie.</li>
+                    <li>📊 <strong>Mesurer</strong> : pire latence, nombre d'échéances ratées.</li>
+                </ol>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🧪 <code>exemples/11_tache_periodique_rt.cpp</code>, PC de bureau, <strong>sans</strong> root (repli en <code>SCHED_OTHER</code>), 1 000 cycles de 1 ms :</p>
+                    <pre><code data-trim class="language-text">pire retard de réveil : 70 µs</code></pre>
+                </div>
+                <div class="card color1">
+                    <p>📏 <strong>Mesurer la machine</strong> avec <code>cyclictest</code> pendant qu'une charge tourne (<code>stress-ng</code>) :</p>
+                    <pre><code data-trim class="language-bash">sudo cyclictest -m -p 80 -i 1000 -D 60</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== INVERSION DE PRIORITÉ                                         ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 6 -->
+    <section>
+        <h2>🔄 Chapitre 6 — L'inversion de priorité</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : nos threads ont des priorités <code>SCHED_FIFO</code> bien choisies… et partagent des données protégées par des mutex (chapitre 2).</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : comment un thread de <strong>basse</strong> priorité peut-il bloquer le thread le <strong>plus</strong> prioritaire, et comment l'éviter ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : le problème -->
+    <section>
+        <h3>🔄 L'inversion de priorité</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table style="width: 100%;">
+                    <tr><th>Thread</th><th>Priorité</th><th>Rôle</th></tr>
+                    <tr><td>🔴 <strong>H</strong> (<em>High</em>, haute)</td><td>80</td><td>Asservissement moteur — a besoin du mutex</td></tr>
+                    <tr><td>🟠 <strong>M</strong> (<em>Medium</em>, moyenne)</td><td>50</td><td>Calcul long — n'utilise <strong>pas</strong> le mutex</td></tr>
+                    <tr><td>🟢 <strong>L</strong> (<em>Low</em>, basse)</td><td>20</td><td>Mise à jour d'un état partagé — <strong>tient</strong> le mutex</td></tr>
+                </table>
+            </div>
+            <div class="card color2">
+                <p>🎬 <strong>Sans héritage de priorité</strong> (tous <code>SCHED_FIFO</code>, un seul cœur) — █ s'exécute, ░ bloqué sur le mutex</p>
+                <pre><code data-trim class="language-text">temps    0  1  2  3  4  5  6  7  8  9  10
+H (80)   ·  ·  ░  ░  ░  ░  ░  ░  ░  █  █     2 : H se réveille, demande le mutex → bloqué
+M (50)   ·  ·  ·  █  █  █  █  █  ·  ·  ·     3 : M se réveille, plus prioritaire que L
+L (20)   █  █  █  ·  ·  ·  ·  ·  █  ·  ·     L tient le mutex, mais M l'empêche de tourner
+                                 ▲ 8 : M a fini, L rend enfin le mutex → H repart à 9</code></pre>
+            </div>
+            <div class="card color3">
+                <p>💥 H (priorité 80) a attendu <strong>M</strong> (priorité 50), un thread qui n'a <strong>rien à voir</strong> avec le mutex. Si M calcule 1 seconde, H rate 1 000 échéances.</p>
+            </div>
+            <div class="card color4">
+                <p>🚀 <strong>Mars Pathfinder, 1997</strong> : le robot redémarrait en boucle sur Mars à cause de ce scénario exact. Corrigé à distance… en activant l'héritage de priorité sur un mutex.</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 🛡️ La solution : l'héritage de priorité -->
+    <section>
+        <h3>🛡️ La solution : l'héritage de priorité</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Héritage de priorité</strong> : tant que H attend le mutex, L <strong>hérite</strong> de la priorité 80. M ne peut plus le doubler ; L finit vite, rend le mutex, H repart.</p>
+                <pre><code data-trim class="language-text">temps        0  1  2  3  4  5  6  7  8  9  10
+H (80)       ·  ·  ░  ░  █  █  ·  ·  ·  ·  ·     H finit à 6 au lieu de 11
+M (50)       ·  ·  ·  ·  ·  ·  █  █  █  █  █
+L (20 → 80)  █  █  █  █  ·  ·  ·  ·  ·  ·  ·     de 2 à 4, L tourne avec la priorité de H</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 Deux questions : <strong>qui</strong> reçoit la priorité, et <strong>laquelle</strong> ? Deux réponses possibles : la calculer au moment du conflit (<strong>héritage</strong>) ou la fixer à l'avance (<strong>plafond</strong>).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 🎯 Héritage : qui reçoit quelle priorité ? -->
+    <section>
+        <h3>🎯 Héritage : qui reçoit quelle priorité ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📏 <strong>Les règles</strong> (Linux, QNX, FreeRTOS)</p>
+                <ol>
+                    <li>🎯 <strong>Qui ?</strong> Le <strong>détenteur</strong> du mutex. Le noyau le connaît : dans un mutex à héritage, l'entier du <code>futex</code> contient l'identifiant (TID) du propriétaire.</li>
+                    <li>📈 <strong>Quelle priorité ?</strong> Le <strong>maximum</strong> entre sa priorité de base et celle du thread <strong>le plus prioritaire</strong> qui attend <strong>l'un</strong> des mutex qu'il détient.</li>
+                    <li>⛓️ <strong>En chaîne</strong> : si le détenteur attend lui-même un autre mutex, le propriétaire de celui-ci hérite aussi. Le noyau remonte la chaîne.</li>
+                    <li>📉 <strong>Jusqu'à quand ?</strong> Au <code>unlock()</code>, il redescend au maximum de sa base et des attentes qui restent sur ses <strong>autres</strong> mutex.</li>
+                    <li>🏆 <strong>Qui obtient le mutex libéré ?</strong> Le thread en attente <strong>le plus prioritaire</strong>, pas le premier arrivé.</li>
+                </ol>
+            </div>
+            <div class="card color2">
+                <p>⛓️ <strong>Exemple de chaîne</strong></p>
+                <pre><code data-trim class="language-text">H (80) attend le mutex A, détenu par L (20)  ⇒  L passe à 80
+L      attend le mutex B, détenu par X (10)  ⇒  X passe à 80 aussi
+X rend B : X redescend à 10, L obtient B
+L rend A : L redescend à 20, H obtient A</code></pre>
+                <p>💡 Rien à calculer à la main : il suffit de créer le mutex avec <code>PTHREAD_PRIO_INHERIT</code> (Linux, QNX) ; c'est automatique avec FreeRTOS.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 🧱 Le plafond de priorité : décider à l'avance -->
+    <section>
+        <h3>🧱 Le plafond de priorité : décider à l'avance</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Plafond</strong> (<code>PTHREAD_PRIO_PROTECT</code>) : chaque mutex a une priorité <strong>plafond</strong>. Dès qu'un thread <strong>prend</strong> le mutex, il monte au plafond, même sans conflit, et redescend au <code>unlock()</code>.</p><p>📐 <strong>Comment choisir</strong> : plafond = priorité du thread <strong>le plus prioritaire</strong> qui utilise ce mutex. On fait la liste à la conception.</p>
+            </div>
+            <div class="card color2">
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>Mutex</th><th>Utilisé par</th><th>Plafond</th></tr>
+                    <tr><td><code>etat_robot</code></td><td>H (80), L (20)</td><td><strong>80</strong></td></tr>
+                    <tr><td><code>journal</code></td><td>M (50), L (20)</td><td><strong>50</strong></td></tr>
+                </table>
+                <pre><code data-trim class="language-cpp">pthread_mutexattr_setprotocol(&amp;attr, PTHREAD_PRIO_PROTECT);
+pthread_mutexattr_setprioceiling(&amp;attr, 80);   // etat_robot : plafond = H</code></pre>
+            </div>
+            <div class="card color3">
+                <p>⚠️ Testé ici sans droits temps réel : <code>pthread_mutex_lock</code> renvoie <code>EINVAL</code>. Le thread doit être en <code>SCHED_FIFO</code>/<code>SCHED_RR</code> avec une priorité ≤ au plafond.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : ⚖️ Héritage ou plafond ? -->
+    <section>
+        <h3>⚖️ Héritage ou plafond ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.9em;">
+                    <tr><th></th><th>🛡️ Héritage (<code>PRIO_INHERIT</code>)</th><th>🧱 Plafond (<code>PRIO_PROTECT</code>)</th></tr>
+                    <tr><td>La priorité monte…</td><td>seulement en cas de <strong>conflit</strong></td><td>à <strong>chaque</strong> <code>lock()</code></td></tr>
+                    <tr><td>Configuration</td><td>aucune</td><td>calculer chaque plafond, et le tenir à jour</td></tr>
+                    <tr><td>Coût sans conflit</td><td>nul</td><td>2 changements de priorité par section critique</td></tr>
+                    <tr><td>Attente maximale de H</td><td>peut s'additionner sur plusieurs mutex</td><td>au plus <strong>une</strong> section critique</td></tr>
+                    <tr><td>Interblocage</td><td>possible</td><td>impossible sur un cœur</td></tr>
+                    <tr><td>Disponible</td><td>Linux, QNX, FreeRTOS</td><td>Linux, QNX (pas FreeRTOS)</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 En pratique : <strong>héritage</strong> par défaut (rien à maintenir). <strong>Plafond</strong> dans les systèmes certifiés, où il faut <strong>prouver</strong> une borne sur l'attente.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 💻 En C++ : un mutex à héritage de priorité -->
+    <section>
+        <h3>💻 En C++ : un mutex à héritage de priorité</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>⚠️ <code>std::mutex</code> <strong>n'offre pas</strong> cette option → on enveloppe un mutex POSIX (<code>exemples/12_heritage_priorite.cpp</code>) :</p>
+                <pre><code data-trim class="language-cpp" style="max-height: none;">class MutexPI
+{
+public:
+    MutexPI()
+    {
+        pthread_mutexattr_t attr;
+        pthread_mutexattr_init(&amp;attr);
+        pthread_mutexattr_setprotocol(&amp;attr, PTHREAD_PRIO_INHERIT);
+        pthread_mutex_init(&amp;m_mutex, &amp;attr);
+        pthread_mutexattr_destroy(&amp;attr);
+    }
+    ~MutexPI() { pthread_mutex_destroy(&amp;m_mutex); }
+    void lock()   { pthread_mutex_lock(&amp;m_mutex); }
+    void unlock() { pthread_mutex_unlock(&amp;m_mutex); }
+private:
+    pthread_mutex_t m_mutex;
+};
+
+MutexPI m;
+std::scoped_lock l(m); // marche avec les verrous standard</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== COMMUNIQUER ENTRE THREAD RT ET NON RT                         ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 7 -->
+    <section>
+        <h2>🏗️ Chapitre 7 — Communiquer entre temps réel et non temps réel</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : même avec l'héritage de priorité, un mutex peut faire <strong>attendre</strong> la boucle temps réel.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : comment la boucle moteur peut-elle échanger des données avec la vision, l'interface ou le journal <strong>sans jamais attendre</strong> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : architecture -->
+    <section>
+        <h3>🏗️ Séparer le temps réel du reste</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">  ┌──────────── Threads NON temps réel (SCHED_OTHER) ────────────┐
+  │   Planification     Vision (caméra, IA)     Interface, journal │
+  └───────┬───────────────────────────────────────────▲─────────┘
+          │ consignes                                 │ télémétrie
+          ▼  (file SPSC)                              │ (file SPSC)
+  ┌──────────── Thread temps réel 1 kHz (SCHED_FIFO 80) ──────────┐
+  │     lire capteurs  →  calculer la commande  →  écrire moteurs  │
+  │            aucune allocation, aucun mutex, aucun printf        │
+  └───────────────────────────────────────────────────────────────┘</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📦 <strong>File SPSC</strong> (<em>Single Producer, Single Consumer</em>) : tampon circulaire <strong>préalloué</strong>, deux indices atomiques, <strong>jamais bloquante</strong>.</p>
+                </div>
+                <div class="card color3">
+                    <p>❓ <strong>La file de télémétrie est pleine, que fait le thread RT ?</strong> Surtout pas attendre ! Il <strong>jette</strong> la mesure et <strong>compte</strong> les pertes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : SPSC -->
+    <section>
+        <h3>📦 Une file SPSC en 20 lignes</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp" style="max-height: none;">template &lt;typename T, std::size_t N&gt;
+class SpscQueue
+{
+public:
+    bool push(const T&amp; valeur)            // producteur uniquement
+    {
+        auto tete = m_tete.load(std::memory_order_relaxed);
+        auto suivant = (tete + 1) % N;
+        if (suivant == m_queue.load(std::memory_order_acquire))
+            return false;                   // pleine : on ne bloque pas
+        m_cases[tete] = valeur;             // 1. écrire la donnée
+        m_tete.store(suivant, std::memory_order_release); // 2. la publier
+        return true;
+    }
+    std::optional&lt;T&gt; pop();               // consommateur : symétrique
+private:
+    std::array&lt;T, N&gt; m_cases{};            // préalloué
+    std::atomic&lt;std::size_t&gt; m_tete{0}, m_queue{0};
+};</code></pre>
+            </div>
+            <div class="card color2">
+                <p>🧪 <code>exemples/13_spsc_ring_buffer.cpp</code> : 100 000 mesures, file de 64 cases →</p>
+                <pre><code data-trim class="language-text" style="max-height: none;">reçues : 81043, perdues : 18957, total : 100000 / 100000</code></pre>
+            </div>
+            <div class="card color4">
+                <p>💡 C'est la <strong>publication release/acquire</strong> : la donnée est écrite <em>avant</em> l'indice, donc le consommateur qui voit l'indice voit la donnée.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== FreeRTOS                                                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 8 -->
+    <section>
+        <h2>🔌 Chapitre 8 — FreeRTOS</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : tout ce qui précède suppose un processeur assez gros pour faire tourner Linux. Sur la carte qui pilote un moteur, il n'y a souvent qu'un <strong>microcontrôleur</strong> avec quelques Ko de RAM.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : que deviennent threads, mutex, priorités et boucles périodiques <strong>sans Linux</strong> ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : présentation -->
+    <section>
+        <h3>🔌 FreeRTOS : le temps réel sur microcontrôleur</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📚 <strong>FreeRTOS</strong> : petit noyau temps réel (quelques Ko) pour <strong>microcontrôleurs</strong> (STM32, ESP32, RP2040…). Licence MIT, maintenu par Amazon.</p>
+                    <ul>
+                        <li>🧱 <strong>Pas de processus</strong>, pas de MMU : une seule application, des <strong>tâches</strong>.</li>
+                        <li>🏆 Ordonnanceur <strong>préemptif à priorités fixes</strong> ; 0 = tâche <em>idle</em>, plus grand = plus prioritaire.</li>
+                        <li>⏲️ Le temps se compte en <strong>ticks</strong> (souvent 1 ms).</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p>⚙️ <strong>Tâche périodique</strong></p>
+                    <pre><code data-trim class="language-c" style="max-height: none;">void tache_moteur(void* param)
+{
+    TickType_t dernier = xTaskGetTickCount();
+    for (;;)
+    {
+        asservir();
+        // échéance ABSOLUE, comme sleep_until
+        vTaskDelayUntil(&amp;dernier, pdMS_TO_TICKS(1));
+    }
+}
+
+int main(void)
+{
+    xTaskCreate(tache_moteur, "moteur",
+                512,      /* pile (en mots) */
+                NULL, 3,  /* priorité */
+                NULL);
+    vTaskStartScheduler(); /* ne revient jamais */
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : synchronisation -->
+    <section>
+        <h3>📨 FreeRTOS : mutex, files et interruptions</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-c">/* Mutex : héritage de priorité INCLUS */
+SemaphoreHandle_t m = xSemaphoreCreateMutex();
+xSemaphoreTake(m, portMAX_DELAY);
+/* section critique */
+xSemaphoreGive(m);
+
+/* File de messages (copie par valeur) */
+QueueHandle_t q = xQueueCreate(16, sizeof(Mesure));
+xQueueSend(q, &amp;mesure, 0);           /* 0 = ne pas attendre */
+xQueueReceive(q, &amp;mesure, portMAX_DELAY);</code></pre>
+                </div>
+                <div class="card color2">
+                    <pre><code data-trim class="language-c">/* Depuis une interruption : variantes FromISR */
+void UART_IRQHandler(void)
+{
+    BaseType_t reveil = pdFALSE;
+    char c = UART-&gt;DR;
+    xQueueSendFromISR(q_uart, &amp;c, &amp;reveil);
+    portYIELD_FROM_ISR(reveil); /* bascule si
+        une tâche + prioritaire s'est réveillée */
+}</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Contrairement à <code>std::mutex</code>, un mutex FreeRTOS fait <strong>toujours</strong> de l'héritage de priorité. Une interruption n'appelle <strong>que</strong> les fonctions <code>…FromISR</code> : elle n'a pas le droit d'attendre.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : C++ sur FreeRTOS -->
+    <section>
+        <h3>🧩 Et le C++ sur FreeRTOS ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ul>
+                    <li>✅ Classes, templates, RAII, <code>constexpr</code>, <code>std::array</code> : <strong>aucun problème</strong>.</li>
+                    <li>🚫 <code>std::thread</code> et <code>std::mutex</code> : en général <strong>indisponibles</strong> (la bibliothèque standard ne connaît pas FreeRTOS). ESP-IDF fait exception, via une couche POSIX.</li>
+                    <li>⚠️ On évite souvent les <strong>exceptions</strong>, le <strong>RTTI</strong> et l'allocation après le démarrage (<code>-fno-exceptions</code>, <code>xTaskCreateStatic</code>).</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <p>🔧 On écrit donc de <strong>petites enveloppes RAII</strong> autour de l'API C :</p>
+                <pre><code data-trim class="language-cpp">class Verrou
+{
+public:
+    explicit Verrou(SemaphoreHandle_t m) : m_m(m) { xSemaphoreTake(m_m, portMAX_DELAY); }
+    ~Verrou() { xSemaphoreGive(m_m); }
+private:
+    SemaphoreHandle_t m_m;
+};</code></pre>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== QNX                                                           ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 9 -->
+    <section>
+        <h2>🚗 Chapitre 9 — QNX</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : Linux RT est un système généraliste <strong>rendu</strong> temps réel ; FreeRTOS est un noyau minuscule <strong>sans protection mémoire</strong>.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : à quoi ressemble un système conçu dès le départ pour le temps réel <strong>et</strong> la sûreté (voitures, médical) ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚗 QNX : un micro-noyau temps réel</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📚 <strong>QNX Neutrino</strong> (BlackBerry) : système temps réel <strong>commercial</strong> à <strong>micro-noyau</strong>, utilisé dans l'automobile, le médical, l'industrie.</p>
+                    <ul>
+                        <li>🧱 Le noyau ne fait presque rien : ordonnancement, messages, interruptions.</li>
+                        <li>🛡️ Pilotes et systèmes de fichiers sont des <strong>processus normaux</strong> : un pilote qui plante ne fait pas tomber le système.</li>
+                        <li>🐧 Compatible <strong>POSIX</strong> : le code <code>pthread</code>, <code>std::thread</code>, <code>SCHED_FIFO</code> de ce cours compile presque tel quel.</li>
+                        <li>🏅 Versions certifiées pour la sûreté (ISO 26262, IEC 61508).</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p>📨 <strong>Messages synchrones</strong> : l'API native</p>
+                    <pre><code data-trim class="language-c">/* Serveur */
+int chid = ChannelCreate(0);
+for (;;) {
+    int rcvid = MsgReceive(chid, &amp;req, sizeof req, NULL);
+    traiter(&amp;req, &amp;rep);
+    MsgReply(rcvid, EOK, &amp;rep, sizeof rep);
+}
+
+/* Client : bloqué jusqu'à la réponse */
+int coid = ConnectAttach(0, pid, chid,
+                         _NTO_SIDE_CHANNEL, 0);
+MsgSend(coid, &amp;req, sizeof req,
+              &amp;rep, sizeof rep);</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Le serveur <strong>prend la priorité du client</strong> qui l'appelle : l'héritage de priorité marche aussi <strong>entre processus</strong>, pas seulement sur les mutex.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== COMPARATIF                                                    ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 10 -->
+    <section>
+        <h2>⚖️ Chapitre 10 — Comparatif</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : on a vu quatre façons de faire du temps réel : Linux PREEMPT_RT, RTAI/Xenomai, FreeRTOS et QNX.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : lequel choisir pour quel matériel, et comment traduire son code de l'un à l'autre ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : systèmes -->
+    <section>
+        <h3>⚖️ Linux, Linux RT, RTAI, QNX, FreeRTOS</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.75em;">
+                    <tr><th></th><th>🐧 Linux</th><th>⚡ Linux PREEMPT_RT</th><th>🧩 RTAI / Xenomai</th><th>🚗 QNX</th><th>🔌 FreeRTOS</th></tr>
+                    <tr><td><strong>Noyau</strong></td><td>Monolithique</td><td>Monolithique préemptible</td><td>Double noyau : micro-noyau RT sous Linux</td><td>Micro-noyau</td><td>Mini-noyau lié à l'application</td></tr>
+                    <tr><td><strong>Matériel</strong></td><td>PC, serveur</td><td>PC industriel, carte ARM</td><td>PC industriel (surtout x86)</td><td>Processeur avec MMU</td><td>Microcontrôleur, quelques Ko de RAM</td></tr>
+                    <tr><td><strong>Temps réel</strong></td><td>Souple</td><td>Dur « mesuré »</td><td>Dur</td><td>Dur, certifiable</td><td>Dur</td></tr>
+                    <tr><td><strong>Pire latence</strong>*</td><td>~ ms</td><td>~ 10–100 µs</td><td>~ quelques µs</td><td>~ µs</td><td>~ µs</td></tr>
+                    <tr><td><strong>Protection mémoire</strong></td><td>Processus</td><td>Processus</td><td>Processus (tâches RT : selon le mode)</td><td>Processus, pilotes compris</td><td>Aucune (MPU en option)</td></tr>
+                    <tr><td><strong>API</strong></td><td>POSIX, <code>std::thread</code></td><td>POSIX, <code>std::thread</code></td><td><code>rt_task_*</code> (+ POSIX avec Xenomai)</td><td>POSIX + messages</td><td>API propre en C</td></tr>
+                    <tr><td><strong>Licence</strong></td><td>GPL</td><td>GPL</td><td>GPL / LGPL</td><td>Commerciale</td><td>MIT</td></tr>
+                </table>
+                <p style="font-size: 0.7em;">* ordres de grandeur : ils dépendent du matériel et se <strong>mesurent</strong>.</p>
+            </div>
+            <div class="card color4">
+                <p>💡 Un robot réel combine souvent : <strong>FreeRTOS</strong> sur la carte moteur (boucle de courant à 10–20 kHz) et <strong>Linux RT</strong> sur l'ordinateur principal (trajectoires, vision).</p>
+            </div>
+        </div>
+    </section>    <!-- Diapo : 📖 Le même concept, trois API : threads et temps -->
+    <section>
+        <h3>📖 Le même concept, trois API : threads et temps</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.9em;">
+                    <tr><th>Concept</th><th>C++ standard</th><th>POSIX (Linux, QNX)</th><th>FreeRTOS</th></tr>
+                    <tr><td>🚀 Créer</td><td><code>std::jthread t(f)</code></td><td><code>pthread_create</code></td><td><code>xTaskCreate</code></td></tr>
+                    <tr><td>⏳ Attendre la fin</td><td><code>t.join()</code></td><td><code>pthread_join</code></td><td>— (la tâche fait <code>vTaskDelete(NULL)</code>)</td></tr>
+                    <tr><td>🔁 Période</td><td><code>sleep_until</code></td><td><code>clock_nanosleep(…ABSTIME…)</code></td><td><code>vTaskDelayUntil</code></td></tr>
+                    <tr><td>🏆 Priorité</td><td>— (<code>native_handle</code>)</td><td><code>pthread_setschedparam</code></td><td>Paramètre de <code>xTaskCreate</code></td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : 📖 Le même concept, trois API : synchronisation -->
+    <section>
+        <h3>📖 Le même concept, trois API : synchronisation</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.9em;">
+                    <tr><th>Concept</th><th>C++ standard</th><th>POSIX (Linux, QNX)</th><th>FreeRTOS</th></tr>
+                    <tr><td>🔒 Mutex</td><td><code>std::mutex</code></td><td><code>pthread_mutex_t</code></td><td><code>xSemaphoreCreateMutex</code></td></tr>
+                    <tr><td>🛡️ Héritage de priorité</td><td>❌</td><td><code>PTHREAD_PRIO_INHERIT</code></td><td>✅ toujours</td></tr>
+                    <tr><td>🅿️ Sémaphore</td><td><code>std::counting_semaphore</code></td><td><code>sem_t</code></td><td><code>xSemaphoreCreateCounting</code></td></tr>
+                    <tr><td>📨 File de messages</td><td>— (à coder)</td><td><code>mq_open</code> · QNX : <code>MsgSend</code></td><td><code>xQueueCreate</code></td></tr>
+                    <tr><td>😴 Attendre un événement</td><td><code>condition_variable</code></td><td><code>pthread_cond_t</code></td><td>Notifications de tâche</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== EXERCICES                                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 11 -->
+    <section>
+        <h2>✏️ Chapitre 11 — Exercices</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : tout le cours : API C++, ordonnancement, règles du temps réel, Linux, FreeRTOS.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : sauras-tu repérer les erreurs d'une boucle temps réel et porter du code d'un système à l'autre ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✏️ Exercice 1 : trouve les erreurs</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>Cette boucle tourne en <code>SCHED_FIFO</code> priorité 80 et doit s'exécuter toutes les 1 ms. Trouve <strong>4 problèmes</strong>.</p>
+                <pre><code data-trim class="language-cpp" style="max-height: none;">std::mutex m;                       // partagé avec l'interface graphique
+std::vector&lt;double&gt; historique;
+
+void boucle_moteur()
+{
+    while (true)
+    {
+        double pos = lire_capteur();
+        double cmd = pid.calculer(pos);
+        ecrire_moteur(cmd);
+        {
+            std::lock_guard l(m);
+            historique.push_back(pos);
+        }
+        std::cout &lt;&lt; "pos = " &lt;&lt; pos &lt;&lt; '\n';
+        std::this_thread::sleep_for(1ms);
+    }
+}</code></pre>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>✅ Correction 1</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <ol>
+                    <li>⏳ <code>sleep_for(1ms)</code> : la période réelle vaut 1 ms + le temps du cycle → <strong>dérive</strong>. Utiliser <code>sleep_until</code> avec une échéance absolue.</li>
+                    <li>📦 <code>push_back</code> : <strong>alloue</strong> de temps en temps (et sans fin : le vecteur grossit toujours).</li>
+                    <li>🔒 <code>std::mutex</code> partagé avec l'interface : la boucle peut <strong>attendre</strong> l'interface, et il n'y a <strong>pas d'héritage de priorité</strong>.</li>
+                    <li>🖨️ <code>std::cout</code> : entrée/sortie <strong>bloquante</strong>.</li>
+                </ol>
+            </div>
+            <div class="card color4">
+                <p>🛠️ <strong>Correction</strong> : <code>telemetrie.push(pos)</code> dans une <strong>file SPSC</strong> (on jette si elle est pleine) ; le thread de l'interface lit la file, remplit l'historique et affiche. Boucle avec <code>sleep_until</code>. Et un <code>stop_token</code> au lieu de <code>while (true)</code>.</p>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>✏️ Exercice 2 : traduis</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>Un collègue porte ce code Linux sur une carte <strong>FreeRTOS</strong>. Que deviennent les lignes marquées ?</p>
+                <pre><code data-trim class="language-cpp">std::jthread t(acquisition);                    // (a)
+pthread_setschedparam(t.native_handle(), SCHED_FIFO, &amp;p); // (b)
+MutexPI verrou;                                 // (c)
+sleep_until(prochain);                          // (d)</code></pre>
+                <p>❓ Bonus : pourquoi la ligne (c) devient-elle <strong>plus simple</strong> ?</p>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>✅ Correction 2</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <ul>
+                    <li>(a) + (b) → <code>xTaskCreate(acquisition, "acq", 512, NULL, 3, NULL);</code> : la priorité est un <strong>paramètre</strong> de la création.</li>
+                    <li>(c) → <code>xSemaphoreCreateMutex()</code>, enveloppé dans une classe RAII.</li>
+                    <li>(d) → <code>vTaskDelayUntil(&amp;dernier, pdMS_TO_TICKS(1));</code></li>
+                </ul>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Bonus</strong> : les mutex FreeRTOS ont <strong>toujours</strong> l'héritage de priorité ; il n'y a rien à configurer.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== SYNTHÈSE                                                      ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h3>📌 À retenir</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>🧵 <code>std::jthread</code> pour créer, <code>stop_token</code> pour arrêter, <code>scoped_lock</code> pour verrouiller, <code>condition_variable</code> pour attendre.</li>
+                    <li>💥 Deux threads + une variable + une écriture sans synchronisation = <strong>data race</strong>.</li>
+                    <li>⏱️ Temps réel = respecter l'<strong>échéance dans le pire cas</strong>, pas aller vite en moyenne.</li>
+                    <li>🚫 Dans la boucle RT : pas d'allocation, pas d'entrée/sortie, pas de mutex ordinaire.</li>
+                    <li>🐧 Linux RT : PREEMPT_RT + <code>SCHED_FIFO</code> + <code>mlockall</code> + échéance absolue.</li>
+                    <li>🔄 Inversion de priorité → <strong>héritage de priorité</strong> (absent de <code>std::mutex</code>).</li>
+                    <li>📦 RT ↔ non RT : <strong>file SPSC</strong> non bloquante.</li>
+                    <li>⚖️ FreeRTOS pour le microcontrôleur, QNX pour la sûreté certifiée, Linux RT pour le reste.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : ce qu'on n'a pas vu -->
+    <section>
+        <h3>🧭 Ce que ce cours n'a pas couvert</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>⚙️ <strong>Côté système</strong></p>
+                    <ul>
+                        <li>📌 <strong>Isolation de cœurs</strong> : <code>isolcpus</code>, <code>nohz_full</code>, affinité des interruptions.</li>
+                        <li>⚡ <strong>Interruptions</strong> : routine courte (<em>top half</em>) + traitement différé dans un thread.</li>
+                        <li>🐕 <strong>Chien de garde</strong> (<em>watchdog</em>) : redémarrer ou mettre en sécurité si un cycle n'est pas fait à temps.</li>
+                        <li>🕰️ <strong>Synchronisation d'horloges</strong> entre machines : PTP (IEEE 1588).</li>
+                        <li>🌐 <strong>Réseaux temps réel</strong> : CAN, EtherCAT, TSN.</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p>🧠 <strong>Côté programmation</strong></p>
+                    <ul>
+                        <li>🔓 <strong>Lock-free / wait-free</strong> et le problème ABA.</li>
+                        <li>🗄️ <strong>Cache</strong> : faux partage (<em>false sharing</em>), <code>alignas(64)</code>.</li>
+                        <li>📦 <strong>Allocateurs</strong> : pools, <code>std::pmr</code>.</li>
+                        <li>🔁 <strong>Double / triple buffer</strong> pour publier un état complet.</li>
+                        <li>📐 <strong>Analyse de WCET</strong> (outils comme aiT, OTAWA) et <strong>analyse du temps de réponse</strong>.</li>
+                        <li>🛑 <strong>Modes dégradés</strong> et arrêt sûr d'un robot.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color2">
+                <p>🔬 <strong>Outils de mesure</strong> : <code>cyclictest</code>, <code>rtla timerlat</code>, <code>ftrace</code> / <code>trace-cmd</code>, <code>perf</code>, ThreadSanitizer, Tracy.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🚀 Que faire après ce cours ?</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ul>
+                    <li>🔁 <strong>Boucle à 1 kHz</strong> : mesurer pire latence et échéances ratées, sans charge puis sous <code>stress-ng</code>, noyau normal puis PREEMPT_RT.</li>
+                    <li>📝 <strong>Logger temps réel</strong> : le thread RT pousse des messages dans une file SPSC, un autre thread écrit le fichier.</li>
+                    <li>🔄 <strong>Reproduire l'inversion de priorité</strong> avec 3 threads, puis la corriger avec <code>MutexPI</code>.</li>
+                    <li>🔌 <strong>FreeRTOS sur PC</strong> : le portage POSIX de FreeRTOS tourne sous Linux, sans carte.</li>
+                    <li>📖 Le modèle mémoire en détail : <code>multithread_memoire.html</code>.</li>
+                </ul>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-bash">cd cours/cpp_moderne/exemples
+make                       # compile les 20 exemples C++
+./10_producteur_consommateur
+sudo ./11_tache_periodique_rt</code></pre>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>📚 Bibliographie</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ul>
+                    <li>📘 Anthony Williams, <em>C++ Concurrency in Action</em>, 2ᵉ éd., Manning, 2019.</li>
+                    <li>📗 Giorgio Buttazzo, <em>Hard Real-Time Computing Systems</em>, 4ᵉ éd., Springer, 2024 — ordonnancement, Rate Monotonic.</li>
+                    <li>📕 Richard Barry, <em>Mastering the FreeRTOS Real Time Kernel</em> — gratuit sur freertos.org.</li>
+                    <li>🌐 Documentation du noyau Linux : <em>Real-time preemption</em> (docs.kernel.org/core-api/real-time).</li>
+                    <li>🌐 ROS 2 : <em>Understanding real-time programming</em> (docs.ros.org).</li>
+                    <li>🌐 QNX : <em>System Architecture Guide</em> (qnx.com/developers/docs).</li>
+                    <li>🌐 cppreference.com : <code>std::thread</code>, <code>std::mutex</code>, <code>std::atomic</code>.</li>
+                    <li>🛠️ <code>man 7 sched</code>, <code>man 2 clock_nanosleep</code>, <code>man 2 mlockall</code>.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>😄 Pour finir</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <p>🧑‍💻 Un développeur a un problème. Il se dit : « Je vais utiliser des threads. »</p>
+                <p>🧵 problèmes. deux a il Maintenant</p>
+            </div>
+            <div class="card color2">
+                <p>⏱️ Et le développeur temps réel ? Il a toujours un seul problème… mais il arrive <strong>pile à l'heure</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
