@@ -11,9 +11,9 @@ all: $(BINS)
 %: %.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@
 
-# Version ThreadSanitizer d'un exemple : make tsan EX=01_data_race
+# Version ThreadSanitizer d'un exemple : make tsan EX=01_data_race   (arguments : ARGS=seq)
 tsan:
-	$(CXX) -std=c++20 -g -O1 -pthread -fsanitize=thread $(EX).cpp -o $(EX)_tsan && ./$(EX)_tsan
+	$(CXX) -std=c++20 -g -O1 -pthread -fsanitize=thread $(EX).cpp -o $(EX)_tsan && ./$(EX)_tsan $(ARGS)
 
 clean:
 	rm -f $(BINS) *_tsan

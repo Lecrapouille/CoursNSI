@@ -1,0 +1,1026 @@
+<!-- Cours : Graphes d'événements, algèbre (max,+) et circuits critiques -->
+<!-- Réseaux de Petri · graphes d'événements temporisés · dioïde (max,+) · valeur propre · flowshop · cellule robotisée -->
+<!-- Exemple compilable : cours/cpp_moderne/exemples/24_max_plus.cpp -->
+<!-- Suite de : multithread_temps_reel.html -->
+
+<!-- ===================================================================== -->
+<!-- ===== TITRE & OBJECTIFS                                             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h2>🔁 Graphes d'événements &amp; algèbre (max,+)</h2>
+        <h4>Petri · circuits critiques · flowshop · cellule robotisée</h4>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🎓 <strong>Niveau</strong> : post-bac (prépa, BUT, école d'ingénieur).</p>
+                    <p>🧰 <strong>Exemples</strong> : <code>exemples/24_max_plus.cpp</code>, <code>25_explorateur_petri.cpp</code> (C++20).</p>
+                </div>
+                <div class="card color3">
+                    <p>📋 <strong>Prérequis</strong></p>
+                    <ul>
+                        <li>🕸️ Graphes orientés, plus long chemin.</li>
+                        <li>🔢 Produit matrice × vecteur.</li>
+                        <li>🧵 Utile : cours <em>Multithread &amp; temps réel</em>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>🎯 Ce que tu vas apprendre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p><strong>🕸️ Modéliser</strong></p>
+                    <ul>
+                        <li>🔴 Un <strong>réseau de Petri</strong> : places, transitions, jetons.</li>
+                        <li>🔁 Un <strong>graphe d'événements</strong> : que des synchronisations, pas de choix.</li>
+                        <li>⏱️ Y ajouter des <strong>durées</strong>.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p><strong>🧮 Calculer</strong></p>
+                    <ul>
+                        <li>➕ L'algèbre <strong>(max,+)</strong> : « max » devient une addition, « + » une multiplication.</li>
+                        <li>📈 Un système à événements discrets devient <strong>linéaire</strong>.</li>
+                        <li>🎯 La <strong>valeur propre</strong> = le temps de cycle = le <strong>circuit critique</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color3">
+                <p><strong>❓ Fil rouge</strong> : une cellule robotisée avec deux machines et <strong>un seul robot</strong>. Combien de pièces par heure ? Quelle machine est le goulot ? Dans quel ordre le robot doit-il travailler ? Faut-il acheter une machine plus rapide… et laquelle ?</p>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>🗺️ Plan du cours</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <ol>
+                        <li>🔴 Réseaux de Petri et graphes d'événements</li>
+                        <li>➕ L'algèbre (max,+)</li>
+                        <li>🎯 Valeur propre et circuits critiques</li>
+                    </ol>
+                </div>
+                <div class="card color4">
+                    <ol start="4">
+                        <li>🏭 Le flowshop</li>
+                        <li>🤖 Exemple complet : la cellule robotisée</li>
+                        <li>✏️ Exercices et synthèse</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 1 : PETRI                                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h2>🔴 Chapitre 1 — Réseaux de Petri et graphes d'événements</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : dans le cours temps réel, on a raisonné avec des chronogrammes, à la main.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : comment décrire <strong>précisément</strong> qui attend qui dans un système où beaucoup de choses se passent en parallèle ?</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : éléments d'un réseau de Petri -->
+    <section>
+        <h3>🔴 Un réseau de Petri : places, transitions, jetons</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 1100px; height: auto; display: block; margin: 0 auto;">
+                    <defs>
+                        <marker id="fl1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                            <path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" />
+                        </marker>
+                    </defs>
+                    <!-- arcs -->
+                    <line x1="102" y1="90" x2="192" y2="90" stroke="#f8f8f2" stroke-width="2" marker-end="url(#fl1)" />
+                    <line x1="208" y1="90" x2="298" y2="90" stroke="#f8f8f2" stroke-width="2" marker-end="url(#fl1)" />
+                    <line x1="342" y1="90" x2="432" y2="90" stroke="#f8f8f2" stroke-width="2" marker-end="url(#fl1)" />
+                    <line x1="448" y1="90" x2="538" y2="90" stroke="#f8f8f2" stroke-width="2" marker-end="url(#fl1)" />
+                    <path d="M440,115 Q440,190 342,190" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#fl1)" />
+                    <path d="M298,190 Q200,190 200,118" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#fl1)" />
+                    <!-- places -->
+                    <circle cx="80" cy="90" r="22" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <circle cx="72" cy="83" r="5" fill="#f8f8f2" /><circle cx="88" cy="83" r="5" fill="#f8f8f2" /><circle cx="80" cy="98" r="5" fill="#f8f8f2" />
+                    <circle cx="320" cy="90" r="22" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <circle cx="560" cy="90" r="22" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <circle cx="320" cy="190" r="22" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                    <circle cx="320" cy="190" r="5" fill="#f8f8f2" />
+                    <!-- transitions -->
+                    <rect x="194" y="62" width="12" height="56" fill="#ff79c6" />
+                    <rect x="434" y="62" width="12" height="56" fill="#ff79c6" />
+                    <!-- textes -->
+                    <text x="80" y="45" text-anchor="middle" fill="#f8f8f2" font-size="16">Stock</text>
+                    <text x="320" y="45" text-anchor="middle" fill="#f8f8f2" font-size="16">En usinage</text>
+                    <text x="560" y="45" text-anchor="middle" fill="#f8f8f2" font-size="16">Terminé</text>
+                    <text x="320" y="236" text-anchor="middle" fill="#50fa7b" font-size="16">Machine libre</text>
+                    <text x="200" y="45" text-anchor="middle" fill="#ff79c6" font-size="16">t₁ début</text>
+                    <text x="440" y="45" text-anchor="middle" fill="#ff79c6" font-size="16">t₂ fin</text>
+                    <text x="640" y="95" text-anchor="start" fill="#6272a4" font-size="14">○ place</text>
+                    <text x="640" y="120" text-anchor="start" fill="#6272a4" font-size="14">▮ transition</text>
+                    <text x="640" y="145" text-anchor="start" fill="#6272a4" font-size="14">● jeton</text>
+                </svg>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <ul>
+                        <li>⭕ <strong>Place</strong> : une condition, un état, un stock (« machine libre »).</li>
+                        <li>▮ <strong>Transition</strong> : un événement instantané (« début d'usinage »).</li>
+                        <li>● <strong>Jeton</strong> : combien de fois la condition est vraie (3 pièces en stock).</li>
+                        <li>🔢 <strong>Marquage</strong> : le nombre de jetons dans chaque place = l'état du système.</li>
+                    </ul>
+                </div>
+                <div class="card color4">
+                    <p>🔥 <strong>Règle de franchissement</strong></p>
+                    <ol>
+                        <li>Une transition est <strong>franchissable</strong> si <strong>chaque</strong> place d'entrée a au moins un jeton.</li>
+                        <li>La franchir : <strong>retirer</strong> un jeton de chaque place d'entrée, <strong>ajouter</strong> un jeton à chaque place de sortie.</li>
+                    </ol>
+                    <p>💡 La place « machine libre » avec <strong>1</strong> jeton dit : une seule pièce usinée à la fois.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : évolution du marquage -->
+    <section>
+        <h3>🎬 Le jeu des jetons</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">            (Stock, Usinage, Terminé, Libre)
+départ        (3,     0,       0,       1)     t₁ franchissable : Stock ≥ 1 et Libre ≥ 1
+après t₁      (2,     1,       0,       0)     t₁ bloquée : la machine n'est plus libre
+après t₂      (2,     0,       1,       1)     la machine est libérée
+après t₁ t₂   (1,     0,       2,       1)
+après t₁ t₂   (0,     0,       3,       1)     plus rien n'est franchissable : fin</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🧱 <strong>Ce qu'un réseau de Petri sait dire</strong></p>
+                    <ul>
+                        <li>➡️ <strong>Séquence</strong> : t₂ après t₁.</li>
+                        <li>⏸️ <strong>Parallélisme</strong> : deux jetons avancent indépendamment.</li>
+                        <li>🤝 <strong>Synchronisation</strong> : une transition attend plusieurs places.</li>
+                        <li>🔒 <strong>Ressource partagée</strong> : une place à 1 jeton = un mutex !</li>
+                        <li>🔀 <strong>Choix</strong> : une place, deux transitions de sortie.</li>
+                    </ul>
+                </div>
+                <div class="card color3">
+                    <p>🧊 <strong>Interblocage</strong> = marquage où <strong>plus rien</strong> n'est franchissable alors que le travail n'est pas fini.</p>
+                    <p>🔁 Le cas <code>saisir()</code> / <code>calibrer()</code> du cours temps réel : deux places-mutex à 1 jeton, prises dans un ordre différent → un marquage mort est <strong>accessible</strong>. On peut le trouver <strong>automatiquement</strong> (graphe des marquages accessibles).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : du C++ au réseau de Petri -->
+    <section>
+        <h3>🧵 Du code C++ au réseau de Petri</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <table style="width: 100%; font-size: 0.75em;">
+                        <tr><th>C++</th><th>Réseau de Petri</th></tr>
+                        <tr><td>Point du programme d'un thread</td><td>⭕ Place</td></tr>
+                        <tr><td>Instruction (<code>lock</code>, calcul…)</td><td>▮ Transition</td></tr>
+                        <tr><td>« le thread est ici »</td><td>● Jeton</td></tr>
+                        <tr><td><code>std::mutex</code> libre</td><td>Place à <strong>1</strong> jeton</td></tr>
+                        <tr><td><code>lock()</code> / <code>unlock()</code></td><td>Consommer / rendre ce jeton</td></tr>
+                        <tr><td><code>counting_semaphore&lt;N&gt;</code></td><td>Place à <strong>N</strong> jetons</td></tr>
+                        <tr><td><code>jthread t(f)</code> · <code>join()</code></td><td>Mettre un jeton au début de <code>f</code> · attendre celui de sa fin</td></tr>
+                        <tr><td><code>if</code>, <code>while</code></td><td>Conflit : une place, deux sorties</td></tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <p>🧪 <code>saisir()</code> / <code>calibrer()</code> (exemple 22)</p>
+                    <pre><code data-trim class="language-text">A0 ─[A.lock(bras)]─▶ A1 ─[A.lock(camera)]─▶ A2 ─[A.unlock]─▶ A3
+B0 ─[B.lock(camera)]─▶ B1 ─[B.lock(bras)]─▶ B2 ─[B.unlock]─▶ B3
+
+Bras ●   : entrée de A.lock(bras), B.lock(bras) ; sortie des unlock
+Camera ● : entrée de A.lock(camera), B.lock(camera) ; sortie des unlock
+
+{A0,B0,Bras,Camera} ─A.lock(bras)─▶ {A1,B0,Camera}
+                    ─B.lock(camera)─▶ {A1,B1}   ← bloqué</code></pre>
+                    <p>🔀 La place <code>Bras</code> a <strong>deux</strong> transitions de sortie : c'est un réseau de Petri, <strong>pas</strong> un graphe d'événements (qui prend le mutex en premier = un choix).</p>
+                </div>
+            </div>
+            <div class="card color3">
+                <p>⚠️ <strong>Limites</strong> : les données (un <code>int</code> = 2³² valeurs → abstraire, ou réseau <strong>coloré</strong>) ; un <code>notify</code> perdu (arcs inhibiteurs) ; le temps et les priorités (réseaux <strong>temporels</strong>, à priorités : TINA) ; les atomiques <code>relaxed</code> (hors modèle) ; l'explosion du nombre de marquages. On modélise le <strong>squelette de synchronisation</strong>, pas les calculs.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : explorateur de marquages -->
+    <section>
+        <h3>🔍 Un explorateur de marquages</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>💻 <code>exemples/25_explorateur_petri.cpp</code> : parcours en largeur de <strong>tous</strong> les marquages accessibles.</p>
+                    <pre><code data-trim class="language-cpp" style="max-height: none;">using Marquage = std::vector&lt;int&gt;;
+struct Transition { std::string nom; std::vector&lt;int&gt; entrees, sorties; };
+
+std::map&lt;Marquage, std::pair&lt;Marquage, int&gt;&gt; parent; // d'où je viens
+std::queue&lt;Marquage&gt; a_voir;
+parent[r.initial] = {r.initial, -1};
+a_voir.push(r.initial);
+while (!a_voir.empty())
+{
+    Marquage m = a_voir.front(); a_voir.pop();
+    bool vivant = false;
+    for (std::size_t i = 0; i &lt; r.transitions.size(); ++i)
+    {
+        if (!franchissable(r.transitions[i], m)) continue;
+        vivant = true;
+        Marquage suivant = franchir(r.transitions[i], m);
+        if (!parent.contains(suivant))
+        {
+            parent[suivant] = {m, int(i)};
+            a_voir.push(suivant);
+        }
+    }
+    if (!vivant &amp;&amp; !termine(m))
+        signaler_interblocage(m);   // remonte parent[] jusqu'au départ
+}</code></pre>
+                </div>
+                <div class="card color1">
+                    <p>🧪 <strong>Sortie réelle</strong></p>
+                    <pre><code data-trim class="language-text">=== saisir / calibrer : ordres opposés ===
+💥 interblocage : {A1, B1}
+   scénario : A.lock(bras) ; B.lock(camera) ;
+13 marquages accessibles, 1 interblocage(s)
+
+=== correction : même ordre partout ===
+12 marquages accessibles, 0 interblocage(s)</code></pre>
+                    <p>🆚 <strong>TSan</strong> voit les exécutions qui ont <strong>eu lieu</strong>. L'explorateur les essaie <strong>toutes</strong> : « 0 interblocage » est une <strong>preuve</strong> (pour ce modèle), et sinon on obtient le <strong>scénario</strong> exact.</p>
+                    <p>🛠️ Outils réels : <strong>TINA</strong>, <strong>LoLA</strong>, <strong>CPN Tools</strong> ; même idée côté code : Spin, CBMC, Nidhugg.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : graphe d'événements -->
+    <section>
+        <h3>🔁 Les graphes d'événements : que des synchronisations</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Graphe d'événements</strong> (<em>marked graph</em>) : réseau de Petri où <strong>chaque place</strong> a exactement <strong>une</strong> transition d'entrée et <strong>une</strong> transition de sortie.</p>
+                <p>➡️ Donc <strong>aucun choix</strong> : un jeton n'a qu'un seul chemin possible. Tout est déterminé par les <strong>dates</strong> d'arrivée des jetons.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🧮 <strong>Deux propriétés clés</strong></p>
+                    <ol>
+                        <li>🔒 Le nombre de jetons sur un <strong>circuit</strong> ne change <strong>jamais</strong> : chaque franchissement en retire un et en remet un sur le circuit.</li>
+                        <li>✅ Le graphe est <strong>vivant</strong> (pas d'interblocage) <strong>si et seulement si</strong> chaque circuit porte au moins un jeton (Commoner, Holt, 1971).</li>
+                    </ol>
+                    <p>🧊 Un circuit <strong>sans jeton</strong> = une attente circulaire = <strong>interblocage</strong>, détectable sur le dessin.</p>
+                </div>
+                <div class="card color3">
+                    <p>🔀 <strong>Et les choix ?</strong> Un robot qui sert deux machines est une ressource partagée : place à deux sorties → <strong>pas</strong> un graphe d'événements.</p>
+                    <p>🛠️ <strong>L'astuce</strong> : on <strong>fixe</strong> l'ordre de passage du robot (une séquence cyclique). Le choix disparaît, le modèle redevient un graphe d'événements… et on pourra <strong>comparer</strong> les séquences.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : temporisation -->
+    <section>
+        <h3>⏱️ Ajouter le temps : graphe d'événements temporisé</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>⏳ Chaque place <strong>p</strong> reçoit une <strong>durée</strong> \( \tau_p \) : un jeton qui y arrive doit attendre \( \tau_p \) avant de pouvoir être consommé (usinage, transport…).</p>
+                    <p>📅 <strong>Dateur</strong> \( x_i(k) \) : date du \( k \)-ième franchissement de la transition \( i \).</p>
+                </div>
+                <div class="card color1">
+                    <p>🔢 Une place de \( j \) vers \( i \), de durée \( \tau \), qui porte \( m \) jetons au départ, impose :</p>
+                    <p>\[ x_i(k) \geq x_j(k - m) + \tau \]</p>
+                    <p>🧠 Les \( m \) premiers franchissements de \( i \) utilisent les jetons <strong>déjà là</strong> : le \( k \)-ième utilise celui déposé par le \( (k-m) \)-ième franchissement de \( j \).</p>
+                </div>
+            </div>
+            <div class="card color2">
+                <p>🏃 <strong>Au plus tôt</strong> : une transition est franchie <strong>dès que</strong> toutes ses places d'entrée sont prêtes, donc à la date de la <strong>dernière</strong> arrivée :</p>
+                <p>\[ x_i(k) = \max_{p : j \to i} \big( x_j(k - m_p) + \tau_p \big) \]</p>
+            </div>
+            <div class="card color4">
+                <p>💡 Seulement deux opérations : <strong>max</strong> (attendre le dernier) et <strong>+</strong> (ajouter une durée). C'est non linéaire en algèbre usuelle… mais il existe une algèbre où c'est <strong>linéaire</strong>.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 2 : (MAX,+)                                          ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h2>➕ Chapitre 2 — L'algèbre (max,+)</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : les dates de franchissement obéissent à des équations en <strong>max</strong> et <strong>+</strong>.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : peut-on les écrire \( x(k) = A\,x(k-1) \), comme un système linéaire, et réutiliser les outils de l'algèbre linéaire ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>➕ Le dioïde \( \mathbb{R}_{\max} \)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📚 On travaille sur \( \mathbb{R} \cup \{-\infty\} \) avec :</p>
+                    <ul>
+                        <li>➕ « addition » : \( a \oplus b = \max(a, b) \)</li>
+                        <li>✖️ « multiplication » : \( a \otimes b = a + b \)</li>
+                        <li>0️⃣ « zéro » : \( \varepsilon = -\infty \) &nbsp;(\( a \oplus \varepsilon = a \), \( a \otimes \varepsilon = \varepsilon \))</li>
+                        <li>1️⃣ « un » : \( e = 0 \) &nbsp;(\( a \otimes e = a \))</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Calcul (max,+)</th><th>Usuel</th><th>Résultat</th></tr>
+                        <tr><td>\( 3 \oplus 5 \)</td><td>\( \max(3,5) \)</td><td>5</td></tr>
+                        <tr><td>\( 3 \otimes 5 \)</td><td>\( 3 + 5 \)</td><td>8</td></tr>
+                        <tr><td>\( 3 \oplus \varepsilon \)</td><td>\( \max(3, -\infty) \)</td><td>3</td></tr>
+                        <tr><td>\( 2 \otimes (3 \oplus 5) \)</td><td>\( 2 + \max(3,5) \)</td><td>7</td></tr>
+                        <tr><td>\( 3^{\otimes 4} \)</td><td>\( 4 \times 3 \)</td><td>12</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>✅ <strong>Comme d'habitude</strong> : \( \oplus \) et \( \otimes \) sont associatives, \( \oplus \) commutative, et \( \otimes \) <strong>distribue</strong> sur \( \oplus \) : \( a + \max(b, c) = \max(a+b, a+c) \).</p>
+                </div>
+                <div class="card color3">
+                    <p>⚠️ <strong>Différent</strong> : \( a \oplus a = a \) (idempotence), et <strong>pas de soustraction</strong> : \( \max(3, x) = 2 \) n'a pas de solution. D'où le nom de <strong>dioïde</strong> plutôt qu'anneau.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔢 Matrices en (max,+)</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📐 Même formule que d'habitude, en remplaçant \( \sum \) par \( \max \) et \( \times \) par \( + \) :</p>
+                <p>\[ (A \otimes x)_i = \bigoplus_j A_{ij} \otimes x_j = \max_j \big( A_{ij} + x_j \big) \]</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🧮 <strong>Exemple</strong></p>
+                    <p>\[ \begin{pmatrix} 3 & 7 \\ 2 & 4 \end{pmatrix} \otimes \begin{pmatrix} 0 \\ 0 \end{pmatrix} = \begin{pmatrix} \max(3+0,\ 7+0) \\ \max(2+0,\ 4+0) \end{pmatrix} = \begin{pmatrix} 7 \\ 4 \end{pmatrix} \]</p>
+                    <p>\[ \begin{pmatrix} 3 & 7 \\ 2 & 4 \end{pmatrix} \otimes \begin{pmatrix} 7 \\ 4 \end{pmatrix} = \begin{pmatrix} \max(10,\ 11) \\ \max(9,\ 8) \end{pmatrix} = \begin{pmatrix} 11 \\ 9 \end{pmatrix} \]</p>
+                </div>
+                <div class="card color1">
+                    <p>🕸️ <strong>Lecture en graphe</strong> : \( A_{ij} \) = poids de l'arc \( j \to i \) (\( \varepsilon \) : pas d'arc).</p>
+                    <p>🛤️ \( (A^{\otimes k})_{ij} \) = poids du <strong>plus long chemin</strong> de \( k \) arcs de \( j \) à \( i \).</p>
+                    <p>💡 Multiplier par \( A \) encore et encore, c'est exactement l'algorithme de <strong>Bellman-Ford</strong>… pour les plus <strong>longs</strong> chemins.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📈 Un système à événements discrets devient linéaire</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>🧩 On regroupe les dateurs dans un vecteur \( x(k) \). Avec au plus un jeton initial par place :</p>
+                <p>\[ x(k) = A_0 \otimes x(k) \;\oplus\; A_1 \otimes x(k-1) \;\oplus\; B \otimes u(k) \]</p>
+                <p>\( A_0 \) : places sans jeton (même \( k \)) · \( A_1 \) : places à 1 jeton · \( u(k) \) : arrivées de pièces brutes.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🔁 <strong>Éliminer \( A_0 \)</strong> : on remplace \( x(k) \) par sa propre expression, encore et encore. Comme le graphe est vivant, \( A_0 \) n'a <strong>pas de circuit</strong>, et ça s'arrête :</p>
+                    <p>\[ A_0^{*} = e \oplus A_0 \oplus A_0^{\otimes 2} \oplus \dots \oplus A_0^{\otimes (n-1)} \]</p>
+                    <p>\[ x(k) = \underbrace{A_0^{*} A_1}_{A} \otimes x(k-1) \;\oplus\; A_0^{*} B \otimes u(k) \]</p>
+                </div>
+                <div class="card color4">
+                    <p>🪞 <strong>Même forme</strong> que la représentation d'état de l'automatique :</p>
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Automatique</th><th>Graphe d'événements</th></tr>
+                        <tr><td>\( x(k{+}1) = A x(k) + B u(k) \)</td><td>\( x(k) = A \otimes x(k{-}1) \oplus B u(k) \)</td></tr>
+                        <tr><td>\( k \) = instant</td><td>\( k \) = numéro d'événement</td></tr>
+                        <tr><td>\( x \) = état physique</td><td>\( x \) = <strong>dates</strong></td></tr>
+                        <tr><td>valeurs propres → stabilité</td><td>valeur propre → <strong>temps de cycle</strong></td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 3 : VALEUR PROPRE                                    ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h2>🎯 Chapitre 3 — Valeur propre et circuits critiques</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : \( x(k) = A \otimes x(k-1) \). On sait simuler, coup après coup.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : à long terme, à quel <strong>rythme</strong> tourne le système ? Et <strong>qui</strong> impose ce rythme ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🎯 Le théorème : le rythme est fixé par un circuit</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📚 <strong>Théorème</strong> (Cuninghame-Green, 1962 ; Cohen, Dubois, Quadrat, Viot, 1985). Si le graphe de \( A \) est <strong>fortement connexe</strong>, alors :</p>
+                <ol>
+                    <li>\( A \) a une <strong>unique valeur propre</strong> : \( A \otimes v = \lambda \otimes v \), c.-à-d. \( \max_j (A_{ij} + v_j) = \lambda + v_i \).</li>
+                    <li>\( \lambda \) est le <strong>poids moyen maximal</strong> d'un circuit :
+                        \[ \lambda = \max_{\text{circuit } c} \frac{\text{somme des durées de } c}{\text{nombre de jetons de } c} \]</li>
+                    <li>Après un régime transitoire, le système devient <strong>périodique</strong> : il existe \( K \) et \( c \) (la cyclicité) tels que
+                        \[ x(k + c) = \lambda^{\otimes c} \otimes x(k) \quad \text{c.-à-d.} \quad x_i(k+c) = x_i(k) + c\,\lambda \quad (k \geq K) \]</li>
+                </ol>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>⏱️ \( \lambda \) = <strong>temps de cycle</strong> : un événement toutes les \( \lambda \) unités de temps, en moyenne. Le <strong>débit</strong> vaut \( 1 / \lambda \).</p>
+                </div>
+                <div class="card color4">
+                    <p>🎯 Le (ou les) circuit(s) qui atteignent le max : les <strong>circuits critiques</strong>. C'est <strong>là</strong> qu'est le goulot, et nulle part ailleurs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧮 Exemple : la matrice 2 × 2</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>\[ A = \begin{pmatrix} 3 & 7 \\ 2 & 4 \end{pmatrix} \]</p>
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Circuit</th><th>Durées</th><th>Jetons</th><th>Moyenne</th></tr>
+                        <tr><td>1 → 1</td><td>3</td><td>1</td><td>3</td></tr>
+                        <tr><td>2 → 2</td><td>4</td><td>1</td><td>4</td></tr>
+                        <tr><td>1 → 2 → 1</td><td>2 + 7 = 9</td><td>2</td><td><strong>4,5</strong> 🎯</td></tr>
+                    </table>
+                    <p>➡️ \( \lambda = 4{,}5 \), circuit critique : 1 → 2 → 1, de longueur 2, donc <strong>cyclicité 2</strong>.</p>
+                </div>
+                <div class="card color2">
+                    <p>🧪 Sortie réelle de <code>24_max_plus.cpp</code>, avec \( x(0) = (0, 0) \) :</p>
+                    <pre><code data-trim class="language-text">x(1) =  x1 =   7  x2 =   4   (écart : +7)
+x(2) =  x1 =  11  x2 =   9   (écart : +4)
+x(3) =  x1 =  16  x2 =  13   (écart : +5)
+x(4) =  x1 =  20  x2 =  18   (écart : +4)
+x(5) =  x1 =  25  x2 =  22   (écart : +5)
+x(6) =  x1 =  29  x2 =  27   (écart : +4)
+temps de cycle λ = 4.5 s</code></pre>
+                    <p>🔍 Les écarts alternent 4, 5, 4, 5 : en deux coups, on avance de \( 9 = 2 \times 4{,}5 \). On vérifie \( x(k+2) = x(k) + 9 \).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>💻 Calculer \( \lambda \) : l'algorithme de Karp</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>📐 \( D_k(v) \) = plus long chemin de \( k \) arcs d'un sommet fixé vers \( v \) (soit \( A^{\otimes k} \otimes x_0 \)). Karp (1978) :
+                \( \displaystyle \lambda = \max_v \; \min_{0 \leq k \lt n} \frac{D_n(v) - D_k(v)}{n - k} \)</p>
+                <pre><code data-trim class="language-cpp" style="max-height: none;">constexpr double eps = -std::numeric_limits&lt;double&gt;::infinity();   // ε = −∞
+
+Vecteur produit(const Matrice&amp; A, const Vecteur&amp; x)   // A ⊗ x
+{
+    Vecteur y(x.size(), eps);
+    for (std::size_t i = 0; i &lt; A.size(); ++i)
+        for (std::size_t j = 0; j &lt; x.size(); ++j)
+            y[i] = std::max(y[i], A[i][j] + x[j]);           // ⊕ = max, ⊗ = +
+    return y;
+}
+
+double karp(const Matrice&amp; A)
+{
+    const std::size_t n = A.size();
+    std::vector&lt;Vecteur&gt; D(n + 1, Vecteur(n, eps));
+    D[0][0] = 0;
+    for (std::size_t k = 1; k &lt;= n; ++k)
+        D[k] = produit(A, D[k - 1]);                         // n produits : O(n³)
+    double lambda = eps;
+    for (std::size_t v = 0; v &lt; n; ++v)
+    {
+        if (D[n][v] == eps) continue;
+        double pire = std::numeric_limits&lt;double&gt;::infinity();
+        for (std::size_t k = 0; k &lt; n; ++k)
+            if (D[k][v] != eps)
+                pire = std::min(pire, (D[n][v] - D[k][v]) / double(n - k));
+        lambda = std::max(lambda, pire);
+    }
+    return lambda;
+}</code></pre>
+            </div>
+            <div class="card color4">
+                <p>⚡ Karp : \( O(n \cdot m) \) avec \( m \) arcs. En pratique, on utilise souvent l'algorithme de <strong>Howard</strong> (itération sur les politiques), très rapide, qui donne aussi le vecteur propre et le circuit critique.</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 4 : FLOWSHOP                                         ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h2>🏭 Chapitre 4 — Le flowshop</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : temps de cycle = circuit de poids moyen maximal.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : dans un atelier où toutes les pièces passent par les mêmes machines, dans le même ordre, d'où vient le temps total ? Et en production continue ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🏭 Flowshop : la récurrence est déjà du (max,+)</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📚 <strong>Flowshop</strong> : \( n \) pièces passent sur les machines \( M_1, M_2, \dots \) <strong>dans cet ordre</strong>. \( p_{ij} \) = durée de la pièce \( j \) sur la machine \( i \).</p>
+                    <p>📅 \( C_{ij} \) = date de fin de la pièce \( j \) sur \( M_i \). Elle commence quand la pièce sort de \( M_{i-1} \) <strong>et</strong> que \( M_i \) a fini la pièce précédente :</p>
+                    <p>\[ C_{ij} = \max\big(C_{i-1,j},\; C_{i,j-1}\big) + p_{ij} \]</p>
+                    <p>\[ C_{ij} = p_{ij} \otimes \big(C_{i-1,j} \oplus C_{i,j-1}\big) \]</p>
+                </div>
+                <div class="card color2">
+                    <p>🧩 <strong>Exemple</strong> : 2 machines, 3 pièces</p>
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Pièce</th><th>J1</th><th>J2</th><th>J3</th></tr>
+                        <tr><td>\( M_1 \)</td><td>3</td><td>5</td><td>1</td></tr>
+                        <tr><td>\( M_2 \)</td><td>6</td><td>2</td><td>2</td></tr>
+                    </table>
+                    <p>🛤️ La date de fin totale (<em>makespan</em>) = <strong>plus long chemin</strong> dans la grille machines × pièces. Ce chemin, c'est le <strong>chemin critique</strong>.</p>
+                </div>
+            </div>
+            <div class="card color2">
+                <pre><code data-trim class="language-text">Ordre J1 J2 J3
+M1 |J1······|J2············|J3|
+M2          |J1···············|J2···|J3···|
+   0        3              8  9     11    13      makespan = 13
+
+Ordre de Johnson : J3 J1 J2
+M1 |J3|J1······|J2············|
+M2    |J3···|  |J1···············|J2···|
+   0  1     3  4              9  10    12         makespan = 12 (optimal)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>🏅 <strong>Règle de Johnson</strong> (1954, optimale pour 2 machines) : d'abord les pièces avec \( p_1 \lt p_2 \), par \( p_1 \) croissant ; puis les autres, par \( p_2 \) décroissant. Dès 3 machines, le problème est NP-difficile.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🔁 Flowshop cyclique : produire en continu</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🔄 En usine, on ne fait pas 3 pièces : on répète <strong>le même motif</strong> des milliers de fois. On ne cherche plus le makespan mais le <strong>temps de cycle</strong>.</p>
+                    <ul>
+                        <li>🔴 Une <strong>transition</strong> par opération (début sur \( M_i \)).</li>
+                        <li>⏳ Une <strong>place</strong> « gamme » \( M_i \to M_{i+1} \), de durée \( p_i \).</li>
+                        <li>🔁 Une place « machine » \( M_i \to M_i \) à <strong>1 jeton</strong> : une pièce à la fois.</li>
+                        <li>📦 Un <strong>stock</strong> de capacité \( N \) entre deux machines : place retour à <strong>\( N \) jetons</strong>.</li>
+                        <li>🤖 Un <strong>robot</strong> de transport : un circuit à 1 jeton qui suit sa séquence.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">     p₁            p₂            p₃
+ ┌──▶ M₁ ──────▶ M₂ ──────▶ M₃ ──▶
+ │  ↺ 1 jeton   ↺ 1 jeton   ↺ 1 jeton
+ │       ◀── N jetons ──
+ │                 (stock M₁→M₂ de taille N)
+ └── pièces brutes</code></pre>
+                    <p>🎯 \( \lambda = \max \) sur tous les circuits : machine seule (\( p_i / 1 \)), stock (\( \sum / N \)), robot (sa tournée / 1)…</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Agrandir un stock</strong> = ajouter des jetons sur un circuit = baisser sa moyenne. Utile <strong>seulement</strong> si ce circuit est critique. Au-delà, ça n'ajoute que des pièces en attente (et de la latence).</p>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 5 : ROBOT                                            ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h2>🤖 Chapitre 5 — Exemple complet : la cellule robotisée</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : modèle (graphe d'événements), équations ((max,+)), temps de cycle (circuit critique).</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : dans quel ordre le robot doit-il travailler, et quelle machine faut-il accélérer ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🤖 La cellule</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">   📦 Stock ──▶ [ M1 : usinage 10 s ] ──▶ [ M2 : contrôle 6 s ] ──▶ 📤 Sortie
+                         ▲                      ▲                    ▲
+                         └──────────── 🤖 un seul robot ─────────────┘</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <table style="width: 100%;">
+                        <tr><th>Opération du robot</th><th>Durée</th></tr>
+                        <tr><td>Déplacement à vide entre deux postes</td><td>1 s</td></tr>
+                        <tr><td><strong>a</strong> : prendre au stock, charger M1</td><td>2 s</td></tr>
+                        <tr><td><strong>b</strong> : transférer M1 → M2</td><td>2 s</td></tr>
+                        <tr><td><strong>c</strong> : évacuer M2 → sortie</td><td>2 s</td></tr>
+                    </table>
+                    <p>📅 \( a(k), b(k), c(k) \) : date de fin de l'opération du robot pour la pièce \( k \).</p>
+                </div>
+                <div class="card color3">
+                    <p>🔀 <strong>Deux séquences possibles pour le robot</strong></p>
+                    <ul>
+                        <li>🐢 <strong>S1</strong> : une pièce de bout en bout : a(k), b(k), c(k), a(k+1)…</li>
+                        <li>🐇 <strong>S2</strong> : dès que M1 est vide, la recharger : b(k), a(k+1), c(k), b(k+1)…</li>
+                    </ul>
+                    <p>❓ Laquelle est la meilleure, et de combien ? On pourrait <strong>simuler</strong>… ou <strong>calculer</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐢 Séquence S1 : une pièce à la fois</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📝 <strong>Contraintes</strong> (durée de la place, jetons)</p>
+                    <table style="width: 100%; font-size: 0.85em;">
+                        <tr><th>Place</th><th>Équation</th><th>Sens</th></tr>
+                        <tr><td>a → b</td><td>\( b(k) \geq a(k) + 12 \)</td><td>usiner 10 + transférer 2</td></tr>
+                        <tr><td>b → c</td><td>\( c(k) \geq b(k) + 8 \)</td><td>contrôler 6 + évacuer 2</td></tr>
+                        <tr><td>c → a ●</td><td>\( a(k) \geq c(k{-}1) + 3 \)</td><td>robot : retour 1 + charger 2</td></tr>
+                        <tr><td>b → a ●</td><td>\( a(k) \geq b(k{-}1) + 2 \)</td><td>M1 libre</td></tr>
+                        <tr><td>c → b ●</td><td>\( b(k) \geq c(k{-}1) + 2 \)</td><td>M2 libre</td></tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <p>🎯 <strong>Circuits</strong></p>
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Circuit</th><th>Durées / jetons</th><th>Moyenne</th></tr>
+                        <tr><td>a → b → a (M1)</td><td>(12 + 2) / 1</td><td>14</td></tr>
+                        <tr><td>b → c → b (M2)</td><td>(8 + 2) / 1</td><td>10</td></tr>
+                        <tr><td>a → b → c → a (robot)</td><td>(12 + 8 + 3) / 1</td><td><strong>23</strong> 🎯</td></tr>
+                    </table>
+                    <p>➡️ \( \lambda_{S1} = 23 \) s : <strong>157 pièces/heure</strong>. Le circuit critique est la tournée du robot : pendant que M1 usine, le robot <strong>attend</strong> devant.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🐇 Séquence S2 : deux pièces dans la cellule</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <svg viewBox="0 0 900 430" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 1250px; height: auto; display: block; margin: 0 auto;">
+                    <defs>
+                        <marker id="fl2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                            <path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" />
+                        </marker>
+                    </defs>
+                    <!-- arcs -->
+                    <path d="M156,150 Q300,60 444,150" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#fl2)" />
+                    <path d="M444,190 Q300,280 156,190" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#fl2)" />
+                    <path d="M456,150 Q600,60 744,150" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#fl2)" />
+                    <path d="M744,190 Q600,280 456,190" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#fl2)" />
+                    <path d="M150,212 Q450,520 750,212" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#fl2)" />
+                    <!-- places machines (vert) -->
+                    <circle cx="300" cy="105" r="22" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                    <circle cx="300" cy="105" r="6" fill="#f8f8f2" />
+                    <circle cx="600" cy="105" r="22" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                    <!-- places robot (orange) -->
+                    <circle cx="300" cy="235" r="22" fill="#282a36" stroke="#ffb86c" stroke-width="3" />
+                    <circle cx="600" cy="235" r="22" fill="#282a36" stroke="#ffb86c" stroke-width="3" />
+                    <circle cx="600" cy="235" r="6" fill="#f8f8f2" />
+                    <circle cx="450" cy="366" r="22" fill="#282a36" stroke="#ffb86c" stroke-width="3" />
+                    <!-- transitions -->
+                    <rect x="144" y="130" width="12" height="80" fill="#ff79c6" />
+                    <rect x="444" y="130" width="12" height="80" fill="#ff79c6" />
+                    <rect x="744" y="130" width="12" height="80" fill="#ff79c6" />
+                    <text x="125" y="175" text-anchor="end" fill="#ff79c6" font-size="18" font-weight="bold">a</text>
+                    <text x="125" y="196" text-anchor="end" fill="#ff79c6" font-size="13">charger M1</text>
+                    <text x="450" y="178" text-anchor="middle" fill="#ff79c6" font-size="18" font-weight="bold" dx="22">b</text>
+                    <text x="775" y="175" text-anchor="start" fill="#ff79c6" font-size="18" font-weight="bold">c</text>
+                    <text x="775" y="196" text-anchor="start" fill="#ff79c6" font-size="13">évacuer M2</text>
+                    <text x="450" y="122" text-anchor="middle" fill="#ff79c6" font-size="13">transférer</text>
+                    <!-- étiquettes des places -->
+                    <text x="300" y="70" text-anchor="middle" fill="#50fa7b" font-size="15">12 : usiner 10 + transférer 2</text>
+                    <text x="600" y="70" text-anchor="middle" fill="#50fa7b" font-size="15">8 : contrôler 6 + évacuer 2</text>
+                    <text x="300" y="276" text-anchor="middle" fill="#ffb86c" font-size="15">3 : stock + charger</text>
+                    <text x="600" y="276" text-anchor="middle" fill="#ffb86c" font-size="15">3 : M1 + transférer</text>
+                    <text x="450" y="412" text-anchor="middle" fill="#ffb86c" font-size="15">3 : aller à M2 + évacuer (déplacements 1 s + opérations 2 s)</text>
+                    <text x="20" y="30" fill="#50fa7b" font-size="14">● machines</text>
+                    <text x="130" y="30" fill="#ffb86c" font-size="14">● robot (circuit b → a → c → b, 1 jeton)</text>
+                </svg>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Circuit</th><th>Durées / jetons</th><th>Moyenne</th></tr>
+                        <tr><td>a → b → a (M1)</td><td>(12 + 3) / 1</td><td><strong>15</strong> 🎯</td></tr>
+                        <tr><td>b → c → b (M2)</td><td>(8 + 3) / 1</td><td>11</td></tr>
+                        <tr><td>b → a → c → b (robot)</td><td>(3 + 3 + 3) / 1</td><td>9</td></tr>
+                    </table>
+                </div>
+                <div class="card color4">
+                    <p>➡️ \( \lambda_{S2} = 15 \) s : <strong>240 pièces/heure</strong>, soit <strong>+ 53 %</strong>, sans rien acheter. Le goulot est maintenant <strong>M1</strong> : 10 s d'usinage + 5 s pour la vider et la recharger.</p>
+                    <p style="font-size: 0.8em;">(Les places « M1 libre » et « M2 libre » sont plus faibles que celles du robot : omises.)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🧮 S2 en (max,+) : simuler et vérifier</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📝 Numérotation : \( a(k) \) = chargement qui <strong>suit</strong> \( b(k) \). Équations au plus tôt :</p>
+                    <p>\[ \begin{aligned} b(k) &= \max\big(a(k{-}1) + 12,\; c(k{-}1) + 3\big) \\ a(k) &= b(k) + 3 \\ c(k) &= \max\big(a(k) + 3,\; b(k) + 8\big) = b(k) + 8 \end{aligned} \]</p>
+                    <p>🔁 On substitue \( b(k) \) (élimination de \( A_0 \)) :</p>
+                    <p>\[ \begin{pmatrix} a(k) \\ c(k) \end{pmatrix} = \begin{pmatrix} 15 & 6 \\ 20 & 11 \end{pmatrix} \otimes \begin{pmatrix} a(k{-}1) \\ c(k{-}1) \end{pmatrix} \]</p>
+                </div>
+                <div class="card color2">
+                    <p>🧪 Sortie réelle de <code>24_max_plus.cpp</code> :</p>
+                    <pre><code data-trim class="language-text">=== S1 : une pièce à la fois ===
+x(1) =  b =  15  c =  23   (écart : +15)
+x(2) =  b =  38  c =  46   (écart : +23)
+x(3) =  b =  61  c =  69   (écart : +23)
+temps de cycle λ = 23.0 s  →  157 pièces/heure
+
+=== S2 : deux pièces dans la cellule ===
+x(1) =  a =  15  c =  20   (écart : +15)
+x(2) =  a =  30  c =  35   (écart : +15)
+x(3) =  a =  45  c =  50   (écart : +15)
+temps de cycle λ = 15.0 s  →  240 pièces/heure</code></pre>
+                    <p>✅ Karp et la simulation sont d'accord avec le calcul à la main.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>💸 « Et si ? » : quelle machine acheter ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>📐 Pour S2, en fonction de l'usinage \( u_1 \) et du contrôle \( u_2 \) (formule valable pour \( u_2 \geq 4 \)) :
+                \( \lambda = \max\big(\underbrace{u_1 + 5}_{\text{M1}},\ \underbrace{u_2 + 5}_{\text{M2}},\ \underbrace{(u_1 + u_2 + 10)/2}_{\text{circuit croisé}}\big) \)</p>
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>Scénario</th><th>M1</th><th>M2</th><th>Croisé</th><th>\( \lambda \)</th><th>Pièces/h</th><th>Critique</th></tr>
+                    <tr><td>Actuel</td><td>15</td><td>11</td><td>13</td><td><strong>15</strong></td><td>240</td><td>M1</td></tr>
+                    <tr><td>💸 M2 plus rapide (\( u_2 = 4 \))</td><td>15</td><td>9</td><td>12</td><td><strong>15</strong></td><td>240</td><td>M1 — <strong>argent perdu</strong></td></tr>
+                    <tr><td>✅ M1 plus rapide (\( u_1 = 7 \))</td><td>12</td><td>11</td><td>11,5</td><td><strong>12</strong></td><td>300</td><td>M1</td></tr>
+                    <tr><td>🚀 M1 encore plus rapide (\( u_1 = 5 \))</td><td>10</td><td>11</td><td>10,5</td><td><strong>11</strong></td><td>327</td><td><strong>M2</strong> devient le goulot</td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color4">
+                    <p>🎯 Accélérer ce qui n'est <strong>pas</strong> sur le circuit critique ne sert <strong>à rien</strong>. Accélérer le critique sert… jusqu'à ce qu'un <strong>autre</strong> circuit devienne critique.</p>
+                </div>
+                <div class="card color3">
+                    <p>🧠 C'est la même leçon qu'en optimisation de code : <code>perf</code> d'abord, pour trouver le <strong>vrai</strong> point chaud.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : circuit critique dans le robot -->
+    <section>
+        <h3>🧠 Le circuit critique à l'intérieur du robot : voir → décider → agir</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>🦾 Un bras saisit des objets guidé par une caméra (asservissement visuel). Transitions = <strong>début</strong> de chaque étape :</p>
+                <pre><code data-trim class="language-text">Graphe d'événements (durées sur les places, ↺ = boucle à 1 jeton) :
+      10 ms           25 ms           3 ms
+  C ───────────▶ G ───────────▶ K ───────────▶ M     C : capture (exposition 5 + transfert 5)
+  ↺ 10           ↺ 25           ↺ 2            │      G : détection sur le GPU
+  (1 caméra)     (1 GPU)        (1 cœur)       │      K : commande 2 + bus EtherCAT 1
+  ▲                                            │      M : mouvement + stabilisation 15
+  └──────────── 15 ms, 1 jeton ────────────────┘
+          « regarder PUIS bouger »</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🐢 <strong>Regarder puis bouger</strong> (<em>look-then-move</em>) : on reprend une image quand le bras est arrêté.</p>
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Circuit</th><th>Moyenne</th></tr>
+                        <tr><td>caméra ↺</td><td>10</td></tr>
+                        <tr><td>GPU ↺</td><td>25</td></tr>
+                        <tr><td>C → G → K → M → C</td><td>(10+25+3+15)/1 = <strong>53</strong> 🎯</td></tr>
+                    </table>
+                    <p>➡️ \( \lambda = 53 \) ms : <strong>19 corrections/s</strong>. Le critique est la <strong>boucle perception-action</strong> elle-même.</p>
+                </div>
+                <div class="card color4">
+                    <p>🐇 <strong>Asservissement continu</strong> : la caméra filme <strong>pendant</strong> le mouvement. L'arc M → C disparaît (la boucle se referme par la physique, pas par une attente).</p>
+                    <p>➡️ \( \lambda = \max(10, 25, 2) = 25 \) ms : <strong>40 corrections/s</strong>, critique : le <strong>GPU</strong>.</p>
+                    <p>⚠️ Le <strong>débit</strong> monte, mais la <strong>latence</strong> image → mouvement reste 10 + 25 + 3 = <strong>38 ms</strong> : c'est elle qui limite la stabilité de l'asservissement.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : GPU partagé -->
+    <section>
+        <h3>🎮 Un GPU pour deux réseaux de neurones</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>🗺️ Le robot doit aussi <strong>segmenter</strong> la scène (12 ms, même GPU). On <strong>fixe</strong> la séquence du GPU, comme celle du robot de la cellule : c'est un circuit à <strong>1 jeton</strong>.</p>
+                <table style="width: 100%; text-align: center; font-size: 0.7em;">
+                    <tr><th>Séquence du GPU</th><th>Circuit GPU</th><th>\( \lambda \) (par image)</th><th>Corrections/s</th><th>Critique</th></tr>
+                    <tr><td>Détection seule</td><td>25</td><td>25 ms</td><td>40</td><td>GPU</td></tr>
+                    <tr><td>D S D S… (segmenter chaque image)</td><td>25 + 12 = 37</td><td><strong>37 ms</strong></td><td>27</td><td>GPU (73 % des images perdues)</td></tr>
+                    <tr><td>D D S D D S… (segmenter une image sur deux)</td><td>(25 + 25 + 12) / 2</td><td>31 ms</td><td>32</td><td>GPU</td></tr>
+                    <tr><td>Détection quantifiée INT8 (15 ms), D S…</td><td>15 + 12 = 27</td><td>27 ms</td><td>37</td><td>GPU</td></tr>
+                    <tr><td>Segmentation sur un NPU séparé + INT8</td><td>15</td><td><strong>15 ms</strong></td><td>67</td><td>GPU, puis la caméra (10)</td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🔁 La boucle moteur à 1 kHz est un <strong>autre</strong> circuit (1 ms, cœur isolé) : jamais critique pour la vision… tant qu'elle ne partage <strong>aucune</strong> ressource avec elle (file SPSC).</p>
+                </div>
+                <div class="card color4">
+                    <p>🎯 <strong>Méthode</strong> : lister les ressources (capteurs, GPU, cœurs, bus), fixer leur ordre, trouver le circuit critique, et n'attaquer <strong>que lui</strong> : durée, jeton en plus, ou autre séquence.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>🛠️ À quoi ça sert, concrètement ?</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🤖 <strong>En robotique et en production</strong></p>
+                    <ul>
+                        <li>⏱️ <strong>Temps de cycle</strong> d'une cellule, <strong>sans simulation</strong>, en quelques millisecondes.</li>
+                        <li>🎯 <strong>Goulot</strong> : le circuit critique dit quoi améliorer (et quoi ne pas toucher).</li>
+                        <li>🔀 <strong>Séquence du robot</strong> : comparer S1, S2… et choisir la meilleure.</li>
+                        <li>📦 <strong>Tampons</strong> : le nombre minimal de places pour atteindre une cadence.</li>
+                        <li>🦾 <strong>Robots à plusieurs bras</strong> : chaque rendez-vous (passer une pièce d'un bras à l'autre) est une synchronisation.</li>
+                        <li>📅 <strong>Commande juste-à-temps</strong> : calculer les dates d'entrée des pièces <strong>au plus tard</strong> pour tenir une date de sortie, sans stock inutile.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p>🧵 <strong>En informatique temps réel</strong></p>
+                    <ul>
+                        <li>📸 <strong>Pipeline de threads</strong> caméra → détection → planification, reliés par des <strong>files SPSC</strong> : chaque thread = circuit à 1 jeton, chaque file de taille \( N \) = circuit à \( N \) jetons.</li>
+                        <li>🖥️ <strong>Flots de données synchrones</strong> (SDF) : placement de tâches sur multicœur, outils comme SDF3.</li>
+                        <li>🌐 <strong>Réseaux</strong> : calcul réseau (<em>network calculus</em>), bornes de délai en (min,+), utilisé pour certifier l'AFDX des avions.</li>
+                        <li>🚆 <strong>Horaires de trains</strong> : stabilité du réseau néerlandais analysée en (max,+).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== CHAPITRE 6 : EXERCICES & SYNTHÈSE                             ===== -->
+<!-- ===================================================================== -->
+<section>
+    <section>
+        <h2>✏️ Chapitre 6 — Exercices et synthèse</h2>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : sauras-tu trouver le circuit critique d'un pipeline de threads, et dimensionner ses files ?</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✏️ Exercice 1 : calculer \( \lambda \)</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>\[ A = \begin{pmatrix} 2 & \varepsilon & 5 \\ 4 & 3 & \varepsilon \\ \varepsilon & 1 & \varepsilon \end{pmatrix} \qquad (A_{ij} = \text{poids de l'arc } j \to i) \]</p>
+                <ol>
+                    <li>Dessine le graphe. Est-il fortement connexe ?</li>
+                    <li>Liste ses circuits et leur poids moyen. Que vaut \( \lambda \) ? Quel est le circuit critique ?</li>
+                    <li>Calcule \( x(1), x(2), x(3) \) à partir de \( x(0) = (0, 0, 0) \).</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>✅ Correction 1</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🕸️ Arcs : 1→1 (2), 1→2 (4), 2→2 (3), 2→3 (1), 3→1 (5). Le circuit 1 → 2 → 3 → 1 passe partout : <strong>fortement connexe</strong>.</p>
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Circuit</th><th>Moyenne</th></tr>
+                        <tr><td>1 → 1</td><td>2</td></tr>
+                        <tr><td>2 → 2</td><td>3</td></tr>
+                        <tr><td>1 → 2 → 3 → 1</td><td>(4 + 1 + 5) / 3 = <strong>3,33</strong> 🎯</td></tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <p>\[ \begin{aligned} x(1) &= (\max(2, 5),\ \max(4, 3),\ 1) = (5, 4, 1) \\ x(2) &= (\max(7, 6),\ \max(9, 7),\ 5) = (7, 9, 5) \\ x(3) &= (\max(9, 10),\ \max(11, 12),\ 10) = (10, 12, 10) \end{aligned} \]</p>
+                    <p>🔍 En régime établi : + 10 tous les 3 coups, soit \( \lambda = 10/3 \).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>✏️ Exercice 2 : pipeline de threads</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <pre><code data-trim class="language-text">  📸 caméra 5 ms ──[file N]──▶ 🧠 détection 12 ms ──[file M]──▶ 🗺️ planification 4 ms</code></pre>
+                <p>📅 \( s_i(k) \) : date de début du traitement de l'image \( k \) par l'étage \( i \). Une file de capacité \( N \) entre \( i \) et \( i+1 \) : l'étage \( i \) ne <strong>commence</strong> l'image \( k \) que s'il reste une place dans sa file de sortie, c.-à-d. si l'étage \( i+1 \) a déjà pris l'image \( k - N \).</p>
+                <ol>
+                    <li>Écris les contraintes et dessine le graphe d'événements.</li>
+                    <li>Avec \( N = M = 1 \), combien d'images par seconde ? Quel est le goulot ?</li>
+                    <li>On met <strong>2 threads</strong> de détection. Que devient \( \lambda \) si \( M = 1 \) ? Et si \( M = 2 \) ?</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>✅ Correction 2</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-text">s₂(k) ≥ s₁(k) + 5          s₃(k) ≥ s₂(k) + 12     (traiter puis passer)
+s₁(k) ≥ s₁(k−1) + 5        s₂(k) ≥ s₂(k−1) + 12   s₃(k) ≥ s₃(k−1) + 4
+s₁(k) ≥ s₂(k−N)            s₂(k) ≥ s₃(k−M)          (place libre dans la file)</code></pre>
+                    <table style="width: 100%; text-align: center;">
+                        <tr><th>Circuit</th><th>1 détection</th><th>2 détections</th></tr>
+                        <tr><td>caméra ↺</td><td>5</td><td>5</td></tr>
+                        <tr><td>détection ↺</td><td><strong>12</strong> 🎯</td><td>12 / 2 = 6</td></tr>
+                        <tr><td>planification ↺</td><td>4</td><td>4</td></tr>
+                        <tr><td>caméra ⇄ détection</td><td>5 / N</td><td>5 / N</td></tr>
+                        <tr><td>détection ⇄ planification</td><td>12 / M</td><td>12 / M</td></tr>
+                    </table>
+                </div>
+                <div class="card color1">
+                    <ol>
+                        <li>(voir ci-contre : 2 jetons sur la boucle de détection quand il y a 2 threads)</li>
+                        <li>\( \lambda = 12 \) ms → <strong>83 images/s</strong>, goulot : la <strong>détection</strong>.</li>
+                        <li>2 détections, \( M = 1 \) : \( \lambda = \max(5, 6, 4, 5, \mathbf{12}) = 12 \) : <strong>aucun gain</strong> ! La file de sortie, trop petite, bloque. Avec \( M = 2 \) : \( \lambda = 6 \) ms → <strong>167 images/s</strong>.</li>
+                    </ol>
+                    <p>💡 Doubler les threads sans agrandir la file ne sert à rien : le circuit critique s'est <strong>déplacé</strong> sur la file.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📌 À retenir</h3>
+        <div style="text-align: left;">
+            <div class="card color4">
+                <ul>
+                    <li>🔴 <strong>Petri</strong> : places, transitions, jetons. Une place à 1 jeton = une ressource exclusive.</li>
+                    <li>🔁 <strong>Graphe d'événements</strong> : pas de choix ; vivant ⇔ chaque circuit a un jeton.</li>
+                    <li>➕ <strong>(max,+)</strong> : \( \oplus = \max \), \( \otimes = + \). Les dates suivent \( x(k) = A \otimes x(k-1) \).</li>
+                    <li>🎯 <strong>Temps de cycle</strong> = valeur propre = \( \max \) sur les circuits de (durées / jetons).</li>
+                    <li>🏭 <strong>Flowshop</strong> : makespan = plus long chemin ; en cyclique, temps de cycle = circuit critique.</li>
+                    <li>💸 On n'améliore le débit qu'en attaquant le <strong>circuit critique</strong> : durées plus courtes ou plus de jetons (machines, tampons, threads).</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>📚 Bibliographie</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <ul>
+                    <li>📘 F. Baccelli, G. Cohen, G. J. Olsder, J.-P. Quadrat, <em>Synchronization and Linearity</em>, Wiley, 1992 — la référence, disponible gratuitement en ligne.</li>
+                    <li>📗 B. Heidergott, G. J. Olsder, J. van der Woude, <em>Max Plus at Work</em>, Princeton University Press, 2006 — très accessible, avec l'exemple des trains néerlandais.</li>
+                    <li>📕 R. David, H. Alla, <em>Du Grafcet aux réseaux de Petri</em>, Hermès, 1992.</li>
+                    <li>📄 R. M. Karp, <em>A characterization of the minimum cycle mean in a digraph</em>, Discrete Mathematics, 1978.</li>
+                    <li>📄 S. M. Johnson, <em>Optimal two- and three-stage production schedules with setup times included</em>, 1954.</li>
+                    <li>🛠️ Boîte à outils max-plus de ScicosLab / Scilab ; bibliothèque C++ <em>MinMaxGD</em> (LARIS, Angers).</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</section>

@@ -88,6 +88,7 @@
                 <div class="card color3">
                     <p><strong>🏁 Pour finir</strong></p>
                     <ol start="11">
+                        <li>🐞 Déboguer et mesurer un système critique</li>
                         <li>✏️ Exercices</li>
                         <li>📌 Synthèse</li>
                     </ol>
@@ -2567,12 +2568,607 @@ MsgSend(coid, &amp;req, sizeof req,
 </section>
 
 <!-- ===================================================================== -->
-<!-- ===== EXERCICES                                                     ===== -->
+<!-- ===== DÉBOGUER UN SYSTÈME CRITIQUE                                  ===== -->
 <!-- ===================================================================== -->
 <section>
     <!-- Diapo : titre du chapitre 11 -->
     <section>
-        <h2>✏️ Chapitre 11 — Exercices</h2>
+        <h2>🐞 Chapitre 11 — Déboguer et mesurer un système critique</h2>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🔙 <strong>Jusqu'ici</strong> : on sait écrire du code multithread et temps réel… et on a vu tout ce qui peut mal tourner : data race, interblocage, inversion de priorité, échéance ratée.</p>
+            </div>
+            <div class="card color3">
+                <p>❓ <strong>Question du chapitre</strong> : le robot s'est figé une fois cette nuit, ou il a raté 3 cycles sur un million. Comment <strong>trouver</strong> le bug, alors qu'il ne se reproduit presque jamais ?</p>
+            </div>
+            <div class="card color4">
+                <p>🧰 <strong>Exemples</strong> : <code>01_data_race</code>, <code>14_race_condition</code>, <code>22_interblocage</code>, <code>23_mutex_hierarchique</code>. Les sorties de TSan, gdb, Helgrind et des exemples sont <strong>réelles</strong> (GCC 16, Linux x86-64), raccourcies ; celles de <code>rr</code> et de Clang sont <strong>illustratives</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : quel bug, quel outil -->
+    <section>
+        <h3>🗺️ Quel bug, quel outil ?</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.75em;">
+                    <tr><th>Symptôme</th><th>Bug probable</th><th>Outil d'abord</th><th>Puis</th></tr>
+                    <tr><td>🎲 Résultat faux « de temps en temps »</td><td>Data race</td><td>ThreadSanitizer (<code>-fsanitize=thread</code>)</td><td>Helgrind, DRD</td></tr>
+                    <tr><td>🧊 Programme figé, CPU à 0 %</td><td>Interblocage</td><td><code>gdb -p PID</code> → <code>thread apply all bt</code></td><td>TSan (ordre des verrous), mutex hiérarchique</td></tr>
+                    <tr><td>🔥 Programme figé, CPU à 100 %</td><td>Livelock, spinlock, boucle infinie</td><td><code>perf top -p PID</code>, <code>gdb</code></td><td><code>perf record -g</code></td></tr>
+                    <tr><td>🧮 Invariant violé, sans data race</td><td>Race condition (logique)</td><td>Assertions + tests de stress</td><td><code>rr record --chaos</code> puis rejouer</td></tr>
+                    <tr><td>💥 Crash, mémoire corrompue</td><td>Use-after-free, débordement</td><td>AddressSanitizer + UBSan</td><td>core dump + <code>gdb</code>, Valgrind</td></tr>
+                    <tr><td>⏰ Échéance ratée, gigue</td><td>Défaut de page, syscall, IRQ, préemption</td><td><code>rtla timerlat</code>, <code>cyclictest</code></td><td><code>trace-cmd</code> / KernelShark, <code>perf sched</code></td></tr>
+                    <tr><td>🐢 Trop lent en moyenne</td><td>Point chaud, contention, faux partage</td><td><code>perf stat</code>, <code>perf record</code></td><td><code>perf lock</code>, <code>perf c2c</code></td></tr>
+                    <tr><td>🔌 Microcontrôleur qui redémarre</td><td>Pile débordée, assert, watchdog</td><td>Hooks FreeRTOS, JTAG + <code>gdb</code></td><td>Tracealyzer, SystemView</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>💡 Règle d'or : un bug de concurrence qu'on ne sait pas <strong>reproduire</strong> ne se corrige pas, il se <strong>cache</strong>. On cherche d'abord à le rendre <strong>fréquent</strong>, puis <strong>déterministe</strong>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : compiler pour déboguer -->
+    <section>
+        <h3>🛠️ Compiler pour déboguer : plusieurs versions du même code</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <table style="width: 100%; font-size: 0.75em;">
+                    <tr><th>Version</th><th>Options</th><th>Détecte</th><th>Coût</th></tr>
+                    <tr><td>🐞 Debug</td><td><code>-g -O0</code> (ou <code>-Og</code>)</td><td>— (pour <code>gdb</code>)</td><td>lent</td></tr>
+                    <tr><td>🧵 TSan</td><td><code>-g -O1 -fsanitize=thread</code></td><td>Data races, ordre des verrous, mutex mal utilisés</td><td>× 5–15 CPU, × 5–10 RAM</td></tr>
+                    <tr><td>🧱 ASan + UBSan</td><td><code>-g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer</code></td><td>Débordements, use-after-free, fuites, débordement d'entier signé…</td><td>× 2 CPU, × 3 RAM</td></tr>
+                    <tr><td>🚀 Release</td><td><code>-O2 -g -fno-omit-frame-pointer</code></td><td>— (pour <code>perf</code> : piles d'appels exactes)</td><td>≈ 0</td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>⚠️ <strong>TSan et ASan sont incompatibles</strong> : deux compilations séparées. Et <strong>jamais</strong> de sanitizer sur la cible temps réel : ils ralentissent tout et allouent.</p>
+                </div>
+                <div class="card color1">
+                    <p>🧰 Toujours : <code>-Wall -Wextra -Werror</code>, plus (Clang) <code>-Wthread-safety</code>. En intégration continue, on lance <strong>tous</strong> les tests dans <strong>chaque</strong> version.</p>
+                    <pre><code data-trim class="language-bash">make tsan EX=01_data_race     # cible prévue dans exemples/Makefile</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : TSan data race -->
+    <section>
+        <h3>🧪 ThreadSanitizer : attraper une data race</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text" style="max-height: none;">$ g++ -std=c++20 -g -O1 -pthread -fsanitize=thread 01_data_race.cpp -o data_race_tsan
+$ ./data_race_tsan
+==================
+WARNING: ThreadSanitizer: data race (pid=12721)
+  Write of size 4 at 0x000000405254 by thread T1:
+    #0 travailler() 01_data_race.cpp:11
+    #6 execute_native_thread_routine (libstdc++.so.6+0x51435)
+
+  Previous read of size 4 at 0x000000405254 by thread T2:
+    #0 travailler() 01_data_race.cpp:11
+
+  Location is global 'compteur' of size 4 at 0x000000405254
+
+  Thread T1 (tid=12724, running) created by main thread at:
+    #0 pthread_create (libtsan.so.2+0x1fd86)
+
+SUMMARY: ThreadSanitizer: data race 01_data_race.cpp:11 in travailler()
+==================
+compteur = 1000000 (attendu 2000000)</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📖 <strong>Lire le rapport</strong> : <strong>quoi</strong> (écriture de 4 octets), <strong>où</strong> (la variable globale <code>compteur</code>), <strong>qui</strong> (T1 et T2, avec leurs piles), <strong>sans</strong> verrou commun entre les deux accès.</p>
+                </div>
+                <div class="card color4">
+                    <p>💡 TSan détecte la race <strong>même si le résultat est juste</strong> ce jour-là : il suit les relations « arrive-avant » (<em>happens-before</em>), pas le hasard de l'ordonnancement.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : TSan lock order -->
+    <section>
+        <h3>🔁 ThreadSanitizer : un interblocage… qui n'a pas eu lieu</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>🧪 <code>./22_interblocage_tsan seq</code> : <code>saisir()</code> puis <code>calibrer()</code> tournent <strong>l'une après l'autre</strong>. Pas de blocage… mais l'ordre des verrous est incohérent.</p>
+                <pre><code data-trim class="language-text" style="max-height: none;">WARNING: ThreadSanitizer: lock-order-inversion (potential deadlock) (pid=12731)
+  Cycle in lock order graph: M0 (0x0000004052e0) => M1 (0x0000004052a0) => M0
+
+  Mutex M1 acquired here while holding mutex M0 in thread T1:
+    #2 std::mutex::lock() std_mutex.h:116
+    #4 saisir() 22_interblocage.cpp:26
+
+  Mutex M0 acquired here while holding mutex M1 in thread T2:
+    #2 std::mutex::lock() std_mutex.h:116
+    #4 calibrer() 22_interblocage.cpp:34
+
+SUMMARY: ThreadSanitizer: lock-order-inversion (potential deadlock) 22_interblocage.cpp:26 in saisir()
+saisir : OK
+calibrer : OK
+fini (cette fois-ci…)</code></pre>
+            </div>
+            <div class="card color4">
+                <p>🕸️ TSan construit le <strong>graphe des verrous</strong> : un arc M0 → M1 chaque fois qu'on prend M1 en tenant M0. Un <strong>cycle</strong> dans ce graphe = interblocage <strong>possible</strong>. C'est exactement ce qu'on veut en test : trouver le bug <strong>avant</strong> qu'il ne fige le robot.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : limites TSan -->
+    <section>
+        <h3>🚫 Ce que ThreadSanitizer ne voit pas</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>🎯 <strong>Race condition sans data race</strong> : <code>14_race_condition.cpp</code>, chaque accès est atomique mais « vérifier puis agir » ne l'est pas. Compilé avec TSan :</p>
+                    <pre><code data-trim class="language-text">version fausse : solde négatif 14 fois sur 10000
+version CAS    : solde négatif 0 fois sur 10000
+                 (aucun avertissement de TSan)</code></pre>
+                    <p>➡️ TSan cherche des accès <strong>non synchronisés</strong>, pas des erreurs de <strong>logique</strong>.</p>
+                </div>
+                <div class="card color1">
+                    <p>🙈 <strong>Autres angles morts</strong></p>
+                    <ul>
+                        <li>🛤️ Seulement les chemins <strong>exécutés</strong> par les tests.</li>
+                        <li>🧩 Synchronisation « maison » en assembleur ou <code>volatile</code> : faux positifs.</li>
+                        <li>🔢 Historique limité : augmenter <code>history_size</code> si une pile manque.</li>
+                        <li>🔌 Pas sur microcontrôleur.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color2">
+                <p>⚙️ <strong>Options utiles</strong> (variable d'environnement)</p>
+                <pre><code data-trim class="language-bash">TSAN_OPTIONS="halt_on_error=1 second_deadlock_stack=1 history_size=7" ./prog
+TSAN_OPTIONS="suppressions=tsan.supp" ./prog    # ignorer une bibliothèque tierce
+# tsan.supp :   race:libbibliotheque_tierce.so</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : gdb interblocage -->
+    <section>
+        <h3>🧊 Programme figé : s'attacher avec <code>gdb</code></h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text" style="max-height: none;">$ ./interblocage &amp;                      # 22_interblocage.cpp, compilé avec -g
+PID 12787 : si rien ne s'affiche, c'est bloqué
+$ gdb -q -p 12787                         # s'attacher au processus vivant (ou : sudo)
+(gdb) info threads
+  Id   Target Id                                    Frame
+* 1    Thread 0x7f0c… (LWP 12787) "interblocage"    __syscall_cancel_arch ()
+  2    Thread 0x7f0c… (LWP 12790) "calibrer"        __lll_lock_wait ()
+  3    Thread 0x7f0c… (LWP 12789) "saisir"          __lll_lock_wait ()
+(gdb) thread apply all bt
+Thread 3 (LWP 12789 "saisir"):
+#0  __lll_lock_wait () from /lib64/libc.so.6
+#1  pthread_mutex_lock@@GLIBC_2.2.5 () from /lib64/libc.so.6
+#3  std::mutex::lock (this=0x406260 &lt;camera&gt;) at std_mutex.h:116
+#5  saisir () at 22_interblocage.cpp:26
+Thread 2 (LWP 12790 "calibrer"):
+#3  std::mutex::lock (this=0x406220 &lt;bras&gt;) at std_mutex.h:116
+#5  calibrer () at 22_interblocage.cpp:34
+Thread 1 (LWP 12787 "interblocage"):
+#5  std::jthread::join (this=0x7ffe93a2ba20) at thread:209</code></pre>
+            </div>
+            <div class="card color4">
+                <p>🔎 Deux threads dans <code>__lll_lock_wait</code> = deux threads <strong>endormis sur un mutex</strong>. <code>saisir</code> attend <code>camera</code>, <code>calibrer</code> attend <code>bras</code>. Les <strong>noms</strong> donnés avec <code>pthread_setname_np</code> font gagner beaucoup de temps.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : qui tient le mutex -->
+    <section>
+        <h3>🕵️ Qui tient le mutex ? Reconstruire le cycle</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">(gdb) p camera
+$1 = {… _M_mutex = {__data = {__lock = 2, __count = 0, __owner = 12790, __nusers = 1, …
+(gdb) p bras
+$2 = {… _M_mutex = {__data = {__lock = 2, __count = 0, __owner = 12789, __nusers = 1, …</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📖 Sur glibc, <code>__owner</code> = identifiant noyau (<strong>LWP</strong>) du détenteur ; <code>__lock = 2</code> = « pris, et quelqu'un attend » (le pseudo-code du futex, chapitre 2).</p>
+                    <pre><code data-trim class="language-text">saisir   (12789) tient bras    attend camera
+calibrer (12790) tient camera  attend bras
+         ⇒ cycle : 12789 → camera → 12790 → bras → 12789</code></pre>
+                </div>
+                <div class="card color1">
+                    <p>📸 <strong>En production</strong>, sans gdb interactif :</p>
+                    <pre><code data-trim class="language-bash">gcore 12787                    # photo → core.12787
+gdb ./interblocage core.12787  # analyse plus tard
+gdb -batch -p 12787 -ex "thread apply all bt" &gt; piles.txt
+eu-stack -p 12787              # elfutils : piles, arrêt très bref
+cat /proc/12787/task/*/wchan   # où dort chaque thread</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : aide-mémoire gdb -->
+    <section>
+        <h3>🧰 <code>gdb</code> et les threads : aide-mémoire</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.75em;">
+                    <tr><th>Commande</th><th>Effet</th></tr>
+                    <tr><td><code>info threads</code> · <code>thread 3</code></td><td>Lister les threads · passer sur le thread 3</td></tr>
+                    <tr><td><code>thread apply all bt full</code></td><td>Pile de <strong>tous</strong> les threads, avec les variables locales</td></tr>
+                    <tr><td><code>break moteur.cpp:42 thread 2 if pos &gt; 1.5</code></td><td>Point d'arrêt pour un seul thread, avec condition</td></tr>
+                    <tr><td><code>set scheduler-locking step</code></td><td>Pendant un <code>next</code>/<code>step</code>, les <strong>autres</strong> threads restent figés</td></tr>
+                    <tr><td><code>set non-stop on</code></td><td>Arrêter un thread pendant que les autres continuent (utile si un chien de garde surveille)</td></tr>
+                    <tr><td><code>watch -l compteur</code> · <code>rwatch</code> · <code>awatch</code></td><td>S'arrêter quand <strong>n'importe quel</strong> thread écrit / lit / touche cette adresse (registre matériel, gratuit)</td></tr>
+                    <tr><td><code>catch throw</code> · <code>catch syscall futex</code></td><td>S'arrêter sur une exception · sur un appel système</td></tr>
+                    <tr><td><code>handle SIGUSR1 nostop noprint</code></td><td>Ignorer un signal utilisé par l'application</td></tr>
+                    <tr><td><code>info proc mappings</code> · <code>x/16xb ptr</code></td><td>Mémoire du processus · afficher 16 octets</td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>⚠️ <strong>Effet sonde</strong> : un point d'arrêt <strong>arrête le temps</strong>. Sur un robot, les échéances sautent et le chien de garde se déclenche : on débogue plutôt sur <strong>banc</strong>, moteurs coupés, ou <strong>post-mortem</strong>.</p>
+                </div>
+                <div class="card color2">
+                    <p>💀 <strong>Core dumps</strong></p>
+                    <pre><code data-trim class="language-bash">ulimit -c unlimited          # autoriser les core dumps
+coredumpctl list             # systemd les range ici
+coredumpctl gdb interblocage # ouvre le dernier dans gdb</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : détecter à l'exécution -->
+    <section>
+        <h3>🐕 Détecter l'interblocage dans le programme lui-même</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🪜 <strong>Mutex hiérarchique</strong> (<code>23_mutex_hierarchique.cpp</code>) : chaque mutex a un <strong>niveau</strong> ; on doit les prendre en ordre <strong>décroissant</strong>. Le niveau courant est <code>thread_local</code>.</p>
+                    <pre><code data-trim class="language-cpp">MutexHierarchique bras(200, "bras");
+MutexHierarchique camera(100, "camera");
+
+void lock()
+{
+    if (m_niveau &gt;= s_niveau_courant)  // ordre violé ?
+        std::abort();                   // + core dump
+    m_mutex.lock();
+    m_precedent = s_niveau_courant;
+    s_niveau_courant = m_niveau;
+}</code></pre>
+                </div>
+                <div class="card color2">
+                    <p>⏲️ <strong>Attente bornée</strong> : un blocage silencieux devient une <strong>erreur visible</strong>.</p>
+                    <pre><code data-trim class="language-cpp">std::timed_mutex journal;
+std::unique_lock l(journal, 50ms);
+if (!l.owns_lock())
+{
+    signaler("journal bloqué : interblocage ?");
+    return;                       // mode dégradé
+}</code></pre>
+                    <p>🧪 Sortie réelle :</p>
+                    <pre><code data-trim class="language-text">⏰ journal bloqué depuis 50 ms : interblocage probable
+saisir : OK
+💥 ordre des mutex violé : 'bras' (niveau 200) pris
+   alors que le thread tient déjà un niveau 100
+Abandon (core dumped)</code></pre>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Le mutex hiérarchique détecte l'erreur <strong>au premier passage</strong>, même sans conflit réel, comme TSan, mais il reste actif <strong>en production</strong> pour un coût quasi nul. 🐕 Dernier filet : un <strong>chien de garde</strong> qui redémarre ou met le robot en sécurité si la boucle ne signale plus qu'elle est vivante.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : analyse statique -->
+    <section>
+        <h3>🧷 Trouver les bugs sans exécuter : l'analyse statique</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>🔐 <strong>Clang Thread Safety Analysis</strong> : on <strong>annote</strong> quelle donnée est protégée par quel mutex ; le compilateur vérifie <strong>chaque</strong> chemin, à la compilation.</p>
+                <pre><code data-trim class="language-cpp">// clang++ -Wthread-safety -stdlib=libc++ -D_LIBCPP_ENABLE_THREAD_SAFETY_ANNOTATIONS
+#define GUARDED_BY(m) __attribute__((guarded_by(m)))
+#define REQUIRES(m)   __attribute__((requires_capability(m)))
+
+std::mutex m;
+double consigne GUARDED_BY(m);
+
+void appliquer() REQUIRES(m);          // l'appelant doit tenir m
+
+void ecrire(double v)
+{
+    consigne = v;    // ⚠️ warning: writing variable 'consigne' requires holding mutex 'm' exclusively
+    appliquer();     // ⚠️ warning: calling function 'appliquer' requires holding mutex 'm' exclusively
+}</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🔍 <strong>Analyseurs</strong></p>
+                    <ul>
+                        <li><code>clang-tidy</code> : <code>concurrency-mt-unsafe</code>, <code>bugprone-*</code>, <code>cppcoreguidelines-*</code>.</li>
+                        <li><code>cppcheck</code>, <code>scan-build</code>, GCC <code>-fanalyzer</code>.</li>
+                        <li>🏭 Systèmes certifiés : <strong>Astrée</strong>, <strong>Polyspace</strong> (prouvent l'absence d'erreurs à l'exécution), Coverity.</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p>📜 <strong>Règles de codage</strong></p>
+                    <ul>
+                        <li><strong>MISRA C++:2023</strong> (automobile, ferroviaire), <strong>AUTOSAR C++14</strong>, <strong>JSF AV C++</strong> (aviation).</li>
+                        <li>Exemples : pas d'allocation dynamique après l'initialisation, pas d'exceptions dans le code RT, pas de récursion.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : provoquer une race condition -->
+    <section>
+        <h3>🎲 Race condition : rendre le bug fréquent</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>✅ <strong>1. Écrire l'invariant</strong> : le bug devient un arrêt <strong>immédiat</strong>, au bon endroit, au lieu d'un effet bizarre 10 minutes plus tard.</p>
+                    <pre><code data-trim class="language-cpp">retirer(80);
+assert(solde.load() &gt;= 0 &amp;&amp; "solde négatif !");</code></pre>
+                    <p>🔁 <strong>2. Répéter</strong> des milliers de fois, avec un <code>std::latch</code> pour que les threads partent <strong>ensemble</strong> (comme <code>14_race_condition.cpp</code>).</p>
+                </div>
+                <div class="card color2">
+                    <p>🌪️ <strong>3. Secouer l'ordonnancement</strong></p>
+                    <pre><code data-trim class="language-bash">taskset -c 0 ./prog          # un seul cœur : autres entrelacements
+stress-ng --cpu 16 &amp; ./prog  # machine chargée
+chrt -f 10 ./prog            # autre politique d'ordonnancement
+for i in $(seq 1000); do ./prog || break; done</code></pre>
+                    <p>💉 <strong>4. Injecter des délais</strong> dans la fenêtre suspecte (<code>yield()</code>, <code>sleep_for</code> aléatoire, activés par une option de test) : c'est du <em>fuzzing</em> d'ordonnancement.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <code>14_race_condition</code> : 14 erreurs sur 10 000 essais. Avec un <code>yield()</code> dans la fenêtre, c'est déjà beaucoup plus que sans. Un bug à 1 sur 10⁶ en usine devient 1 sur 100 au banc.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : rr -->
+    <section>
+        <h3>⏪ <code>rr</code> : enregistrer une fois, rejouer à l'identique</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <p>🎬 Session illustrative, sur <code>14_race_condition</code> avec l'<code>assert</code> de la diapo précédente :</p>
+                <pre><code data-trim class="language-text">$ rr record --chaos ./race     # enregistre ; --chaos perturbe l'ordonnancement
+$ rr replay                    # rejoue EXACTEMENT la même exécution, dans gdb
+(rr) continue                  # … jusqu'à l'assert qui échoue
+Program received signal SIGABRT
+(rr) watch -l solde._M_i       # surveiller la variable
+(rr) reverse-continue          # remonter le temps jusqu'à la dernière écriture
+Hardware watchpoint 1: -location solde._M_i
+Old value = -60
+New value = 20
+(rr) bt                        # qui a écrit ? dans quel thread ?
+(rr) reverse-step              # et juste avant ?</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🎞️ <strong>Principe</strong> : <code>rr</code> exécute les threads <strong>un par un</strong> sur un cœur et enregistre toutes les entrées non déterministes (appels système, signaux, ordre des commutations). Le rejeu est <strong>bit à bit</strong> identique.</p>
+                </div>
+                <div class="card color3">
+                    <p>⚠️ Linux x86-64 (Intel, AMD Zen) et certains ARM 64 bits ; ralentissement × 1,2 à × 3 ; un seul cœur, donc certains bugs de <strong>parallélisme réel</strong> (ordre mémoire) restent invisibles.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : valgrind -->
+    <section>
+        <h3>🧮 Valgrind : Helgrind et DRD</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">$ g++ -std=c++20 -g -O0 -pthread 01_data_race.cpp -o data_race   # pas de recompilation spéciale
+$ valgrind --tool=helgrind ./data_race
+==13043== Possible data race during read of size 4 at 0x4051D4 by thread #3
+==13043== Locks held: none
+==13043==    at 0x400543: travailler() (01_data_race.cpp:12)
+==13043==    by 0x48DE435: execute_native_thread_routine (thread.cc:105)
+==13043==    by 0x484EF0D: mythread_wrapper (hg_intercepts.c:416)</code></pre>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.8em;">
+                    <tr><th></th><th>🧵 ThreadSanitizer</th><th>🧮 Helgrind / DRD</th></tr>
+                    <tr><td>Recompiler</td><td>Oui (<code>-fsanitize=thread</code>)</td><td>Non : binaire tel quel</td></tr>
+                    <tr><td>Ralentissement</td><td>× 5–15</td><td>× 20–100</td></tr>
+                    <tr><td>Threads</td><td>Vraiment en parallèle</td><td>Sérialisés (un à la fois)</td></tr>
+                    <tr><td>Atomiques C++11</td><td>Bien compris</td><td>Faux positifs fréquents</td></tr>
+                    <tr><td>Intérêt</td><td>Premier choix</td><td>Bibliothèque fournie <strong>sans source</strong>, binaire tiers</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : perf -->
+    <section>
+        <h3>🔥 <code>perf</code> : où passe le temps ?</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-bash">perf stat -e task-clock,context-switches,cpu-migrations,page-faults ./prog  # compteurs globaux
+perf record -g --call-graph dwarf ./prog   # échantillonner les piles d'appels…
+perf report                                 # …puis les explorer (ou : Hotspot, FlameGraph)
+perf top -p $(pidof prog)                   # en direct : qui chauffe ? (CPU à 100 %)
+perf trace -s -p $(pidof prog)              # résumé des appels système</code></pre>
+            </div>
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.75em;">
+                    <tr><th>Question multithread</th><th>Commande</th><th>Ce qu'on lit</th></tr>
+                    <tr><td>🔒 Quel mutex fait attendre ?</td><td><code>perf lock contention -b -p PID</code></td><td>Attente totale et maximale par verrou, avec l'appelant</td></tr>
+                    <tr><td>🗄️ Faux partage de lignes de cache ?</td><td><code>perf c2c record ./prog</code> puis <code>perf c2c report</code></td><td>Lignes de 64 octets disputées entre cœurs (<em>HITM</em>)</td></tr>
+                    <tr><td>⏳ Mon thread attend-il le CPU ?</td><td><code>perf sched record -- ./prog</code> puis <code>perf sched latency</code></td><td>Délai <strong>maximal</strong> entre réveil et exécution, par thread</td></tr>
+                    <tr><td>📄 Défauts de page dans la boucle ?</td><td><code>perf stat -e major-faults,minor-faults -p PID</code></td><td>Doit rester à <strong>0</strong> après l'init (sinon : <code>mlockall</code>)</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>🎯 Test indispensable : la boucle RT ne doit faire <strong>aucun</strong> appel système imprévu. <code>perf trace -s</code> (ou <code>strace -f -c</code>, plus lent) pendant 10 s : on ne doit voir que <code>clock_nanosleep</code>.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : tracer la latence -->
+    <section>
+        <h3>⏱️ Échéance ratée : trouver <strong>qui</strong> a pris le CPU</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-bash"># 1. Mesurer, et figer la trace dès qu'une latence dépasse 100 µs, avec diagnostic automatique
+sudo rtla timerlat top -a 100 -P f:95 -c 2
+# 2. cyclictest : s'arrêter (-b) au premier dépassement et écrire la trace du noyau
+sudo cyclictest -m -p 90 -i 1000 -b 150 --tracemark
+# 3. Tracer l'ordonnanceur et les interruptions autour de son programme, puis visualiser
+sudo trace-cmd record -e sched_switch -e sched_wakeup -e irq -e irq_vectors ./robot
+kernelshark trace.dat</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🔎 <strong>Ce qu'on cherche dans la trace</strong>, juste avant le cycle raté</p>
+                    <ul>
+                        <li>⚡ Une <strong>interruption</strong> longue sur le même cœur → déplacer son affinité.</li>
+                        <li>🧵 Un thread plus prioritaire (ou un <code>ksoftirqd</code>) → revoir les priorités.</li>
+                        <li>🔒 Un réveil retardé par un verrou → inversion de priorité ?</li>
+                        <li>📄 <code>page_fault_user</code> → mémoire non verrouillée.</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p>🏷️ <strong>Marquer ses propres événements</strong> dans la trace du noyau</p>
+                    <pre><code data-trim class="language-cpp">// une fois, à l'init :
+int fd = open("/sys/kernel/tracing/trace_marker", O_WRONLY);
+// dans la boucle, seulement si le cycle dépasse :
+if (retard &gt; 100us) write(fd, "RETARD\n", 7);</code></pre>
+                    <p>🧪 Plus léger, en espace utilisateur : <strong>LTTng-UST</strong>, <strong>Tracy</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : instrumenter la boucle -->
+    <section>
+        <h3>📏 Instrumenter la boucle temps réel… sans la perturber</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-cpp" style="max-height: none;">struct StatsCycle                               // préallouée : aucune allocation dans la boucle
+{
+    std::array&lt;std::uint32_t, 100&gt; histo{};      // cases de 10 µs : 0–10, 10–20, …, ≥ 990 µs
+    std::uint64_t cycles = 0, echeances_ratees = 0;
+    std::int64_t pire_ns = 0;
+
+    void ajouter(std::int64_t retard_ns, std::int64_t marge_ns)
+    {
+        ++cycles;
+        pire_ns = std::max(pire_ns, retard_ns);
+        if (retard_ns &gt; marge_ns) ++echeances_ratees;
+        ++histo[std::min&lt;std::size_t&gt;(retard_ns / 10'000, histo.size() - 1)];
+    }
+};
+// boucle RT : stats.ajouter(...)   →   toutes les secondes, COPIE dans la file SPSC
+// thread non RT : affiche, journalise, trace l'histogramme</code></pre>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📊 On regarde le <strong>maximum</strong> et la <strong>queue</strong> de l'histogramme, jamais seulement la moyenne : une moyenne de 12 µs peut cacher un pic à 2 ms.</p>
+                </div>
+                <div class="card color3">
+                    <p>📼 <strong>Boîte noire</strong> : un tampon circulaire des 10 000 derniers événements (horodatés) en mémoire. Après un crash, il est dans le <strong>core dump</strong> : on sait ce qui s'est passé juste avant.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : embarqué -->
+    <section>
+        <h3>🔌 Sur microcontrôleur (FreeRTOS) et sous QNX</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🔌 <strong>FreeRTOS</strong> : sonde <strong>JTAG/SWD</strong> + OpenOCD + gdb</p>
+                    <pre><code data-trim class="language-bash">openocd -f board/st_nucleo_f4.cfg   # cible avec : -rtos FreeRTOS
+arm-none-eabi-gdb app.elf
+(gdb) target extended-remote :3333
+(gdb) monitor reset halt
+(gdb) info threads                 # les TÂCHES FreeRTOS, une par ligne</code></pre>
+                    <pre><code data-trim class="language-c">// FreeRTOSConfig.h
+#define configCHECK_FOR_STACK_OVERFLOW 2
+#define configASSERT(x) if (!(x)) { taskDISABLE_INTERRUPTS(); for (;;); }
+
+void vApplicationStackOverflowHook(TaskHandle_t t, char* nom)
+{   /* noter `nom` en mémoire non effacée, puis redémarrer */ }
+
+UBaseType_t reste = uxTaskGetStackHighWaterMark(NULL); // pile jamais utilisée</code></pre>
+                </div>
+                <div class="card color2">
+                    <p>🚗 <strong>QNX</strong></p>
+                    <ul>
+                        <li>🔍 <code>pidin</code> : l'état de <strong>chaque</strong> thread (<code>MUTEX</code>, <code>CONDVAR</code>, <code>REPLY</code>…) et <strong>sur quoi</strong> il est bloqué → un interblocage se lit directement.</li>
+                        <li>💀 <code>dumper</code> : core dump automatique de tout processus qui plante.</li>
+                        <li>🎞️ <code>tracelogger</code> + <strong>System Profiler</strong> (Momentics) : chaque commutation, message, interruption.</li>
+                    </ul>
+                    <p>🎞️ <strong>Traceurs visuels</strong> : Percepio <strong>Tracealyzer</strong>, SEGGER <strong>SystemView</strong> (FreeRTOS, Zephyr…) : chronogramme des tâches, inversions de priorité visibles à l'œil.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : système critique -->
+    <section>
+        <h3>🏭 Ce qu'exige un système critique</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📜 <strong>Normes</strong> : DO-178C (aéronautique), ISO 26262 (automobile), IEC 61508 (industrie), EN 50128 (ferroviaire), IEC 62304 (médical).</p>
+                    <ul>
+                        <li>🧪 <strong>Couverture</strong> des tests mesurée, jusqu'à <strong>MC/DC</strong> (chaque condition d'un <code>if</code> doit influencer seule la décision).</li>
+                        <li>📐 <strong>WCET</strong> et temps de réponse <strong>démontrés</strong>, pas seulement mesurés.</li>
+                        <li>🔁 <strong>Traçabilité</strong> exigence → code → test.</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p>🧪 <strong>Tester comme en vrai</strong></p>
+                    <ul>
+                        <li>🖥️ <strong>SIL</strong> (<em>Software in the loop</em>) : le code tourne contre un simulateur du robot.</li>
+                        <li>🔌 <strong>HIL</strong> (<em>Hardware in the loop</em>) : la vraie carte, un faux robot.</li>
+                        <li>💉 <strong>Injection de fautes</strong> : capteur muet, file pleine, cycle trop long… le mode dégradé marche-t-il ?</li>
+                        <li>📼 <strong>Rejouer</strong> les entrées enregistrées d'un incident réel.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Le meilleur débogage reste celui qu'on n'a pas à faire : architecture qui <strong>évite</strong> les verrous dans la boucle RT (file SPSC), ordre des verrous <strong>documenté</strong>, priorités <strong>justifiées</strong> par le calcul.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Diapo : méthode -->
+    <section>
+        <h3>✅ La méthode, en résumé</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <ol>
+                    <li>🧪 <strong>Chaque commit</strong> : tests en versions TSan et ASan+UBSan, analyse statique, <code>-Wthread-safety</code>.</li>
+                    <li>🏷️ <strong>Nommer</strong> les threads, <strong>activer</strong> les core dumps, garder une <strong>boîte noire</strong>.</li>
+                    <li>🧊 <strong>Figé ?</strong> <code>gdb -p</code> → <code>thread apply all bt</code> → qui tient quoi (<code>__owner</code>) → cycle.</li>
+                    <li>🎲 <strong>Rare ?</strong> Invariant en <code>assert</code> → stress (<code>taskset</code>, <code>stress-ng</code>, délais injectés) → <code>rr record --chaos</code> → rejouer à l'envers.</li>
+                    <li>⏰ <strong>Échéance ratée ?</strong> Histogramme dans la boucle → <code>rtla timerlat -a</code> / <code>trace-cmd</code> → coupable (IRQ, priorité, défaut de page, verrou).</li>
+                    <li>🐢 <strong>Lent ?</strong> <code>perf stat</code> → <code>perf record</code> → <code>perf lock</code> / <code>perf c2c</code>.</li>
+                    <li>🛡️ <strong>Corriger</strong>, puis ajouter le test qui aurait trouvé le bug.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- ===================================================================== -->
+<!-- ===== EXERCICES                                                     ===== -->
+<!-- ===================================================================== -->
+<section>
+    <!-- Diapo : titre du chapitre 12 -->
+    <section>
+        <h2>✏️ Chapitre 12 — Exercices</h2>
         <div style="text-align: left;">
             <div class="card color1">
                 <p>🔙 <strong>Jusqu'ici</strong> : tout le cours : API C++, ordonnancement, règles du temps réel, Linux, FreeRTOS.</p>
@@ -2653,6 +3249,46 @@ sleep_until(prochain);                          // (d)</code></pre>
             </div>
         </div>
     </section>
+    <section>
+        <h3>✏️ Exercice 3 : le robot s'est figé</h3>
+        <div style="text-align: left;">
+            <div class="card color3">
+                <p>Le robot ne répond plus, CPU à 0 %. Tu t'attaches avec <code>gdb -p</code>. Extrait :</p>
+                <pre><code data-trim class="language-text">Thread 4 (LWP 2104 "vision"):
+#3  std::mutex::lock (this=0x4062a0 &lt;carte&gt;)
+#5  Vision::publier () at vision.cpp:88
+Thread 3 (LWP 2103 "planif"):
+#3  std::mutex::lock (this=0x406260 &lt;trajectoire&gt;)
+#5  Planif::replanifier () at planif.cpp:51
+Thread 2 (LWP 2102 "journal"):
+#3  std::mutex::lock (this=0x406220 &lt;fichier&gt;)
+#5  Journal::ecrire () at journal.cpp:17
+(gdb) p carte.__data.__owner         → 2103
+(gdb) p trajectoire.__data.__owner   → 2104
+(gdb) p fichier.__data.__owner       → 2103</code></pre>
+                <ol>
+                    <li>Dessine le graphe « thread → mutex attendu → détenteur ». Où est le cycle ?</li>
+                    <li>Le thread <code>journal</code> fait-il partie de l'interblocage ?</li>
+                    <li>Quel outil aurait trouvé ce bug <strong>avant</strong> la livraison ? Propose deux corrections.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>✅ Correction 3</h3>
+        <div style="text-align: left;">
+            <div class="card color2">
+                <pre><code data-trim class="language-text">vision (2104) ──attend──▶ carte ──tenue par──▶ planif (2103)
+planif (2103) ──attend──▶ trajectoire ──tenue par──▶ vision (2104)     ⇒ CYCLE
+journal (2102) ──attend──▶ fichier ──tenue par──▶ planif (2103)        ⇒ victime, hors cycle</code></pre>
+                <ol>
+                    <li>🔁 Cycle entre <code>vision</code> et <code>planif</code> : chacun tient le mutex que l'autre attend.</li>
+                    <li>🧍 <code>journal</code> n'est <strong>pas</strong> dans le cycle : il attend <code>planif</code>, qui ne rendra jamais <code>fichier</code>. Il est bloqué <strong>par contagion</strong>.</li>
+                    <li>🧪 <strong>ThreadSanitizer</strong> (<code>lock-order-inversion</code>) dès qu'un test passe par les deux fonctions, même sans blocage. Corrections : prendre <code>carte</code> et <code>trajectoire</code> <strong>ensemble</strong> avec <code>std::scoped_lock</code>, ou imposer un ordre avec un <strong>mutex hiérarchique</strong>. Et ne pas tenir <code>fichier</code> pendant <code>replanifier()</code>.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
 </section>
 
 <!-- ===================================================================== -->
@@ -2671,6 +3307,7 @@ sleep_until(prochain);                          // (d)</code></pre>
                     <li>🐧 Linux RT : PREEMPT_RT + <code>SCHED_FIFO</code> + <code>mlockall</code> + échéance absolue.</li>
                     <li>🔄 Inversion de priorité → <strong>héritage de priorité</strong> (absent de <code>std::mutex</code>).</li>
                     <li>📦 RT ↔ non RT : <strong>file SPSC</strong> non bloquante.</li>
+                    <li>🐞 Déboguer : TSan à chaque commit, <code>gdb -p</code> + <code>thread apply all bt</code> si c'est figé, <code>rtla</code> / <code>trace-cmd</code> si une échéance saute.</li>
                     <li>⚖️ FreeRTOS pour le microcontrôleur, QNX pour la sûreté certifiée, Linux RT pour le reste.</li>
                 </ul>
             </div>
@@ -2704,7 +3341,7 @@ sleep_until(prochain);                          // (d)</code></pre>
                 </div>
             </div>
             <div class="card color2">
-                <p>🔬 <strong>Outils de mesure</strong> : <code>cyclictest</code>, <code>rtla timerlat</code>, <code>ftrace</code> / <code>trace-cmd</code>, <code>perf</code>, ThreadSanitizer, Tracy.</p>
+                <p>🔬 <strong>Outils de mesure</strong> (chapitre 11) : <code>cyclictest</code>, <code>rtla timerlat</code>, <code>ftrace</code> / <code>trace-cmd</code>, <code>perf</code>, ThreadSanitizer, Tracy.</p>
             </div>
         </div>
     </section>
@@ -2719,11 +3356,12 @@ sleep_until(prochain);                          // (d)</code></pre>
                     <li>🔄 <strong>Reproduire l'inversion de priorité</strong> avec 3 threads, puis la corriger avec <code>MutexPI</code>.</li>
                     <li>🔌 <strong>FreeRTOS sur PC</strong> : le portage POSIX de FreeRTOS tourne sous Linux, sans carte.</li>
                     <li>📖 Le modèle mémoire en détail : <code>multithread_memoire.html</code>.</li>
+                    <li>🔁 Calculer le débit d'une chaîne de threads ou d'une cellule robotisée : <code>graphes_evenements_max_plus.html</code> (graphes d'événements, algèbre (max,+)).</li>
                 </ul>
             </div>
             <div class="card color2">
                 <pre><code data-trim class="language-bash">cd cours/cpp_moderne/exemples
-make                       # compile les 20 exemples C++
+make                       # compile les 24 exemples C++
 ./10_producteur_consommateur
 sudo ./11_tache_periodique_rt</code></pre>
             </div>
