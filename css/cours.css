@@ -143,3 +143,9 @@ ul {
     font-size: 1.35em;
     margin: 0 0 0.25em;
 }
+
+/* Impression / export PDF : conserver couleurs et arrière-plans */
+html, body, .reveal, .reveal * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
