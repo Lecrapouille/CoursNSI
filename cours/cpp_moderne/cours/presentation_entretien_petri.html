@@ -16,7 +16,7 @@
 
 <!-- ===== 2. LE PROBLÈME ===== -->
 <section>
-    <h3>🌱 Comment le projet est né ?</h3>
+    <h3>🌱 Comment le projet TimedPetriNetEditor est né ?</h3>
     <div style="text-align: left;">
         <div class="grid-container">
             <div class="card color1">
@@ -627,8 +627,8 @@
                 </ol>
             </div>
             <div class="card color2" style="text-align: center;">
-                <img src="../cours/cpp_moderne/pics/machine-tending.png" alt="Démo MachineTending dans robotik-sim : le bras entre le stock, M1 (orange), M2 (bleue) et la sortie" style="width: 100%; max-height: 340px; object-fit: contain;">
-                    <p style="font-size: 0.6em;">robotik-sim, démo <em>Machine tending</em></p>
+                <img src="../cours/cpp_moderne/pics/robot.png" alt="Démo MachineTending dans robotik-sim : le bras entre le stock, M1 (orange), M2 (bleue) et la sortie" style="width: 100%; max-height: 440px; object-fit: contain;">
+                    <p style="font-size: 0.6em;"><a href="https://github.com/Lecrapouille/Robotik" target="_blank">🔗 robotik-sim</a>, démo <em>Machine tending</em></p>
             </div>
         </div>
         <div class="grid-container" style="align-items: stretch;">
@@ -733,10 +733,10 @@
                 <circle cx="300" cy="235" r="22" fill="#282a36" stroke="#50fa7b" stroke-width="3" /><circle cx="300" cy="235" r="6" fill="#f8f8f2" />
                 <circle cx="600" cy="235" r="22" fill="#282a36" stroke="#50fa7b" stroke-width="3" /><circle cx="600" cy="235" r="6" fill="#f8f8f2" />
                 <circle cx="450" cy="356" r="22" fill="#282a36" stroke="#ffb86c" stroke-width="3" /><circle cx="450" cy="356" r="6" fill="#f8f8f2" />
-                <rect x="144" y="130" width="12" height="80" fill="#ff79c6" />
+                <rect x="144" y="130" width="12" height="80" fill="#50fa7b" />
                 <rect x="444" y="130" width="12" height="80" fill="#ff79c6" />
                 <rect x="744" y="130" width="12" height="80" fill="#ff79c6" />
-                <text x="125" y="178" text-anchor="end" fill="#ff79c6" font-size="24" font-weight="bold">a</text>
+                <text x="125" y="178" text-anchor="end" fill="#50fa7b" font-size="24" font-weight="bold">a</text>
                 <text x="450" y="125" text-anchor="middle" fill="#ff79c6" font-size="24" font-weight="bold">b</text>
                 <text x="775" y="178" text-anchor="start" fill="#ff79c6" font-size="24" font-weight="bold">c</text>
                 <text x="212" y="108" text-anchor="middle" fill="#ffb86c" font-size="22">12</text>
@@ -816,10 +816,10 @@
                 <circle cx="600" cy="235" r="22" fill="#282a36" stroke="#ffb86c" stroke-width="3" /><circle cx="600" cy="235" r="6" fill="#f8f8f2" />
                 <circle cx="450" cy="356" r="22" fill="#282a36" stroke="#ffb86c" stroke-width="3" />
                 <rect x="144" y="130" width="12" height="80" fill="#ff79c6" />
-                <rect x="444" y="130" width="12" height="80" fill="#ff79c6" />
+                <rect x="444" y="130" width="12" height="80" fill="#50fa7b" />
                 <rect x="744" y="130" width="12" height="80" fill="#ff79c6" />
                 <text x="125" y="178" text-anchor="end" fill="#ff79c6" font-size="24" font-weight="bold">a</text>
-                <text x="450" y="125" text-anchor="middle" fill="#ff79c6" font-size="24" font-weight="bold">b</text>
+                <text x="450" y="125" text-anchor="middle" fill="#50fa7b" font-size="24" font-weight="bold">b</text>
                 <text x="775" y="178" text-anchor="start" fill="#ff79c6" font-size="24" font-weight="bold">c</text>
                 <text x="212" y="108" text-anchor="middle" fill="#ffb86c" font-size="22">12</text>
                 <text x="512" y="108" text-anchor="middle" fill="#ffb86c" font-size="22">8</text>
@@ -871,7 +871,16 @@
 <section>
     <h3>🦾 Exemple 2 : les threads à l'intérieur du robot</h3>
     <div style="text-align: left;">
-        <div class="card color2">
+        <div class="grid-container" style="grid-template-columns: 1fr 2.2fr; align-items: stretch;">
+        <div class="card color3" style="font-size: 0.6em;">
+            <p>🤖 Le robot <strong>voit, décide, bouge</strong> :</p>
+            <p>📷 la <strong>caméra</strong> capture une image toutes les 5 ms ;</p>
+            <p>🧠 la <strong>détection</strong> y cherche la pièce (12 ms) ;</p>
+            <p>🗺️ la <strong>planification</strong> calcule la trajectoire (4 ms) ;</p>
+            <p>⚙️ le <strong>contrôleur 1 kHz</strong> asservit les moteurs : il ne doit <strong>jamais attendre</strong>.</p>
+            <p>Chaque étage est un thread, relié au suivant par une FIFO.</p>
+        </div>
+        <div class="card color2" style="display: flex; align-items: center;">
             <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 1300px; height: auto; display: block; margin: 0 auto;">
                 <defs><marker id="e12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
                 <rect x="10" y="10" width="980" height="125" rx="10" fill="none" stroke="#6272a4" stroke-width="2" stroke-dasharray="8 5" />
@@ -895,6 +904,7 @@
                 <text x="25" y="187" fill="#ff5555" font-size="16">contrôleur temps réel 1 kHz (asservissement des articulations)</text>
                 <text x="500" y="220" text-anchor="middle" fill="#f8f8f2" font-size="18">lire capteurs → calculer la commande → écrire moteurs</text>
             </svg>
+        </div>
         </div>
         <div class="grid-container">
             <div class="card color1">
