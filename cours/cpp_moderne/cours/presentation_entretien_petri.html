@@ -878,7 +878,7 @@
             <p>🧠 la <strong>détection</strong> y cherche la pièce (12 ms) ;</p>
             <p>🗺️ la <strong>planification</strong> calcule la trajectoire (4 ms) ;</p>
             <p>⚙️ le <strong>contrôleur 1 kHz</strong> asservit les moteurs : il ne doit <strong>jamais attendre</strong>.</p>
-            <p>Chaque étage est un thread, relié au suivant par une FIFO.</p>
+            <p>Chaque étage est un thread. Caméra → détection : une FIFO ; ensuite, chacun lit la <strong>dernière</strong> valeur produite.</p>
         </div>
         <div class="card color2" style="display: flex; align-items: center;">
             <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 1300px; height: auto; display: block; margin: 0 auto;">
@@ -897,7 +897,7 @@
                 <line x1="240" y1="82" x2="396" y2="82" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e12)" />
                 <text x="318" y="72" text-anchor="middle" fill="#ff79c6" font-size="16">FIFO de N images</text>
                 <line x1="600" y1="82" x2="756" y2="82" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e12)" />
-                <text x="678" y="72" text-anchor="middle" fill="#ff79c6" font-size="16">FIFO</text>
+                <text x="678" y="72" text-anchor="middle" fill="#ff79c6" font-size="16">FIFO SPSC</text>
                 <line x1="860" y1="120" x2="860" y2="161" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e12)" />
                 <text x="872" y="150" fill="#f8f8f2" font-size="14">consignes</text>
                 <rect x="10" y="165" width="980" height="75" rx="10" fill="#282a36" stroke="#ff5555" stroke-width="3" />
@@ -913,25 +913,27 @@
                     <tr><td>🧵 un thread</td><td>boucle à <strong>1 jeton</strong> (une image à la fois)</td></tr>
                     <tr><td>🧵 T threads identiques</td><td>boucle à <strong>T jetons</strong></td></tr>
                     <tr><td>📦 FIFO bloquante de N places</td><td>arc retour à <strong>N jetons</strong> (cases libres)</td></tr>
-                    <tr><td>🔓 FIFO SPSC non bloquante</td><td><strong>pas d'arc</strong> : personne n'attend</td></tr>
+                    <tr><td>🔓 FIFO SPSC non bloquante</td><td><strong>pas d'arc</strong>, mais retard ≤ 1 période du lecteur</td></tr>
                 </table>
             </div>
             <div class="card color4">
                 <p>🤔 <strong>Les questions qu'on se pose</strong> en revue de conception :</p>
                 <p><strong>1.</strong> Agrandir la FIFO : la vision va-t-elle <strong>plus vite</strong> ❓</p>
                 <p><strong>2.</strong> La vision peut-elle <strong>ralentir</strong> la boucle moteur ❓</p>
+                <p><strong>3.</strong> Le moteur agit sur une image <strong>vieille de combien</strong> ❓</p>
             </div>
         </div>
     </div>
-    <aside class="notes">[12:20 → 13:00] Deuxième exemple, à l'intérieur du robot. Architecture classique : vision et planification hors temps réel, boucle moteur à 1 kHz en SCHED_FIFO, qui ne doit jamais attendre. La traduction en graphe d'événements : un thread traite une image à la fois, c'est une boucle à un jeton ; un pool de T threads, T jetons ; une file bloquante de N cases, un arc retour avec N jetons, les cases libres : le producteur attend qu'il y en ait une. Une file SPSC non bloquante, personne n'attend : pas d'arc. Deux questions qu'on tranche d'habitude au feeling en revue de conception.</aside>
+    <aside class="notes">[12:20 → 13:00] Deuxième exemple, à l'intérieur du robot. Architecture classique : vision et planification hors temps réel, boucle moteur à 1 kHz en SCHED_FIFO, qui ne doit jamais attendre. La traduction en graphe d'événements : un thread traite une image à la fois, c'est une boucle à un jeton ; un pool de T threads, T jetons ; une file bloquante de N cases, un arc retour avec N jetons, les cases libres : le producteur attend qu'il y en ait une. Une file SPSC non bloquante, personne n'attend : pas d'arc. Trois questions qu'on tranche d'habitude au feeling en revue de conception.</aside>
 </section>
 
-<!-- ===== 15. EXEMPLE 2b : DEUX RÉPONSES PAR LE CALCUL ===== -->
+<!-- ===== 15. EXEMPLE 2b : TROIS RÉPONSES PAR LE CALCUL ===== -->
 <section>
-    <h3>🦾 Exemple 2 : deux réponses par le calcul</h3>
+    <h3>🦾 Exemple 2 : trois réponses par le calcul</h3>
     <div style="text-align: left;">
-        <div class="card color2">
-            <svg viewBox="0 0 1000 285" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 1300px; height: auto; display: block; margin: 0 auto;">
+        <div class="grid-container" style="grid-template-columns: 2.4fr 1fr; align-items: stretch;">
+            <div class="card color2" style="display: flex; align-items: center;">
+                <svg viewBox="0 0 1000 285" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; display: block; margin: 0 auto;">
                 <defs>
                     <marker id="e13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker>
                     <marker id="e13r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff5555" /></marker>
@@ -943,6 +945,7 @@
                     <circle cx="200" cy="25" r="18" fill="#282a36" stroke="#8be9fd" stroke-width="3" /><circle cx="200" cy="25" r="5" fill="#f8f8f2" />
                     <text x="235" y="65" fill="#ffb86c" font-size="20">5</text>
                     <rect x="194" y="90" width="12" height="80" fill="#ff79c6" />
+                    <text x="172" y="20" text-anchor="end" fill="#bd93f9" font-size="14">caméra libre</text>
                 </g>
                 <g transform="translate(230,0)">
                     <path d="M206,108 Q240,40 218,28" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
@@ -951,6 +954,7 @@
                     <text x="200" y="31" text-anchor="middle" fill="#f8f8f2" font-size="17" font-weight="bold">T</text>
                     <text x="235" y="65" fill="#ffb86c" font-size="20">12</text>
                     <rect x="194" y="90" width="12" height="80" fill="#ff79c6" />
+                    <text x="172" y="20" text-anchor="end" fill="#bd93f9" font-size="14">threads libres</text>
                 </g>
                 <g transform="translate(480,0)">
                     <path d="M206,108 Q240,40 218,28" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
@@ -958,6 +962,7 @@
                     <circle cx="200" cy="25" r="18" fill="#282a36" stroke="#f1fa8c" stroke-width="3" /><circle cx="200" cy="25" r="5" fill="#f8f8f2" />
                     <text x="235" y="65" fill="#ffb86c" font-size="20">4</text>
                     <rect x="194" y="90" width="12" height="80" fill="#ff79c6" />
+                    <text x="172" y="20" text-anchor="end" fill="#bd93f9" font-size="14">planif libre</text>
                 </g>
                 <g transform="translate(700,0)">
                     <path d="M206,108 Q240,40 218,28" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
@@ -965,6 +970,7 @@
                     <circle cx="200" cy="25" r="18" fill="#282a36" stroke="#ff5555" stroke-width="3" /><circle cx="200" cy="25" r="5" fill="#f8f8f2" />
                     <text x="235" y="65" fill="#ffb86c" font-size="20">1</text>
                     <rect x="194" y="90" width="12" height="80" fill="#ff79c6" />
+                    <text x="172" y="20" text-anchor="end" fill="#bd93f9" font-size="14">moteur libre</text>
                 </g>
                 <!-- caméra ⇄ détection : la file de N cases -->
                 <line x1="136" y1="130" x2="256" y2="130" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
@@ -975,45 +981,79 @@
                 <path d="M258,235 Q160,235 136,176" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
                 <circle cx="280" cy="235" r="20" fill="#282a36" stroke="#ff79c6" stroke-width="3" />
                 <text x="280" y="242" text-anchor="middle" fill="#f8f8f2" font-size="18" font-weight="bold">N</text>
-                <text x="280" y="278" text-anchor="middle" fill="#ff79c6" font-size="15">places libres</text>
+                <text x="398" y="246" fill="#ffb86c" font-size="20">0</text>
+                <text x="280" y="278" text-anchor="middle" fill="#ff79c6" font-size="15">cases libres</text>
+                <text x="280" y="100" text-anchor="middle" fill="#bd93f9" font-size="14">images en file</text>
                 <!-- détection → planification -->
-                <line x1="436" y1="130" x2="536" y2="130" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
-                <circle cx="558" cy="130" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
-                <line x1="578" y1="130" x2="670" y2="130" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
-                <text x="486" y="120" text-anchor="middle" fill="#ffb86c" font-size="20">12</text>
+                <line x1="436" y1="130" x2="536" y2="130" stroke="#6272a4" stroke-width="2" stroke-dasharray="6 4" />
+                <circle cx="558" cy="130" r="20" fill="#282a36" stroke="#6272a4" stroke-width="3" stroke-dasharray="5 4" />
+                <line x1="578" y1="130" x2="670" y2="130" stroke="#6272a4" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="558" y="100" text-anchor="middle" fill="#6272a4" font-size="14">détection</text>
+                <text x="558" y="172" text-anchor="middle" fill="#6272a4" font-size="15">lit la dernière : attente ≤ 4</text>
                 <!-- planification → moteur : l'arc qu'on veut supprimer -->
                 <line x1="686" y1="130" x2="776" y2="130" stroke="#ff5555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#e13r)" />
                 <circle cx="798" cy="130" r="20" fill="#282a36" stroke="#ff5555" stroke-width="3" stroke-dasharray="5 4" />
                 <line x1="818" y1="130" x2="890" y2="130" stroke="#ff5555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#e13r)" />
-                <text x="798" y="98" text-anchor="middle" fill="#ff5555" font-size="15">attend une consigne ?</text>
-                <text x="798" y="172" text-anchor="middle" fill="#50fa7b" font-size="15">lit la dernière : pas d'arc</text>
+                <text x="798" y="100" text-anchor="middle" fill="#ff5555" font-size="14">consigne</text>
+                <text x="798" y="172" text-anchor="middle" fill="#ff5555" font-size="15">lit la dernière : attente ≤ 1</text>
                 <!-- noms -->
                 <text x="118" y="205" text-anchor="end" fill="#8be9fd" font-size="17">📷 caméra</text>
                 <text x="445" y="205" fill="#50fa7b" font-size="17">🧠 détection</text>
                 <text x="680" y="205" text-anchor="middle" fill="#f1fa8c" font-size="17">🗺️ planif</text>
                 <text x="900" y="205" text-anchor="middle" fill="#ff5555" font-size="17">⏱️ moteur</text>
             </svg>
+            </div>
+            <div class="card color3" style="font-size: 0.5em;">
+                <svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; display: block; margin: 0 auto;">
+                    <defs><marker id="e16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                    <path d="M76,60 Q140,30 182,66" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e16)" />
+                    <path d="M180,96 Q140,130 76,105" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e16)" />
+                    <circle cx="200" cy="82" r="20" fill="#282a36" stroke="#ff79c6" stroke-width="3" /><circle cx="200" cy="82" r="6" fill="#f8f8f2" />
+                    <text x="200" y="45" text-anchor="middle" fill="#ff79c6" font-size="17">consigne</text>
+                    <line x1="220" y1="82" x2="318" y2="82" stroke="#f8f8f2" stroke-width="2" />
+                    <circle cx="318" cy="82" r="5" fill="#f8f8f2" />
+                    <text x="270" y="72" text-anchor="middle" fill="#f8f8f2" font-size="13">lecture</text>
+                    <rect x="64" y="42" width="12" height="80" fill="#f1fa8c" />
+                    <text x="70" y="148" text-anchor="middle" fill="#f1fa8c" font-size="16">✍️ planif écrit</text>
+                    <rect x="324" y="42" width="12" height="80" fill="#ff5555" />
+                    <text x="330" y="148" text-anchor="middle" fill="#ff5555" font-size="16">⏱️ moteur lit</text>
+                </svg>
+                <p style="margin: 4px 0;">📦 <strong>FIFO SPSC « dernière valeur »</strong> : l'écrivain <strong>remplace</strong> le jeton, le lecteur le <strong>teste</strong> sans le consommer (arc de lecture ●).</p>
+                <p style="margin: 4px 0;">🔓 « consigne » est toujours marquée : le lecteur <strong>n'attend jamais</strong>. Aucune contrainte de date → on retire la place.</p>
+                <p style="margin: 4px 0;">⚠️ L'arc de lecture relève des <strong>Petri étendus</strong>, pas des graphes d'événements.</p>
+            </div>
         </div>
-        <div class="grid-container">
+        <div class="grid-container" style="grid-template-columns: repeat(3, 1fr); align-items: stretch; gap: 12px; margin-top: 10px; font-size: 0.57em;">
             <div class="card color1">
-                <p style="font-size: 0.8em;">❓ <strong>1. Agrandir la FIFO ?</strong></p>
-                <p style="font-size: 0.65em;">3 circuits (durée / jetons), λ = le plus lent : 📷 caméra seule <strong>5</strong> · 🧠 détection seule <strong>12 / T</strong> (T threads) · 📷 ⇄ 🧠 aller-retour par la FIFO <strong>5 / N</strong> (N places)</p>
-                <table style="width: 100%; text-align: center; font-size: 0.7em;">
-                    <tr><th>Threads, file</th><th>λ</th><th>Âge de l'image</th></tr>
-                    <tr><td>T = 1, N = 1</td><td>12 ms (83 img/s)</td><td>24 ms</td></tr>
-                    <tr><td>T = 1, N = 10</td><td>12 ms (83 img/s)</td><td><strong>132 ms</strong> ❌</td></tr>
-                    <tr><td>T = 2, N = 1</td><td><strong>6 ms</strong> (167 img/s)</td><td>17 ms ✅</td></tr>
+                <p style="margin: 2px 0;">❓ <strong>1. Agrandir la FIFO ?</strong></p>
+                <p style="margin: 4px 0;">3 circuits, λ = le plus lent : 📷 <strong>5</strong> · 🧠 <strong>12 / T</strong> · 📷 ⇄ 🧠 <strong>5 / N</strong></p>
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>T, N</th><th>λ</th><th>Âge depuis la prise</th></tr>
+                    <tr><td>1, 1</td><td>12 ms</td><td>24 ms</td></tr>
+                    <tr><td>1, 10</td><td>12 ms</td><td><strong>132 ms</strong> ❌</td></tr>
+                    <tr><td>2, 1</td><td><strong>6 ms</strong></td><td>18 ms (moy.) ✅</td></tr>
                 </table>
-                <p style="font-size: 0.7em;">Grande FIFO = <strong>même débit, images plus vieilles</strong> : âge = 12 (N + 1) ms. On agit sur le circuit critique.</p>
+                <p style="margin: 4px 0;">📉 λ ne dépend pas de N : la détection limite.<br>⏳ Capturée (5 ms) pendant que les N images devant elle passent (12 ms chacune), puis traitée (12 ms) : âge = <strong>12 (N + 1) ms</strong> (1 thread).<br>👉 Même débit, images plus vieilles : on agit sur le goulot (T = 2).</p>
             </div>
             <div class="card color4">
-                <p style="font-size: 0.8em;">❓ <strong>2. La vision peut-elle ralentir le moteur ?</strong></p>
-                <p style="font-size: 0.75em;">❌ <strong>Le moteur attend</strong> une nouvelle consigne (lecture bloquante) : un arc relie la vision au moteur → il <strong>hérite</strong> de λ = 12 ms : 11 échéances sur 12 ratées.</p>
-                <p style="font-size: 0.75em;">✅ <strong>Le moteur lit la dernière consigne</strong> sans attendre (FIFO SPSC : 1 écrivain, 1 lecteur, sans verrou) : aucun arc → le moteur est un circuit <strong>seul</strong> : λ = 1 ms, <strong>prouvé</strong>, quoi que fasse la vision.</p>
+                <p style="margin: 2px 0;">❓ <strong>2. La vision peut-elle ralentir le moteur ?</strong></p>
+                <p style="margin: 6px 0;">❌ <strong>Lecture bloquante</strong> : le moteur attend chaque nouvelle consigne. Un chemin d'arcs le relie à la détection, il tourne donc à son rythme : <strong>12 ms au lieu de 1 ms</strong>. Pendant 11 ms sur 12, personne ne lit les capteurs : l'asservissement décroche.</p>
+                <p style="margin: 6px 0;">✅ <strong>Lecture de la dernière consigne</strong> : rien de neuf ? Il garde l'ancienne et continue d'asservir. Aucun arc → le moteur est un circuit <strong>seul</strong> : λ = 1 ms <strong>prouvé</strong>, quoi que fasse la vision.</p>
+            </div>
+            <div class="card color2">
+                <p style="margin: 2px 0;">❓ <strong>3. Le moteur agit sur une image vieille de combien ?</strong></p>
+                <p style="margin: 4px 0;">Le 1 kHz est sauf, mais la consigne n'est <strong>pas plus fraîche</strong> : chaque lecture « dernière valeur » ajoute au pire une période du lecteur.</p>
+                <p style="margin: 4px 0;">Latence = âge + attente planif (≤ 4) + planif <strong>4</strong> + attente moteur (≤ 1)</p>
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>T, N</th><th>Prise → moteur</th></tr>
+                    <tr><td>1, 1</td><td>28 à 33 ms</td></tr>
+                    <tr><td>1, 10</td><td><strong>136 à 141 ms</strong> ❌</td></tr>
+                    <tr><td>2, 1</td><td>21 à 28 ms ✅</td></tr>
+                </table>
             </div>
         </div>
     </div>
-    <aside class="notes">[13:00 → 14:20] Le graphe d'événements du robot. Question 1, la file. Réflexe courant : « ça rame, agrandissons la file ». Les circuits disent non : le plus lent est la détection, 12 ms, quel que soit N. Pire : la caméra, plus rapide, remplit la file et attend ; en régime permanent elle capture l'image k quand la détection prend l'image k − N, donc l'image a 12 × (N + 1) ms quand on la traite : 132 ms avec 10 cases, le robot réagit à ce qu'il a vu il y a 132 ms. Il faut agir sur le circuit critique : deux threads de détection, 6 ms. Question 2 : si la boucle moteur attend une nouvelle consigne, un chemin la relie à la vision et elle hérite de son rythme : une fois toutes les 12 ms au lieu de chaque milliseconde. Avec une file SPSC où le moteur lit la dernière consigne, il n'y a plus d'arc : la boucle moteur est un circuit isolé, son λ vaut 1 ms, c'est une preuve, pas un test. Chiffres vérifiés par simulation (max,+). C'est le même remède qu'on va retrouver sur le clignotant.</aside>
+    <aside class="notes">[13:00 → 14:20] Le graphe d'événements du robot. À droite, la FIFO SPSC « dernière valeur » : le planificateur remplace le jeton, le moteur le teste sans le consommer ; c'est un arc de lecture, une extension des Petri. La place est toujours marquée, le lecteur n'attend jamais : aucune contrainte de date, on retire l'arc. Question 1, la file. Réflexe courant : « ça rame, agrandissons la file ». Les circuits disent non : le plus lent est la détection, 12 ms, quel que soit N. Pire : la caméra, plus rapide, remplit la file ; avec un thread, la caméra ne démarre la capture k que quand une case se libère, c'est-à-dire quand la détection prend l'image k − N ; l'image doit ensuite attendre que ces N images passent, 12 ms chacune, puis 12 ms de traitement. Les 5 ms de capture sont cachées dans cette attente : 12 × (N + 1), soit 132 ms avec 10 cases. L'âge est compté depuis la prise de vue, c'est-à-dire le début de la capture : c'est l'instant où la scène est figée. Compté depuis la fin de la capture, on aurait 5 ms de moins. Il faut agir sur le circuit critique : deux threads, 6 ms ; les âges alternent entre 17 et 19 ms. Question 2 : si le moteur attend chaque nouvelle consigne, un chemin d'arcs le relie à la détection et il hérite de son rythme, 12 ms au lieu de 1 : pendant 11 ms sur 12, personne ne lit les capteurs, l'asservissement décroche. S'il lit la dernière consigne, il est un circuit seul : 1 ms, prouvé. Question 3, le piège : ça ne rend pas la consigne plus fraîche, le moteur reçoit 12 fois la même. Chaque lecture « dernière valeur » ajoute au pire une période du lecteur : 24 + 4 + 4 + 1, entre 28 et 33 ms. Avec la grande file, 141 ms : le robot attrape la pièce là où elle était il y a un septième de seconde. Chiffres vérifiés par simulation (max,+). C'est le même remède qu'on va retrouver sur le clignotant.</aside>
 </section>
 
 <!-- ===== 16. EXEMPLE 3 : LE CLIGNOTANT ===== -->
@@ -1026,11 +1066,10 @@
                 <line x1="126" y1="150" x2="228" y2="150" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
                 <line x1="272" y1="150" x2="372" y2="150" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
                 <line x1="386" y1="150" x2="488" y2="150" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
-                <line x1="532" y1="150" x2="632" y2="150" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <line x1="532" y1="150" x2="628" y2="150" stroke="#f8f8f2" stroke-width="2" /><circle cx="628" cy="150" r="5" fill="#f8f8f2" />
+                <text x="580" y="140" text-anchor="middle" fill="#f8f8f2" font-size="13">lecture ●</text>
                 <line x1="646" y1="150" x2="738" y2="150" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
                 <line x1="782" y1="150" x2="872" y2="150" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
-                <path d="M640,192 Q640,250 532,250" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
-                <path d="M488,250 Q380,250 380,196" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
                 <path d="M126,128 Q160,60 138,48" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
                 <path d="M102,48 Q80,60 114,104" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
                 <path d="M386,128 Q420,60 398,48" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
@@ -1048,17 +1087,13 @@
                 <text x="670" y="25" fill="#ffb86c" font-size="14">vsync 16,7 ms</text>
                 <text x="910" y="25" fill="#ffb86c" font-size="14">N × c</text>
                 <circle cx="250" cy="150" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
-                <circle cx="510" cy="150" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                <circle cx="510" cy="150" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="510" cy="150" r="5" fill="#f8f8f2" />
                 <circle cx="760" cy="150" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
-                <text x="177" y="140" text-anchor="middle" fill="#ffb86c" font-size="13">IPC 2 ms + d_q</text>
-                <text x="435" y="140" text-anchor="middle" fill="#ffb86c" font-size="14">0</text>
+                <text x="177" y="140" text-anchor="middle" fill="#ffb86c" font-size="13">IPC 2 ms</text>
+                <text x="435" y="140" text-anchor="middle" fill="#ffb86c" font-size="14">d_q</text>
                 <text x="690" y="140" text-anchor="middle" fill="#ffb86c" font-size="14">N × c</text>
-                <circle cx="510" cy="250" r="20" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
-                <circle cx="503" cy="250" r="5" fill="#f8f8f2" /><circle cx="517" cy="250" r="5" fill="#f8f8f2" />
-                <text x="510" y="292" text-anchor="middle" fill="#50fa7b" font-size="14">tampons libres (double tampon, 2 jetons)</text>
-                <text x="612" y="268" text-anchor="start" fill="#ffb86c" font-size="13">16,7 ms</text>
-                <text x="250" y="186" text-anchor="middle" fill="#9aa5ce" font-size="13">trame reçue</text>
-                <text x="510" y="186" text-anchor="middle" fill="#9aa5ce" font-size="13">image prête</text>
+                                <text x="250" y="186" text-anchor="middle" fill="#9aa5ce" font-size="13">trame reçue</text>
+                <text x="510" y="186" text-anchor="middle" fill="#9aa5ce" font-size="13">dernière image</text><text x="510" y="202" text-anchor="middle" fill="#9aa5ce" font-size="13">Qt la remplace</text>
                 <text x="760" y="186" text-anchor="middle" fill="#9aa5ce" font-size="13">image à vérifier</text>
                 <text x="76" y="50" text-anchor="end" fill="#9aa5ce" font-size="13">bus CAN</text>
                 <text x="336" y="50" text-anchor="end" fill="#9aa5ce" font-size="13">Qt libre</text>
@@ -1068,35 +1103,39 @@
                 <rect x="374" y="110" width="12" height="80" fill="#ff79c6" />
                 <rect x="634" y="110" width="12" height="80" fill="#ff79c6" />
                 <rect x="874" y="110" width="12" height="80" fill="#ff79c6" />
+                <line x1="575" y1="235" x2="575" y2="290" stroke="#6272a4" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="560" y="270" text-anchor="end" fill="#8be9fd" font-size="15">⏰ horloge du CAN : 1/F = 20 ms</text>
+                <text x="590" y="270" text-anchor="start" fill="#f1fa8c" font-size="15">⏰ horloge de l'écran : vsync 16,7 ms</text>
                 <text x="120" y="215" text-anchor="middle" fill="#ff79c6" font-size="15">trame CAN</text>
-                <text x="365" y="215" text-anchor="end" fill="#ff79c6" font-size="15">rendue</text>
+                <text x="365" y="215" text-anchor="end" fill="#ff79c6" font-size="15">rendu lancé</text>
                 <text x="655" y="215" text-anchor="start" fill="#ff79c6" font-size="15">affichée</text>
                 <text x="880" y="215" text-anchor="middle" fill="#ff79c6" font-size="15">vérifiée</text>
             </svg>
         </div>
         <div class="grid-container" style="align-items: stretch;">
             <div class="card color1">
-                <p>✅ <strong>Faisable ?</strong> Deux calculs sur le même graphe</p>
-                <p style="font-size: 0.7em;">📈 <strong>Cadence</strong> = max des <strong>circuits</strong>. Le CAN n'attend personne : chaque ressource doit suivre son rythme, sinon les trames s'accumulent.</p>
-                <p style="text-align: center; font-size: 0.8em;">\( \max(\underbrace{d_q}_{\text{Qt}},\ \underbrace{16{,}7}_{\text{écran}},\ \underbrace{N \times c}_{\text{vérif.}},\ \underbrace{16{,}7 / 2}_{\text{tampons}}) \leq 1/F = 20 \text{ ms} \)</p>
-                <p style="font-size: 0.7em;">⏱️ <strong>Latence</strong> = somme le long du <strong>chemin</strong> : \( 2 + d_q + \text{attente vsync} + N \times c \). Les 2 ms d'IPC sont <strong>hors cycle</strong> → latence, pas cadence.</p>
-                <p style="font-size: 0.7em;">🖼️ Double tampon : 16,7 / 2 ≈ 8 ms, jamais critique. Avec <strong>1 seul tampon</strong> : \( d_q + 16{,}7 \) &gt; 20 ms ❌</p>
+                <p>✅ <strong>Faisable ?</strong> Deux horloges, reliées par un arc de lecture</p>
+                <p style="font-size: 0.7em;">📈 <strong>Cadence</strong> : chaque circuit suit son <strong>horloge</strong>, sinon les jetons s'accumulent.</p>
+                <p style="text-align: center; font-size: 0.8em;">\( \underbrace{d_q}_{\text{Qt}} \leq 1/F = 20 \text{ ms} \qquad \underbrace{N \times c}_{\text{vérif.}} \leq \text{vsync} = 16{,}7 \text{ ms} \)</p>
+                <p style="font-size: 0.7em;">🔓 L'écran <strong>lit la dernière image</strong> (●) sans l'attendre : horloges <strong>découplées</strong>.</p>
+                <p style="font-size: 0.7em;">⏱️ <strong>Latence</strong> = \( 2 + d_q + \text{vsync} \, (\leq 16{,}7) + N \times c \) : l'IPC est <strong>hors cycle</strong>.</p>
+                <p style="font-size: 0.7em;">🖼️ Lire sans attendre exige <strong>3 tampons</strong> (mailbox). Avec <strong>2</strong>, Qt attend le vsync : \( (d_q + 16{,}7)/2 \approx 12 \leq 20 \) ✅. Avec <strong>1</strong> : \( d_q + 16{,}7 &gt; 20 \) ❌</p>
             </div>
             <div class="card color3">
-                <p>🎯 <strong>Qui limite ?</strong> Le circuit le plus lent : en pratique, la <strong>vérification</strong></p>
-                <p style="font-size: 0.7em;">À chaque image, le FreeRTOS fait le checksum des <strong>N assets</strong> affichés (2 clignotants, 8 pour « 100 km/h »…), \( c \) ms chacun : il faut \( N \times c \leq 16{,}7 \) ms, sinon il <strong>déborde</strong> sur l'image suivante.</p>
+                <p>🎯 <strong>Qui limite ?</strong> En pratique, la <strong>vérification</strong></p>
+                <p style="font-size: 0.7em;">À chaque image, le FreeRTOS vérifie les <strong>N assets</strong> affichés (2 clignotants, 8 pour « 100 km/h »…), \( c \) ms chacun : au-delà de 16,7 ms, il <strong>déborde</strong> sur l'image suivante.</p>
                 <table style="width: 100%; text-align: center; font-size: 0.6em;">
-                    <tr><th>Cas (ms)</th><th>\( d_q \) Qt</th><th>\( N \times c \)</th><th>\( \lambda \) = max</th><th>Verdict</th></tr>
-                    <tr><td>clignotants (N = 2)</td><td>8</td><td>3</td><td>16,7 (écran)</td><td>✅</td></tr>
-                    <tr><td>+ vitesse (N = 10)</td><td>8</td><td>15</td><td>16,7 (écran)</td><td>✅ tout juste</td></tr>
-                    <tr><td>+ voyants (N = 16)</td><td>8</td><td><strong>24</strong></td><td>24 → 1 image sur 2</td><td>❌ vérif.</td></tr>
-                    <tr><td>Qt lent, N = 10</td><td><strong>25</strong></td><td>15</td><td>25</td><td>❌ Qt</td></tr>
+                    <tr><th>Cas (ms)</th><th>\( d_q \leq 20 \)</th><th>\( N \times c \leq 16{,}7 \)</th><th>Verdict</th></tr>
+                    <tr><td>clignotants (N = 2)</td><td>8</td><td>3</td><td>✅</td></tr>
+                    <tr><td>+ vitesse (N = 10)</td><td>8</td><td>15</td><td>✅ tout juste</td></tr>
+                    <tr><td>+ voyants (N = 16)</td><td>8</td><td><strong>24</strong></td><td>❌ vérif. : 1 image sur 2</td></tr>
+                    <tr><td>Qt lent, N = 10</td><td><strong>25</strong></td><td>15</td><td>❌ Qt : trames en retard</td></tr>
                 </table>
                 <p style="font-size: 0.65em;">🔧 Leviers : ne vérifier que les assets <strong>qui changent</strong>, ou <strong>répartir</strong> sur plusieurs images (latence bornée).</p>
             </div>
         </div>
     </div>
-    <aside class="notes">[14:20 → 16:20] LA diapo importante. Quatre événements : trame CAN reçue, image rendue par Qt, affichée au vsync, vérifiée par le FreeRTOS. Chaque ressource est une boucle à un jeton ; le double tampon, deux jetons. Le CAN n'attend personne : toute la chaîne doit suivre son rythme. Quand je l'ai implémenté, ce qui limitait, ce n'était pas Qt mais la vérification : elle est cadencée par l'écran, et à chaque image le FreeRTOS doit calculer le checksum de tous les assets affichés, 2 pour les clignotants, 8 pour la vitesse. Le temps de vérification grandit avec le nombre d'assets : tant que N fois c tient dans 16,7 ms, ça passe ; au-delà, on ne vérifie plus qu'une image sur deux. Le modèle le dit avant de coder, et il dit où agir : ne vérifier que ce qui change, ou étaler la vérification sur plusieurs images avec une latence bornée. Si Qt prenait plus que 1/F, même remède que la boucle moteur : garder la dernière valeur. Chiffres illustratifs.</aside>
+    <aside class="notes">[14:20 → 16:20] LA diapo importante. Deux horloges. À gauche, celle du CAN : une trame toutes les 20 ms, l'IPC, puis Qt dessine l'image et remplace la dernière image prête. À droite, celle de l'écran : à chaque vsync, il lit la dernière image, avec un arc de lecture, sans jamais l'attendre ; s'il n'y a rien de neuf, il réaffiche l'ancienne. Puis le FreeRTOS vérifie chaque image affichée. Chaque circuit doit suivre l'horloge qui le pilote : Qt doit tenir dans 20 ms, la vérification dans 16,7 ms. Quand je l'ai implémenté, ce qui limitait, ce n'était pas Qt mais la vérification : à chaque image, le FreeRTOS doit calculer le checksum de tous les assets affichés, 2 pour les clignotants, 8 pour la vitesse. Tant que N fois c tient dans 16,7 ms, ça passe ; au-delà, on ne vérifie plus qu'une image sur deux. Attention aux tampons : pour que l'écran lise la dernière image sans jamais attendre Qt, il en faut trois, le mode mailbox : un affiché, un prêt, un en cours de dessin. Avec deux, Qt doit attendre le vsync qui échange les tampons : les horloges sont couplées par la boucle des tampons, (d_q + 16,7) / 2, environ 12 ms, ça passe encore. Avec un seul, d_q + 16,7 dépasse 20 ms. La latence, c'est la somme le long du chemin : IPC, rendu, attente du vsync, vérification. Le modèle le dit avant de coder, et il dit où agir : ne vérifier que ce qui change, ou étaler la vérification sur plusieurs images avec une latence bornée. Chiffres illustratifs.</aside>
 </section>
 
 <!-- ===== 18. DIFFICULTÉS + FIN ===== -->
@@ -1104,17 +1143,12 @@
     <h3>🧗 Difficultés</h3>
     <div style="text-align: left;">
         <div class="card color3">
-            <p>🌙 <strong>Cinq ans de soirées</strong> (2021 → 2026, ~580 commits) : reprendre après des semaines de pause → <strong>tests de non-régression</strong>, CI, documentation écrite au fil de l'eau.</p>
-        </div>
-        <div class="card color1">
-            <p>🎈 <strong>Le périmètre a grossi</strong> : Petri → (max,+) → colorés → GRAFCET → GEMMA → runtime. Parrot n'a pas eu sa réponse à temps. 🎓 <strong>Le modèle minimal d'abord</strong> (une matrice + Howard = une soirée), l'outil ensuite.</p>
+            <p>🌙 <strong>Cinq ans de soirées</strong> (2021 → 2026) : reprendre après des semaines de pause → <strong>tests de non-régression</strong>, CI, documentation écrite au fil de l'eau.</p>
+            <p>🎈 <strong>Le périmètre a grossi</strong> : Petri → (max,+) → colorés → GRAFCET → GEMMA → runtime. Parrot n'a pas eu sa réponse à temps.</p>
         </div>
         <div class="card color2">
-            <p>🔧 <strong>Toujours en cours : l'intégration dans RobotIK</strong>. Déjà : le GRAFCET pilote les compétences du robot, le flowshop calcule la cadence de la cellule. Prochaine étape : le runtime Petri <strong>coordonne</strong> la cellule. Le défi : un cœur <strong>sans dépendance à l'éditeur</strong> et une API stable.</p>
-        </div>
-        <div class="card color4" style="text-align: center;">
-            <p>🙏 Merci · 🌐 <code>lecrapouille.github.io/TimedPetriNetEditor</code> → <em>File › Open</em> → <strong>Espace</strong></p>
+            <p>🔧 <strong>En cours d'intégration dans ma stack robotique</strong> : le GRAFCET pilote les compétences du robot, le flowshop calcule la cadence de la cellule, le runtime Petri <strong>coordonnera</strong> la cellule.</p>
         </div>
     </div>
-    <aside class="notes">[16:20 → 18:00] Les vraies difficultés ne sont pas mathématiques. Un : c'est un projet du soir, sur cinq ans. Quand on reprend son code après trois semaines, on ne se souvient de rien : ce qui m'a sauvé, ce sont les tests de non-régression, la CI et une documentation écrite au fur et à mesure. Deux : le périmètre. Chaque ajout était passionnant, mais la question de Parrot, « est-ce réalisable ? », n'a pas eu sa réponse à temps. Aujourd'hui je ferais l'inverse : une matrice et Howard en une soirée, la réponse, puis l'outil. Trois : ce n'est pas fini. Je l'intègre dans RobotIK, mon simulateur de robot : le GRAFCET y pilote déjà les compétences du robot et le flowshop calcule la cadence ; la suite, c'est que le runtime Petri coordonne toute la cellule. La difficulté, c'est l'architecture : garder un cœur qui ne dépend pas de l'éditeur graphique, avec une API stable entre les deux projets. Merci, l'outil est en ligne, je suis prêt pour vos questions.</aside>
+    <aside class="notes">[16:20 → 18:00] Les vraies difficultés ne sont pas mathématiques. Un : c'est un projet du soir, sur cinq ans. Quand on reprend son code après trois semaines, on ne se souvient de rien : ce qui m'a sauvé, ce sont les tests de non-régression, la CI et une documentation écrite au fur et à mesure. Et le périmètre a grossi : chaque ajout était passionnant, mais la question de Parrot, « est-ce réalisable ? », n'a pas eu sa réponse à temps. Deux : ce n'est pas fini. Je l'intègre dans ma stack robotique : le GRAFCET y pilote les compétences du robot, le flowshop calcule la cadence, et le runtime Petri coordonnera toute la cellule. Merci, je suis prêt pour vos questions.</aside>
 </section>

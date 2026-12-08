@@ -439,9 +439,60 @@ std::jthread executeur([&amp;](std::stop_token st) {
     }
 });</code></pre>
             </div>
-            <div class="card color2">
-                <p>📞 <strong><code>std::stop_callback</code></strong> : appelle une fonction au moment du <code>request_stop()</code>, par exemple pour débloquer une lecture réseau.</p>
-                <pre><code data-trim class="language-cpp" style="max-height: none;">std::stop_callback cb(st, [&amp;] { socket.close(); }); // le recv() bloquant échoue et rend la main</code></pre>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🔔 <strong>Oui, <code>request_stop()</code> réveille ce <code>wait</code></strong>, mais <em>seulement</em> avec la surcharge qui prend <code>st</code> : en interne, elle enregistre un <code>std::stop_callback</code> qui fait <code>notify_all()</code>.</p>
+                </div>
+                <div class="card color1">
+                    <p>⚠️ Un <code>std::condition_variable</code> ordinaire, un <code>recv()</code> ou un <code>read()</code> ne connaissent pas le <code>stop_token</code> : il faut les réveiller <strong>soi-même</strong> avec <code>std::stop_callback</code> (diapo suivante).</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : std::stop_callback -->
+    <section>
+        <h3>📞 <code>std::stop_callback</code> : réveiller une attente « sourde »</h3>
+        <div style="text-align: left;">
+            <div class="grid-container" style="grid-template-columns: 3fr 2fr;">
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp" style="max-height: none;">std::condition_variable cv; // classique : ignore st
+
+std::jthread executeur([&amp;](std::stop_token st) {
+    std::stop_callback cb(st, [&amp;] {
+        std::lock_guard g(m);
+        cv.notify_all();
+    });
+    while (true)
+    {
+        Commande c;
+        {   // section critique
+            std::unique_lock l(m);
+            cv.wait(l, [&amp;] { return !file.empty()
+                                  || st.stop_requested(); });
+            if (st.stop_requested())
+                return;
+            c = std::move(file.front()); file.pop();
+        }   // mutex relâché ici (RAII)
+        executer(c);
+    }
+});
+
+executeur.request_stop(); // → cb → notify_all()</code></pre>
+                </div>
+                <div>
+                    <div class="card color1">
+                        <p>📞 Le lambda de <code>cb</code> est exécuté <strong>par le thread qui appelle <code>request_stop()</code></strong> (ou tout de suite si l'arrêt est déjà demandé). <code>~cb()</code> le désenregistre.</p>
+                    </div>
+                    <div class="card color1">
+                        <p>🔒 Le <code>lock_guard</code> évite le <strong>réveil perdu</strong> : sinon <code>notify_all()</code> peut tomber entre le test du prédicat et la mise en sommeil.</p>
+                    </div>
+                    <div class="card color1">
+                        <p>🌐 Idem pour une E/S bloquante :</p>
+                        <pre><code data-trim class="language-cpp">std::stop_callback cb(st,
+    [&amp;] { ::shutdown(fd, SHUT_RDWR); });
+::recv(fd, buf, sizeof buf, 0); // rend la main</code></pre>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -476,6 +527,31 @@ void travailler()
             </div>
         </div>
     </section>
+    <!-- Diapo : data race et options de compilation -->
+    <section>
+        <h3>🎛️ Le même code… trois résultats selon <code>-O</code></h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <p>🧪 GCC 16, x86-64, 5 exécutions chacune :</p>
+                <table style="width: 100%; font-size: 0.75em;">
+                    <tr><th>Option</th><th>Assembleur de <code>travailler()</code></th><th>Résultat</th></tr>
+                    <tr><td><code>-O0</code></td><td>à chaque tour : <code>mov compteur→eax</code>, <code>add 1</code>, <code>mov eax→compteur</code></td><td>❌ 1,08 à 1,23 million, change à chaque fois</td></tr>
+                    <tr><td><code>-O1</code></td><td>lit <code>compteur</code> <strong>une fois</strong>, boucle dans un registre, écrit <strong>une fois</strong> à la fin</td><td>❌ <strong>1 000 000</strong> toujours</td></tr>
+                    <tr><td><code>-O2</code></td><td>boucle supprimée : <code>add $1000000, compteur</code></td><td>✅ 2 000 000… par chance</td></tr>
+                </table>
+            </div>
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>🐢 <strong><code>-O0</code></strong> : un million de lire/modifier/écrire en mémoire. Les deux threads s'entrelacent en permanence et perdent des incréments au hasard.</p>
+                    <p>📦 <strong><code>-O1</code></strong> : chaque thread travaille sur sa copie en registre. Le dernier à écrire <strong>écrase</strong> l'autre : un thread entier est perdu.</p>
+                </div>
+                <div class="card color2">
+                    <p>🎲 <strong><code>-O2</code></strong> : une seule instruction, la fenêtre de conflit est minuscule. Mais <code>add</code> sans préfixe <code>lock</code> n'est <strong>pas atomique</strong> : sur une autre machine, ou si un thread démarre plus tard, le bug revient.</p>
+                    <p>⚖️ Le compilateur a le droit de faire tout ça : sans data race, ces trois versions sont équivalentes. C'est le <strong>comportement indéfini</strong>. Seul remède : <code>std::atomic</code> ou <code>std::mutex</code>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
     <!-- Diapo : race condition -->
     <section>
         <h3>🏦 Race condition : même sans data race</h3>
@@ -495,7 +571,13 @@ bool retirer(int montant)
     return false;
 }
 // Thread A : retirer(80)   Thread B : retirer(80)</code></pre>
-                    <p>🎬 A lit 100 ≥ 80 ✅ — B lit 100 ≥ 80 ✅ — A retire → 20 — B retire → <strong>−60</strong> 💸</p>
+                    <table style="width: 100%; font-size: 0.7em;">
+                        <tr><th>⏱️</th><th>Thread A</th><th>Thread B</th><th><code>solde</code></th></tr>
+                        <tr><td>1</td><td>lit 100 ≥ 80 ✅</td><td></td><td>100</td></tr>
+                        <tr><td>2</td><td></td><td>lit 100 ≥ 80 ✅</td><td>100</td></tr>
+                        <tr><td>3</td><td><code>fetch_sub(80)</code></td><td></td><td>20</td></tr>
+                        <tr><td>4</td><td></td><td><code>fetch_sub(80)</code> 😱</td><td><strong>−60</strong> 💸</td></tr>
+                    </table>
                 </div>
                 <div class="card color2">
                     <p>✅ <strong>Vérifier et agir d'un seul coup</strong> (<em>compare-and-swap</em>)</p>
@@ -515,7 +597,7 @@ bool retirer(int montant)
                 </div>
             </div>
             <div class="card color1">
-                <p>📚 <strong>Race condition</strong> : le résultat dépend de l'ordre d'exécution des threads. Chaque accès est atomique, il n'y a <strong>pas de data race</strong>… mais la <strong>séquence</strong> ne l'est pas. 🧪 <code>exemples/14_race_condition.cpp</code> : solde négatif <strong>25 fois sur 10 000</strong>, puis <strong>0</strong> avec la version CAS.</p>
+                <p>📚 <strong>Race condition</strong> : le résultat dépend de l'ordre d'exécution des threads. Chaque accès est atomique, il n'y a <strong>pas de data race</strong>… mais la <strong>séquence</strong> ne l'est pas. 🧪 <code>exemples/14_race_condition.cpp</code> lance 10 000 fois deux threads qui retirent 80 € d'un compte de 100 € : au lieu de 20 € (un retrait accepté, l'autre refusé), on obtient <strong>−60 €</strong> environ <strong>25 fois sur 10 000</strong>, et <strong>0</strong> fois avec la version CAS.</p>
             </div>
         </div>
     </section>
@@ -590,7 +672,7 @@ void incrementer()
             <div class="card color2">
                 <p>🔢 Un entier <code>etat</code> : <strong>0</strong> = libre, <strong>1</strong> = pris, <strong>2</strong> = pris <em>et</em> des threads dorment en attendant.</p>
                 <pre><code data-trim class="language-text">lock():
-    si CAS(etat, 0 → 1) réussit :         // libre ? je le prends (1 instruction atomique)
+    si CAS(etat, 0 → 1) réussit :          // libre ? je le prends (1 instruction atomique)
         retourner                          // ✅ chemin rapide : pas d'appel au noyau
     tant que exchange(etat, 2) ≠ 0 :       // je signale "quelqu'un attend" (2)…
         futex_wait(&amp;etat, 2)               // …et je dors tant que etat vaut 2
@@ -693,58 +775,129 @@ void producteur(Commande c)
 
 void consommateur()
 {
-    std::unique_lock l(m);
-    cv.wait(l, [] { return !file.empty(); });     // dort SANS consommer de CPU
-    Commande c = file.front(); file.pop();
-    l.unlock();
-    executer(c);                                  // traiter hors du mutex
-}</code></pre>
+    std::unique_lock l(m);                        // 🔒 je prends m
+    cv.wait(l, [] { return !file.empty(); });     // 🔓 dort (m libre) … 🔒 réveillé avec m
+    Commande c = file.front(); file.pop();        // 🔒 je touche la file : m requis
+    l.unlock();                                   // 🔓 j'ai fini avec la file
+    executer(c);                                  // ⏳ long, mais m libre pour les autres
+}                                                 // ~unique_lock : rien à faire, déjà libre</code></pre>
             </div>
             <div class="grid-container">
                 <div class="card color1">
-                    <p>😴 <code>wait()</code> <strong>relâche</strong> le mutex, dort, puis le <strong>reprend</strong> au réveil.</p>
+                    <p>😴 <code>wait()</code> <strong>relâche</strong> le mutex, dort, puis le <strong>reprend</strong> au réveil. D'où <code>unique_lock</code> et pas <code>lock_guard</code> : il faut pouvoir déverrouiller en cours de route.</p>
+                    <p>⚠️ Toujours une <strong>condition</strong> (la lambda) : réveils sans raison (<em>spurious wakeup</em>).</p>
                 </div>
                 <div class="card color3">
-                    <p>⚠️ Toujours donner une <strong>condition</strong> (la lambda) : un thread peut être réveillé sans raison (<em>spurious wakeup</em>).</p>
+                    <p>🔓 <strong>Pourquoi <code>l.unlock()</code> ?</strong> <code>m</code> protège la <strong>file</strong>, pas la commande. Une fois <code>c</code> copiée, on n'a plus besoin de <code>m</code>.</p>
+                    <p>❌ Sans lui, <code>m</code> reste pris pendant tout <code>executer(c)</code> : le producteur est <strong>bloqué</strong> sur son <code>push</code>, les autres consommateurs aussi. Règle : <strong>tenir un mutex le moins longtemps possible</strong>.</p>
                 </div>
             </div>
         </div>
     </section>
-    <!-- Diapo : boîte à outils -->
+    <!-- Diapo : future / promise -->
     <section>
-        <h3>🧰 Les autres outils de la bibliothèque standard</h3>
+        <h3>🎟️ Récupérer un résultat : <code>std::future</code> et <code>std::promise</code></h3>
         <div style="text-align: left;">
-            <div class="card color1">
-                <table style="width: 100%;">
-                    <tr><th>Outil</th><th>Depuis</th><th>Rôle</th><th>Image</th></tr>
-                    <tr><td><code>std::counting_semaphore</code></td><td>C++20</td><td>N jetons : au plus N threads passent</td><td>🅿️ Parking de N places</td></tr>
-                    <tr><td><code>std::latch</code></td><td>C++20</td><td>Attendre que N événements aient eu lieu (une fois)</td><td>🚦 Départ quand tout le monde est prêt</td></tr>
-                    <tr><td><code>std::barrier</code></td><td>C++20</td><td>Point de rendez-vous réutilisable à chaque étape</td><td>🔁 On s'attend à chaque étape</td></tr>
-                    <tr><td><code>std::async</code> / <code>std::future</code></td><td>C++11</td><td>Lancer un calcul et récupérer son résultat plus tard</td><td>🎟️ Ticket de retrait</td></tr>
-                    <tr><td><code>std::atomic&lt;T&gt;</code></td><td>C++11</td><td>Variable lue/écrite de façon indivisible, sans mutex</td><td>⚛️ Compteur, drapeau</td></tr>
-                </table>
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🚀 <strong><code>std::async</code></strong> : lance la fonction et rend le ticket</p>
+                    <pre><code data-trim class="language-cpp">std::future&lt;Image&gt; f =
+    std::async(std::launch::async, detecter_objets, photo);
+
+    // ... faire autre chose pendant ce temps ...
+if (f.wait_for(50ms) == std::future_status::timeout)
+    signaler_retard();   // pas prêt après 50 ms
+
+Image res = f.get(); // attend si ce n'est pas fini</code></pre>
+                    <p>⚠️ Sans <code>std::launch::async</code>, le calcul peut être <strong>différé</strong> jusqu'au <code>get()</code>, dans le thread appelant.</p>
+                </div>
+                <div class="card color2">
+                    <p>🤝 <strong><code>std::promise</code></strong> : on écrit le résultat soi-même</p>
+                    <pre><code data-trim class="language-cpp">std::promise&lt;int&gt; p;
+std::future&lt;int&gt; f = p.get_future();
+
+std::jthread t([p = std::move(p)]() mutable {
+    try { p.set_value(calibrer()); }
+    catch (...) {
+        p.set_exception(std::current_exception());
+    }
+});
+
+try {
+    int v = f.get(); // valeur… ou l'exception relancée ici
+} catch (const std::exception&amp; e) {
+    std::cerr &lt;&lt; "calibrage : " &lt;&lt; e.what() &lt;&lt; '\n';
+}</code></pre>
+                </div>
             </div>
-            <div class="card color2">
-                <pre><code data-trim class="language-cpp">std::future&lt;Image&gt; f = std::async(std::launch::async, detecter_objets, photo);
-// ... faire autre chose pendant ce temps ...
-Image resultat = f.get(); // attend si ce n'est pas fini</code></pre>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>📚 Un <strong>canal à usage unique</strong> : la <code>promise</code> écrit <strong>une</strong> fois, le <code>future</code> lit <strong>une</strong> fois (<code>get()</code> le vide). Plusieurs lecteurs : <code>std::shared_future</code>.</p>
+                </div>
+                <div class="card color3">
+                    <p>💥 L'exception <strong>traverse les threads</strong> : levée dans <code>t</code>, rattrapée par celui qui appelle <code>get()</code>. Avec un <code>std::thread</code> nu, elle appellerait <code>terminate()</code>.</p>
+                </div>
             </div>
         </div>
-    </section>    <!-- Diapo : ⚛️ std::atomic : load, store et compagnie -->
+    </section>
+    <!-- Diapo : latch / barrier -->
+    <section>
+        <h3>🚦 Se donner rendez-vous : <code>std::latch</code> et <code>std::barrier</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🚦 <strong><code>std::latch</code></strong> : compte à rebours, <strong>une seule fois</strong></p>
+                    <pre><code data-trim class="language-cpp">std::latch prets{3};   // 3 capteurs à initialiser
+std::vector&lt;std::jthread&gt; v;
+for (int i = 0; i &lt; 3; ++i)
+    v.emplace_back([&amp;, i] {
+        initialiser(i);
+        prets.count_down(); // -1, ne bloque pas
+    });
+
+prets.wait();   // bloque jusqu'à 0
+demarrer_controle();</code></pre>
+                </div>
+                <div class="card color2">
+                    <p>🔁 <strong><code>std::barrier</code></strong> : rendez-vous <strong>réutilisable</strong></p>
+                    <pre><code data-trim class="language-cpp">std::barrier sync(3, []() noexcept {
+    publier_pas();      // 1 seul thread, à chaque pas
+});
+
+// dans chacun des 3 threads :
+for (int pas = 0; pas &lt; N; ++pas)
+{
+    calculer_ma_part(pas);
+    sync.arrive_and_wait(); // attend les 2 autres
+}</code></pre>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🚦 <code>latch</code> : « tout le monde est prêt, on part ». Une fois à 0, il reste ouvert pour toujours. Aussi utilisé pour faire partir des threads <strong>en même temps</strong> (<code>arrive_and_wait()</code>, cf. <code>exemples/14_race_condition.cpp</code>).</p>
+                </div>
+                <div class="card color1">
+                    <p>🔁 <code>barrier</code> : simulation, calcul par pas de temps. Quand les 3 sont arrivés, la fonction de fin de phase s'exécute, puis le compteur <strong>se recharge</strong> pour le pas suivant.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : ⚛️ std::atomic : load, store et compagnie -->
     <section>
         <h3>⚛️ <code>std::atomic</code> : <code>load</code>, <code>store</code> et compagnie</h3>
-        <div style="text-align: left;">
+        <div style="text-align: left; font-size: 0.8em;">
             <div class="card color1">
                 <p>📚 Une variable <code>std::atomic&lt;T&gt;</code> est lue et écrite par une <strong>instruction indivisible du processeur</strong> : aucun thread ne voit jamais une valeur « à moitié écrite », et aucun incrément n'est perdu. Les raccourcis (<code>=</code>, <code>+=</code>, <code>++</code>) utilisent l'ordre mémoire le plus strict, <code>seq_cst</code>.</p>
-                <table style="width: 100%; font-size: 0.9em;">
+                <table style="width: 100%; font-size: 0.85em;">
                     <tr><th>Opération</th><th>Effet</th><th>Équivalent « raccourci »</th></tr>
                     <tr><td><code>x.store(v)</code></td><td>Écrire <code>v</code></td><td><code>x = v;</code></td></tr>
                     <tr><td><code>x.load()</code></td><td>Lire la valeur</td><td><code>int v = x;</code></td></tr>
                     <tr><td><code>x.fetch_add(n)</code></td><td>Ajouter <code>n</code> d'un seul coup, renvoie l'<strong>ancienne</strong> valeur</td><td><code>x += n</code> fait la même addition mais renvoie la <strong>nouvelle</strong> valeur</td></tr>
-                    <tr><td><code>x.fetch_add(1)</code></td><td>Cas particulier n = 1</td><td><code>x++</code> (renvoie l'ancienne), <code>++x</code> (renvoie la nouvelle)</td></tr>
+                    <tr><td><code>x.fetch_add(1)</code></td><td>Cas particulier n = 1</td><td><code>x++</code> ≡ <code>x.fetch_add(1)</code> (ancienne)<br><code>++x</code> ≡ <code>x.fetch_add(1) + 1</code> (nouvelle)</td></tr>
                     <tr><td><code>x.exchange(v)</code></td><td>Écrire <code>v</code>, renvoie l'ancienne valeur</td><td>—</td></tr>
                     <tr><td><code>x.compare_exchange_weak(attendu, v)</code></td><td>Si <code>x == attendu</code>, écrire <code>v</code></td><td>—</td></tr>
                 </table>
+                <p>⚠️ <code>x = x + 1;</code> n'est <strong>pas</strong> atomique : c'est un <code>load()</code> puis un <code>store()</code> séparés, un autre thread peut passer entre les deux.</p>
             </div>
         </div>
     </section>
@@ -831,21 +984,21 @@ if (ready.load(std::memory_order_acquire))    // (3)
     assert(data == 42);                       // (4) garanti</code></pre>
                 </div>
                 <div class="card color3">
-                    <p>❓ <strong>Pourquoi il faut le préciser ?</strong> Pour le compilateur et le processeur, (1) et (2) sont <strong>indépendantes</strong> : ils ont le droit de les <strong>échanger</strong> pour aller plus vite. Le consommateur verrait alors <code>ready == true</code> mais <code>data == 0</code>.</p>
+                    <p>❓ <strong>Le problème</strong> : (1) et (2) n'ont aucun lien visible. Le compilateur ou le processeur peut les <strong>inverser</strong>. Le consommateur verrait <code>ready == true</code> mais <code>data == 0</code>.</p>
                 </div>
             </div>
             <div class="grid-container">
                 <div class="card color1">
-                    <p>📤 <strong><code>release</code></strong> (sur un <code>store</code>) : aucune lecture/écriture placée <strong>avant</strong> ne peut passer après.</p>
-                    <p>📦 « Je ferme le colis : tout ce que j'ai écrit avant est dedans. »</p>
+                    <p>📤 <strong><code>release</code></strong> : « tout ce qui est écrit <strong>avant</strong> moi reste avant moi ».</p>
+                    <p>📦 Je ferme le colis avec tout dedans.</p>
                 </div>
                 <div class="card color1">
-                    <p>📥 <strong><code>acquire</code></strong> (sur un <code>load</code>) : aucune lecture/écriture placée <strong>après</strong> ne peut passer avant.</p>
-                    <p>📬 « J'ouvre le colis avant de regarder ce qu'il contient. »</p>
+                    <p>📥 <strong><code>acquire</code></strong> : « tout ce qui est lu <strong>après</strong> moi reste après moi ».</p>
+                    <p>📬 J'ouvre le colis, puis je regarde dedans.</p>
                 </div>
             </div>
             <div class="card color4">
-                <p>💡 Un <code>store(release)</code> lu par un <code>load(acquire)</code> = un <strong>rendez-vous</strong> : tout ce que le producteur a écrit avant (2) est visible par le consommateur après (3). Sans précision, l'ordre est <code>seq_cst</code> (le plus strict, toujours correct). Avec <code>memory_order_relaxed</code>, seule la variable atomique elle-même est protégée. Détails : <code>multithread_memoire.html</code>.</p>
+                <p>💡 Si (3) lit le <code>true</code> écrit par (2), alors (4) voit <strong>tout</strong> ce qui a été écrit avant (2). Sans rien préciser, C++ utilise <code>seq_cst</code> : plus strict, toujours correct. Détails : <code>multithread_memoire.html</code>.</p>
             </div>
         </div>
     </section>    <!-- Diapo : 🤔 Release/acquire, une sorte de condition_variable ? -->
@@ -935,6 +1088,25 @@ ready.wait(false, std::memory_order_acquire);         // C++20 : dort tant que r
             </div>
         </div>
     </section>
+    <!-- Diapo : boîte à outils (récapitulatif) -->
+    <section>
+        <h3>🧰 Récapitulatif : les outils de la bibliothèque standard</h3>
+        <div style="text-align: left;">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.7em;">
+                    <tr><th>Outil</th><th>Depuis</th><th>Rôle</th><th>Image</th></tr>
+                    <tr><td><code>std::jthread</code> + <code>stop_token</code></td><td>C++20</td><td>Thread qui se joint seul, arrêt coopératif</td><td>🛑 Télécommande d'arrêt</td></tr>
+                    <tr><td><code>std::mutex</code> + <code>lock_guard</code> / <code>unique_lock</code> / <code>scoped_lock</code></td><td>C++11/17</td><td>Un seul thread à la fois dans la section critique</td><td>🚻 Clé des toilettes</td></tr>
+                    <tr><td><code>std::condition_variable</code></td><td>C++11</td><td>Dormir jusqu'à ce qu'une condition devienne vraie</td><td>📨 Sonnette</td></tr>
+                    <tr><td><code>std::future</code> / <code>promise</code> / <code>async</code></td><td>C++11</td><td>Récupérer <strong>un</strong> résultat (ou une exception) plus tard</td><td>🎟️ Ticket de retrait</td></tr>
+                    <tr><td><code>std::latch</code></td><td>C++20</td><td>Attendre que N événements aient eu lieu (une fois)</td><td>🚦 Départ quand tout le monde est prêt</td></tr>
+                    <tr><td><code>std::barrier</code></td><td>C++20</td><td>Point de rendez-vous réutilisable à chaque étape</td><td>🔁 On s'attend à chaque étape</td></tr>
+                    <tr><td><code>std::counting_semaphore</code></td><td>C++20</td><td>N jetons : au plus N threads passent</td><td>🅿️ Parking de N places</td></tr>
+                    <tr><td><code>std::atomic&lt;T&gt;</code></td><td>C++11</td><td>Variable lue/écrite de façon indivisible, sans mutex ; <code>wait</code>/<code>notify</code> en C++20</td><td>⚛️ Compteur, drapeau</td></tr>
+                </table>
+            </div>
+        </div>
+    </section>
 </section>
 
 <!-- ===================================================================== -->
@@ -959,17 +1131,37 @@ ready.wait(false, std::memory_order_acquire);         // C++20 : dort tant que r
         <h3>🚦 Les états d'une tâche et l'ordonnanceur</h3>
         <div style="text-align: left;">
             <div class="card color2">
-                <pre><code data-trim class="language-text">              choisie par l'ordonnanceur
-   ┌────────┐ ─────────────────────────▶ ┌──────────┐
-   │ PRÊTE  │                            │ EN COURS │ ──▶ terminée
-   └────────┘ ◀───────────────────────── └──────────┘
-        ▲      préemptée (plus prioritaire     │
-        │      arrivée, ou quantum épuisé)     │ attend : sommeil, mutex,
-        │                                      │ disque, réseau, capteur…
-        │          ┌──────────┐                │
-        └───────── │ BLOQUÉE  │ ◀──────────────┘
-      événement    └──────────┘
-      arrivé</code></pre>
+                <svg viewBox="40 50 960 285" style="width: 100%; height: 400px; display: block;" font-family="sans-serif" font-size="20" fill="#f8f8f2">
+                    <defs>
+                        <marker id="fleche-etat" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2"/>
+                        </marker>
+                    </defs>
+                    <!-- états -->
+                    <rect x="80" y="70" width="200" height="70" rx="14" fill="#44475a" stroke="#8be9fd" stroke-width="3"/>
+                    <text x="180" y="113" text-anchor="middle" font-weight="bold" fill="#8be9fd">⏸️ PRÊTE</text>
+                    <rect x="580" y="70" width="200" height="70" rx="14" fill="#44475a" stroke="#50fa7b" stroke-width="3"/>
+                    <text x="680" y="113" text-anchor="middle" font-weight="bold" fill="#50fa7b">▶️ EN COURS</text>
+                    <rect x="330" y="250" width="200" height="70" rx="14" fill="#44475a" stroke="#ff79c6" stroke-width="3"/>
+                    <text x="430" y="293" text-anchor="middle" font-weight="bold" fill="#ff79c6">⏳ BLOQUÉE</text>
+                    <!-- PRÊTE → EN COURS -->
+                    <path d="M280,90 L580,90" stroke="#f8f8f2" stroke-width="2.5" fill="none" marker-end="url(#fleche-etat)"/>
+                    <text x="430" y="78" text-anchor="middle">choisie par l'ordonnanceur</text>
+                    <!-- EN COURS → PRÊTE -->
+                    <path d="M580,122 L280,122" stroke="#ffb86c" stroke-width="2.5" fill="none" marker-end="url(#fleche-etat)"/>
+                    <text x="430" y="172" text-anchor="middle" fill="#ffb86c" font-size="17">préemptée : plus prioritaire arrivée, ou quantum épuisé</text>
+                    <!-- EN COURS → terminée -->
+                    <path d="M780,105 L880,105" stroke="#f8f8f2" stroke-width="2.5" fill="none" marker-end="url(#fleche-etat)"/>
+                    <text x="890" y="112" fill="#6272a4">terminée</text>
+                    <!-- EN COURS → BLOQUÉE -->
+                    <path d="M680,140 L680,285 L530,285" stroke="#ff79c6" stroke-width="2.5" fill="none" marker-end="url(#fleche-etat)"/>
+                    <text x="695" y="205" font-size="17" fill="#ff79c6">attend : sommeil, mutex,</text>
+                    <text x="695" y="227" font-size="17" fill="#ff79c6">disque, réseau, capteur…</text>
+                    <!-- BLOQUÉE → PRÊTE -->
+                    <path d="M330,285 L180,285 L180,140" stroke="#8be9fd" stroke-width="2.5" fill="none" marker-end="url(#fleche-etat)"/>
+                    <text x="165" y="215" text-anchor="end" font-size="17" fill="#8be9fd">événement</text>
+                    <text x="165" y="237" text-anchor="end" font-size="17" fill="#8be9fd">arrivé</text>
+                </svg>
             </div>
             <div class="card color1">
                 <p>📚 <strong>Ordonnanceur</strong> (<em>scheduler</em>) : la partie du noyau qui choisit, parmi les tâches <strong>prêtes</strong>, laquelle s'exécute sur chaque cœur, et pour combien de temps. Il est appelé à chaque <strong>tic d'horloge</strong>, à chaque blocage et à chaque réveil d'une tâche.</p>
@@ -1001,12 +1193,45 @@ ready.wait(false, std::memory_order_acquire);         // C++20 : dort tant que r
         <div style="text-align: left;">
             <div class="card color2">
                     <p>📚 <strong>Et la pile ?</strong> Elle n'est <strong>pas copiée</strong> : chaque tâche a <strong>sa propre pile</strong>, qui reste en mémoire. Sauvegarder le <strong>pointeur</strong> SP suffit pour la retrouver.</p>
-                    <pre><code data-trim class="language-text">  Bloc de contrôle (TCB)        Mémoire
-  ┌───────────────────┐       ┌───────────┐
-  │ tâche A           │       │ pile de A │◀─┐
-  │ PC, SP, regs ─────┼───────┼───────────┼──┘
-  │ état, priorité    │       │ pile de B │
-  └───────────────────┘       └───────────┘</code></pre>
+                    <svg viewBox="0 0 1000 300" style="width: 100%; height: 330px; display: block;" font-family="sans-serif" font-size="19" fill="#f8f8f2">
+                        <defs>
+                            <marker id="fleche-pile" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                                <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
+                            </marker>
+                        </defs>
+                        <text x="170" y="18" text-anchor="middle" fill="#6272a4">Blocs de contrôle (TCB)</text>
+                        <text x="840" y="18" text-anchor="middle" fill="#6272a4">Mémoire</text>
+                        <!-- TCB A -->
+                        <rect x="40" y="30" width="260" height="105" rx="12" fill="#44475a" stroke="#ffb86c" stroke-width="3"/>
+                        <text x="60" y="60" font-weight="bold" fill="#ffb86c">TCB de A</text>
+                        <text x="60" y="90">PC, <tspan fill="#8be9fd" font-weight="bold">SP</tspan>, registres</text>
+                        <text x="60" y="118" fill="#bd93f9">état, priorité</text>
+                        <!-- TCB B -->
+                        <rect x="40" y="175" width="260" height="105" rx="12" fill="#44475a" stroke="#50fa7b" stroke-width="3"/>
+                        <text x="60" y="205" font-weight="bold" fill="#50fa7b">TCB de B</text>
+                        <text x="60" y="235">PC, <tspan fill="#8be9fd" font-weight="bold">SP</tspan>, registres</text>
+                        <text x="60" y="263" fill="#bd93f9">état, priorité</text>
+                        <!-- CPU -->
+                        <rect x="420" y="115" width="180" height="70" rx="12" fill="#282a36" stroke="#f8f8f2" stroke-width="3"/>
+                        <text x="510" y="145" text-anchor="middle" font-weight="bold">🧠 CPU</text>
+                        <text x="510" y="171" text-anchor="middle" font-size="16">PC, SP, registres</text>
+                        <!-- mémoire -->
+                        <rect x="710" y="30" width="260" height="250" rx="12" fill="none" stroke="#6272a4" stroke-width="2" stroke-dasharray="6 4"/>
+                        <rect x="735" y="45" width="210" height="85" rx="8" fill="#44475a" stroke="#ffb86c" stroke-width="2"/>
+                        <text x="840" y="95" text-anchor="middle" fill="#ffb86c">pile de A</text>
+                        <rect x="735" y="180" width="210" height="85" rx="8" fill="#44475a" stroke="#50fa7b" stroke-width="2"/>
+                        <text x="840" y="230" text-anchor="middle" fill="#50fa7b">pile de B</text>
+                        <!-- SP → piles -->
+                        <path d="M300,62 L735,62" stroke="#8be9fd" stroke-width="2.5" stroke-dasharray="7 5" fill="none" marker-end="url(#fleche-pile)"/>
+                        <text x="620" y="54" text-anchor="middle" font-size="16" fill="#8be9fd">SP pointe ici</text>
+                        <path d="M300,250 L735,250" stroke="#8be9fd" stroke-width="2.5" stroke-dasharray="7 5" fill="none" marker-end="url(#fleche-pile)"/>
+                        <text x="620" y="242" text-anchor="middle" font-size="16" fill="#8be9fd">SP pointe ici</text>
+                        <!-- sauver / recharger -->
+                        <path d="M450,115 L300,100" stroke="#ffb86c" stroke-width="3" fill="none" marker-end="url(#fleche-pile)"/>
+                        <text x="350" y="135" text-anchor="middle" font-size="17" fill="#ffb86c">① sauver</text>
+                        <path d="M300,200 L450,185" stroke="#50fa7b" stroke-width="3" fill="none" marker-end="url(#fleche-pile)"/>
+                        <text x="345" y="178" text-anchor="middle" font-size="17" fill="#50fa7b">③ recharger</text>
+                    </svg>
                     <ol>
                         <li>💾 Sauver les registres de A dans <strong>son</strong> TCB.</li>
                         <li>🧠 Choisir la tâche suivante (B).</li>
@@ -1041,6 +1266,9 @@ ready.wait(false, std::memory_order_acquire);         // C++20 : dort tant que r
                     <p>🐧 Linux, QNX, FreeRTOS (par défaut) sont préemptifs.</p>
                 </div>
             </div>
+            <div class="card color4">
+                <p>🧵 <code>std::thread</code> = <strong>préemptif</strong> (thread du noyau). Le coopératif, ce sont les <strong>coroutines</strong>, les <strong>fibres</strong>, ou FreeRTOS sans préemption (<code>configUSE_PREEMPTION = 0</code>).</p>
+            </div>
         </div>
     </section>
 
@@ -1058,7 +1286,7 @@ ready.wait(false, std::memory_order_acquire);         // C++20 : dort tant que r
                 </ul>
             </div>
             <div class="card color3">
-                <p>⚠️ <strong><code>std::this_thread::yield()</code> n'est pas du coopératif</strong> : dans un système préemptif, c'est un simple conseil au noyau (« fais passer les autres threads prêts »). Le noyau peut de toute façon t'interrompre n'importe quand.</p>
+                <p>⚠️ <strong><code>std::this_thread::yield()</code> n'est pas du coopératif</strong> : dans un système préemptif, c'est un simple conseil au noyau (« fais passer les autres threads prêts »). Appel ou pas, le noyau peut de toute façon <strong>interrompre ton thread à tout moment</strong> ; et si aucun autre thread n'est prêt, <code>yield()</code> rend la main tout de suite.</p>
             </div>
         </div>
     </section>    <!-- Diapo : 🐍 Le coopératif en pratique : yield et la super-boucle -->
@@ -1080,12 +1308,17 @@ while file:                # ordonnanceur tourniquet
         next(t)            # reprendre t jusqu'au yield suivant
         file.append(t)     # pas finie : en fin de file
     except StopIteration:
-        pass               # finie</code></pre>
-                    <pre><code data-trim class="language-text" style="max-height: none;">A : étape 0
-B : étape 0
-A : étape 1
-B : étape 1
-A : étape 2</code></pre>
+        pass               # finie
+# affiche : A0 B0 A1 B1 A2</code></pre>
+                    <p>⚡ <strong>Même chose avec <code>asyncio</code></strong> : l'ordonnanceur est caché dans <code>asyncio.run</code>.</p>
+                    <pre><code data-trim class="language-python" style="max-height: none;">import asyncio
+async def tache(nom, n):
+    for i in range(n):
+        print(f"{nom} : étape {i}")
+        await asyncio.sleep(0)  # « je rends la main »
+async def main():
+    await asyncio.gather(tache("A", 3), tache("B", 2))
+asyncio.run(main())             # affiche : A0 B0 A1 B1 A2</code></pre>
                 </div>
                 <div class="card color2">
                     <p>🔌 <strong>C++ sur microcontrôleur</strong> : la « super-boucle » Arduino. Chaque tâche fait un petit morceau de travail puis <strong>revient</strong> (c'est son <code>yield</code>).</p>
@@ -1762,27 +1995,73 @@ rt_task_delete(t);</code></pre>
         <h3>📋 Les politiques d'ordonnancement Linux</h3>
         <div style="text-align: left;">
             <div class="grid-container">
+                <div>
                 <div class="card color1">
-                    <table style="width: 100%;">
+                    <table style="width: 100%; font-size: 0.72em;">
                         <tr><th>Politique</th><th>Réglage</th><th>Fonctionnement</th></tr>
                         <tr><td><code>SCHED_DEADLINE</code></td><td>budget, échéance, période</td><td>EDF : le noyau garantit le budget</td></tr>
-                        <tr><td><code>SCHED_FIFO</code> ⭐</td><td>priorité 1…99</td><td>Priorités fixes, pas de quantum</td></tr>
+                        <tr><td><code>SCHED_FIFO</code> ⭐</td><td>priorité 1…99</td><td>Priorités fixes ; à priorité égale, <strong>premier arrivé, premier servi</strong> (la « FIFO »), sans quantum</td></tr>
                         <tr><td><code>SCHED_RR</code></td><td>priorité 1…99</td><td>Comme FIFO + tourniquet à priorité égale</td></tr>
                         <tr><td><code>SCHED_OTHER</code></td><td><code>nice</code> −20…19</td><td>Défaut : partage équitable</td></tr>
                         <tr><td><code>SCHED_IDLE</code></td><td>—</td><td>Seulement quand rien d'autre ne tourne</td></tr>
                     </table>
                 </div>
+                <div class="card color3" style="font-size: 0.75em;">
+                    <p>😇 <strong><code>nice</code> = « gentillesse »</strong> envers les autres : plus il est <strong>grand</strong>, plus le thread <strong>cède</strong> sa part de CPU.</p>
+                    <p>⚖️ Ce n'est pas un rang, c'est un <strong>poids</strong> : le CPU est partagé <strong>au prorata</strong>. Chaque cran de <code>nice</code> divise le poids par ≈ 1,25.</p>
+                    <p>🧮 Un cœur, deux threads : <code>nice 0</code> et <code>nice 5</code> → ≈ <strong>75 %</strong> / <strong>25 %</strong>. Aucun n'est jamais privé de CPU.</p>
+                </div>
+                </div>
                 <div class="card color2">
-                    <pre><code data-trim class="language-text">  + prioritaire
-  ▲  SCHED_DEADLINE
-  │  SCHED_FIFO / RR    99  (le plus fort)
-  │                      …
-  │                       1  (le plus faible)
-  │  SCHED_OTHER   nice -20  (gros poids)
-  │                       0  (défaut)
-  │                      19  (« gentil »)
-  ▼  SCHED_IDLE
-  − prioritaire</code></pre>
+                    <svg viewBox="0 0 520 470" style="width: 100%; height: 100%; min-height: 470px; display: block;" font-family="sans-serif" font-size="19" fill="#f8f8f2">
+                        <defs>
+                            <linearGradient id="grad-prio" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#ff5555"/>
+                                <stop offset="0.5" stop-color="#ffb86c"/>
+                                <stop offset="1" stop-color="#6272a4"/>
+                            </linearGradient>
+                            <marker id="fleche-prio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
+                            </marker>
+                        </defs>
+                        <!-- axe -->
+                        <rect x="20" y="20" width="14" height="430" rx="7" fill="url(#grad-prio)"/>
+                        <text x="44" y="16" font-size="16" fill="#ff5555">+ prioritaire</text>
+                        <text x="44" y="466" font-size="16" fill="#6272a4">− prioritaire</text>
+                        <!-- DEADLINE -->
+                        <rect x="60" y="28" width="450" height="48" rx="10" fill="#44475a" stroke="#ff5555" stroke-width="2.5"/>
+                        <text x="78" y="59" font-weight="bold" fill="#ff5555">SCHED_DEADLINE</text>
+                        <text x="495" y="59" text-anchor="end" font-size="16">EDF, au-dessus de tout</text>
+                        <!-- FIFO / RR -->
+                        <rect x="60" y="88" width="450" height="212" rx="10" fill="#44475a" stroke="#ffb86c" stroke-width="2.5"/>
+                        <text x="78" y="118" font-weight="bold" fill="#ffb86c">SCHED_FIFO / RR</text>
+                        <text x="495" y="118" text-anchor="end" font-size="16">priorité 1 … 99</text>
+                        <!-- files par priorité -->
+                        <text x="78" y="160" font-size="17">prio 99</text>
+                        <line x1="150" y1="154" x2="495" y2="154" stroke="#6272a4" stroke-dasharray="4 4"/>
+                        <text x="78" y="205" font-size="17">prio 80</text>
+                        <rect x="160" y="182" width="56" height="34" rx="6" fill="#282a36" stroke="#ff79c6" stroke-width="2"/>
+                        <text x="188" y="205" text-anchor="middle" fill="#ff79c6" font-weight="bold">C</text>
+                        <text x="232" y="205" font-size="15" fill="#ff79c6">passe avant A et B</text>
+                        <text x="78" y="253" font-size="17">prio 50</text>
+                        <rect x="160" y="230" width="56" height="34" rx="6" fill="#282a36" stroke="#8be9fd" stroke-width="2"/>
+                        <text x="188" y="253" text-anchor="middle" fill="#8be9fd" font-weight="bold">A</text>
+                        <path d="M216,247 L256,247" stroke="#8be9fd" stroke-width="2" marker-end="url(#fleche-prio)"/>
+                        <rect x="258" y="230" width="56" height="34" rx="6" fill="#282a36" stroke="#8be9fd" stroke-width="2"/>
+                        <text x="286" y="253" text-anchor="middle" fill="#8be9fd" font-weight="bold">B</text>
+                        <text x="330" y="253" font-size="15" fill="#8be9fd">file : B après A</text>
+                        <text x="78" y="288" font-size="17">prio 1</text>
+                        <line x1="150" y1="282" x2="495" y2="282" stroke="#6272a4" stroke-dasharray="4 4"/>
+                        <!-- OTHER -->
+                        <rect x="60" y="312" width="450" height="80" rx="10" fill="#44475a" stroke="#50fa7b" stroke-width="2.5"/>
+                        <text x="78" y="342" font-weight="bold" fill="#50fa7b">SCHED_OTHER</text>
+                        <text x="495" y="342" text-anchor="end" font-size="16">défaut, partage équitable</text>
+                        <text x="78" y="377" font-size="16">nice −20 (gros poids) … 0 … 19 (« gentil »)</text>
+                        <!-- IDLE -->
+                        <rect x="60" y="404" width="450" height="46" rx="10" fill="#44475a" stroke="#6272a4" stroke-width="2.5"/>
+                        <text x="78" y="434" font-weight="bold" fill="#6272a4">SCHED_IDLE</text>
+                        <text x="495" y="434" text-anchor="end" font-size="16">quand rien d'autre</text>
+                    </svg>
                 </div>
             </div>
         </div>
@@ -1892,6 +2171,93 @@ moteur : nom=moteur politique=SCHED_OTHER cpu=1</code></pre>
             </div>
             <div class="card color4">
                 <p>💡 <code>std::jthread</code> + <code>native_handle()</code> pour la priorité, le nom et l'affinité ; <code>pthread_create</code> avec attributs pour maîtriser la <strong>pile</strong>. Les fonctions <code>pthread_*</code> <strong>renvoient</strong> leur code d'erreur : on teste la valeur de retour, pas <code>errno</code>. Les fonctions <code>…_np</code> (<em>non portable</em>) sont propres à Linux.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : affinité CPU -->
+    <section>
+        <h3>📌 Choisir ses cœurs : <code>cpu_set_t</code> et <code>pthread_setaffinity_np</code></h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1" style="font-size: 0.8em;">
+                    <p>🧺 <strong><code>cpu_set_t</code></strong> = un <strong>ensemble de cœurs</strong>, stocké comme un tableau de bits (1 bit par CPU, 1024 CPU max : <code>CPU_SETSIZE</code>). On ne le manipule <strong>que</strong> par des macros :</p>
+                    <table style="width: 100%; font-size: 0.9em;">
+                        <tr><th>Macro</th><th>Effet</th></tr>
+                        <tr><td><code>CPU_ZERO(&amp;s)</code></td><td>Vider l'ensemble (<strong>obligatoire</strong> : la variable n'est pas initialisée)</td></tr>
+                        <tr><td><code>CPU_SET(n, &amp;s)</code></td><td>Ajouter le cœur <code>n</code></td></tr>
+                        <tr><td><code>CPU_CLR(n, &amp;s)</code></td><td>Retirer le cœur <code>n</code></td></tr>
+                        <tr><td><code>CPU_ISSET(n, &amp;s)</code></td><td>Le cœur <code>n</code> est-il dedans ?</td></tr>
+                        <tr><td><code>CPU_COUNT(&amp;s)</code></td><td>Nombre de cœurs dans l'ensemble</td></tr>
+                    </table>
+                </div>
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp" style="max-height: none;">cpu_set_t cpus;
+CPU_ZERO(&amp;cpus);
+CPU_SET(2, &amp;cpus);              // cœurs 2 et 3
+CPU_SET(3, &amp;cpus);
+if (int err = pthread_setaffinity_np(
+        h, sizeof cpus, &amp;cpus))
+    std::cerr &lt;&lt; std::strerror(err);
+
+// relire : sur quels cœurs ai-je le droit ?
+cpu_set_t lu;
+pthread_getaffinity_np(h, sizeof lu, &amp;lu);
+for (int c = 0; c &lt; CPU_SETSIZE; ++c)
+    if (CPU_ISSET(c, &amp;lu))
+        std::cout &lt;&lt; "cpu " &lt;&lt; c &lt;&lt; '\n';</code></pre>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="card color4" style="font-size: 0.8em;">
+                    <p>🎯 <strong>Pourquoi choisir ses cœurs ?</strong> Par défaut, le noyau <strong>déplace</strong> les threads d'un cœur à l'autre pour équilibrer la charge. Pour du temps réel, c'est gênant :</p>
+                    <ul>
+                        <li>🧊 <strong>Cache froid</strong> : après une migration, les données ne sont plus dans le cache → un cycle plus lent, <strong>imprévisible</strong>.</li>
+                        <li>🚧 <strong>Séparer</strong> le temps réel du reste : moteur sur le cœur 3, interface et réseau sur 0–2. Encore mieux si ce cœur est <strong>réservé</strong> (<code>isolcpus=</code> au démarrage du noyau).</li>
+                    </ul>
+                </div>
+                <div class="card color3" style="font-size: 0.8em;">
+                    <p>⚠️ C'est une <strong>restriction</strong>, pas une réservation : d'autres threads peuvent toujours tourner sur ces cœurs. Un cœur absent ou hors ligne → <code>EINVAL</code>. En ligne de commande : <code>taskset -c 2,3 ./robot</code>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : sched_param -->
+    <section>
+        <h3>🎚️ <code>sched_param</code> : la priorité, et rien d'autre</h3>
+        <div style="text-align: left;">
+            <div class="grid-container">
+                <div class="card color1" style="font-size: 0.8em;">
+                    <p>📦 Sous Linux, une structure à <strong>un seul champ</strong> (QNX y ajoute des champs pour sa politique <code>SCHED_SPORADIC</code>) :</p>
+                    <pre><code data-trim class="language-cpp">struct sched_param {
+    int sched_priority;
+};</code></pre>
+                    <p>🔗 Son sens dépend de la <strong>politique</strong> passée à côté :</p>
+                    <table style="width: 100%; font-size: 0.9em;">
+                        <tr><th>Politique</th><th><code>sched_priority</code></th></tr>
+                        <tr><td><code>SCHED_FIFO</code>, <code>SCHED_RR</code></td><td>1 … 99 (plus grand = plus prioritaire)</td></tr>
+                        <tr><td><code>SCHED_OTHER</code>, <code>SCHED_IDLE</code></td><td><strong>0</strong> obligatoire, sinon <code>EINVAL</code></td></tr>
+                    </table>
+                    <p>😇 Le <code>nice</code> n'est <strong>pas</strong> dans <code>sched_param</code> : il se règle à part (<code>setpriority</code>, <code>nice</code>). <code>SCHED_DEADLINE</code> utilise une autre structure, <code>sched_attr</code>.</p>
+                </div>
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp" style="max-height: none;">// lire la politique et la priorité actuelles
+int politique;
+sched_param p{};                 // {} : tout à 0
+pthread_getschedparam(h, &amp;politique, &amp;p);
+
+// bornes : ne pas coder 1 et 99 en dur
+int lo = sched_get_priority_min(SCHED_FIFO); // 1
+int hi = sched_get_priority_max(SCHED_FIFO); // 99
+
+// passer en SCHED_FIFO, priorité 80
+p.sched_priority = 80;
+int err = pthread_setschedparam(h, SCHED_FIFO, &amp;p);
+// EPERM  : pas le droit (root ou CAP_SYS_NICE)
+// EINVAL : priorité hors bornes pour la politique</code></pre>
+                </div>
+            </div>
+            <div class="card color4" style="font-size: 0.8em;">
+                <p>💡 <strong>Politique + <code>sched_param</code> vont toujours ensemble</strong> : on ne change pas la priorité sans redonner la politique. Pour un thread désigné par son TID (pas un <code>pthread_t</code>) : <code>sched_setscheduler(tid, SCHED_FIFO, &amp;p)</code>, ou <code>chrt -f -p 80 &lt;tid&gt;</code> en ligne de commande.</p>
             </div>
         </div>
     </section>
@@ -2057,6 +2423,48 @@ while (actif)
             </div>
             <div class="card color3">
                 <p>⚠️ Sans root, la mémoire verrouillable est limitée (<code>ulimit -l</code>, souvent 8 Mio) : au-delà, <code>malloc</code> échoue. On l'augmente dans <code>/etc/security/limits.conf</code> ou avec <code>LimitMEMLOCK=</code> (systemd).</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : garder ses données en cache -->
+    <section>
+        <h3>🧊 Garder ses données dans le cache L1</h3>
+        <div style="text-align: left;">
+            <div class="card color3" style="font-size: 0.8em;">
+                <p>⚠️ <strong>On ne « met » pas une donnée en L1</strong> : le cache est géré par le <strong>matériel</strong>, aucune instruction ne l'y verrouille sur un PC. On peut seulement l'aider à <strong>y rester</strong>. L1 de données ≈ <strong>32 à 48 Ko par cœur</strong> (lignes de <strong>64 octets</strong>) : <code>lscpu -C</code>, colonne <code>ONE-SIZE</code>.</p>
+            </div>
+            <div class="grid-container">
+                <div class="card color2">
+                    <pre><code data-trim class="language-cpp" style="max-height: none;">struct alignas(64) Etat {     // 1 ligne de cache
+    std::array&lt;float, 8&gt; consignes;
+    std::array&lt;float, 8&gt; mesures;
+};
+Etat etat;                    // petit, contigu, alloué
+                              // AVANT la boucle
+
+// faux partage : 2 compteurs de 2 threads
+struct Compteurs {            // sur 2 lignes séparées
+    alignas(64) std::atomic&lt;int&gt; a;
+    alignas(64) std::atomic&lt;int&gt; b;
+};
+
+// pré-chauffage : toucher les données une fois
+for (float v : table) somme += v;
+// puis boucle temps réel : cache déjà chaud
+// (dans une boucle : __builtin_prefetch(&amp;t[i + 16]))</code></pre>
+                </div>
+                <div class="card color1" style="font-size: 0.8em;">
+                    <ul>
+                        <li>📏 <strong>Petit</strong> : les données du cycle doivent tenir dans L1 (quelques Ko).</li>
+                        <li>📚 <strong>Contigu</strong> : <code>std::array</code>, <code>std::vector</code> ; pas de liste chaînée ni de <code>new</code> dispersés.</li>
+                        <li>📐 <strong><code>alignas(64)</code></strong> : une structure ne chevauche pas 2 lignes ; deux threads n'écrivent pas dans la même ligne (<strong>faux partage</strong>).</li>
+                        <li>🔥 <strong>Pré-chauffer</strong> : parcourir les données avant la première échéance.</li>
+                        <li>📌 <strong>Épingler</strong> le thread sur un cœur réservé : personne ne vient vider son L1.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card color4" style="font-size: 0.8em;">
+                <p>💡 <strong>Pour aller plus loin</strong> : sur serveur, Intel/AMD <strong>CAT</strong> (<code>/sys/fs/resctrl</code>) réserve une part du cache <strong>L3</strong> (pas du L1) à un groupe de tâches. Sur microcontrôleur, on place le code et les données critiques en <strong>TCM</strong> (mémoire couplée au cœur, aussi rapide que le cache, mais sans surprise).</p>
             </div>
         </div>
     </section>
@@ -2270,15 +2678,45 @@ std::scoped_lock l(m); // marche avec les verrous standard</code></pre>
         <h3>🏗️ Séparer le temps réel du reste</h3>
         <div style="text-align: left;">
             <div class="card color2">
-                <pre><code data-trim class="language-text">  ┌──────────── Threads NON temps réel (SCHED_OTHER) ────────────┐
-  │   Planification     Vision (caméra, IA)     Interface, journal │
-  └───────┬───────────────────────────────────────────▲─────────┘
-          │ consignes                                 │ télémétrie
-          ▼  (file SPSC)                              │ (file SPSC)
-  ┌──────────── Thread temps réel 1 kHz (SCHED_FIFO 80) ──────────┐
-  │     lire capteurs  →  calculer la commande  →  écrire moteurs  │
-  │            aucune allocation, aucun mutex, aucun printf        │
-  └───────────────────────────────────────────────────────────────┘</code></pre>
+                <svg viewBox="0 0 1000 370" style="width: 100%; height: 500px; display: block;" font-family="sans-serif" font-size="19" fill="#f8f8f2">
+                    <defs>
+                        <marker id="fleche-sep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                            <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/>
+                        </marker>
+                    </defs>
+                    <!-- bloc non temps réel -->
+                    <rect x="20" y="10" width="960" height="110" rx="14" fill="#44475a" stroke="#8be9fd" stroke-width="3"/>
+                    <text x="500" y="40" text-anchor="middle" font-weight="bold" fill="#8be9fd">Threads NON temps réel (SCHED_OTHER)</text>
+                    <rect x="60" y="58" width="240" height="46" rx="8" fill="#282a36" stroke="#8be9fd" stroke-width="1.5"/>
+                    <text x="180" y="88" text-anchor="middle">🗺️ Planification</text>
+                    <rect x="380" y="58" width="240" height="46" rx="8" fill="#282a36" stroke="#8be9fd" stroke-width="1.5"/>
+                    <text x="500" y="88" text-anchor="middle">📷 Vision (caméra, IA)</text>
+                    <rect x="700" y="58" width="240" height="46" rx="8" fill="#282a36" stroke="#8be9fd" stroke-width="1.5"/>
+                    <text x="820" y="88" text-anchor="middle">🖥️ Interface, journal</text>
+                    <!-- files SPSC -->
+                    <path d="M180,120 L180,208" stroke="#ffb86c" stroke-width="3" fill="none" marker-end="url(#fleche-sep)"/>
+                    <rect x="200" y="140" width="130" height="34" rx="6" fill="#282a36" stroke="#ffb86c" stroke-width="2"/>
+                    <g fill="#ffb86c"><rect x="208" y="148" width="18" height="18" rx="2"/><rect x="232" y="148" width="18" height="18" rx="2"/><rect x="256" y="148" width="18" height="18" rx="2" opacity="0.35"/><rect x="280" y="148" width="18" height="18" rx="2" opacity="0.35"/><rect x="304" y="148" width="18" height="18" rx="2" opacity="0.35"/></g>
+                    <text x="345" y="155" font-size="17" fill="#ffb86c">consignes</text>
+                    <text x="345" y="176" font-size="14" fill="#ffb86c">file SPSC</text>
+                    <path d="M820,208 L820,120" stroke="#50fa7b" stroke-width="3" fill="none" marker-end="url(#fleche-sep)"/>
+                    <rect x="670" y="140" width="130" height="34" rx="6" fill="#282a36" stroke="#50fa7b" stroke-width="2"/>
+                    <g fill="#50fa7b"><rect x="678" y="148" width="18" height="18" rx="2"/><rect x="702" y="148" width="18" height="18" rx="2"/><rect x="726" y="148" width="18" height="18" rx="2"/><rect x="750" y="148" width="18" height="18" rx="2" opacity="0.35"/><rect x="774" y="148" width="18" height="18" rx="2" opacity="0.35"/></g>
+                    <text x="655" y="155" text-anchor="end" font-size="17" fill="#50fa7b">télémétrie</text>
+                    <text x="655" y="176" text-anchor="end" font-size="14" fill="#50fa7b">file SPSC</text>
+                    <!-- bloc temps réel -->
+                    <rect x="20" y="210" width="960" height="150" rx="14" fill="#44475a" stroke="#ff79c6" stroke-width="3"/>
+                    <text x="500" y="242" text-anchor="middle" font-weight="bold" fill="#ff79c6">Thread temps réel 1 kHz (SCHED_FIFO 80)</text>
+                    <rect x="70" y="262" width="220" height="46" rx="8" fill="#282a36" stroke="#ff79c6" stroke-width="1.5"/>
+                    <text x="180" y="292" text-anchor="middle">📡 lire capteurs</text>
+                    <rect x="370" y="262" width="260" height="46" rx="8" fill="#282a36" stroke="#ff79c6" stroke-width="1.5"/>
+                    <text x="500" y="292" text-anchor="middle">🧮 calculer la commande</text>
+                    <rect x="710" y="262" width="220" height="46" rx="8" fill="#282a36" stroke="#ff79c6" stroke-width="1.5"/>
+                    <text x="820" y="292" text-anchor="middle">⚙️ écrire moteurs</text>
+                    <path d="M290,285 L368,285" stroke="#f8f8f2" stroke-width="2.5" fill="none" marker-end="url(#fleche-sep)"/>
+                    <path d="M630,285 L708,285" stroke="#f8f8f2" stroke-width="2.5" fill="none" marker-end="url(#fleche-sep)"/>
+                    <text x="500" y="342" text-anchor="middle" font-size="17" fill="#ffb86c">🚫 aucune allocation · aucun mutex · aucun printf</text>
+                </svg>
             </div>
             <div class="grid-container">
                 <div class="card color1">
@@ -3143,6 +3581,65 @@ UBaseType_t reste = uxTaskGetStackHighWaterMark(NULL); // pile jamais utilisée<
         </div>
     </section>
 
+    <!-- Diapo : marquage CE d'un robot -->
+    <section>
+        <h3>🇪🇺 Mettre un robot sur le marché : le marquage CE</h3>
+        <div style="text-align: left; font-size: 0.78em;">
+            <div class="grid-container">
+                <div class="card color1">
+                    <p>🏷️ <strong>CE</strong> = le fabricant <strong>déclare</strong> que la machine respecte les exigences européennes. Pour un robot : directive Machines 2006/42/CE, remplacée par le <strong>règlement Machines (UE) 2023/1230</strong>, applicable au <strong>20 janvier 2027</strong>. Médical (exosquelette de rééducation) : règlement <strong>MDR 2017/745</strong>.</p>
+                    <p>📚 Les <strong>normes harmonisées</strong> donnent la « présomption de conformité » :</p>
+                    <ul>
+                        <li>⚖️ <strong>ISO 12100</strong> : appréciation du risque.</li>
+                        <li>🔗 <strong>ISO 13849-1</strong> (niveaux PL a…e) ou <strong>IEC 62061</strong> (niveaux SIL 1…3) : fiabilité des <strong>fonctions de sécurité</strong>.</li>
+                        <li>🦾 <strong>ISO 10218-1/-2</strong> : robots industriels et cellules, y compris le <strong>collaboratif</strong> (ex-ISO/TS 15066 : forces et pressions tolérées par partie du corps).</li>
+                        <li>🚶 <strong>ISO 13482</strong> : robots d'assistance personnelle (dont exosquelettes non médicaux) ; <strong>ISO 3691-4</strong> : robots mobiles autonomes.</li>
+                    </ul>
+                </div>
+                <div class="card color2">
+                    <p>🔁 <strong>La démarche de validation</strong></p>
+                    <ol>
+                        <li>🔍 Lister les <strong>dangers</strong> (écrasement, choc, mouvement inattendu…) et estimer chaque risque : gravité × fréquence × possibilité d'éviter.</li>
+                        <li>🛡️ Réduire dans cet ordre : <strong>conception</strong> sûre (limiter force et vitesse par construction) → <strong>protections</strong> (cage, scanner, fonction de sécurité) → <strong>information</strong> (notice, formation).</li>
+                        <li>🎯 Chaque fonction de sécurité reçoit un niveau requis (ex. <strong>PL d</strong>) : architecture <strong>redondante</strong>, diagnostics, composants certifiés.</li>
+                        <li>🧪 <strong>Vérifier</strong> : tests, injection de fautes, AMDEC, calcul de probabilité de défaillance (outil SISTEMA).</li>
+                        <li>📁 <strong>Dossier technique</strong> + déclaration UE de conformité. Organisme <strong>notifié</strong> obligatoire pour certaines machines (annexe I du règlement).</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 <strong>Règle d'or</strong> : la sécurité ne repose <strong>jamais</strong> sur le seul logiciel applicatif. Un bug, un thread figé ou une échéance ratée ne doit pas pouvoir blesser : une <strong>chaîne de sécurité indépendante</strong> (automate ou carte de sécurité, relais, freins) surveille et coupe.</p>
+            </div>
+        </div>
+    </section>
+    <!-- Diapo : cas concrets exosquelette / humanoïde -->
+    <section>
+        <h3>🦿 Deux cas concrets : exosquelette et humanoïde</h3>
+        <div style="text-align: left; font-size: 0.78em;">
+            <div class="grid-container">
+                <div class="card color3">
+                    <p>🦿 <strong>Exosquelette : un moteur part à fond</strong></p>
+                    <p>Plusieurs barrières <strong>indépendantes</strong>, de la plus physique à la plus logicielle :</p>
+                    <ul>
+                        <li>🔩 <strong>Butées mécaniques</strong> : l'articulation ne peut pas dépasser l'amplitude du corps humain, même moteur emballé.</li>
+                        <li>⚙️ <strong>Couple limité par construction</strong> : moteur et réducteur dimensionnés pour ne pas dépasser un couple sûr, embrayage à friction, actionneur <strong>élastique</strong>.</li>
+                        <li>⚡ <strong>Limite de courant matérielle</strong> dans le variateur : ne dépend d'aucun code.</li>
+                        <li>👀 <strong>Second canal de surveillance</strong> (autre capteur, autre processeur) : vitesse ou position hors limite → <strong>STO</strong> (<em>Safe Torque Off</em>, IEC 61800-5-2) coupe le couple + <strong>frein</strong>.</li>
+                        <li>🛑 <strong>Arrêt d'urgence</strong> pour le porteur et le thérapeute ; chien de garde sur la boucle RT.</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p>🤖 <strong>Humanoïde dans un atelier</strong></p>
+                    <p>🦾 Un bras 6 axes classique est dans une <strong>cage</strong> : porte ouverte → arrêt. Un robot <strong>collaboratif</strong> s'en passe grâce à deux modes d'ISO 10218 :</p>
+                    <ul>
+                        <li>📡 <strong>Surveillance vitesse et distance</strong> : scanners laser de sécurité (PL d) ; il ralentit quand un humain approche et s'arrête avant le contact.</li>
+                        <li>🤏 <strong>Limitation de puissance et de force</strong> : si contact, il reste sous les seuils tolérés par le corps.</li>
+                    </ul>
+                    <p>⚠️ <strong>Le problème propre à l'humanoïde</strong> : couper le couple le fait <strong>tomber</strong> sur quelqu'un. L'état sûr n'est plus « tout éteint » : il faut un arrêt <strong>contrôlé</strong> (s'accroupir, se poser). La norme dédiée (<strong>ISO 25785-1</strong>, robots mobiles à stabilité active) est <strong>en préparation</strong> : en 2026, les humanoïdes industriels travaillent surtout en <strong>zones séparées</strong> ou en pilote.</p>
+                </div>
+            </div>
+        </div>
+    </section>
     <!-- Diapo : méthode -->
     <section>
         <h3>✅ La méthode, en résumé</h3>
@@ -3286,6 +3783,66 @@ journal (2102) ──attend──▶ fichier ──tenue par──▶ planif (21
                     <li>🧍 <code>journal</code> n'est <strong>pas</strong> dans le cycle : il attend <code>planif</code>, qui ne rendra jamais <code>fichier</code>. Il est bloqué <strong>par contagion</strong>.</li>
                     <li>🧪 <strong>ThreadSanitizer</strong> (<code>lock-order-inversion</code>) dès qu'un test passe par les deux fonctions, même sans blocage. Corrections : prendre <code>carte</code> et <code>trajectoire</code> <strong>ensemble</strong> avec <code>std::scoped_lock</code>, ou imposer un ordre avec un <strong>mutex hiérarchique</strong>. Et ne pas tenir <code>fichier</code> pendant <code>replanifier()</code>.</li>
                 </ol>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>✏️ Exercice 4 : l'exosquelette qui saccade</h3>
+        <div style="text-align: left;">
+            <div class="card color3" style="font-size: 0.8em;">
+                <p>🦿 Un utilisateur signale que l'exosquelette fait <strong>parfois un à-coup</strong> pendant la marche normale. Boucle de commande du genou à 1 kHz, <code>SCHED_FIFO 80</code>. Extrait des journaux :</p>
+                <pre><code data-trim class="language-text" style="max-height: none;">t (ms) | cycle_µs | angle_mes(°) | consigne(°) | couple_cmd(N·m)
+-------+----------+--------------+-------------+----------------
+10413  |   1001   |    23.47     |    23.56    |      4.2
+10414  |   1003   |    23.53     |    23.62    |      4.2
+10415  |   6870   |    23.98     |    24.01    |     31.7
+10422  |    994   |    24.40     |    24.43    |     -9.8
+10423  |   1000   |    24.45     |    24.48    |      4.4
+[10415.2] journal: flush 4096 octets vers /var/log/exo.log
+25108  |    999   |    41.02     |    41.10    |      3.9
+25109  |   5940   |    41.37     |    41.41    |     28.3
+[25109.1] journal: flush 4096 octets vers /var/log/exo.log</code></pre>
+                <p>ℹ️ La boucle RT et le thread <code>journal</code> (<code>SCHED_OTHER</code>) partagent un <code>std::mutex</code>. Le PID calcule avec <code>const double dt = 0.001;</code>.</p>
+                <ol>
+                    <li>Les capteurs sont-ils en cause ? Qu'est-ce qui saute, et avec quoi est-ce corrélé ?</li>
+                    <li>Explique la cause racine : pourquoi le cycle dure-t-il 6 ms, et pourquoi le couple explose-t-il ?</li>
+                    <li>Propose des corrections (logiciel <strong>et</strong> sécurité) et un moyen de vérifier qu'elles marchent.</li>
+                </ol>
+            </div>
+        </div>
+    </section>
+    <section>
+        <h3>✅ Correction 4</h3>
+        <div style="text-align: left; font-size: 0.76em;">
+            <div class="grid-container">
+                <div class="card color2">
+                    <p>🔍 <strong>1. Analyse</strong></p>
+                    <ul>
+                        <li>📈 Angle et consigne <strong>continus</strong> (+0,06° par cycle) : capteurs hors de cause.</li>
+                        <li>💥 Le <strong>couple</strong> saute (4,2 → 31,7 → −9,8 N·m) : c'est l'à-coup ressenti.</li>
+                        <li>⏰ Chaque saut suit un cycle de <strong>6 à 7 ms</strong> au lieu de 1 ms (trou dans <code>t</code> : 10415 → 10422).</li>
+                        <li>🔗 Chaque cycle long coïncide avec un <strong><code>flush</code> du journal</strong> : 2 sur 2.</li>
+                    </ul>
+                    <p>🎯 <strong>2. Cause racine : deux défauts combinés</strong></p>
+                    <ul>
+                        <li>🔄 <strong>Inversion de priorité</strong> : <code>journal</code> tient le mutex pendant l'écriture disque ; la boucle FIFO 80 l'attend.</li>
+                        <li>🧮 <strong><code>dt</code> codé en dur</strong> : l'erreur accumulée en 6,9 ms est traitée comme en 1 ms → terme dérivé ×7, intégrale qui bondit → pic, puis correction inverse.</li>
+                    </ul>
+                </div>
+                <div class="card color1">
+                    <p>🛠️ <strong>3. Corrections</strong></p>
+                    <ul>
+                        <li>📦 <strong>Supprimer le mutex</strong> : la boucle pousse dans une <strong>file SPSC</strong> (pleine → on jette et on compte) ; seul <code>journal</code> écrit sur disque.</li>
+                        <li>🔒 Si un verrou reste nécessaire : <code>PTHREAD_PRIO_INHERIT</code>, et <strong>jamais</strong> d'entrée/sortie sous verrou.</li>
+                        <li>⏱️ <strong>Mesurer <code>dt</code></strong> avec <code>steady_clock</code> ; s'il dépasse 2 ms : cycle raté, pas de dérivée, intégrale gelée (<em>anti-windup</em>).</li>
+                        <li>📉 <strong>Limiter la variation</strong> du couple (ex. ≤ 2 N·m par cycle).</li>
+                        <li>🛡️ <strong>Sécurité indépendante</strong> : chien de garde → STO si plusieurs échéances ratées ; limite de couple dans le variateur.</li>
+                    </ul>
+                    <p>🧪 <strong>Vérifier</strong> : histogramme de latence + <code>rtla timerlat</code> sous <code>stress-ng --hdd 4</code> : pics ≈ 6 ms <strong>avant</strong>, &lt; 1 ms <strong>après</strong>. Test de non-régression : injecter des retards de 5 ms → le couple reste borné.</p>
+                </div>
+            </div>
+            <div class="card color4">
+                <p>💡 Une saccade <strong>mécanique</strong> peut avoir une cause de <strong>concurrence</strong>. Couple qui saute + capteurs continus → croiser avec la <strong>durée des cycles</strong> et les <strong>événements des autres threads</strong>.</p>
             </div>
         </div>
     </section>

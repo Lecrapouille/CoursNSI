@@ -1,0 +1,1154 @@
+<!-- Technical interview talk (20 min): "a project I am proud of" -->
+<!-- One diagram + a few words per slide. Speaker notes: key S (cumulative timing). -->
+<!-- Figures of the "turn signal" example: illustrative (checked by simulation). -->
+
+<!-- ===== 1. TITLE ===== -->
+<section>
+    <h2>Timing analysis of real-time systems</h2>
+    <h4>Timed Petri nets and (max,+) algebra</h4>
+    <div class="card color4" style="text-align: center;">
+        <p>Quentin Quadrat</p>
+        <p>🌐 <code>lecrapouille.github.io/TimedPetriNetEditor</code></p>
+    </div>
+    <p style="font-size: 0.6em;">📤 These slides can be shared freely, without restriction.</p>
+    <aside class="notes">[0:00 → 0:20] A tool to prove, on a model, that a system will meet its deadlines. It runs in the browser. These slides are free: feel free to pass them around.</aside>
+</section>
+
+<!-- ===== 2. THE PROBLEM ===== -->
+<section>
+    <h3>🌱 How the TimedPetriNetEditor project was born</h3>
+    <div style="text-align: left;">
+        <div class="grid-container">
+            <div class="card color1">
+                <p>🏛️ <strong>Saving a legacy</strong>: the (max,+) toolbox of Scilab (INRIA), its authors retired.</p>
+            </div>
+            <div class="card color3">
+                <p>🚗 <strong>Parrot Automotive</strong>: turn signal and speed displayed and checked <strong>in real time</strong>?</p>
+            </div>
+        </div>
+        <div class="card color2">
+            <svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 1400px; height: auto; display: block; margin: 0 auto;">
+                <defs>
+                    <marker id="e0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker>
+                    <marker id="e0r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff5555" /></marker>
+                </defs>
+                <!-- daughter board -->
+                <rect x="10" y="100" width="150" height="90" rx="10" fill="#282a36" stroke="#8be9fd" stroke-width="3" />
+                <text x="85" y="132" text-anchor="middle" fill="#8be9fd" font-size="18">🔌 Daughter board</text>
+                <text x="85" y="157" text-anchor="middle" fill="#f8f8f2" font-size="14">CAN bus</text>
+                <text x="85" y="177" text-anchor="middle" fill="#f8f8f2" font-size="13">turn signal, speed</text>
+                <text x="180" y="135" text-anchor="middle" fill="#bd93f9" font-size="14">IPC</text><text x="180" y="166" text-anchor="middle" fill="#bd93f9" font-size="14">F</text>
+                <!-- motherboard -->
+                <rect x="200" y="10" width="570" height="280" rx="12" fill="none" stroke="#bd93f9" stroke-width="2" stroke-dasharray="8 5" />
+                <text x="212" y="32" fill="#bd93f9" font-size="17">Motherboard</text>
+                <rect x="230" y="60" width="170" height="160" rx="10" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <text x="315" y="95" text-anchor="middle" fill="#50fa7b" font-size="18">🐧 Linux</text>
+                <text x="315" y="125" text-anchor="middle" fill="#f8f8f2" font-size="14">micro-service</text>
+                <text x="315" y="148" text-anchor="middle" fill="#f8f8f2" font-size="14">Qt rendering</text>
+                <text x="315" y="180" text-anchor="middle" fill="#ff5555" font-size="14">not real time</text>
+                <rect x="415" y="60" width="150" height="160" rx="10" fill="#282a36" stroke="#6272a4" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="490" y="125" text-anchor="middle" fill="#6272a4" font-size="18">🤖 Android</text>
+                <text x="490" y="150" text-anchor="middle" fill="#6272a4" font-size="14">infotainment</text>
+                <text x="490" y="180" text-anchor="middle" fill="#ff5555" font-size="14">not real time</text>
+                <rect x="580" y="60" width="175" height="160" rx="10" fill="#282a36" stroke="#ffb86c" stroke-width="3" />
+                <text x="667" y="110" text-anchor="middle" fill="#ffb86c" font-size="18">🛡️ FreeRTOS</text>
+                <text x="667" y="140" text-anchor="middle" fill="#f8f8f2" font-size="14">checksum</text>
+                <text x="667" y="160" text-anchor="middle" fill="#f8f8f2" font-size="14">of the pixels</text>
+                <text x="667" y="190" text-anchor="middle" fill="#50fa7b" font-size="14">real time</text>
+                <rect x="215" y="256" width="540" height="28" rx="6" fill="#44475a" stroke="#f8f8f2" stroke-width="1" />
+                <text x="485" y="276" text-anchor="middle" fill="#f8f8f2" font-size="16">⚙️ Hypervisor: schedules the 3 OSes</text>
+                <!-- screen -->
+                <rect x="820" y="100" width="165" height="90" rx="10" fill="#282a36" stroke="#f1fa8c" stroke-width="3" />
+                <text x="902" y="135" text-anchor="middle" fill="#f1fa8c" font-size="18">🖥️ Screen</text>
+                <text x="902" y="162" text-anchor="middle" fill="#f8f8f2" font-size="14">vsync 60 Hz</text>
+                <!-- arrows -->
+                <line x1="160" y1="145" x2="226" y2="145" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e0)" />
+                <path d="M340,60 L340,45 L902,45 L902,96" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e0)" />
+                <text x="620" y="40" text-anchor="middle" fill="#f8f8f2" font-size="14">image</text>
+                <line x1="820" y1="145" x2="759" y2="145" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e0)" />
+                <text x="790" y="170" text-anchor="middle" fill="#f8f8f2" font-size="12">pixels</text>
+                <path d="M667,220 L667,234 L490,234 L490,226" fill="none" stroke="#ff5555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#e0r)" />
+                <text x="578" y="250" text-anchor="middle" fill="#ff5555" font-size="13">alert if wrong</text>
+            </svg>
+        </div>
+        <div class="card color4" style="text-align: center;">
+            <p>❓ "Will it work? — We'll see!" ➡️ I wanted to <strong>prove it before</strong> coding.</p>
+        </div>
+    </div>
+    <aside class="notes">[0:20 → 1:30] Two problems. 1) The (max,+) toolbox from INRIA, which my father worked on, was going to die with Scilab: I ported it to Julia. 2) At Parrot: a motherboard with a hypervisor scheduling Linux, Android and FreeRTOS; the CAN data comes from a daughter board through IPC to a Linux service that draws with Qt, not real time; a FreeRTOS checks the pixels. During development, the answer was "we'll see". I wanted to show it was feasible BEFORE starting.</aside>
+</section>
+
+<!-- ===== 2b. WHAT I BUILT ===== -->
+<section>
+    <h3>🛠️ What I built: TimedPetriNetEditor</h3>
+    <div class="grid-container" style="align-items: center;">
+        <div class="card color2" style="text-align: center;">
+            <img src="../cours/cpp_moderne/pics/01-Editor-Flowshop.png" alt="A factory (flowshop) in TimedPetriNetEditor: critical circuit in red and Gantt chart" style="width: 100%; max-height: 560px; object-fit: contain;">
+            <p style="font-size: 0.6em;">a factory: critical circuit in red, Gantt</p>
+        </div>
+        <div style="text-align: left; font-size: 0.85em;">
+            <div class="card color3">
+                <p>📅 <strong>Over several years</strong>: 1️⃣ port of the (max,+) toolbox to Julia → 2️⃣ event graph editor to <strong>stop writing the matrices by hand</strong> → 3️⃣ general Petri editor, GRAFCET, runtime.</p>
+            </div>
+            <div class="card color1">
+                <p>⏱️ <strong>Event graphs</strong> + (max,+): cycle time, bottleneck, Gantt</p>
+                <p>🔘 <strong>GRAFCET / GEMMA</strong>: simulation, C++ generation</p>
+                <p>🔵 <strong>Petri</strong> (colored, inhibitor…): deadlocks, invariants, liveness</p>
+                <p>⚙️ <strong>Runtime</strong>: the drawn net drives a C++ program</p>
+            </div>
+        </div>
+    </div>
+    <div class="card color2" style="text-align: center;">
+        <p>🎯 Common thread: <strong>event graphs</strong> to answer Parrot's <strong>turn signal</strong> question… and the method goes <strong>far beyond</strong> (factories, robots, threads).</p>
+    </div>
+    <aside class="notes">[1:30 → 2:10] The result first. The story: first the port of the (max,+) toolbox to Julia; then, since writing the matrices by hand was painful, an editor of event graphs that generates them; and over the years it grew into a general Petri net editor, with GRAFCET and a runtime. An editor and simulator: you draw, you run, it computes. Here a factory: the red circuit is the bottleneck, on the right the schedule. It also handles general Petri nets, the GRAFCET of control engineers, and a runtime where the drawing drives real C++ code. The core is a library without GUI, usable in CI or from Julia. It runs in the browser: you can open it while I talk. Now let me explain what is inside.</aside>
+</section>
+
+<!-- ===== 3. DISCRETE EVENT SYSTEM ===== -->
+<section>
+    <h3>⚡ A discrete event system</h3>
+    <div style="text-align: left;">
+        <div class="card color1" style="text-align: center;">
+            <p>Nothing changes between two <strong>events</strong>: we only record <strong>when</strong> they happen.</p>
+            <p style="font-size: 0.8em;">\( x(k) \) = <strong>date</strong> of the \( k \)-th event = its <strong>timestamp</strong>. We look for these dates.</p>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: stretch;">
+            <div class="card color2" style="flex: 3; min-width: 0;">
+                <svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; display: block;">
+                    <defs>
+                        <marker id="e1c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8be9fd" /></marker>
+                        <marker id="e1v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bd93f9" /></marker>
+                        <marker id="e1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#50fa7b" /></marker>
+                    </defs>
+                    <!-- concurrency: same core -->
+                    <rect x="300" y="40" width="110" height="190" rx="8" fill="#ffb86c" fill-opacity="0.15" stroke="#ffb86c" stroke-dasharray="6 4" />
+                    <text x="355" y="252" text-anchor="middle" fill="#ffb86c" font-size="16">⚔️ concurrency: same core</text>
+                    <!-- parallel lines -->
+                    <text x="10" y="86" fill="#8be9fd" font-size="17">CAN</text>
+                    <line x1="70" y1="80" x2="740" y2="80" stroke="#8be9fd" stroke-width="2" marker-end="url(#e1c)" />
+                    <text x="10" y="186" fill="#bd93f9" font-size="17">Screen</text>
+                    <line x1="70" y1="180" x2="740" y2="180" stroke="#bd93f9" stroke-width="2" marker-end="url(#e1v)" />
+                    <text x="740" y="130" text-anchor="end" fill="#f8f8f2" font-size="16">⏸️ parallelism</text>
+                    <!-- frames -->
+                    <g fill="#ff79c6" font-size="16" text-anchor="middle">
+                        <line x1="130" y1="62" x2="130" y2="80" stroke="#ff79c6" stroke-width="4" /><text x="130" y="52">x(1)</text>
+                        <line x1="330" y1="62" x2="330" y2="80" stroke="#ff79c6" stroke-width="4" /><text x="330" y="52">x(2)</text>
+                        <line x1="580" y1="62" x2="580" y2="80" stroke="#ff79c6" stroke-width="4" /><text x="580" y="52">x(3)</text>
+                    </g>
+                    <!-- displays -->
+                    <g fill="#bd93f9">
+                        <rect x="185" y="170" width="16" height="20" /><rect x="385" y="170" width="16" height="20" /><rect x="636" y="170" width="16" height="20" />
+                    </g>
+                    <!-- synchronization -->
+                    <g stroke="#50fa7b" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#e1g)">
+                        <line x1="132" y1="84" x2="190" y2="166" /><line x1="332" y1="84" x2="390" y2="166" /><line x1="582" y1="84" x2="640" y2="166" />
+                    </g>
+                    <text x="455" y="130" fill="#50fa7b" font-size="16">🤝 sync</text>
+                </svg>
+            </div>
+            <div class="card color3" style="flex: 2; min-width: 0; display: flex; flex-direction: column; justify-content: center;">
+                <pre style="width: 100%; margin: 0; font-size: 0.5em; box-shadow: none;"><code class="nohighlight" style="padding: 10px 16px;">[12 ms] CAN    frame #1 received  x(1)
+[21 ms] Screen image #1 displayed
+[40 ms] CAN    frame #2 received  x(2)
+[40 ms] CPU    ⚔️ shared core
+[49 ms] Screen image #2 displayed
+[75 ms] CAN    frame #3 received  x(3)
+[84 ms] Screen image #3 displayed</code></pre>
+            </div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <div class="card color1" style="flex: 1;">
+                <p>⏸️ <strong>Parallelism</strong><br>CAN and screen move forward <strong>at the same time</strong>.</p>
+            </div>
+            <div class="card color3" style="flex: 1;">
+                <p>⚔️ <strong>Concurrency</strong><br>two tasks want <strong>the same</strong> core.</p>
+            </div>
+            <div class="card color2" style="flex: 1;">
+                <p>🤝 <strong>Synchronization</strong><br>the display <strong>waits</strong> for the frame.</p>
+            </div>
+        </div>
+    </div>
+    <aside class="notes">[2:10 → 2:50] (1) In our systems, nothing happens between two events: a frame arrives, an image is displayed. So we do not follow the flow of time, we just note the date of each event. (2) A date is simply the timestamp of an event, as in a log file: "frame #1 received at 12 ms, frame #2 at 40 ms". x(1) = 12, x(2) = 40. The number k says which event, x(k) says when. The problem is to compute these dates. (3) Three situations to describe: things move forward in parallel, they compete for a resource, and one must wait for the other. (4) A state machine describes only one state at a time, so it cannot do this. The right tool: the Petri net.</aside>
+</section>
+
+<!-- ===== 4. STATE MACHINE → PETRI ===== -->
+<section>
+    <h3>🔀 Petri nets generalize state machines</h3>
+    <div style="text-align: left;">
+        <div class="card color2">
+            <svg viewBox="0 0 1000 270" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 1400px; height: auto; display: block; margin: 0 auto;">
+                <defs><marker id="e2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <text x="210" y="25" text-anchor="middle" fill="#bd93f9" font-size="20">State machine</text>
+                <path d="M115,105 Q210,40 294,110" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e2)" />
+                <path d="M305,155 Q210,220 126,150" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e2)" />
+                <circle cx="90" cy="130" r="38" fill="#44475a" stroke="#bd93f9" stroke-width="3" />
+                <circle cx="330" cy="130" r="38" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                <text x="90" y="136" text-anchor="middle" fill="#f8f8f2" font-size="16">Off</text>
+                <text x="330" y="136" text-anchor="middle" fill="#f8f8f2" font-size="16">On</text>
+                <text x="210" y="60" text-anchor="middle" fill="#ff79c6" font-size="15">press</text>
+                <text x="210" y="215" text-anchor="middle" fill="#ff79c6" font-size="15">press</text>
+                <text x="500" y="140" text-anchor="middle" fill="#ffb86c" font-size="40">⇒</text>
+                <text x="770" y="25" text-anchor="middle" fill="#bd93f9" font-size="20">Petri net</text>
+                <path d="M628,110 Q680,70 742,70" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e2)" />
+                <path d="M758,70 Q830,70 874,110" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e2)" />
+                <path d="M874,152 Q830,190 758,190" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e2)" />
+                <path d="M742,190 Q680,190 628,152" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e2)" />
+                <circle cx="610" cy="130" r="28" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="610" cy="130" r="7" fill="#f8f8f2" />
+                <circle cx="890" cy="130" r="28" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                <rect x="744" y="45" width="12" height="50" fill="#50fa7b" />
+                <rect x="744" y="165" width="12" height="50" fill="#ff79c6" />
+                <text x="766" y="62" text-anchor="start" fill="#50fa7b" font-size="15">press</text>
+                <text x="766" y="208" text-anchor="start" fill="#ff79c6" font-size="15">press</text>
+                <text x="610" y="185" text-anchor="middle" fill="#f8f8f2" font-size="15">Off</text>
+                <text x="890" y="185" text-anchor="middle" fill="#f8f8f2" font-size="15">On</text>
+                <text x="750" y="262" text-anchor="middle" fill="#6272a4" font-size="15">○ place = state · ▮ transition = event · ● token · <tspan fill="#50fa7b">green = enabled</tspan></text>
+            </svg>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <div class="card color1" style="flex: 1;">
+                <p>State → <strong>place</strong>, arc → <strong>transition</strong>, current state → <strong>token</strong>.</p>
+                <p>State machine = Petri net with <strong>1 token</strong>.</p>
+            </div>
+            <div class="card color4" style="flex: 1;">
+                <p>🔥 <strong>Rule</strong>: enabled if <strong>each</strong> input has a token → <strong>remove</strong> from the inputs, <strong>add</strong> to the outputs.</p>
+            </div>
+            <div class="card color3" style="flex: 1;">
+                <p>🧩 <strong>UML statecharts</strong>: hierarchy and parallel regions, but synchronization and resources are <strong>implicit</strong>, no computation. Petri: <strong>explicit</strong> and <strong>analyzable</strong>.</p>
+            </div>
+        </div>
+    </div>
+    <aside class="notes">[2:50 → 3:40] Each state becomes a place, we insert a transition on each arc, a token says where we are. A state machine is therefore a Petri net with a single token. The firing rule: a transition is enabled if each of its input places holds a token; we remove from the inputs, we add to the outputs. Here the green transition is enabled. With several tokens, we get parallelism without the Cartesian product of the states: 10 tasks with 4 states, 40 places instead of a million states. UML statecharts add hierarchy and parallel regions, but the regions synchronize through events and guards: no resources are counted and nothing is computed. Petri makes synchronization and resources visible, and we can compute them.</aside>
+</section>
+
+<!-- ===== 5. FIRING: CONFLICT, PARALLELISM, SYNCHRONIZATION ===== -->
+<section>
+    <h3>🔥 Firing a transition: conflict, parallelism, synchronization</h3>
+    <div style="text-align: left;">
+        <div class="grid-container">
+            <div class="card color2">
+                <svg viewBox="0 0 1000 280" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; display: block;">
+                <defs><marker id="e3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <g transform="translate(20,0)">
+                    <text x="150" y="25" text-anchor="middle" fill="#bd93f9" font-size="18">Before</text>
+                    <line x1="135" y1="78" x2="88" y2="122" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <line x1="165" y1="78" x2="212" y2="122" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <line x1="75" y1="138" x2="75" y2="178" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <line x1="225" y1="138" x2="225" y2="178" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <circle cx="150" cy="60" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="150" cy="60" r="7" fill="#f8f8f2" />
+                    <rect x="50" y="126" width="50" height="12" fill="#50fa7b" />
+                    <rect x="200" y="126" width="50" height="12" fill="#50fa7b" />
+                    <circle cx="75" cy="205" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <circle cx="225" cy="205" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <text x="150" y="262" text-anchor="middle" fill="#50fa7b" font-size="15">both are enabled</text>
+                </g>
+                <g transform="translate(350,0)">
+                    <text x="150" y="25" text-anchor="middle" fill="#bd93f9" font-size="18">Fire left</text>
+                    <line x1="135" y1="78" x2="88" y2="122" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <line x1="165" y1="78" x2="212" y2="122" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <line x1="75" y1="138" x2="75" y2="178" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <line x1="225" y1="138" x2="225" y2="178" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <circle cx="150" cy="60" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <rect x="50" y="126" width="50" height="12" fill="#ff79c6" />
+                    <rect x="200" y="126" width="50" height="12" fill="#ff79c6" />
+                    <circle cx="75" cy="205" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="75" cy="205" r="7" fill="#f8f8f2" />
+                    <circle cx="225" cy="205" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <text x="150" y="262" text-anchor="middle" fill="#ff79c6" font-size="15">the right one is blocked</text>
+                </g>
+                <g transform="translate(680,0)">
+                    <text x="150" y="25" text-anchor="middle" fill="#bd93f9" font-size="18">… or fire right</text>
+                    <line x1="135" y1="78" x2="88" y2="122" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <line x1="165" y1="78" x2="212" y2="122" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <line x1="75" y1="138" x2="75" y2="178" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <line x1="225" y1="138" x2="225" y2="178" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3)" />
+                    <circle cx="150" cy="60" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <rect x="50" y="126" width="50" height="12" fill="#ff79c6" />
+                    <rect x="200" y="126" width="50" height="12" fill="#ff79c6" />
+                    <circle cx="75" cy="205" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <circle cx="225" cy="205" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="225" cy="205" r="7" fill="#f8f8f2" />
+                    <text x="150" y="262" text-anchor="middle" fill="#ff79c6" font-size="15">the left one is blocked</text>
+                </g>
+            </svg>
+            </div>
+            <div class="card color2">
+                <svg viewBox="0 0 1000 260" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; display: block;">
+                <defs><marker id="e4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <!-- fork before -->
+                <g transform="translate(0,20)">
+                    <text x="125" y="0" text-anchor="middle" fill="#bd93f9" font-size="17">Parallelism: before</text>
+                    <line x1="125" y1="74" x2="125" y2="102" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <line x1="112" y1="118" x2="80" y2="166" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <line x1="138" y1="118" x2="170" y2="166" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <circle cx="125" cy="50" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="125" cy="50" r="7" fill="#f8f8f2" />
+                    <rect x="100" y="106" width="50" height="12" fill="#50fa7b" />
+                    <circle cx="65" cy="190" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <circle cx="185" cy="190" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                </g>
+                <text x="250" y="140" text-anchor="middle" fill="#ffb86c" font-size="32">⇒</text>
+                <g transform="translate(250,20)">
+                    <text x="125" y="0" text-anchor="middle" fill="#bd93f9" font-size="17">after: 2 tokens</text>
+                    <line x1="125" y1="74" x2="125" y2="102" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <line x1="112" y1="118" x2="80" y2="166" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <line x1="138" y1="118" x2="170" y2="166" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <circle cx="125" cy="50" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <rect x="100" y="106" width="50" height="12" fill="#ff79c6" />
+                    <circle cx="65" cy="190" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="65" cy="190" r="7" fill="#f8f8f2" />
+                    <circle cx="185" cy="190" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="185" cy="190" r="7" fill="#f8f8f2" />
+                </g>
+                <line x1="500" y1="10" x2="500" y2="250" stroke="#6272a4" stroke-width="2" stroke-dasharray="6 6" />
+                <!-- join before -->
+                <g transform="translate(500,20)">
+                    <text x="125" y="0" text-anchor="middle" fill="#bd93f9" font-size="17">Synchronization: before</text>
+                    <line x1="80" y1="70" x2="112" y2="102" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <line x1="170" y1="70" x2="138" y2="102" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <line x1="125" y1="118" x2="125" y2="162" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <circle cx="65" cy="50" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="58" cy="50" r="6" fill="#f8f8f2" /><circle cx="72" cy="50" r="6" fill="#f8f8f2" />
+                    <circle cx="185" cy="50" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="185" cy="50" r="6" fill="#f8f8f2" />
+                    <rect x="100" y="106" width="50" height="12" fill="#50fa7b" />
+                    <circle cx="125" cy="190" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <text x="65" y="94" text-anchor="middle" fill="#f8f8f2" font-size="14">parts</text>
+                    <text x="185" y="94" text-anchor="middle" fill="#f8f8f2" font-size="14">machine</text>
+                </g>
+                <text x="750" y="140" text-anchor="middle" fill="#ffb86c" font-size="32">⇒</text>
+                <g transform="translate(750,20)">
+                    <text x="125" y="0" text-anchor="middle" fill="#bd93f9" font-size="17">after: a single firing</text>
+                    <line x1="80" y1="70" x2="112" y2="102" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <line x1="170" y1="70" x2="138" y2="102" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <line x1="125" y1="118" x2="125" y2="162" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e4)" />
+                    <circle cx="65" cy="50" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="65" cy="50" r="6" fill="#f8f8f2" />
+                    <circle cx="185" cy="50" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <rect x="100" y="106" width="50" height="12" fill="#ff79c6" />
+                    <circle cx="125" cy="190" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="125" cy="190" r="6" fill="#f8f8f2" />
+                </g>
+            </svg>
+            </div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <div class="card color3" style="flex: 1;">
+                <p>⚔️ <strong>Conflict</strong> (concurrency): one token, two outputs → a <strong>choice</strong>; the token is <strong>lost</strong> for the other.</p>
+            </div>
+            <div class="card color1" style="flex: 1;">
+                <p>⏸️ <strong>1 transition → 2 places</strong>: two tokens move <strong>in parallel</strong> (starting two threads).</p>
+            </div>
+            <div class="card color4" style="flex: 1;">
+                <p>🤝 <strong>2 places → 1 transition</strong>: a token <strong>in each</strong> input (<code>join</code>). No free machine → blocked.</p>
+            </div>
+        </div>
+    </div>
+    <aside class="notes">[3:40 → 4:30] We apply the rule to the three building blocks. On the left, the conflict: one token, two transitions, I fire left OR right; it is concurrency, a choice, and the token is lost for the other side. On the right, a transition feeding two places: two tokens move in parallel, like starting two threads. And two places into one transition: it waits for a token from each side, like a join; here three parts but a single machine, only one firing possible.</aside>
+</section>
+
+<!-- ===== 6b. WHAT PETRI NETS ALLOW ===== -->
+<section>
+    <h3>🔍 What Petri nets allow</h3>
+    <div style="text-align: left;">
+        <div class="card color2">
+            <p style="text-align: center; font-size: 0.8em;">🧵 Two mutexes taken in <strong>opposite</strong> order → the tool finds the deadlock <strong>and its scenario</strong>.</p>
+            <svg viewBox="0 0 1000 350" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto;">
+                <defs><marker id="e3d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <!-- thread A -->
+                <line x1="200" y1="62" x2="200" y2="88" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3d)" />
+                <line x1="200" y1="102" x2="200" y2="128" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3d)" />
+                <line x1="200" y1="172" x2="200" y2="198" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3d)" />
+                <line x1="200" y1="212" x2="200" y2="240" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3d)" />
+                <circle cx="200" cy="40" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                <rect x="170" y="90" width="60" height="12" fill="#ff79c6" />
+                <circle cx="200" cy="150" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="200" cy="150" r="6" fill="#f8f8f2" />
+                <rect x="170" y="200" width="60" height="12" fill="#ff5555" />
+                <circle cx="200" cy="262" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                <text x="160" y="46" text-anchor="end" fill="#f8f8f2" font-size="16">A idle</text>
+                <text x="160" y="101" text-anchor="end" fill="#ff79c6" font-size="16">A takes arm</text>
+                <text x="160" y="156" text-anchor="end" fill="#f8f8f2" font-size="16">A holds arm</text>
+                <text x="160" y="211" text-anchor="end" fill="#ff5555" font-size="16">A takes camera</text>
+                <text x="160" y="268" text-anchor="end" fill="#f8f8f2" font-size="16">A holds both</text>
+                <!-- thread B -->
+                <line x1="800" y1="62" x2="800" y2="88" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3d)" />
+                <line x1="800" y1="102" x2="800" y2="128" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3d)" />
+                <line x1="800" y1="172" x2="800" y2="198" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3d)" />
+                <line x1="800" y1="212" x2="800" y2="240" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3d)" />
+                <circle cx="800" cy="40" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                <rect x="770" y="90" width="60" height="12" fill="#ff79c6" />
+                <circle cx="800" cy="150" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="800" cy="150" r="6" fill="#f8f8f2" />
+                <rect x="770" y="200" width="60" height="12" fill="#ff5555" />
+                <circle cx="800" cy="262" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                <text x="840" y="46" fill="#f8f8f2" font-size="16">B idle</text>
+                <text x="840" y="101" fill="#ff79c6" font-size="16">B takes camera</text>
+                <text x="840" y="156" fill="#f8f8f2" font-size="16">B holds camera</text>
+                <text x="840" y="211" fill="#ff5555" font-size="16">B takes arm</text>
+                <text x="840" y="268" fill="#f8f8f2" font-size="16">B holds both</text>
+                <!-- mutex -->
+                <circle cx="500" cy="70" r="24" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <circle cx="500" cy="230" r="24" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <text x="500" y="35" text-anchor="middle" fill="#50fa7b" font-size="17">arm mutex</text>
+                <text x="500" y="285" text-anchor="middle" fill="#50fa7b" font-size="17">camera mutex</text>
+                <line x1="476" y1="72" x2="236" y2="94" stroke="#50fa7b" stroke-width="2" marker-end="url(#e3d)" />
+                <line x1="522" y1="80" x2="766" y2="200" stroke="#50fa7b" stroke-width="2" marker-end="url(#e3d)" />
+                <line x1="522" y1="220" x2="766" y2="102" stroke="#8be9fd" stroke-width="2" marker-end="url(#e3d)" />
+                <line x1="476" y1="228" x2="236" y2="206" stroke="#8be9fd" stroke-width="2" marker-end="url(#e3d)" />
+                <!-- releasing the mutexes -->
+                <line x1="200" y1="284" x2="200" y2="308" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3d)" />
+                <rect x="170" y="310" width="60" height="12" fill="#6272a4" />
+                <text x="160" y="322" text-anchor="end" fill="#6272a4" font-size="16">A releases both</text>
+                <line x1="800" y1="284" x2="800" y2="308" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e3d)" />
+                <rect x="770" y="310" width="60" height="12" fill="#6272a4" />
+                <text x="840" y="322" fill="#6272a4" font-size="16">B releases both</text>
+                <g stroke="#6272a4" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#e3d)">
+                    <path d="M232,314 Q420,300 482,247" /><path d="M232,312 Q330,150 478,82" />
+                    <path d="M768,314 Q580,300 518,247" /><path d="M768,312 Q670,150 522,82" />
+                </g>
+                <text x="500" y="160" text-anchor="middle" fill="#ff5555" font-size="18">💥 A waits for camera, B waits for arm</text>
+            </svg>
+        </div>
+        <p style="font-size: 0.75em; text-align: center;">🧮 Proven <strong>mathematically</strong> on <strong>all</strong> executions, not during a test:<br><span style="font-size: 0.85em;">exploration of the reachability graph + linear algebra on the incidence matrix.</span></p>
+        <div class="grid-container" style="font-size: 0.7em;">
+            <div class="card color3"><p>💥 <strong>Deadlock</strong>: never stuck.<br><em>A and B always end up getting arm and camera.</em></p></div>
+            <div class="card color1"><p>✅ <strong>Liveness</strong>: nothing "dies".<br><em>The turn signal can always turn on again.</em></p></div>
+            <div class="card color4"><p>📦 <strong>Boundedness</strong>: no queue overflows.<br><em>Never more than 3 CAN frames waiting.</em></p></div>
+            <div class="card color2"><p>🔒 <strong>Invariant</strong>: mutual exclusion guaranteed.<br><em>Never two threads on the arm at the same time.</em></p></div>
+            <div class="card color1"><p>🗺️ <strong>Reachability</strong>: dangerous state reachable?<br><em>Speed displayed without a frame received: possible?</em></p></div>
+            <div class="card color3"><p>🔁 <strong>Reversibility</strong>: going back to the start is possible.<br><em>After an error, the robot returns to idle.</em></p></div>
+        </div>
+    </div>
+    <aside class="notes">[4:30 → 5:40] Why Petri rather than a drawing: we can compute. Classic example: two threads take two mutexes in opposite order, each waits for the other. The tool explores all executions and finds the deadlock with its scenario. More generally: liveness, each transition can always fire again, nothing dies; boundedness, no queue grows forever, so no leak and no overflow; invariants, constant sums of tokens, which prove for instance mutual exclusion; reachability, can we reach a dangerous state and how; reversibility, we can always go back to the start. These are proofs, not tests.</aside>
+</section>
+
+<!-- ===== 7. GRAFCET ===== -->
+<section>
+    <h3>🔘 GRAFCET = Petri + sensors + actions</h3>
+    <div style="text-align: left;">
+        <div class="card color2">
+            <svg viewBox="0 0 1000 320" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 1400px; height: auto; display: block; margin: 0 auto;">
+                <defs><marker id="e5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <g transform="translate(350,0)">
+                    <line x1="135" y1="78" x2="88" y2="122" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e5)" />
+                    <line x1="165" y1="78" x2="212" y2="122" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e5)" />
+                    <line x1="75" y1="138" x2="75" y2="178" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e5)" />
+                    <line x1="225" y1="138" x2="225" y2="178" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e5)" />
+                    <line x1="75" y1="229" x2="75" y2="250" stroke="#f8f8f2" stroke-width="2" />
+                    <line x1="225" y1="229" x2="225" y2="250" stroke="#f8f8f2" stroke-width="2" />
+                    <path d="M75,262 L75,300 L225,300 L225,262" fill="none" stroke="#f8f8f2" stroke-width="2" />
+                    <line x1="150" y1="300" x2="150" y2="88" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e5)" />
+                    <circle cx="150" cy="60" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="150" cy="60" r="7" fill="#f8f8f2" />
+                    <rect x="50" y="126" width="50" height="12" fill="#ff79c6" />
+                    <rect x="200" y="126" width="50" height="12" fill="#ff79c6" />
+                    <rect x="50" y="250" width="50" height="12" fill="#ff79c6" />
+                    <rect x="200" y="250" width="50" height="12" fill="#ff79c6" />
+                    <circle cx="75" cy="205" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <circle cx="225" cy="205" r="24" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                    <text x="40" y="137" text-anchor="end" fill="#8be9fd" font-size="17">lever left?</text>
+                    <text x="260" y="137" text-anchor="start" fill="#8be9fd" font-size="17">lever right?</text>
+                    <text x="40" y="261" text-anchor="end" fill="#8be9fd" font-size="17">lever centered?</text>
+                    <text x="260" y="261" text-anchor="start" fill="#8be9fd" font-size="17">lever centered?</text>
+                    <rect x="-200" y="188" width="245" height="36" rx="4" fill="#282a36" stroke="#ffb86c" stroke-width="2" />
+                    <text x="-78" y="212" text-anchor="middle" fill="#ffb86c" font-size="16">action: blink left</text>
+                    <line x1="45" y1="205" x2="51" y2="205" stroke="#ffb86c" stroke-width="2" />
+                    <rect x="255" y="188" width="245" height="36" rx="4" fill="#282a36" stroke="#ffb86c" stroke-width="2" />
+                    <text x="377" y="212" text-anchor="middle" fill="#ffb86c" font-size="16">action: blink right</text>
+                    <line x1="249" y1="205" x2="255" y2="205" stroke="#ffb86c" stroke-width="2" />
+                    <text x="182" y="40" text-anchor="start" fill="#f8f8f2" font-size="16">idle</text>
+                </g>
+            </svg>
+        </div>
+        <div class="grid-container">
+            <div class="card color1">
+                <p>▮ Transition + <strong style="color:#8be9fd">sensor condition</strong> · ⭕ place + <strong style="color:#ffb86c">action</strong></p>
+            </div>
+            <div class="card color4">
+                <p>🏭 <strong>GRAFCET</strong> (IEC 60848), the language of PLCs: simulated, <strong>C++ generated</strong>.</p>
+            </div>
+        </div>
+    </div>
+    <aside class="notes">[5:40 → 6:10] The same drawing. A condition on the sensors at each transition, an action at each place: that is a GRAFCET. The sensor settles the conflict. When the lever comes back to the center, we return to idle.</aside>
+</section>
+
+<!-- ===== 8. TIMED EVENT GRAPH ===== -->
+<section>
+    <h3>⏱️ Timed event graph</h3>
+    <div style="text-align: left;">
+        <div class="card color2">
+            <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 1300px; height: auto; display: block; margin: 0 auto;">
+                <defs><marker id="e6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <path d="M306,100 Q340,60 470,60" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e6)" />
+                <path d="M530,60 Q660,60 694,100" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e6)" />
+                <path d="M694,160 Q660,200 530,200" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e6)" />
+                <path d="M470,200 Q340,200 306,160" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e6)" />
+                <rect x="294" y="95" width="12" height="70" fill="#50fa7b" />
+                <rect x="694" y="95" width="12" height="70" fill="#ff79c6" />
+                <circle cx="500" cy="60" r="28" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                <circle cx="500" cy="200" r="28" fill="#282a36" stroke="#50fa7b" stroke-width="3" /><circle cx="500" cy="200" r="7" fill="#f8f8f2" />
+                <text x="500" y="22" text-anchor="middle" fill="#bd93f9" font-size="17">machining</text>
+                <text x="390" y="62" text-anchor="middle" fill="#ffb86c" font-size="20">10 s</text>
+                <text x="610" y="222" text-anchor="middle" fill="#ffb86c" font-size="20">0 s</text>
+                <text x="500" y="248" text-anchor="middle" fill="#50fa7b" font-size="17">machine free (1 token)</text>
+                <text x="280" y="125" text-anchor="end" fill="#50fa7b" font-size="20"><tspan x="280">x₁</tspan><tspan x="280" dy="24">start</tspan></text>
+                <text x="720" y="125" text-anchor="start" fill="#ff79c6" font-size="20"><tspan x="720">x₂</tspan><tspan x="720" dy="24">end</tspan></text>
+            </svg>
+        </div>
+        <div class="grid-container">
+            <div class="card color1">
+                <p>✂️ <strong>Event graph</strong> = Petri net <strong>without conflict</strong>: no token lost.</p>
+                <p>⏳ A <strong>duration</strong> on the arc leaving a transition.</p>
+                <p>🔁 <strong>Circuit</strong> = path that comes back to its start (start → machining → end → machine free).</p>
+                <p>✅ <strong>Live</strong> ⇔ each circuit has <strong>≥ 1 token</strong>.</p>
+            </div>
+            <div class="card color4">
+                <p>📅 \( x_i(k) \) = <strong>date</strong> of the \( k \)-th firing of \( i \):</p>
+                <p>\[ x_i(k) = \max_{j \to i} \big( x_j(k - m) + \tau \big) \]</p>
+                <p style="font-size: 0.8em;">\( \tau \): arc duration · \( m \): tokens in the place · <strong>max</strong>: we wait for the <strong>last</strong> token.</p>
+                <p style="font-size: 0.8em;">Here: \( x_1(k) = x_2(k{-}1) + 0 \), \( \; x_2(k) = x_1(k) + 10 \)</p>
+            </div>
+        </div>
+    </div>
+    <aside class="notes">[6:10 → 7:10] We simply remove the conflicts: each place has a single output, tokens are no longer lost, they circulate. We put a duration on the arc leaving a transition. x(k) is the date of the k-th firing: we want to know when. A transition fires when all its tokens are there: that is the max, we wait for the last one. τ is the duration, m the number of tokens already present: the k-th firing of "start" uses the token given back by the (k−1)-th firing of "end".</aside>
+</section>
+
+<!-- ===== 9. (MAX,+) ===== -->
+<section>
+    <h3>➕ The (max,+) algebra: the system becomes linear</h3>
+    <div style="text-align: left;">
+        <div class="grid-container" style="align-items: stretch;">
+            <div class="card color2">
+                <p style="font-size: 0.75em;">1️⃣ <strong>An event graph</strong>: 2 transitions, 4 arcs, 1 token each</p>
+                <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; display: block;">
+                <defs><marker id="e7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <path d="M294,100 Q240,60 192,112" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7)" />
+                <path d="M190,150 Q240,200 290,162" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7)" />
+                <path d="M706,100 Q760,60 808,112" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7)" />
+                <path d="M810,150 Q760,200 710,162" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7)" />
+                <path d="M306,100 Q380,40 476,40" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7)" />
+                <path d="M524,40 Q620,40 690,98" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7)" />
+                <path d="M694,160 Q620,220 524,220" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7)" />
+                <path d="M476,220 Q380,220 310,162" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7)" />
+                <circle cx="175" cy="130" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="175" cy="130" r="5" fill="#f8f8f2" />
+                <circle cx="825" cy="130" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="825" cy="130" r="5" fill="#f8f8f2" />
+                <circle cx="500" cy="40" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="500" cy="40" r="5" fill="#f8f8f2" />
+                <circle cx="500" cy="220" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="500" cy="220" r="5" fill="#f8f8f2" />
+                <rect x="294" y="90" width="12" height="80" fill="#ff79c6" />
+                <rect x="694" y="90" width="12" height="80" fill="#ff79c6" />
+                <text x="262" y="68" text-anchor="middle" fill="#ffb86c" font-size="22">3</text>
+                <text x="740" y="68" text-anchor="middle" fill="#ffb86c" font-size="22">4</text>
+                <text x="350" y="50" text-anchor="middle" fill="#ffb86c" font-size="22">2</text>
+                <text x="650" y="220" text-anchor="middle" fill="#ffb86c" font-size="22">7</text>
+                <text x="330" y="140" text-anchor="start" fill="#ff79c6" font-size="22">x₁</text>
+                <text x="670" y="140" text-anchor="end" fill="#ff79c6" font-size="22">x₂</text>
+            </svg>
+            </div>
+            <div class="card color2" style="text-align: center;">
+                <p style="font-size: 0.75em; text-align: left;">2️⃣ <strong>Its dates</strong>: we wait for the <strong>last</strong> token → a max of sums</p>
+                <p>\[ \begin{aligned} x_1(k) &= \max\big(3 + x_1(k{-}1),\ 7 + x_2(k{-}1)\big) \\ x_2(k) &= \max\big(2 + x_1(k{-}1),\ 4 + x_2(k{-}1)\big) \end{aligned} \]</p>
+            </div>
+        </div>
+        <div class="grid-container" style="align-items: stretch;">
+            <div class="card color1" style="text-align: center;">
+                <p style="font-size: 0.75em; text-align: left;">3️⃣ <strong>The idea</strong>: rename \( \max \) as "plus" and \( + \) as "times"</p>
+                <p>\( a \oplus b = \max(a,b) \qquad a \otimes b = a + b \)</p>
+                <p style="font-size: 0.75em;">ex. \( 3 \oplus 7 = 7 \qquad 3 \otimes 7 = 10 \)</p>
+                <p style="font-size: 0.75em;">\( \varepsilon = -\infty \) plays the role of zero:<br>\( \max(a, \varepsilon) = a \) → "no arc"</p>
+            </div>
+            <div class="card color4" style="text-align: center;">
+                <p style="font-size: 0.75em; text-align: left;">4️⃣ <strong>In (max,+)</strong>: a matrix-vector product, <strong>linear</strong></p>
+                <p>\[ x(k) = \underbrace{\begin{pmatrix} 3 & 7 \\ 2 & 4 \end{pmatrix}}_{A} \otimes\, x(k{-}1) \]</p>
+                <p style="font-size: 0.7em;">\( A_{ij} \) = duration of the arc \( j \to i \) · row \( i \) = what \( x_i \) waits for</p>
+            </div>
+        </div>
+    </div>
+    <aside class="notes">[7:10 → 8:10] We start from the graph: two transitions, four arcs with one token each. Its dates: x1 waits for its own token (3) and for the one of x2 (7), we wait for the last one, it is a max of sums. The idea: we keep the numbers but rename max as "plus" and + as "times": 3 plus 7 is 7, 3 times 7 is 10, and minus infinity plays the role of zero, no arc. Then the same equations are written as a matrix-vector product: the system is linear, we get back the tools of linear algebra. Row i of A says what transition i waits for: A12 = 7 is the arc from x2 to x1.</aside>
+</section>
+
+<!-- ===== 10. EIGENVALUE ===== -->
+<section>
+    <h3>📐 The eigenvalue = the cycle time</h3>
+    <div style="text-align: left;">
+        <div class="card color1" style="text-align: center;">
+            <p>➕ \( A \otimes v = \lambda \otimes v \) &nbsp;⇔&nbsp; \( \max_j (A_{ij} + v_j) = \lambda + v_i \) &nbsp;:&nbsp; at each round, <strong>all the dates move forward by \( \lambda \)</strong></p>
+            <p style="font-size: 0.75em;">(in classical algebra \( v \) would be <em>multiplied</em> by \( \lambda \); here "multiply" = add) → \( \lambda \) = <strong>cycle time</strong> = the rhythm of the system</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <div class="card color2" style="flex: 1;">
+                <p>1️⃣ <strong>Read on the graph</strong></p>
+                <p style="text-align: center;">\( \lambda = \max\limits_{\text{circuits}} \dfrac{\sum \text{durations}}{\sum \text{tokens}} \)</p>
+                <table style="width: 100%; text-align: center; font-size: 0.8em;">
+                    <tr><th>Circuit</th><th>Durations / tokens</th></tr>
+                    <tr><td>x₁ ↺</td><td>3 / 1 = 3</td></tr>
+                    <tr><td>x₂ ↺</td><td>4 / 1 = 4</td></tr>
+                    <tr><td>x₁ → x₂ → x₁</td><td>(2 + 7) / 2 = <strong>4.5</strong> 🎯</td></tr>
+                </table>
+            </div>
+            <div class="card color4" style="flex: 1;">
+                <p>2️⃣ <strong>Checked</strong>: \( v = (2.5;\ 0) \)</p>
+                <p style="font-size: 0.7em;">\( \max(3 + 2.5,\ 7 + 0) = 7 = 4.5 + 2.5 \) ✅</p>
+                <p style="font-size: 0.7em;">\( \max(2 + 2.5,\ 4 + 0) = 4.5 = 4.5 + 0 \) ✅</p>
+                <p style="font-size: 0.75em;">\( v \) = the <strong>offset</strong> between the transitions in steady state.</p>
+            </div>
+            <div class="card color3" style="flex: 1;">
+                <p>3️⃣ <strong>Simulated</strong> (start at 0): the dates of the <strong>Gantt</strong></p>
+                <table style="width: 100%; text-align: center; font-size: 0.8em;">
+                    <tr><th>k</th><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+                    <tr><th>x₁</th><td>7</td><td>11</td><td>16</td><td>20</td></tr>
+                    <tr><th>x₂</th><td>4</td><td>9</td><td>13</td><td>18</td></tr>
+                </table>
+                <p style="font-size: 0.8em;">+4, +5, +4, +5… → <strong>λ = 4.5</strong></p>
+            </div>
+        </div>
+        <div class="card color1" style="text-align: center;">
+            <p>⚡ <strong>Howard</strong>'s algorithm computes \( \lambda \) and the critical circuit <strong>without simulating</strong>: that is where to act.</p>
+        </div>
+    </div>
+    <aside class="notes">[8:10 → 9:10] The eigenvalue in (max,+): instead of being multiplied, all the dates move forward by λ at each round. λ is the rhythm of the system. Three ways to get it. One: on the graph, it is the slowest circuit on average, durations divided by tokens; here the crossed circuit, 9 for 2 tokens, 4.5. Two: we check it with the eigenvector (2.5; 0); it says that in steady state x₁ fires 2.5 after x₂. Three: the simulation confirms, +4, +5, 4.5 on average. In the tool, Howard's algorithm gives λ and the critical circuit directly, without simulating: it is the bottleneck, the only place where speeding up is useful.</aside>
+</section>
+
+<!-- ===== 11. IN THE EDITOR: demo.json ===== -->
+<section>
+    <h3>🧮 In the editor: the same net</h3>
+    <div style="text-align: left;">
+        <div class="card color2" style="text-align: center;">
+            <img src="../cours/cpp_moderne/pics/demo-gantt.png" alt="demo.json in TimedPetriNetEditor: critical circuit in red and Gantt chart" style="width: 100%; max-height: 720px; object-fit: contain;">
+        </div>
+        <div class="card color4" style="text-align: center;">
+            <p>⚡ <strong>Howard</strong>: λ = 4.5, critical circuit X1 → X2 → X1 in <strong style="color:#ff5555">red</strong>, without simulating · 📊 <strong>Gantt</strong>: the firing dates</p>
+        </div>
+    </div>
+    <aside class="notes">[9:10 → 9:40] The same net as the matrix, drawn in the editor (demo.json). Howard's algorithm gives λ = 4.5 and colors the critical circuit in red; on the right, the Gantt chart of the firing dates. If I change a duration, everything is recomputed at once: we see where to act.</aside>
+</section>
+
+<!-- ===== 12. EXAMPLE 1a: THE CELL ===== -->
+<section>
+    <h3>🏭 Example 1: one robot, two machines</h3>
+    <div style="text-align: left;">
+        <div class="grid-container" style="align-items: stretch;">
+            <div class="card color3">
+                <p>🏭 Two machines: <strong>M1</strong> machines the part, <strong>M2</strong> inspects it</p>
+                <p>🤖 One robot, three operations: <strong>a:</strong> load M1, <strong>b:</strong> transfer M1 → M2, <strong>c:</strong> unload M2.</p>
+                <p>🎯 As many parts/h as possible, without buying a machine if possible.</p>
+                <p>The order of a, b, c is a <strong>choice</strong> (conflict). Method:</p>
+                <ol style="font-size: 0.8em;">
+                    <li><strong>fix</strong> a sequence → event graph;</li>
+                    <li>each circuit: durations / tokens; the slowest (<strong>critical</strong>) gives λ in s/part;</li>
+                    <li><strong>compare</strong> the sequences, then the purchases.</li>
+                </ol>
+            </div>
+            <div class="card color2" style="text-align: center;">
+                <img src="../cours/cpp_moderne/pics/robot.png" alt="MachineTending demo in robotik-sim: the arm between the stock, M1 (orange), M2 (blue) and the output" style="width: 100%; max-height: 440px; object-fit: contain;">
+                    <p style="font-size: 0.6em;"><a href="https://github.com/Lecrapouille/Robotik" target="_blank">🔗 robotik-sim</a>, <em>Machine tending</em> demo</p>
+            </div>
+        </div>
+        <div class="grid-container" style="align-items: stretch;">
+            <div class="card color2" style="display: flex; align-items: center;">
+                <svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto;">
+                <defs><marker id="e8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <rect x="30" y="30" width="150" height="70" rx="8" fill="#282a36" stroke="#8be9fd" stroke-width="3" />
+                <text x="105" y="72" text-anchor="middle" fill="#8be9fd" font-size="20">📦 Stock</text>
+                <rect x="290" y="30" width="170" height="70" rx="8" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <text x="375" y="60" text-anchor="middle" fill="#50fa7b" font-size="20">M1</text>
+                <text x="375" y="85" text-anchor="middle" fill="#f8f8f2" font-size="15">machining 10 s</text>
+                <rect x="560" y="30" width="170" height="70" rx="8" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <text x="645" y="60" text-anchor="middle" fill="#50fa7b" font-size="20">M2</text>
+                <text x="645" y="85" text-anchor="middle" fill="#f8f8f2" font-size="15">inspection 6 s</text>
+                <rect x="830" y="30" width="150" height="70" rx="8" fill="#282a36" stroke="#8be9fd" stroke-width="3" />
+                <text x="905" y="72" text-anchor="middle" fill="#8be9fd" font-size="20">📤 Output</text>
+                <line x1="180" y1="65" x2="286" y2="65" stroke="#ff79c6" stroke-width="3" marker-end="url(#e8)" />
+                <line x1="460" y1="65" x2="556" y2="65" stroke="#ff79c6" stroke-width="3" marker-end="url(#e8)" />
+                <line x1="730" y1="65" x2="826" y2="65" stroke="#ff79c6" stroke-width="3" marker-end="url(#e8)" />
+                <text x="233" y="55" text-anchor="middle" fill="#ff79c6" font-size="22" font-weight="bold">a</text>
+                <text x="508" y="55" text-anchor="middle" fill="#ff79c6" font-size="22" font-weight="bold">b</text>
+                <text x="778" y="55" text-anchor="middle" fill="#ff79c6" font-size="22" font-weight="bold">c</text>
+                <circle cx="508" cy="180" r="30" fill="#282a36" stroke="#ffb86c" stroke-width="3" />
+                <text x="508" y="188" text-anchor="middle" font-size="26">🤖</text>
+                <line x1="480" y1="168" x2="240" y2="80" stroke="#ffb86c" stroke-width="2" stroke-dasharray="6 4" />
+                <line x1="508" y1="150" x2="508" y2="80" stroke="#ffb86c" stroke-width="2" stroke-dasharray="6 4" />
+                <line x1="536" y1="168" x2="776" y2="80" stroke="#ffb86c" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="560" y="200" text-anchor="start" fill="#ffb86c" font-size="16">a single robot: each operation 2 s, empty move 1 s</text>
+            </svg>
+            </div>
+            <div class="card color4">
+                <table style="width: 100%; text-align: center; font-size: 0.8em;">
+                <tr><th>Arc duration</th><th>What it contains</th><th>Computation</th></tr>
+                <tr><td><strong>12</strong></td><td>machine on M1 + transfer (b)</td><td>10 + 2</td></tr>
+                <tr><td><strong>8</strong></td><td>inspect on M2 + unload (c)</td><td>6 + 2</td></tr>
+                <tr><td><strong>3</strong></td><td>empty move + operation</td><td>1 + 2</td></tr>
+                <tr><td><strong>2</strong></td><td>operation only (robot already there)</td><td>2</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <aside class="notes">[9:40 → 10:20] The cell, simulated in RobotIK: a stock, two machines, an output, a single robot doing a (load M1), b (transfer), c (unload). The order is a choice: I fix a sequence and I compute. Each duration of the graph is the sum of a machine time and a robot operation.</aside>
+</section>
+
+<!-- ===== 13. EXAMPLE 1b: SEQUENCE S1 ===== -->
+<section>
+    <h3>🐢 Example 1: sequence S1 = a, b, c, a, b, c…</h3>
+    <p style="font-size: 0.7em;">🔍 Naive order: the robot follows one part from end to end. Time between two parts? What limits?</p>
+    <div style="text-align: left;">
+        <div class="grid-container" style="align-items: stretch;">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="card color2">
+            <svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto;">
+                <defs><marker id="e8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <rect x="30" y="30" width="150" height="70" rx="8" fill="#282a36" stroke="#8be9fd" stroke-width="3" />
+                <text x="105" y="72" text-anchor="middle" fill="#8be9fd" font-size="20">📦 Stock</text>
+                <rect x="290" y="30" width="170" height="70" rx="8" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <text x="375" y="60" text-anchor="middle" fill="#50fa7b" font-size="20">M1</text>
+                <text x="375" y="85" text-anchor="middle" fill="#f8f8f2" font-size="15">machining 10 s</text>
+                <rect x="560" y="30" width="170" height="70" rx="8" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <text x="645" y="60" text-anchor="middle" fill="#50fa7b" font-size="20">M2</text>
+                <text x="645" y="85" text-anchor="middle" fill="#f8f8f2" font-size="15">inspection 6 s</text>
+                <rect x="830" y="30" width="150" height="70" rx="8" fill="#282a36" stroke="#8be9fd" stroke-width="3" />
+                <text x="905" y="72" text-anchor="middle" fill="#8be9fd" font-size="20">📤 Output</text>
+                <line x1="180" y1="65" x2="286" y2="65" stroke="#ff79c6" stroke-width="3" marker-end="url(#e8b)" />
+                <line x1="460" y1="65" x2="556" y2="65" stroke="#ff79c6" stroke-width="3" marker-end="url(#e8b)" />
+                <line x1="730" y1="65" x2="826" y2="65" stroke="#ff79c6" stroke-width="3" marker-end="url(#e8b)" />
+                <text x="233" y="55" text-anchor="middle" fill="#ff79c6" font-size="22" font-weight="bold">a</text>
+                <text x="508" y="55" text-anchor="middle" fill="#ff79c6" font-size="22" font-weight="bold">b</text>
+                <text x="778" y="55" text-anchor="middle" fill="#ff79c6" font-size="22" font-weight="bold">c</text>
+                <circle cx="508" cy="180" r="30" fill="#282a36" stroke="#ffb86c" stroke-width="3" />
+                <text x="508" y="188" text-anchor="middle" font-size="26">🤖</text>
+                <line x1="480" y1="168" x2="240" y2="80" stroke="#ffb86c" stroke-width="2" stroke-dasharray="6 4" />
+                <line x1="508" y1="150" x2="508" y2="80" stroke="#ffb86c" stroke-width="2" stroke-dasharray="6 4" />
+                <line x1="536" y1="168" x2="776" y2="80" stroke="#ffb86c" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="560" y="200" text-anchor="start" fill="#ffb86c" font-size="16">a single robot: each operation 2 s, empty move 1 s</text>
+            </svg>
+        </div>
+        <div class="card color1">
+            <table style="width: 100%; text-align: center; font-size: 0.75em;">
+                <tr><th>Circuit</th><th>Path</th><th>(durations) / tokens</th></tr>
+                <tr><td style="color:#50fa7b">M1</td><td>a → b → a</td><td>(12 + 2) / 1 = 14</td></tr>
+                <tr><td style="color:#50fa7b">M2</td><td>b → c → b</td><td>(8 + 2) / 1 = 10</td></tr>
+                <tr><td style="color:#ffb86c">robot</td><td>a → b → c → a</td><td>(12 + 8 + 3) / 1 = <strong>23</strong> ← critical</td></tr>
+                <tr><th colspan="2">λ = max of the circuits</th><th>23 s/part → 3600/23 = <strong>157 parts/h</strong></th></tr>
+            </table>
+            <p style="font-size: 0.75em;">The robot <strong>waits</strong> in front of M1 during machining.</p>
+        </div>
+        </div>
+        <div class="card color2" style="display: flex; flex-direction: column; justify-content: center;">
+            <svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto;">
+                <defs><marker id="e7s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <path d="M156,150 Q300,60 444,150" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7s)" />
+                <path d="M444,190 Q300,280 156,190" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7s)" />
+                <path d="M456,150 Q600,60 744,150" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7s)" />
+                <path d="M744,190 Q600,280 456,190" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7s)" />
+                <path d="M750,212 Q450,500 150,212" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e7s)" />
+                <circle cx="300" cy="105" r="22" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <circle cx="600" cy="105" r="22" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <text x="300" y="68" text-anchor="middle" fill="#50fa7b" font-size="20">M1</text>
+                <text x="600" y="68" text-anchor="middle" fill="#50fa7b" font-size="20">M2</text>
+                <circle cx="300" cy="235" r="22" fill="#282a36" stroke="#50fa7b" stroke-width="3" /><circle cx="300" cy="235" r="6" fill="#f8f8f2" />
+                <circle cx="600" cy="235" r="22" fill="#282a36" stroke="#50fa7b" stroke-width="3" /><circle cx="600" cy="235" r="6" fill="#f8f8f2" />
+                <circle cx="450" cy="356" r="22" fill="#282a36" stroke="#ffb86c" stroke-width="3" /><circle cx="450" cy="356" r="6" fill="#f8f8f2" />
+                <rect x="144" y="130" width="12" height="80" fill="#50fa7b" />
+                <rect x="444" y="130" width="12" height="80" fill="#ff79c6" />
+                <rect x="744" y="130" width="12" height="80" fill="#ff79c6" />
+                <text x="125" y="178" text-anchor="end" fill="#50fa7b" font-size="24" font-weight="bold">a</text>
+                <text x="450" y="125" text-anchor="middle" fill="#ff79c6" font-size="24" font-weight="bold">b</text>
+                <text x="775" y="178" text-anchor="start" fill="#ff79c6" font-size="24" font-weight="bold">c</text>
+                <text x="212" y="108" text-anchor="middle" fill="#ffb86c" font-size="22">12</text>
+                <text x="512" y="108" text-anchor="middle" fill="#ffb86c" font-size="22">8</text>
+                <text x="385" y="208" text-anchor="middle" fill="#ffb86c" font-size="22">2</text>
+                <text x="685" y="208" text-anchor="middle" fill="#ffb86c" font-size="22">2</text>
+                <text x="640" y="345" text-anchor="middle" fill="#ffb86c" font-size="22">3</text>
+                <text x="20" y="30" fill="#50fa7b" font-size="15">● machines</text>
+                <text x="130" y="30" fill="#ffb86c" font-size="15">● robot: a → b → c → a, 1 token (return c → a)</text>
+            </svg>
+            <p style="font-size: 0.6em;">⏳ <strong>2</strong> on b → a and c → b: robot <strong>already there</strong>. <strong>3</strong> on c → a: move M2 → stock (1 s) + loading (2 s).</p>
+        </div>
+        </div>
+    </div>
+    <aside class="notes">[10:20 → 11:00] S1, the naive sequence: the robot follows one part from end to end. A single part in the cell. Three circuits, each: sum of durations divided by tokens. The robot circuit takes 23 s because it contains machining and inspection: it waits. 157 parts per hour.</aside>
+</section>
+
+<!-- ===== 13a. EXAMPLE 1b: SEQUENCE S2 ===== -->
+<section>
+    <h3>🐇 Example 1: sequence S2 = b, a, c, b, a, c…</h3>
+    <p style="font-size: 0.7em;">🔍 Idea: as soon as M1 is emptied (b), reload it (a), then unload M2 (c): two parts in the cell.</p>
+    <div style="text-align: left;">
+        <div class="grid-container" style="align-items: stretch;">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="card color2">
+            <svg viewBox="0 0 1000 220" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto;">
+                <defs><marker id="e8c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <rect x="30" y="30" width="150" height="70" rx="8" fill="#282a36" stroke="#8be9fd" stroke-width="3" />
+                <text x="105" y="72" text-anchor="middle" fill="#8be9fd" font-size="20">📦 Stock</text>
+                <rect x="290" y="30" width="170" height="70" rx="8" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <text x="375" y="60" text-anchor="middle" fill="#50fa7b" font-size="20">M1</text>
+                <text x="375" y="85" text-anchor="middle" fill="#f8f8f2" font-size="15">machining 10 s</text>
+                <rect x="560" y="30" width="170" height="70" rx="8" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <text x="645" y="60" text-anchor="middle" fill="#50fa7b" font-size="20">M2</text>
+                <text x="645" y="85" text-anchor="middle" fill="#f8f8f2" font-size="15">inspection 6 s</text>
+                <rect x="830" y="30" width="150" height="70" rx="8" fill="#282a36" stroke="#8be9fd" stroke-width="3" />
+                <text x="905" y="72" text-anchor="middle" fill="#8be9fd" font-size="20">📤 Output</text>
+                <line x1="180" y1="65" x2="286" y2="65" stroke="#ff79c6" stroke-width="3" marker-end="url(#e8c)" />
+                <line x1="460" y1="65" x2="556" y2="65" stroke="#ff79c6" stroke-width="3" marker-end="url(#e8c)" />
+                <line x1="730" y1="65" x2="826" y2="65" stroke="#ff79c6" stroke-width="3" marker-end="url(#e8c)" />
+                <text x="233" y="55" text-anchor="middle" fill="#ff79c6" font-size="22" font-weight="bold">a</text>
+                <text x="508" y="55" text-anchor="middle" fill="#ff79c6" font-size="22" font-weight="bold">b</text>
+                <text x="778" y="55" text-anchor="middle" fill="#ff79c6" font-size="22" font-weight="bold">c</text>
+                <circle cx="508" cy="180" r="30" fill="#282a36" stroke="#ffb86c" stroke-width="3" />
+                <text x="508" y="188" text-anchor="middle" font-size="26">🤖</text>
+                <line x1="480" y1="168" x2="240" y2="80" stroke="#ffb86c" stroke-width="2" stroke-dasharray="6 4" />
+                <line x1="508" y1="150" x2="508" y2="80" stroke="#ffb86c" stroke-width="2" stroke-dasharray="6 4" />
+                <line x1="536" y1="168" x2="776" y2="80" stroke="#ffb86c" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="560" y="200" text-anchor="start" fill="#ffb86c" font-size="16">a single robot: each operation 2 s, empty move 1 s</text>
+            </svg>
+        </div>
+        <div class="card color1">
+            <table style="width: 100%; text-align: center; font-size: 0.75em;">
+                <tr><th>Circuit</th><th>Path</th><th>(durations) / tokens</th><th>🐢 S1</th></tr>
+                <tr><td style="color:#50fa7b">M1</td><td>a → b → a</td><td>(12 + 3) / 1 = <strong>15</strong> ← critical</td><td>14</td></tr>
+                <tr><td style="color:#50fa7b">M2</td><td>b → c → b</td><td>(8 + 3) / 1 = 11</td><td>10</td></tr>
+                <tr><td style="color:#ffb86c">robot</td><td>b → a → c → b</td><td>(3 + 3 + 3) / 1 = 9</td><td><strong>23</strong></td></tr>
+                <tr><th colspan="2">λ = max of the circuits</th><th>15 s/part → <strong>240 parts/h</strong></th><th>157</th></tr>
+            </table>
+            <p style="font-size: 0.75em;">📈 Same machines, <strong>only the order</strong> changes: <strong>+53 %</strong>, the bottleneck moves from the robot to M1.</p>
+            
+        </div>
+        </div>
+        <div class="card color2" style="display: flex; flex-direction: column; justify-content: center;">
+            <svg viewBox="0 0 900 400" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 100%; height: auto; display: block; margin: 0 auto;">
+                <defs><marker id="e9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <path d="M156,150 Q300,60 444,150" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e9)" />
+                <path d="M444,190 Q300,280 156,190" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e9)" />
+                <path d="M456,150 Q600,60 744,150" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e9)" />
+                <path d="M744,190 Q600,280 456,190" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e9)" />
+                <path d="M150,212 Q450,500 750,212" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e9)" />
+                <circle cx="300" cy="105" r="22" fill="#282a36" stroke="#50fa7b" stroke-width="3" /><circle cx="300" cy="105" r="6" fill="#f8f8f2" />
+                <circle cx="600" cy="105" r="22" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <text x="300" y="68" text-anchor="middle" fill="#50fa7b" font-size="20">M1</text>
+                <text x="600" y="68" text-anchor="middle" fill="#50fa7b" font-size="20">M2</text>
+                <circle cx="300" cy="235" r="22" fill="#282a36" stroke="#ffb86c" stroke-width="3" />
+                <circle cx="600" cy="235" r="22" fill="#282a36" stroke="#ffb86c" stroke-width="3" /><circle cx="600" cy="235" r="6" fill="#f8f8f2" />
+                <circle cx="450" cy="356" r="22" fill="#282a36" stroke="#ffb86c" stroke-width="3" />
+                <rect x="144" y="130" width="12" height="80" fill="#ff79c6" />
+                <rect x="444" y="130" width="12" height="80" fill="#50fa7b" />
+                <rect x="744" y="130" width="12" height="80" fill="#ff79c6" />
+                <text x="125" y="178" text-anchor="end" fill="#ff79c6" font-size="24" font-weight="bold">a</text>
+                <text x="450" y="125" text-anchor="middle" fill="#50fa7b" font-size="24" font-weight="bold">b</text>
+                <text x="775" y="178" text-anchor="start" fill="#ff79c6" font-size="24" font-weight="bold">c</text>
+                <text x="212" y="108" text-anchor="middle" fill="#ffb86c" font-size="22">12</text>
+                <text x="512" y="108" text-anchor="middle" fill="#ffb86c" font-size="22">8</text>
+                <text x="385" y="208" text-anchor="middle" fill="#ffb86c" font-size="22">3</text>
+                <text x="685" y="208" text-anchor="middle" fill="#ffb86c" font-size="22">3</text>
+                <text x="260" y="345" text-anchor="middle" fill="#ffb86c" font-size="22">3</text>
+                <text x="20" y="30" fill="#50fa7b" font-size="15">● machines</text>
+                <text x="130" y="30" fill="#ffb86c" font-size="15">● robot: b → a → c → b, 1 token</text>
+            </svg>
+            <p style="font-size: 0.6em;">⏳ Bottom arcs = <strong>3</strong>: the robot <strong>changes station</strong> each time (1 s move + 2 s operation).</p>
+        </div>
+        </div>
+    </div>
+    <aside class="notes">[11:00 → 11:40] S2: as soon as M1 is emptied (b), the robot reloads it (a), then goes to unload M2 (c). Two parts in the cell. The robot only makes short moves now (9 s): the critical circuit is now M1, 15 s. +53 % without investing.</aside>
+</section>
+
+<!-- ===== 13b. EXAMPLE 1c: WHICH PURCHASE? ===== -->
+<section>
+    <h3>💸 Example 1: with S2, which machine to buy?</h3>
+    <div style="text-align: left;">
+        <div class="card color3">
+            <p>❓ Budget to speed up <strong>one</strong> machine: which one gains parts/h? Answer <strong>before</strong> buying.</p>
+            <p style="font-size: 0.8em;">Start (S2): M1 = 12 + 3 = <strong>15</strong> 🎯, M2 = 8 + 3 = 11, robot = 9 → λ = <strong>15 s/part</strong>.</p>
+        </div>
+        <div class="card color4">
+            <table style="width: 100%; text-align: center; font-size: 0.8em;">
+                <tr><th>Purchase</th><th>Duration changed</th><th>Circuit M1</th><th>Circuit M2</th><th>Robot</th><th>λ = max</th><th>Parts/h</th></tr>
+                <tr><td>nothing</td><td>—</td><td>15 🎯</td><td>11</td><td>9</td><td>15 s/part</td><td>240</td></tr>
+                <tr><td>Faster M2<br><small>inspection 6 → 4 s</small></td><td>8 → 6</td><td>15 🎯</td><td><strong>9</strong></td><td>9</td><td>15 s/part</td><td>240 ❌</td></tr>
+                <tr><td>Faster M1<br><small>machining 10 → 7 s</small></td><td>12 → 9</td><td><strong>12</strong> 🎯</td><td>11</td><td>9</td><td>12 s/part</td><td>300 ✅</td></tr>
+            </table>
+        </div>
+        <div class="grid-container" style="font-size: 0.75em;">
+            <div class="card color1">
+                <p>❌ <strong>Speed up M2</strong>: 11 → 9 s, but M1 still imposes 15 s; M2 <strong>waits</strong> for the next part. Money wasted.</p>
+            </div>
+            <div class="card color1">
+                <p>✅ <strong>Speed up M1</strong>: the critical circuit goes from 15 to 12 s (M2 = 11 stays below): <strong>+25 %</strong>, 240 → 300 parts/h.</p>
+            </div>
+        </div>
+        <div class="card color2">
+            <p>🎯 <strong>Rule</strong>: only the <strong>critical</strong> circuit matters, until another one becomes the slowest (here M2, 11 s).</p>
+        </div>
+    </div>
+    <aside class="notes">[11:40 → 12:20] The computation also tells what not to buy. Speeding up M2: its circuit goes from 11 to 9, but the max stays 15 (M1), so nothing changes. Speeding up M1: its circuit goes to 12, λ = 12 s, 300 parts/h. We invest only in the critical circuit.</aside>
+</section>
+
+<!-- ===== 14. EXAMPLE 2a: THE ROBOT ARCHITECTURE ===== -->
+<section>
+    <h3>🦾 Example 2: the threads inside the robot</h3>
+    <div style="text-align: left;">
+        <div class="grid-container" style="grid-template-columns: 1fr 2.2fr; align-items: stretch;">
+        <div class="card color3" style="font-size: 0.6em;">
+            <p>🤖 The robot <strong>sees, decides, moves</strong>:</p>
+            <p>📷 the <strong>camera</strong> captures an image every 5 ms;</p>
+            <p>🧠 <strong>detection</strong> looks for the part in it (12 ms);</p>
+            <p>🗺️ <strong>planning</strong> computes the trajectory (4 ms);</p>
+            <p>⚙️ the <strong>1 kHz controller</strong> servos the motors: it must <strong>never wait</strong>.</p>
+            <p>Each stage is a thread. Camera → detection: a FIFO; after that, each one reads the <strong>latest</strong> value produced.</p>
+        </div>
+        <div class="card color2" style="display: flex; align-items: center;">
+            <svg viewBox="0 0 1000 250" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 1300px; height: auto; display: block; margin: 0 auto;">
+                <defs><marker id="e12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <rect x="10" y="10" width="980" height="125" rx="10" fill="none" stroke="#6272a4" stroke-width="2" stroke-dasharray="8 5" />
+                <text x="25" y="32" fill="#6272a4" font-size="16">NON real-time threads</text>
+                <rect x="40" y="45" width="200" height="75" rx="8" fill="#282a36" stroke="#8be9fd" stroke-width="3" />
+                <text x="140" y="75" text-anchor="middle" fill="#8be9fd" font-size="19">📷 camera</text>
+                <text x="140" y="102" text-anchor="middle" fill="#f8f8f2" font-size="15">5 ms / image</text>
+                <rect x="400" y="45" width="200" height="75" rx="8" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                <text x="500" y="75" text-anchor="middle" fill="#50fa7b" font-size="19">🧠 detection</text>
+                <text x="500" y="102" text-anchor="middle" fill="#f8f8f2" font-size="15">12 ms / image</text>
+                <rect x="760" y="45" width="200" height="75" rx="8" fill="#282a36" stroke="#f1fa8c" stroke-width="3" />
+                <text x="860" y="75" text-anchor="middle" fill="#f1fa8c" font-size="19">🗺️ planning</text>
+                <text x="860" y="102" text-anchor="middle" fill="#f8f8f2" font-size="15">4 ms</text>
+                <line x1="240" y1="82" x2="396" y2="82" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e12)" />
+                <text x="318" y="72" text-anchor="middle" fill="#ff79c6" font-size="16">FIFO of N images</text>
+                <line x1="600" y1="82" x2="756" y2="82" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e12)" />
+                <text x="678" y="72" text-anchor="middle" fill="#ff79c6" font-size="16">FIFO SPSC</text>
+                <line x1="860" y1="120" x2="860" y2="161" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e12)" />
+                <text x="872" y="150" fill="#f8f8f2" font-size="14">setpoints</text>
+                <rect x="10" y="165" width="980" height="75" rx="10" fill="#282a36" stroke="#ff5555" stroke-width="3" />
+                <text x="25" y="187" fill="#ff5555" font-size="16">1 kHz real-time controller (joint servo loop)</text>
+                <text x="500" y="220" text-anchor="middle" fill="#f8f8f2" font-size="18">read sensors → compute command → write motors</text>
+            </svg>
+        </div>
+        </div>
+        <div class="grid-container">
+            <div class="card color1">
+                <table style="width: 100%; font-size: 0.75em;">
+                    <tr><th>In the code</th><th>In the graph</th></tr>
+                    <tr><td>🧵 one thread</td><td>loop with <strong>1 token</strong> (one image at a time)</td></tr>
+                    <tr><td>🧵 T identical threads</td><td>loop with <strong>T tokens</strong></td></tr>
+                    <tr><td>📦 blocking FIFO of N slots</td><td>return arc with <strong>N tokens</strong> (free slots)</td></tr>
+                    <tr><td>🔓 non-blocking SPSC FIFO</td><td><strong>no arc</strong>, but delay ≤ 1 period of the reader</td></tr>
+                </table>
+            </div>
+            <div class="card color4">
+                <p>🤔 <strong>The questions we ask</strong> in design reviews:</p>
+                <p><strong>1.</strong> Enlarge the FIFO: will vision go <strong>faster</strong> ❓</p>
+                <p><strong>2.</strong> Can vision <strong>slow down</strong> the motor loop ❓</p>
+                <p><strong>3.</strong> <strong>How old</strong> is the image the motor acts on ❓</p>
+            </div>
+        </div>
+    </div>
+    <aside class="notes">[12:20 → 13:00] Second example, inside the robot. Classic architecture: vision and planning outside real time, motor loop at 1 kHz in SCHED_FIFO, which must never wait. The translation into an event graph: a thread processes one image at a time, it is a loop with one token; a pool of T threads, T tokens; a blocking queue of N slots, a return arc with N tokens, the free slots: the producer waits for one. A non-blocking SPSC queue, nobody waits: no arc. Three questions usually settled by gut feeling in design reviews.</aside>
+</section>
+
+<!-- ===== 15. EXAMPLE 2b: THREE ANSWERS BY COMPUTATION ===== -->
+<section>
+    <h3>🦾 Example 2: three answers by computation</h3>
+    <div style="text-align: left;">
+        <div class="grid-container" style="grid-template-columns: 2.4fr 1fr; align-items: stretch;">
+            <div class="card color2" style="display: flex; align-items: center;">
+                <svg viewBox="0 0 1000 285" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; display: block; margin: 0 auto;">
+                <defs>
+                    <marker id="e13" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker>
+                    <marker id="e13r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff5555" /></marker>
+                </defs>
+                <!-- thread loops (place with 1 or T tokens) -->
+                <g transform="translate(-70,0)">
+                    <path d="M206,108 Q240,40 218,28" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                    <path d="M182,28 Q160,40 194,86" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                    <circle cx="200" cy="25" r="18" fill="#282a36" stroke="#8be9fd" stroke-width="3" /><circle cx="200" cy="25" r="5" fill="#f8f8f2" />
+                    <text x="235" y="65" fill="#ffb86c" font-size="20">5</text>
+                    <rect x="194" y="90" width="12" height="80" fill="#ff79c6" />
+                    <text x="172" y="20" text-anchor="end" fill="#bd93f9" font-size="14">camera free</text>
+                </g>
+                <g transform="translate(230,0)">
+                    <path d="M206,108 Q240,40 218,28" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                    <path d="M182,28 Q160,40 194,86" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                    <circle cx="200" cy="25" r="18" fill="#282a36" stroke="#50fa7b" stroke-width="3" />
+                    <text x="200" y="31" text-anchor="middle" fill="#f8f8f2" font-size="17" font-weight="bold">T</text>
+                    <text x="235" y="65" fill="#ffb86c" font-size="20">12</text>
+                    <rect x="194" y="90" width="12" height="80" fill="#ff79c6" />
+                    <text x="172" y="20" text-anchor="end" fill="#bd93f9" font-size="14">threads free</text>
+                </g>
+                <g transform="translate(480,0)">
+                    <path d="M206,108 Q240,40 218,28" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                    <path d="M182,28 Q160,40 194,86" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                    <circle cx="200" cy="25" r="18" fill="#282a36" stroke="#f1fa8c" stroke-width="3" /><circle cx="200" cy="25" r="5" fill="#f8f8f2" />
+                    <text x="235" y="65" fill="#ffb86c" font-size="20">4</text>
+                    <rect x="194" y="90" width="12" height="80" fill="#ff79c6" />
+                    <text x="172" y="20" text-anchor="end" fill="#bd93f9" font-size="14">planner free</text>
+                </g>
+                <g transform="translate(700,0)">
+                    <path d="M206,108 Q240,40 218,28" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                    <path d="M182,28 Q160,40 194,86" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                    <circle cx="200" cy="25" r="18" fill="#282a36" stroke="#ff5555" stroke-width="3" /><circle cx="200" cy="25" r="5" fill="#f8f8f2" />
+                    <text x="235" y="65" fill="#ffb86c" font-size="20">1</text>
+                    <rect x="194" y="90" width="12" height="80" fill="#ff79c6" />
+                    <text x="172" y="20" text-anchor="end" fill="#bd93f9" font-size="14">motor free</text>
+                </g>
+                <!-- camera ⇄ detection: the queue of N slots -->
+                <line x1="136" y1="130" x2="256" y2="130" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                <circle cx="280" cy="130" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                <line x1="300" y1="130" x2="420" y2="130" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                <text x="190" y="120" text-anchor="middle" fill="#ffb86c" font-size="20">5</text>
+                <path d="M424,172 Q400,235 304,235" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                <path d="M258,235 Q160,235 136,176" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e13)" />
+                <circle cx="280" cy="235" r="20" fill="#282a36" stroke="#ff79c6" stroke-width="3" />
+                <text x="280" y="242" text-anchor="middle" fill="#f8f8f2" font-size="18" font-weight="bold">N</text>
+                <text x="398" y="246" fill="#ffb86c" font-size="20">0</text>
+                <text x="280" y="278" text-anchor="middle" fill="#ff79c6" font-size="15">free slots</text>
+                <text x="280" y="100" text-anchor="middle" fill="#bd93f9" font-size="14">queued images</text>
+                <!-- detection → planning -->
+                <line x1="436" y1="130" x2="536" y2="130" stroke="#6272a4" stroke-width="2" stroke-dasharray="6 4" />
+                <circle cx="558" cy="130" r="20" fill="#282a36" stroke="#6272a4" stroke-width="3" stroke-dasharray="5 4" />
+                <line x1="578" y1="130" x2="670" y2="130" stroke="#6272a4" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="558" y="100" text-anchor="middle" fill="#6272a4" font-size="14">detection</text>
+                <text x="558" y="172" text-anchor="middle" fill="#6272a4" font-size="15">reads the latest: wait ≤ 4</text>
+                <!-- planning → motor: the arc we want to remove -->
+                <line x1="686" y1="130" x2="776" y2="130" stroke="#ff5555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#e13r)" />
+                <circle cx="798" cy="130" r="20" fill="#282a36" stroke="#ff5555" stroke-width="3" stroke-dasharray="5 4" />
+                <line x1="818" y1="130" x2="890" y2="130" stroke="#ff5555" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#e13r)" />
+                <text x="798" y="100" text-anchor="middle" fill="#ff5555" font-size="14">setpoint</text>
+                <text x="798" y="172" text-anchor="middle" fill="#ff5555" font-size="15">reads the latest: wait ≤ 1</text>
+                <!-- names -->
+                <text x="118" y="205" text-anchor="end" fill="#8be9fd" font-size="17">📷 camera</text>
+                <text x="445" y="205" fill="#50fa7b" font-size="17">🧠 detection</text>
+                <text x="680" y="205" text-anchor="middle" fill="#f1fa8c" font-size="17">🗺️ planner</text>
+                <text x="900" y="205" text-anchor="middle" fill="#ff5555" font-size="17">⏱️ motor</text>
+            </svg>
+            </div>
+            <div class="card color3" style="font-size: 0.5em;">
+                <svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; display: block; margin: 0 auto;">
+                    <defs><marker id="e16" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                    <path d="M76,60 Q140,30 182,66" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e16)" />
+                    <path d="M180,96 Q140,130 76,105" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e16)" />
+                    <circle cx="200" cy="82" r="20" fill="#282a36" stroke="#ff79c6" stroke-width="3" /><circle cx="200" cy="82" r="6" fill="#f8f8f2" />
+                    <text x="200" y="45" text-anchor="middle" fill="#ff79c6" font-size="17">setpoint</text>
+                    <line x1="220" y1="82" x2="318" y2="82" stroke="#f8f8f2" stroke-width="2" />
+                    <circle cx="318" cy="82" r="5" fill="#f8f8f2" />
+                    <text x="270" y="72" text-anchor="middle" fill="#f8f8f2" font-size="13">read</text>
+                    <rect x="64" y="42" width="12" height="80" fill="#f1fa8c" />
+                    <text x="70" y="148" text-anchor="middle" fill="#f1fa8c" font-size="16">✍️ planner writes</text>
+                    <rect x="324" y="42" width="12" height="80" fill="#ff5555" />
+                    <text x="330" y="148" text-anchor="middle" fill="#ff5555" font-size="16">⏱️ motor reads</text>
+                </svg>
+                <p style="margin: 4px 0;">📦 <strong>"Latest value" SPSC FIFO</strong>: the writer <strong>replaces</strong> the token, the reader <strong>tests</strong> it without consuming it (read arc ●).</p>
+                <p style="margin: 4px 0;">🔓 "setpoint" is always marked: the reader <strong>never waits</strong>. No date constraint → we remove the place.</p>
+                <p style="margin: 4px 0;">⚠️ The read arc belongs to <strong>extended Petri nets</strong>, not to event graphs.</p>
+            </div>
+        </div>
+        <div class="grid-container" style="grid-template-columns: repeat(3, 1fr); align-items: stretch; gap: 12px; margin-top: 10px; font-size: 0.57em;">
+            <div class="card color1">
+                <p style="margin: 2px 0;">❓ <strong>1. Enlarge the FIFO?</strong></p>
+                <p style="margin: 4px 0;">3 circuits, λ = the slowest: 📷 <strong>5</strong> · 🧠 <strong>12 / T</strong> · 📷 ⇄ 🧠 <strong>5 / N</strong></p>
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>T, N</th><th>λ</th><th>Age since the shot</th></tr>
+                    <tr><td>1, 1</td><td>12 ms</td><td>24 ms</td></tr>
+                    <tr><td>1, 10</td><td>12 ms</td><td><strong>132 ms</strong> ❌</td></tr>
+                    <tr><td>2, 1</td><td><strong>6 ms</strong></td><td>18 ms (avg.) ✅</td></tr>
+                </table>
+                <p style="margin: 4px 0;">📉 λ does not depend on N: detection limits.<br>⏳ Captured (5 ms) while the N images ahead of it go through (12 ms each), then processed (12 ms): age = <strong>12 (N + 1) ms</strong> (1 thread).<br>👉 Same throughput, older images: act on the bottleneck (T = 2).</p>
+            </div>
+            <div class="card color4">
+                <p style="margin: 2px 0;">❓ <strong>2. Can vision slow down the motor?</strong></p>
+                <p style="margin: 6px 0;">❌ <strong>Blocking read</strong>: the motor waits for each new setpoint. A path of arcs links it to detection, so it runs at its rhythm: <strong>12 ms instead of 1 ms</strong>. For 11 ms out of 12, nobody reads the sensors: the servo loop drops out.</p>
+                <p style="margin: 6px 0;">✅ <strong>Reading the latest setpoint</strong>: nothing new? It keeps the old one and keeps servoing. No arc → the motor is a circuit <strong>on its own</strong>: λ = 1 ms <strong>proven</strong>, whatever vision does.</p>
+            </div>
+            <div class="card color2">
+                <p style="margin: 2px 0;">❓ <strong>3. How old is the image the motor acts on?</strong></p>
+                <p style="margin: 4px 0;">The 1 kHz is safe, but the setpoint is <strong>not any fresher</strong>: each "latest value" read adds at worst one period of the reader.</p>
+                <p style="margin: 4px 0;">Latency = age + planner wait (≤ 4) + planner <strong>4</strong> + motor wait (≤ 1)</p>
+                <table style="width: 100%; text-align: center;">
+                    <tr><th>T, N</th><th>Shot → motor</th></tr>
+                    <tr><td>1, 1</td><td>28 to 33 ms</td></tr>
+                    <tr><td>1, 10</td><td><strong>136 to 141 ms</strong> ❌</td></tr>
+                    <tr><td>2, 1</td><td>21 to 28 ms ✅</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <aside class="notes">[13:00 → 14:20] The event graph of the robot. On the right, the "latest value" SPSC queue: the planner replaces the token, the motor tests it without consuming it; it is a read arc, an extension of Petri nets. The place is always marked, the reader never waits: no date constraint, we remove the arc. Question 1, the queue. Common reflex: "it's slow, let's enlarge the queue". The circuits say no: the slowest is detection, 12 ms, whatever N. Worse: the camera, faster, fills the queue; with one thread, the camera starts capture k only when a slot frees up, that is when detection takes image k − N; the image must then wait until these N images go through, 12 ms each, then 12 ms of processing. The 5 ms of capture are hidden in this wait: 12 × (N + 1), that is 132 ms with 10 slots. The age is counted from the shot, the start of the capture: it is the moment the scene is frozen. Counted from the end of the capture, it would be 5 ms less. We must act on the critical circuit: two threads, 6 ms; the ages alternate between 17 and 19 ms. Question 2: if the motor waits for each new setpoint, a path of arcs links it to detection and it inherits its rhythm, 12 ms instead of 1: for 11 ms out of 12, nobody reads the sensors, the servo loop drops out. If it reads the latest setpoint, it is a circuit on its own: 1 ms, proven. Question 3, the trap: it does not make the setpoint any fresher, the motor gets the same one 12 times. Each "latest value" read adds at worst one period of the reader: 24 + 4 + 4 + 1, between 28 and 33 ms. With the large queue, 141 ms: the robot grabs the part where it was a seventh of a second ago. Figures checked by (max,+) simulation. It is the same remedy we will find again on the turn signal.</aside>
+</section>
+
+<!-- ===== 16. EXAMPLE 3: THE TURN SIGNAL ===== -->
+<section>
+    <h3>⬅️➡️ Example 3: back to the turn signal</h3>
+    <div style="text-align: left;">
+        <div class="card color2">
+            <svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" style="width: 100%; max-width: 1100px; height: auto; display: block; margin: 0 auto;">
+                <defs><marker id="e11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f8f8f2" /></marker></defs>
+                <line x1="126" y1="150" x2="228" y2="150" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <line x1="272" y1="150" x2="372" y2="150" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <line x1="386" y1="150" x2="488" y2="150" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <line x1="532" y1="150" x2="628" y2="150" stroke="#f8f8f2" stroke-width="2" /><circle cx="628" cy="150" r="5" fill="#f8f8f2" />
+                <text x="580" y="140" text-anchor="middle" fill="#f8f8f2" font-size="13">read ●</text>
+                <line x1="646" y1="150" x2="738" y2="150" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <line x1="782" y1="150" x2="872" y2="150" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <path d="M126,128 Q160,60 138,48" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <path d="M102,48 Q80,60 114,104" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <path d="M386,128 Q420,60 398,48" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <path d="M362,48 Q340,60 374,104" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <path d="M646,128 Q680,60 658,48" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <path d="M622,48 Q600,60 634,104" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <path d="M886,128 Q920,60 898,48" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <path d="M862,48 Q840,60 874,104" fill="none" stroke="#f8f8f2" stroke-width="2" marker-end="url(#e11)" />
+                <circle cx="120" cy="45" r="18" fill="#282a36" stroke="#8be9fd" stroke-width="3" /><circle cx="120" cy="45" r="5" fill="#f8f8f2" />
+                <circle cx="380" cy="45" r="18" fill="#282a36" stroke="#50fa7b" stroke-width="3" /><circle cx="380" cy="45" r="5" fill="#f8f8f2" />
+                <circle cx="640" cy="45" r="18" fill="#282a36" stroke="#f1fa8c" stroke-width="3" /><circle cx="640" cy="45" r="5" fill="#f8f8f2" />
+                <circle cx="880" cy="45" r="18" fill="#282a36" stroke="#ffb86c" stroke-width="3" /><circle cx="880" cy="45" r="5" fill="#f8f8f2" />
+                <text x="150" y="25" fill="#ffb86c" font-size="14">1/F = 20 ms</text>
+                <text x="410" y="25" fill="#ffb86c" font-size="14">d_q (Qt)</text>
+                <text x="670" y="25" fill="#ffb86c" font-size="14">vsync 16.7 ms</text>
+                <text x="910" y="25" fill="#ffb86c" font-size="14">N × c</text>
+                <circle cx="250" cy="150" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                <circle cx="510" cy="150" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" /><circle cx="510" cy="150" r="5" fill="#f8f8f2" />
+                <circle cx="760" cy="150" r="20" fill="#282a36" stroke="#bd93f9" stroke-width="3" />
+                <text x="177" y="140" text-anchor="middle" fill="#ffb86c" font-size="13">IPC 2 ms</text>
+                <text x="435" y="140" text-anchor="middle" fill="#ffb86c" font-size="14">d_q</text>
+                <text x="690" y="140" text-anchor="middle" fill="#ffb86c" font-size="14">N × c</text>
+                                <text x="250" y="186" text-anchor="middle" fill="#9aa5ce" font-size="13">frame received</text>
+                <text x="510" y="186" text-anchor="middle" fill="#9aa5ce" font-size="13">latest image</text><text x="510" y="202" text-anchor="middle" fill="#9aa5ce" font-size="13">Qt replaces it</text>
+                <text x="760" y="186" text-anchor="middle" fill="#9aa5ce" font-size="13">image to check</text>
+                <text x="76" y="50" text-anchor="end" fill="#9aa5ce" font-size="13">CAN bus</text>
+                <text x="336" y="50" text-anchor="end" fill="#9aa5ce" font-size="13">Qt free</text>
+                <text x="596" y="50" text-anchor="end" fill="#9aa5ce" font-size="13">screen</text>
+                <text x="836" y="50" text-anchor="end" fill="#9aa5ce" font-size="13">FreeRTOS free</text>
+                <rect x="114" y="110" width="12" height="80" fill="#ff79c6" />
+                <rect x="374" y="110" width="12" height="80" fill="#ff79c6" />
+                <rect x="634" y="110" width="12" height="80" fill="#ff79c6" />
+                <rect x="874" y="110" width="12" height="80" fill="#ff79c6" />
+                <line x1="575" y1="235" x2="575" y2="290" stroke="#6272a4" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="560" y="270" text-anchor="end" fill="#8be9fd" font-size="15">⏰ CAN clock: 1/F = 20 ms</text>
+                <text x="590" y="270" text-anchor="start" fill="#f1fa8c" font-size="15">⏰ screen clock: vsync 16.7 ms</text>
+                <text x="120" y="215" text-anchor="middle" fill="#ff79c6" font-size="15">CAN frame</text>
+                <text x="365" y="215" text-anchor="end" fill="#ff79c6" font-size="15">render started</text>
+                <text x="655" y="215" text-anchor="start" fill="#ff79c6" font-size="15">displayed</text>
+                <text x="880" y="215" text-anchor="middle" fill="#ff79c6" font-size="15">checked</text>
+            </svg>
+        </div>
+        <div class="grid-container" style="align-items: stretch;">
+            <div class="card color1">
+                <p>✅ <strong>Feasible?</strong> Two clocks, linked by a read arc</p>
+                <p style="font-size: 0.7em;">📈 <strong>Rate</strong>: each circuit follows its <strong>clock</strong>, otherwise the tokens pile up.</p>
+                <p style="text-align: center; font-size: 0.8em;">\( \underbrace{d_q}_{\text{Qt}} \leq 1/F = 20 \text{ ms} \qquad \underbrace{N \times c}_{\text{check}} \leq \text{vsync} = 16.7 \text{ ms} \)</p>
+                <p style="font-size: 0.7em;">🔓 The screen <strong>reads the latest image</strong> (●) without waiting: <strong>decoupled</strong> clocks.</p>
+                <p style="font-size: 0.7em;">⏱️ <strong>Latency</strong> = \( 2 + d_q + \text{vsync} \, (\leq 16.7) + N \times c \): the IPC is <strong>outside any circuit</strong>.</p>
+                <p style="font-size: 0.7em;">🖼️ Reading without waiting needs <strong>3 buffers</strong> (mailbox). With <strong>2</strong>, Qt waits for vsync: \( (d_q + 16.7)/2 \approx 12 \leq 20 \) ✅. With <strong>1</strong>: \( d_q + 16.7 &gt; 20 \) ❌</p>
+            </div>
+            <div class="card color3">
+                <p>🎯 <strong>What limits?</strong> In practice, the <strong>check</strong></p>
+                <p style="font-size: 0.7em;">At each image, the FreeRTOS checks the <strong>N displayed assets</strong> (2 turn signals, 8 for "100 km/h"…), \( c \) ms each: beyond 16.7 ms, it <strong>overflows</strong> onto the next image.</p>
+                <table style="width: 100%; text-align: center; font-size: 0.6em;">
+                    <tr><th>Case (ms)</th><th>\( d_q \leq 20 \)</th><th>\( N \times c \leq 16.7 \)</th><th>Verdict</th></tr>
+                    <tr><td>turn signals (N = 2)</td><td>8</td><td>3</td><td>✅</td></tr>
+                    <tr><td>+ speed (N = 10)</td><td>8</td><td>15</td><td>✅ just</td></tr>
+                    <tr><td>+ warning lights (N = 16)</td><td>8</td><td><strong>24</strong></td><td>❌ check: 1 image out of 2</td></tr>
+                    <tr><td>slow Qt, N = 10</td><td><strong>25</strong></td><td>15</td><td>❌ Qt: frames late</td></tr>
+                </table>
+                <p style="font-size: 0.65em;">🔧 Levers: check only the assets <strong>that change</strong>, or <strong>spread</strong> over several images (bounded latency).</p>
+            </div>
+        </div>
+    </div>
+    <aside class="notes">[14:20 → 16:20] THE key slide. Two clocks. On the left, the CAN clock: a frame every 20 ms, the IPC, then Qt draws the image and replaces the latest ready image. On the right, the screen clock: at each vsync, it reads the latest image, with a read arc, never waiting for it; if nothing is new, it shows the old one again. Then the FreeRTOS checks each displayed image. Each circuit must keep up with the clock that drives it: Qt must fit in 20 ms, the check in 16.7 ms. When I implemented it, the limit was not Qt but the check: at each image, the FreeRTOS must compute the checksum of all the displayed assets, 2 for the turn signals, 8 for the speed. As long as N times c fits in 16.7 ms, it works; beyond, only one image out of two is checked. Mind the buffers: for the screen to read the latest image without ever waiting for Qt, you need three, the mailbox mode: one displayed, one ready, one being drawn. With two, Qt must wait for the vsync that swaps the buffers: the clocks are coupled by the buffer loop, (d_q + 16.7) / 2, about 12 ms, still fine. With a single one, d_q + 16.7 exceeds 20 ms. The latency is the sum along the path: IPC, rendering, vsync wait, check. The model says it before coding, and it says where to act: check only what changes, or spread the check over several images with a bounded latency. Illustrative figures.</aside>
+</section>
+
+<!-- ===== 18. DIFFICULTIES + END ===== -->
+<section>
+    <h3>🧗 Difficulties</h3>
+    <div style="text-align: left;">
+        <div class="card color3">
+            <p>🌙 <strong>Five years of evenings</strong> (2021 → 2026): resuming after weeks of pause → <strong>non-regression tests</strong>, CI, documentation written along the way.</p>
+            <p>🎈 <strong>The scope grew</strong>: Petri → (max,+) → colored → GRAFCET → GEMMA → runtime. Parrot did not get its answer in time.</p>
+        </div>
+        <div class="card color2">
+            <p>🔧 <strong>Being integrated into my robotics stack</strong>: the GRAFCET drives the robot skills, the flowshop computes the throughput of the cell, the Petri runtime <strong>will coordinate</strong> the cell.</p>
+        </div>
+    </div>
+    <aside class="notes">[16:20 → 18:00] The real difficulties are not mathematical. One: it is an evening project, over five years. When you come back to your code after three weeks, you remember nothing: what saved me were the non-regression tests, the CI and documentation written along the way. And the scope grew: each addition was exciting, but Parrot's question, "is it feasible?", did not get its answer in time. Two: it is not finished. I am integrating it into my robotics stack: the GRAFCET drives the robot skills there, the flowshop computes the throughput, and the Petri runtime will coordinate the whole cell. Thank you, I am ready for your questions.</aside>
+</section>
